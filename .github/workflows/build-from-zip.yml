@@ -60,7 +60,16 @@ jobs:
               mavenCentral()
           }
           EOF
+      - name: Configure dependency repositories
+        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
+        run: |
+          cat >> app/build.gradle <<'EOF'
 
+          repositories {
+              google()
+              mavenCentral()
+          }
+          EOF
 
       - name: Build debug APK
         working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
