@@ -49,18 +49,7 @@ jobs:
           mkdir -p project
           unzip -q Yadak_1.5.7_Native_Cloud_Build_Kit.zip -d project
 
-
-      - name: Configure dependency repositories
-        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
-        run: |
-          cat >> app/build.gradle <<'EOF'
-
-          repositories {
-              google()
-              mavenCentral()
-          }
-          EOF
-                - name: Fix Persian calendar in AlarmReceiver
+      - name: Fix Persian calendar in AlarmReceiver
         working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
         run: |
           python3 - <<'PY'
@@ -117,6 +106,7 @@ jobs:
           p.write_text(s[:start] + replacement + s[end:], encoding="utf-8")
           print("Persian calendar function patched successfully")
           PY
+
       - name: Configure dependency repositories
         working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
         run: |
