@@ -71,6 +71,25 @@ jobs:
           }
           EOF
 
+      - name: Align Java and Kotlin JVM targets
+        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
+        run: |
+          cat >> app/build.gradle <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+
       - name: Build debug APK
         working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
         run: gradle --no-daemon assembleDebug
