@@ -60,6 +60,63 @@ jobs:
               mavenCentral()
           }
           EOF
+                - name: Fix Persian calendar in AlarmReceiver
+        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/src/main/java/ir/yadak/app/AlarmReceiver.kt")
+          s = p.read_text(encoding="utf-8")
+
+          start = s.index("    private fun addJalaliMonthClamped(millis: Long): Long {")
+          brace = s.index("{", start)
+          depth = 0
+          end = None
+
+          for i in range(brace, len(s)):
+              if s[i] == "{":
+                  depth += 1
+              elif s[i] == "}":
+                  depth -= 1
+                  if depth == 0:
+                      end = i + 1
+                      break
+
+          if end is None:
+              raise RuntimeError("Could not locate calendar function")
+
+          replacement = """    private fun addJalaliMonthClamped(millis: Long): Long {
+              if (Build.VERSION.SDK_INT >= 24) {
+                  val persian: android.icu.util.Calendar =
+                      android.icu.util.Calendar.getInstance(
+                          android.icu.util.ULocale("fa_IR@calendar=persian")
+                      )
+                  persian.timeInMillis = millis
+                  val desiredDay = persian.get(android.icu.util.Calendar.DAY_OF_MONTH)
+                  persian.set(android.icu.util.Calendar.DAY_OF_MONTH, 1)
+                  persian.add(android.icu.util.Calendar.MONTH, 1)
+                  persian.set(
+                      android.icu.util.Calendar.DAY_OF_MONTH,
+                      minOf(desiredDay, persian.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH))
+                  )
+                  return persian.timeInMillis
+              }
+
+              val gregorian = Calendar.getInstance().apply { timeInMillis = millis }
+              val desiredDay = gregorian.get(Calendar.DAY_OF_MONTH)
+              gregorian.set(Calendar.DAY_OF_MONTH, 1)
+              gregorian.add(Calendar.MONTH, 1)
+              gregorian.set(
+                  Calendar.DAY_OF_MONTH,
+                  minOf(desiredDay, gregorian.getActualMaximum(Calendar.DAY_OF_MONTH))
+              )
+              return gregorian.timeInMillis
+          }"""
+
+          p.write_text(s[:start] + replacement + s[end:], encoding="utf-8")
+          print("Persian calendar function patched successfully")
+          PY
       - name: Configure dependency repositories
         working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
         run: |
