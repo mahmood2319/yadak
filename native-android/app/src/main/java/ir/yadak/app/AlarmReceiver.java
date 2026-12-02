@@ -21,7 +21,7 @@ public class AlarmReceiver extends BroadcastReceiver {
   long now=System.currentTimeMillis();Calendar next=Calendar.getInstance();next.setTimeInMillis(Math.max(now+60000L,o.optLong("at",now)+60000L));
   if("daily".equals(repeat))next.add(Calendar.DAY_OF_YEAR,1);
   else if("monthly".equals(repeat))next.add(Calendar.MONTH,1);
-  else if("weekly".equals(repeat)){JSONArray days=o.optJSONArray("days");boolean found=false;for(int step=0;step<8;step++){Calendar candidate=(Calendar)next.clone();candidate.add(Calendar.DAY_OF_YEAR,step);int dow=candidate.get(Calendar.DAY_OF_WEEK);if(days==null){found=true;next=candidate;break;}for(int j=0;j<days.length();j++)if(days.optInt(j,-1)==dow){found=true;next=candidate;break;}if(found)break;}if(!found)next.add(Calendar.DAY_OF_YEAR,7);}
+  else if("weekly".equals(repeat)){JSONArray days=o.optJSONArray("days");boolean found=false;for(int step=0;step<8;step++){Calendar candidate=(Calendar)next.clone();candidate.add(Calendar.DAY_OF_YEAR,step);int dow=candidate.get(Calendar.DAY_OF_WEEK);if(days==null){found=true;next=candidate;break;}for(int j=0;j<days.length();j++)if((days.optInt(j,-1)+1)%7==dow%7){found=true;next=candidate;break;}if(found)break;}if(!found)next.add(Calendar.DAY_OF_YEAR,7);}
   else return;
   try{o.put("at",next.getTimeInMillis());NativeBridge.schedule(c,id,o.toString(),path);}catch(Exception ignored){}
  }
