@@ -24,8 +24,9 @@ jobs:
           p = Path("native-android/app/src/main/assets/index.html")
           s = p.read_text(encoding="utf-8")
           old = "alarm:true,sound,openApp:true,vibrate:true,ringSeconds:1800"
-          if old in s:
-              s = s.replace(old, "alarm:false,sound,openApp:false,vibrate:true,ringSeconds:0")
+          if old not in s:
+              raise SystemExit("Could not locate the expected adhan scheduling options in the 1.0.7 archive.")
+          s = s.replace(old, "alarm:false,sound,openApp:false,vibrate:true,ringSeconds:0")
           p.write_text(s, encoding="utf-8")
           if "function appMintBridge" not in s:
               raise SystemExit("The 1.0.7 HTML does not expose the expected AppMint bridge.")
