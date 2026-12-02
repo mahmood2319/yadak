@@ -8,7 +8,6 @@ import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import org.json.*;
 import java.io.*;
-import java.util.*;
 
 public class NativeBridge {
     private final Activity activity;
@@ -22,7 +21,9 @@ public class NativeBridge {
             PendingIntent pi=PendingIntent.getBroadcast(activity,id.hashCode(),i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
             AlarmManager am=(AlarmManager)activity.getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31 && !am.canScheduleExactAlarms()) return false;
-            if(Build.VERSION.SDK_INT>=23) am.setAlarmClock(new AlarmManager.AlarmClockInfo(at,pi),pi); else am.setExact(AlarmManager.RTC_WAKEUP,at,pi);
+            if(o.optBoolean("alarm",false)) am.setAlarmClock(new AlarmManager.AlarmClockInfo(at,pi),pi);
+            else if(Build.VERSION.SDK_INT>=23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+            else am.setExact(AlarmManager.RTC_WAKEUP,at,pi);
             return true;
         } catch(Exception e){return false;}
     }
@@ -41,7 +42,6 @@ public class NativeBridge {
     @JavascriptInterface public String getAlarmSupport(){
         AlarmManager am=(AlarmManager)activity.getSystemService(ALARM_SERVICE);
         if(Build.VERSION.SDK_INT>=31 && !am.canScheduleExactAlarms()) return "needs_exact_alarm";
-        if(Build.VERSION.SDK_INT>=34 && !activity.getSystemService(NotificationManager.class).canUseFullScreenIntent()) return "needs_full_screen_intent";
         return "ready";
     }
     @JavascriptInterface public void requestExactAlarms(){try{if(Build.VERSION.SDK_INT>=31)activity.startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+activity.getPackageName())));}catch(Exception ignored){}}
@@ -49,5 +49,14 @@ public class NativeBridge {
     @JavascriptInterface public String canOpenAppAtTime(){if(Build.VERSION.SDK_INT>=34)return activity.getSystemService(NotificationManager.class).canUseFullScreenIntent()?"granted":"denied";return "granted";}
     @JavascriptInterface public void requestOpenAppPermission(){try{if(Build.VERSION.SDK_INT>=34)activity.startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,Uri.parse("package:"+activity.getPackageName())));}catch(Exception ignored){}}
     @JavascriptInterface public void stopAlarm(String id){Intent i=new Intent(activity,AlarmService.class).setAction(AlarmService.STOP).putExtra("id",id);activity.startService(i);}
-    @JavascriptInterface public void snoozeAlarm(String id,int minutes){stopAlarm(id);scheduleNotificationEx(id,"{\"at\":"+ (System.currentTimeMillis()+minutes*60000L)+",\"alarm\":true,\"openApp\":true,\"title\":\"یادک · بیدارباش\",\"body\":\"وقت بیدار شدنه\",\"ringSeconds\":600}");}
+    @JavascriptInterface public void snoozeAlarm(String id,int minutes){
+        stopAlarm(id);
+        try {
+            JSONObject o=new JSONObject();o.put("at",System.currentTimeMillis()+minutes*60000L);o.put("alarm",true);o.put("openApp",true);o.put("title","یادک · بیدارباش");o.put("body","وقت بیدار شدنه");o.put("ringSeconds",0);
+            scheduleNotificationEx(id,o.toString());
+        }catch(Exception ignored){}
+    }
+    public static void savePendingEvent(Context c,String id,String action){
+        c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("event_id",id).putString("event_action",action).apply();
+    }
 }
