@@ -13,7 +13,7 @@ public class AlarmReceiver extends BroadcastReceiver {
   if(Build.VERSION.SDK_INT>=26){NotificationChannel ch=new NotificationChannel("yadak_reminder_native","یادک · یادآورها",NotificationManager.IMPORTANCE_HIGH);ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);c.getSystemService(NotificationManager.class).createNotificationChannel(ch);}
   Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);PendingIntent pi=PendingIntent.getActivity(c,Math.abs(id.hashCode()),open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,"yadak_reminder_native"):new Notification.Builder(c);
-  b.setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle(o.optString("title","یادک 🌷")).setContentText(o.optString("body","وقت یادآوری رسیده است")).setContentIntent(pi).setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER).setPriority(Notification.PRIORITY_HIGH);
+  b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(o.optString("title","یادک 🌷")).setContentText(o.optString("body","وقت یادآوری رسیده است")).setContentIntent(pi).setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER).setPriority(Notification.PRIORITY_HIGH);
   c.getSystemService(NotificationManager.class).notify(id.hashCode(),b.build());
  }
  private void scheduleNextRepeat(Context c,String id,JSONObject o,String path){
