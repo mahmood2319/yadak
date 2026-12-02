@@ -18,10 +18,10 @@ public class AlarmReceiver extends BroadcastReceiver {
  }
  private void scheduleNextRepeat(Context c,String id,JSONObject o,String path){
   String repeat=o.optString("repeat","none");if("none".equals(repeat)||repeat.isEmpty()){c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().remove("scheduled_"+id).remove("sound_"+id).apply();return;}
-  long now=System.currentTimeMillis();Calendar next=Calendar.getInstance();next.setTimeInMillis(Math.max(now+60000L,o.optLong("at",now)+60000L));
-  if("daily".equals(repeat))next.add(Calendar.DAY_OF_YEAR,1);
-  else if("monthly".equals(repeat))next.add(Calendar.MONTH,1);
-  else if("weekly".equals(repeat)){JSONArray days=o.optJSONArray("days");boolean found=false;for(int step=0;step<8;step++){Calendar candidate=(Calendar)next.clone();candidate.add(Calendar.DAY_OF_YEAR,step);int dow=candidate.get(Calendar.DAY_OF_WEEK);if(days==null){found=true;next=candidate;break;}for(int j=0;j<days.length();j++)if((days.optInt(j,-1)+1)%7==dow%7){found=true;next=candidate;break;}if(found)break;}if(!found)next.add(Calendar.DAY_OF_YEAR,7);}
+  long now=System.currentTimeMillis(),baseAt=o.optLong("at",now);Calendar base=Calendar.getInstance();base.setTimeInMillis(baseAt);Calendar next=(Calendar)base.clone();
+  if("daily".equals(repeat)){do{next.add(Calendar.DAY_OF_YEAR,1);}while(next.getTimeInMillis()<=now);}
+  else if("monthly".equals(repeat)){do{next.add(Calendar.MONTH,1);}while(next.getTimeInMillis()<=now);}
+  else if("weekly".equals(repeat)){JSONArray days=o.optJSONArray("days");boolean found=false;for(int step=1;step<=8;step++){Calendar candidate=(Calendar)base.clone();candidate.add(Calendar.DAY_OF_YEAR,step);if(candidate.getTimeInMillis()<=now)continue;int dow=candidate.get(Calendar.DAY_OF_WEEK);if(days==null){found=true;next=candidate;break;}for(int j=0;j<days.length();j++)if((days.optInt(j,-1)+1)%7==dow%7){found=true;next=candidate;break;}if(found)break;}if(!found){next=(Calendar)base.clone();next.add(Calendar.DAY_OF_YEAR,7);while(next.getTimeInMillis()<=now)next.add(Calendar.DAY_OF_YEAR,7);}}
   else return;
   try{o.put("at",next.getTimeInMillis());NativeBridge.schedule(c,id,o.toString(),path);}catch(Exception ignored){}
  }
