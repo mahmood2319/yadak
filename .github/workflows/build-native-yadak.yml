@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ "native/1.0.7-alarm-adhan" ]
-    paths: [ "native-android/**", ".github/workflows/build-native-yadak.yml" ]
+    paths: [ "native-android/**", ".github/workflows/build-native-yadak.yml", "Yadak_1.0.7_Alarm_FullScreenPermission_Test.zip" ]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,6 +16,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Embed the available 1.0.7 app archive
+        run: |
+          unzip -p Yadak_1.0.7_Alarm_FullScreenPermission_Test.zip Yadak_Adhan_Native_Single/index.html > native-android/app/src/main/assets/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("native-android/app/src/main/assets/index.html")
+          s = p.read_text(encoding="utf-8")
+          old = "alarm:true,sound,openApp:true,vibrate:true,ringSeconds:1800"
+          if old in s:
+              s = s.replace(old, "alarm:false,sound,openApp:false,vibrate:true,ringSeconds:0")
+          p.write_text(s, encoding="utf-8")
+          if "function appMintBridge" not in s:
+              raise SystemExit("The 1.0.7 HTML does not expose the expected AppMint bridge.")
+          PY
       - name: Build debug APK
         working-directory: native-android
         run: gradle assembleDebug
