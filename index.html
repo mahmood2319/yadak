@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#f8f1f6">
+<title>یادک | نسخه ارتقای امکانات یادآوری</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+
+:root{
+ --bg:#f8f1f6;--ink:#51465b;--muted:#988ba2;
+ --pink:#f8e0ee;--purple:#e9e1fa;--blue:#deeffb;
+ --yellow:#fff4ce;--green:#e0f2e4;--peach:#fde5d8;
+ --shadow:0 8px 25px #75628b16;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:Vazirmatn,sans-serif;min-height:100vh;
+ background-image:radial-gradient(#e7d8eb 1px,transparent 1px);
+ background-size:23px 23px
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:1150px;margin:auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,#f3c9e3,#d6cafa);display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow)}
+.brand h1{margin:0;font-size:23px}
+.brand small{color:var(--muted)}
+.header-actions,.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border-radius:14px;padding:10px 15px;background:white;box-shadow:var(--shadow);font-size:13px;font-weight:600;transition:.15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:#e8d5f7}
+.btn.danger{background:#f9dddd}
+.btn.small{padding:7px 10px;font-size:12px}
+.tabs{margin-bottom:20px}
+.tab{padding:10px 16px;border-radius:15px;background:#ffffffb9;color:var(--muted);font-size:13px}
+.tab.active{background:#e6d6f5;color:#544565;font-weight:700}
+.view{display:none}
+.view.active{display:block}
+.welcome{border-radius:26px;padding:25px;margin-bottom:20px;background:linear-gradient(125deg,#f6d9e9,#e5dcfa,#dcecf9);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.welcome h2{margin:0 0 8px;font-size:21px}
+.welcome p{margin:0;color:#796b88;font-size:13px}
+.decoration{position:absolute;left:22px;top:10px;font-size:48px;opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:17px;border-radius:20px;background:white;box-shadow:var(--shadow);text-align:center}
+.stat strong{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr 310px;gap:18px}
+.panel{background:#ffffffd9;border:1px solid #fff;border-radius:23px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel h3{margin:0 0 15px;font-size:16px}
+.desk-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.desk-title h3{margin:0}
+.desk-title small{font-size:11px;color:var(--muted)}
+.desk-board{
+ position:relative;min-height:340px;padding:24px 12px;
+ display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;
+ gap:24px 17px;border-radius:20px;overflow:hidden;
+ background:radial-gradient(circle at 20% 20%,#ffffffa0,transparent 30%),linear-gradient(145deg,#fffaf2,#f5edf8)
+}
+.desk-board:before{content:"✦";position:absolute;top:12px;right:15px;color:#d9b8e7;font-size:25px;opacity:.6;pointer-events:none}
+.desk-board:after{content:"🌷";position:absolute;bottom:10px;left:14px;font-size:25px;opacity:.35;pointer-events:none}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.note{
+ padding:17px;border-radius:17px;min-height:150px;position:relative;
+ overflow:hidden;transition:box-shadow .2s;cursor:pointer
+}
+.note h4{margin:0 0 8px;font-size:15px;padding-left:24px}
+.note p{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;line-height:1.9}
+.note-meta{font-size:11px;opacity:.75;display:flex;gap:8px;flex-wrap:wrap}
+.note-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.note-actions{display:flex;gap:5px}
+.note-actions button{background:#ffffff80;border-radius:10px;padding:6px}
+.note-sticker{position:absolute;left:10px;top:9px;font-size:22px}
+.desk-board .note{
+ width:min(225px,44%);min-height:175px;padding:19px 16px;
+ border-radius:4px 4px 15px 4px;
+ box-shadow:4px 8px 16px #59445b22;
+ animation:paperFloat 4s ease-in-out infinite;
+ cursor:grab;transform:rotate(var(--rotation,0deg));
+ z-index:1;touch-action:pan-y
+}
+.desk-board .note:nth-child(2n){animation-delay:-1.3s}
+.desk-board .note:nth-child(3n){animation-delay:-2.2s}
+.desk-board .note:before{content:"";position:absolute;top:-5px;left:50%;width:45px;height:13px;transform:translateX(-50%) rotate(-3deg);background:#ffffff91;border-radius:3px}
+.desk-board .note.dragging{animation:none;cursor:grabbing;z-index:10;box-shadow:8px 15px 28px #59445b38}
+@keyframes paperFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.pink{background:#f8e0ee}
+.purple{background:#e9e1fa}
+.blue{background:#deeffb}
+.yellow{background:#fff4ce}
+.green{background:#e0f2e4}
+.peach{background:#fde5d8}
+.empty{text-align:center;color:var(--muted);padding:32px 10px;font-size:13px;width:100%}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;margin-bottom:6px;font-weight:600}
+.field input,.field textarea,.field select,.search{
+ width:100%;padding:11px;border:1px solid #e9e1ee;border-radius:13px;background:#fff;font-size:13px;outline:none
+}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#c9a9e4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check-row{display:flex;gap:8px;margin-bottom:7px}
+.check-row input{flex:1;min-width:0}
+.check-row button{background:#f6e3e9;border-radius:10px;padding:5px 9px}
+.check-add{background:#eee2fa;border-radius:11px;padding:8px 12px;font-size:12px}
+.color-picker,.sticker-picker{display:flex;gap:9px;flex-wrap:wrap}
+.color-picker button{width:32px;height:32px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #ddd}
+.color-picker button.selected{box-shadow:0 0 0 2px #837096}
+.sticker-picker button{font-size:23px;background:#fff;border-radius:12px;padding:5px}
+.sticker-picker button.selected{background:#ecdafa}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calendar-head h3{margin:0}
+.calendar-head button,.date-picker-head button{background:#f0e5f8;padding:8px 12px;border-radius:12px}
+.calendar-grid,.date-picker-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar-grid .weekday,.date-picker-grid .weekday{text-align:center;font-size:11px;color:var(--muted);padding:6px 1px}
+.calendar-grid .day,.date-picker-grid .date-day{aspect-ratio:1/1;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:12px;position:relative}
+.calendar-grid .day.today,.date-picker-grid .date-day.today{outline:2px solid #d5b6e8}
+.calendar-grid .day.selected,.date-picker-grid .date-day.selected{background:#e5d5f6;font-weight:800}
+.calendar-grid .day.marked:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#bd83d9;bottom:5px}
+.calendar-grid .day.has-official:before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#e29b42;bottom:5px;left:5px}.calendar-grid .day.marked.has-official:after{left:12px}.official-events{margin:12px 0;padding:10px 12px;background:#fff7e8;border:1px solid #f0d6a4;border-radius:13px;font-size:12px;line-height:1.9}.official-events h4{margin:0 0 5px;font-size:13px}.official-events ul{margin:0;padding-right:18px}
+.calendar-grid .day.blank,.date-picker-grid .date-day.empty{background:transparent}
+.search{margin-bottom:14px}
+.reminder-box{padding:12px;border-radius:15px;background:#f6ebfa;font-size:12px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.switch-row input{width:18px;height:18px}
+.archive-list{display:grid;gap:10px}
+.archive-item{padding:13px;border-radius:16px;background:#fff;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.archive-item h4{margin:0 0 4px;font-size:13px}
+.archive-item small{color:var(--muted)}
+.overlay{position:fixed;inset:0;background:#4e3c5a55;display:none;align-items:center;justify-content:center;padding:14px;z-index:100}
+.overlay.open{display:flex}
+.modal{width:min(540px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:25px;padding:20px;box-shadow:0 15px 55px #45335544}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-top h3{margin:0;font-size:17px}
+.close{background:#f3e5f5;border-radius:11px;padding:7px 12px}
+.date-picker{width:min(360px,100%)}
+.date-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;gap:5px}
+.date-picker-head strong{font-size:13px}
+.date-picker-actions{display:flex;justify-content:space-between;gap:8px;margin-top:13px}
+.date-picker-actions button{border-radius:12px;padding:9px 10px;background:#f0e3f7;font-size:12px}
+.date-picker-actions .clear{background:#f8e3e6}
+.date-field{position:relative}
+.date-field input{cursor:pointer;background:#fff}
+.date-field button{position:absolute;left:7px;top:7px;background:#f2e4fa;border-radius:10px;padding:5px 9px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#51465b;color:white;padding:11px 18px;border-radius:14px;z-index:200;font-size:13px;display:none;box-shadow:var(--shadow);max-width:90%;text-align:center}
+.toast.show{display:block}
+footer{text-align:center;padding:20px;color:#9a8ca5;font-size:11px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.app{padding:14px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}}
+@media(max-width:480px){.notes-grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.brand h1{font-size:20px}.welcome{padding:19px}.header-actions .btn{padding:8px 11px}.desk-board{gap:15px 9px;padding:20px 6px}.desk-board .note{width:46%;min-height:165px;padding:16px 12px}.desk-title small{max-width:125px;text-align:left}}
+
+.priority-badge{display:inline-flex;border-radius:9px;padding:3px 8px;font-size:10px;font-weight:700;margin:2px 0}
+.priority-low{background:#e9f1e6;color:#4b7047}.priority-normal{background:#e9e1fa;color:#62507a}.priority-important{background:#fff0c9;color:#8b641d}.priority-urgent{background:#f8d8dc;color:#a13b4b}
+.overdue-badge{background:#ffe0dc;color:#9a3f35;border-radius:9px;padding:3px 8px;font-size:10px;font-weight:700}
+.quick-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.quick-actions button{background:#ffffffa8;border:1px solid #ffffff80;border-radius:9px;padding:5px 7px;font-size:10px}
+.weekday-picker{display:flex;gap:6px;flex-wrap:wrap}.weekday-chip{background:#f1e8f7;border-radius:10px;padding:8px 10px;font-size:12px;display:flex;align-items:center;gap:5px}.weekday-chip input{width:auto}
+ .alarm-item{background:white;border:1px solid #eee7f2;border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}.alarm-item h4{margin:0 0 5px;font-size:16px;line-height:1.6}.alarm-item small{color:var(--muted);display:block}.alarm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.alarm-actions button{border:0;border-radius:14px;min-height:58px;padding:12px 10px;font-size:15px;font-weight:800;line-height:1.5;cursor:pointer}.alarm-stop-btn{background:#f8d9df;color:#982f42}.alarm-snooze-btn{background:#fff0cc;color:#765312}.alarm-enable-btn{background:#e3f0df;color:#3f7137}.alarm-disabled-note{font-size:12px;color:var(--muted);text-align:center}
+.custom-audio-info{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.8}
+.alarm-card{background:#fff;border:1px solid #eee7f2;border-radius:18px;padding:15px;margin:10px 0;display:flex;flex-direction:column;gap:10px}.alarm-card h4{margin:0;font-size:16px}.alarm-card small{color:var(--muted)}.alarm-card .alarm-actions{grid-template-columns:1fr 1fr}.alarm-new-btn{display:block;width:100%;padding:14px;border-radius:15px;background:#e5d5f6;font-weight:800;margin-bottom:14px}.alarm-weekdays{display:flex;flex-wrap:wrap;gap:6px}.alarm-weekdays label{background:#f1e8f7;padding:8px 10px;border-radius:10px;font-size:12px}
+
+
+/* Yadak full-screen alarm actions (visible when AppMint opens the app on alarm event) */
+#ringingAlarmOverlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#2b2234,#15151d);color:#fff;display:none;align-items:center;justify-content:center;padding:22px;box-sizing:border-box;text-align:center}
+#ringingAlarmOverlay.show{display:flex}
+#ringingAlarmOverlay .ring-panel{width:100%;max-width:520px;display:flex;flex-direction:column;gap:18px;align-items:stretch}
+#ringingAlarmOverlay .ring-title{font-size:clamp(26px,8vw,42px);font-weight:900;margin:0}
+#ringingAlarmOverlay .ring-time{font-size:clamp(42px,15vw,78px);font-weight:900;line-height:1.1}
+#ringingAlarmOverlay .ring-sub{font-size:18px;color:#ded6e7;margin:0}
+#ringingAlarmOverlay button{border:0;border-radius:24px;min-height:100px;padding:20px 14px;font-size:clamp(24px,7vw,34px);font-weight:900;line-height:1.3;box-shadow:0 8px 24px #0004}
+#ringingAlarmOverlay .ring-stop{background:#e54b4b;color:white}
+#ringingAlarmOverlay .ring-snooze{background:#efc05e;color:#292117}
+@media(max-height:560px){#ringingAlarmOverlay .ring-panel{gap:10px}#ringingAlarmOverlay button{min-height:76px}}
+
+</style>
+</head>
+<body>
+<div id="ringingAlarmOverlay" aria-live="assertive" role="alertdialog">
+ <div class="ring-panel">
+  <div style="font-size:56px">⏰</div>
+  <h1 class="ring-title">وقت بیدار شدنه!</h1>
+  <div class="ring-time" id="ringAlarmTime">--:--</div>
+  <p class="ring-sub" id="ringAlarmName">آلارم در حال زنگ زدن است</p>
+  <button class="ring-stop" onclick="dismissAlarmFromOverlay()">■ خاموش کردن آلارم</button>
+  <button class="ring-snooze" onclick="snoozeAlarmFromOverlay()">⏰ ۵ دقیقه تأخیر</button>
+ </div>
+</div>
+
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">🌷</div><div><h1>یادک</h1><small>یادآورهای کوچولوی زندگی</small></div></div>
+ <div class="header-actions">
+  <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
+  <button class="btn" onclick="exportData()">⬇ پشتیبان</button>
+  <button class="btn" onclick="importData()">⬆ بازیابی</button>
+ </div>
+</header>
+<nav class="tabs">
+ <button class="tab active" data-view="home">🏡 خانه</button>
+ <button class="tab" data-view="notes">📝 یادآورها</button>
+ <button class="tab" data-view="calendar">🗓 تقویم</button>
+ <button class="tab" data-view="archive">📦 انجام‌شده‌ها</button>
+ <button class="tab" data-view="alarms">⏰ آلارم‌ها</button>
+ <button class="tab" data-view="prayer">🕌 اوقات شرعی و قبله</button>
+ <button class="tab" data-view="settings">⚙ تنظیمات</button>
+</nav>
+
+<section id="home" class="view active">
+ <div class="welcome"><h2>یک روز دوست‌داشتنی در پیش داری 🌸</h2><p id="todayGreeting">آرام و قدم‌به‌قدم پیش برو.</p><span class="decoration">✨</span></div>
+ <div class="stats">
+  <div class="stat"><strong id="pendingCount">۰</strong><span>یادآور باقی‌مانده</span></div>
+  <div class="stat"><strong id="doneCount">۰</strong><span>انجام‌شده</span></div>
+  <div class="stat"><strong id="todayCount">۰</strong><span>برای امروز</span></div>
+ </div>
+ <div class="layout">
+  <div class="panel">
+   <div class="desk-title"><h3>🌼 میز یادآورهای من</h3><small>برگه‌ها را بکش و جابه‌جا کن ✨</small></div>
+   <div id="homeNotes" class="desk-board"></div>
+  </div>
+  <div>
+   <div class="panel"><h3>🗓 تقویم کوچک</h3><div id="miniCalendar"></div></div>
+   <div class="panel"><h3>💌 پیام امروز</h3><div class="reminder-box" id="dailyQuote"></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="notes" class="view"><div class="panel"><h3>📝 یادآورهای من</h3><input class="search" id="searchBox" placeholder="🔎 جستجو..." oninput="renderNotes()"><div id="notesGrid" class="notes-grid"></div></div></section>
+<section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم شمسی</h3><div id="fullCalendar"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
+<section id="archive" class="view"><div class="panel"><h3>📦 یادآورهای انجام‌شده</h3><div id="archiveGrid" class="archive-list"></div></div></section>
+<section id="alarms" class="view"><div class="panel"><h3>⏰ آلارم بیدارباش</h3><p style="font-size:12px;color:var(--muted);line-height:1.9">این آلارم‌ها مستقل از یادآورها هستند؛ با تغییر یا حذف یادآورها، ساعت بیدارباش تغییر نمی‌کند.</p><button class="alarm-new-btn" onclick="openAlarmEditor()">＋ تنظیم آلارم بیدارباش جدید</button><div id="alarmManagerList"></div></div></section>
+<section id="prayer" class="view">
+ <div class="panel"><h3>🕌 اوقات شرعی و قبله</h3><p style="font-size:13px;line-height:1.9;color:var(--muted);margin-top:-5px">انتخاب موقعیت از GPS، استان و شهر یا ورود مختصات دستی. اطلاعات شهرها پس از دریافت اولیه در گوشی ذخیره می‌شود تا دفعات بعد آفلاین هم در دسترس باشد. این بخش مستقل است و تنظیمات آلارم و یادآورها را تغییر نمی‌دهد.</p>
+  <div class="panel" style="box-shadow:none;background:linear-gradient(125deg,#e2f0e8,#e3edf7,#e9e1f6)"><h3 style="margin-top:0">📍 موقعیت من</h3><p id="prayerLocationStatus" style="font-size:13px;line-height:1.8;color:#46545a">هنوز موقعیتی انتخاب نشده است. می‌توانی GPS را امتحان کنی یا شهر را انتخاب کنی.</p>
+   <button class="btn primary" type="button" onclick="yadakPrayerGetGPS()">📡 دریافت موقعیت فعلی (GPS)</button>
+   <div class="field" style="margin-top:12px"><label for="prayerProvinceSelect">۱) انتخاب استان</label><select id="prayerProvinceSelect" onchange="yadakPrayerProvinceChanged(this.value)"><option value="">— استان را انتخاب کن —</option></select></div>
+   <div class="field"><label for="prayerCitySearch">جست‌وجوی شهر (اختیاری)</label><input id="prayerCitySearch" type="search" placeholder="نام شهر را بنویس…" oninput="yadakPrayerFilterCities(this.value)"></div>
+   <div class="field"><label for="prayerCitySelect">۲) انتخاب شهر</label><select id="prayerCitySelect" onchange="yadakPrayerSelectCity(this.value)" disabled><option value="">— ابتدا استان را انتخاب کن —</option></select><small id="prayerCityDataStatus" style="color:var(--muted)">فهرست کامل شهرها پس از دریافت داده بارگذاری می‌شود.</small></div>
+   <div class="field"><label>نام موقعیت دلخواه (اختیاری)</label><input id="prayerCustomName" placeholder="مثلاً محل کار یا سفر"></div>
+   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0"><div class="field"><label>عرض جغرافیایی</label><input id="prayerLat" type="number" step="0.000001" inputmode="decimal" placeholder="35.700700"></div><div class="field"><label>طول جغرافیایی</label><input id="prayerLon" type="number" step="0.000001" inputmode="decimal" placeholder="51.399384"></div></div>
+   <button class="btn" type="button" onclick="yadakPrayerSaveManual()">💾 ذخیره مختصات دستی</button> <button class="btn" type="button" onclick="yadakPrayerClearLocation()">پاک‌کردن موقعیت</button>
+   <p id="prayerLocationMeta" style="font-size:12px;line-height:1.8;color:var(--muted);margin-bottom:0">مختصات ذخیره‌شده فقط برای بخش اوقات شرعی و قبله استفاده می‌شود.</p>
+  </div>
+  <div class="welcome" style="margin-bottom:14px;background:linear-gradient(125deg,#dcefe8,#dcecf9,#e6ddfa)"><h2 id="prayerNextTitle">نماز بعدی</h2><p id="prayerCountdown" style="font-size:24px;font-weight:800;direction:ltr;text-align:center">—</p><p id="prayerNextDetail" style="text-align:center;margin:0">زمان باقی‌مانده تا نماز بعدی؛ برای محاسبه موقعیت را انتخاب کن.</p></div>
+  <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><strong id="prayerLocationSummary">—</strong><span>موقعیت انتخاب‌شده</span></div><div class="stat"><strong id="prayerCalcDate">—</strong><span>تاریخ محاسبه</span></div></div>
+  <div class="panel" style="box-shadow:none"><h3>🕰 اوقات امروز</h3><p style="font-size:13px;color:var(--muted);margin-top:-4px">روش محاسبه ثابت: مؤسسه ژئوفیزیک دانشگاه تهران</p><div class="field"><label for="prayerTimezone">اختلاف ساعت موقعیت با UTC (ساعت)</label><input id="prayerTimezone" type="number" step="0.25" min="-12" max="14" value="3.5" onchange="yadakPrayerRecalculate()"><small style="color:var(--muted)">برای GPS، اختلاف ساعت شهر خودت را تنظیم کن. شهرهای فهرست‌شده به‌صورت پیش‌فرض مقدار دارند.</small></div><div id="prayerTimesGrid" class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p id="prayerCalcNotice" style="font-size:12px;color:var(--muted);line-height:1.8"></p></div>
+  <div class="panel" id="adhanPanel" style="box-shadow:none;background:linear-gradient(135deg,#fff4df,#f8e9d9)">
+   <h3 style="margin-top:0">🔊 تنظیمات اذان‌گو</h3>
+   <p style="font-size:13px;line-height:1.9;color:var(--muted)">مؤذن‌های موردنظر را انتخاب کن و برای هرکدام فایل صوتی جداگانه تعیین کن. فایل‌ها به‌ترتیب پخش می‌شوند.</p>
+   <div id="adhanMuezzinList" style="display:grid;gap:10px;margin:12px 0">
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_rahim_selected" type="checkbox" style="width:auto"> رحیم مؤذن‌زاده</label><input id="muezzin_rahim_file" type="file" accept="audio/*"><small id="muezzin_rahim_status">فایلی انتخاب نشده</small></div>
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_abuzayd_selected" type="checkbox" style="width:auto"> ابوزید</label><input id="muezzin_abuzayd_file" type="file" accept="audio/*"><small id="muezzin_abuzayd_status">فایلی انتخاب نشده</small></div>
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_sobhdel_selected" type="checkbox" style="width:auto"> حسین صبح‌دل</label><input id="muezzin_sobhdel_file" type="file" accept="audio/*"><small id="muezzin_sobhdel_status">فایلی انتخاب نشده</small></div>
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_aghati_selected" type="checkbox" style="width:auto"> محمد آقاتی</label><input id="muezzin_aghati_file" type="file" accept="audio/*"><small id="muezzin_aghati_status">فایلی انتخاب نشده</small></div>
+   </div>
+   <p id="adhanFileStatus" style="font-size:12px;color:var(--muted)">برای هر مؤذن، فایل صوتی خودش را انتخاب کن.</p>
+   <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <label class="stat" style="display:flex;align-items:center;gap:6px"><input id="adhanFajr" type="checkbox" checked style="width:auto"> اذان صبح</label>
+    <label class="stat" style="display:flex;align-items:center;gap:6px"><input id="adhanDhuhr" type="checkbox" checked style="width:auto"> اذان ظهر</label>
+    <label class="stat" style="display:flex;align-items:center;gap:6px"><input id="adhanMaghrib" type="checkbox" checked style="width:auto"> اذان مغرب</label>
+   </div>
+   <label class="stat" style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="adhanEnabled" type="checkbox" checked style="width:auto"> فعال‌بودن اذان‌گو</label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn primary" type="button" onclick="yadakAdhanTest()">▶️ پخش آزمایشی</button>
+    <button class="btn" type="button" onclick="yadakAdhanStop()">⏹ توقف</button>
+   </div>
+   <p id="adhanStatus" style="font-size:12px;line-height:1.8;color:var(--muted);margin-bottom:0">برای شروع، فایل اذان را انتخاب کن.</p>
+   <audio id="yadakAdhanAudio" preload="auto" style="display:none"></audio>
+   <p style="font-size:11px;line-height:1.8;color:var(--muted);margin-top:10px">توجه: پخش خودکار فایل انتخابی در این نسخه به بازبودن برنامه وابسته است. وقتی برنامه کاملاً بسته باشد، HTML به‌تنهایی نمی‌تواند پخش کامل اذان را تضمین کند.</p>
+  </div>
+  <div class="panel" style="box-shadow:none;text-align:center"><h3>🧭 قبله‌نما</h3>
+   <p id="qiblaLocationText" style="font-size:12px;color:var(--muted)">برای نمایش جهت قبله، ابتدا موقعیت را انتخاب کن.</p>
+   <div id="qiblaCompass" style="width:210px;height:210px;max-width:70vw;margin:16px auto;border:8px solid var(--purple);border-radius:50%;position:relative;background:radial-gradient(circle,#fff 0 58%,#f6effb 59% 100%);box-shadow:0 8px 24px #55446622">
+    <span style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:800;color:#6d5a79">شمال</span>
+    <span style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-weight:700;color:var(--muted)">جنوب</span>
+    <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted)">غرب</span>
+    <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted)">شرق</span>
+    <div id="qiblaNeedle" style="position:absolute;left:50%;top:50%;width:8px;height:82px;transform:translate(-50%,-100%) rotate(0deg);transform-origin:50% 100%;border-radius:8px;background:linear-gradient(to top,#c43c62 0 72%,transparent 73%);filter:drop-shadow(0 2px 2px #5555)"></div>
+    <div style="position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);background:#6d5a79;border:3px solid white;border-radius:50%"></div>
+   </div>
+   <div style="font-size:28px;font-weight:800;color:var(--ink)" id="qiblaBearing">—°</div>
+   <div id="qiblaStatus" style="font-size:12px;color:var(--muted);margin:6px 0 12px">جهت قبله نسبت به شمال جغرافیایی</div>
+   <button class="btn primary" type="button" onclick="yadakQiblaStart()">🧭 فعال‌کردن قطب‌نمای گوشی</button>
+   <p style="font-size:11px;line-height:1.8;color:var(--muted);margin-top:10px">برای دقت بهتر، گوشی را صاف نگه دار و از فلزات و آهنربا دور کن. اگر حسگر جهت‌یابی پشتیبانی نشود، زاویه قبله همچنان نمایش داده می‌شود.</p>
+  </div>
+ </div>
+</section>
+<section id="settings" class="view">
+ <div class="panel"><h3>⚙ تنظیمات</h3>
+  <div class="field"><label>تم برنامه</label><select id="themeSelect" onchange="setTheme(this.value)">
+   <option value="default">🌷 صورتی و یاسی</option><option value="garden">🌿 باغچه</option><option value="cafe">☕ کافه</option><option value="autumn">🍂 پاییز</option><option value="night">🌙 شب ستاره‌ای</option><option value="sky">☁ آسمان</option>
+  </select></div>
+  <div class="switch-row"><span>🔔 اعلان‌ها</span><input type="checkbox" id="notifSwitch" onchange="toggleNotifications(this.checked)"></div>
+  <hr style="border:0;border-top:1px solid #eee;margin:15px 0">
+  <div class="switch-row"><span>🔊 صدای یادآور</span><input type="checkbox" id="soundSwitch" checked onchange="saveSettings()"></div>
+  <div class="field" style="margin-top:15px"><button class="btn" onclick="testSound()">🔔 آزمایش صدا</button></div>
+  <div class="field"><label>🎵 صدای اختصاصی (فایل صوتی از گوشی)</label><input id="ringtoneFile" type="file" accept="audio/*" onchange="loadCustomRingtone(this)"><div class="custom-audio-info" id="ringtoneInfo">می‌توانی فایل صوتی کوتاهی انتخاب کنی. فایل حداکثر ۱٫۲ مگابایت باشد تا ذخیره محلی مطمئن‌تر بماند.</div><button class="btn small" type="button" onclick="clearCustomRingtone()">حذف صدای انتخابی</button></div>
+  <p style="font-size:12px;color:var(--muted);line-height:2">یادک اطلاعات را روی همین دستگاه ذخیره می‌کند. در نسخه نصب‌شده با AppMint، آلارم واقعی نیازمند فعال‌کردن مجوز Alarm clock در مرحله دسترسی هنگام ساخت APK است. در مرورگر، آلارم پس‌زمینه تضمین نمی‌شود.</p>
+ </div>
+</section>
+<footer>یادک 🌷 یادآوری برای لحظه‌های قشنگ</footer>
+</div>
+
+<div class="overlay" id="editorOverlay"><div class="modal">
+ <div class="modal-top"><h3 id="editorTitle">🌷 یادآور جدید</h3><button class="close" onclick="closeEditor()">✕</button></div>
+ <input type="hidden" id="noteId">
+ <div class="field"><label>عنوان</label><input id="noteTitle" maxlength="100" placeholder="مثلاً خرید گل"></div>
+ <div class="field"><label>توضیحات</label><textarea id="noteText" placeholder="جزئیات یادآورت را بنویس..."></textarea></div>
+ <div class="two">
+  <div class="field"><label>تاریخ شمسی</label><div class="date-field"><input id="noteDate" readonly placeholder="انتخاب تاریخ شمسی" onclick="openDatePicker()"><button type="button" onclick="openDatePicker()">🗓</button></div></div>
+  <div class="field"><label>زمان اعلان یادآور (اختیاری)</label><input type="time" id="noteTime"></div>
+ </div>
+ <div class="two">
+  <div class="field"><label>دسته</label><select id="noteCategory"><option>شخصی</option><option>کار</option><option>خرید</option><option>سلامتی</option><option>قرار</option><option>مطالعه</option><option>سایر</option></select></div>
+  <div class="field"><label>تکرار</label><select id="noteRepeat"><option value="none">بدون تکرار</option><option value="daily">هر روز</option><option value="weekly">هر هفته</option><option value="monthly">هر ماه</option></select></div>
+ </div>
+ <div class="field" id="weekdayField" style="display:none"><label>روزهای تکرار هفتگی</label><div class="weekday-picker" id="weekdayPicker"><label class="weekday-chip"><input type="checkbox" value="0">ش</label><label class="weekday-chip"><input type="checkbox" value="1">ی</label><label class="weekday-chip"><input type="checkbox" value="2">د</label><label class="weekday-chip"><input type="checkbox" value="3">س</label><label class="weekday-chip"><input type="checkbox" value="4">چ</label><label class="weekday-chip"><input type="checkbox" value="5">پ</label><label class="weekday-chip"><input type="checkbox" value="6">ج</label></div><small style="color:var(--muted);font-size:11px">روزهای دلخواه را تیک بزن.</small></div>
+ <div class="field"><label>اهمیت</label><select id="notePriority"><option value="normal">عادی</option><option value="low">کم‌اهمیت</option><option value="important">مهم</option><option value="urgent">فوری</option></select></div>
+ <div class="field"><label>چک‌لیست</label><div id="checklistRows"></div><button class="check-add" onclick="addChecklistRow()">＋ افزودن مورد</button></div>
+ <div class="field"><label>رنگ یادآور</label><div class="color-picker" id="colorPicker">
+  <button class="pink selected" data-color="pink"></button><button class="purple" data-color="purple"></button><button class="blue" data-color="blue"></button><button class="yellow" data-color="yellow"></button><button class="green" data-color="green"></button><button class="peach" data-color="peach"></button>
+ </div></div>
+ <div class="field"><label>استیکر</label><div class="sticker-picker" id="stickerPicker"></div></div>
+ <div class="actions"><button class="btn primary" onclick="saveNote()">💾 ذخیره یادآور</button><button class="btn" onclick="closeEditor()">انصراف</button></div>
+</div></div>
+
+<div class="overlay" id="alarmEditorOverlay"><div class="modal">
+ <div class="modal-top"><h3 id="alarmEditorTitle">⏰ آلارم بیدارباش جدید</h3><button class="close" onclick="closeAlarmEditor()">✕</button></div>
+ <input type="hidden" id="alarmEditId">
+ <div class="field"><label>عنوان آلارم</label><input id="alarmEditTitle" maxlength="70" placeholder="مثلاً بیدار شدن"></div>
+ <div class="field"><label>ساعت زنگ</label><input type="time" id="alarmEditTime" required></div>
+ <div class="field"><label>تکرار</label><select id="alarmEditRepeat"><option value="daily">هر روز</option><option value="weekly">روزهای هفته</option></select></div>
+ <div class="field" id="alarmEditWeekdayField" style="display:none"><label>روزهای هفته</label><div class="alarm-weekdays" id="alarmEditWeekdays"><label><input type="checkbox" value="0"> شنبه</label><label><input type="checkbox" value="1"> یکشنبه</label><label><input type="checkbox" value="2"> دوشنبه</label><label><input type="checkbox" value="3"> سه‌شنبه</label><label><input type="checkbox" value="4"> چهارشنبه</label><label><input type="checkbox" value="5"> پنجشنبه</label><label><input type="checkbox" value="6"> جمعه</label></div></div>
+ <div class="actions"><button class="btn primary" onclick="saveAlarm()">💾 ذخیره آلارم</button><button class="btn" onclick="closeAlarmEditor()">انصراف</button></div>
+</div></div>
+
+<div class="overlay" id="dateOverlay"><div class="modal date-picker">
+ <div class="modal-top"><h3>🗓 انتخاب تاریخ شمسی</h3><button class="close" onclick="closeDatePicker()">✕</button></div>
+ <div class="date-picker-head"><button onclick="changePickerMonth(-1)">‹ ماه قبل</button><strong id="pickerMonthTitle"></strong><button onclick="changePickerMonth(1)">ماه بعد ›</button></div>
+ <div id="pickerGrid" class="date-picker-grid"></div>
+ <div class="date-picker-actions"><button onclick="selectToday()">امروز</button><button class="clear" onclick="clearDate()">پاک‌کردن تاریخ</button><button onclick="closeDatePicker()">تأیید</button></div>
+</div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const STORAGE_KEY="yadak_v3_complete";
+const DIGITS="۰۱۲۳۴۵۶۷۸۹";
+const MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const WEEK=["ش","ی","د","س","چ","پ","ج"];
+const STICKERS=["🌷","🌸","🌼","🌻","🪻","🍓","🍰","☕","📚","💌","✨","💫","🦋","🐈","🐇","🌈","🎀","🍀","🧸","💖","🪄","🎧","🕊️","🌙"];
+let notes=[],alarms=[],settings={theme:"default",notifications:false,sound:true,customRingtone:null};
+let selectedColor="pink",selectedSticker="🌷";
+let pickerYear=0,pickerMonth=0,pickerSelected=null;
+let calendarYear=0,calendarMonth=0,calendarSelected=null;
+let alarmTimers=[],toastTimer=null,dragState=null;
+
+const formatter=new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});
+function jParts(date){
+ const p=formatter.formatToParts(date);
+ return {y:+p.find(x=>x.type==="year").value,m:+p.find(x=>x.type==="month").value,d:+p.find(x=>x.type==="day").value};
+}
+function faNum(v){return String(v).replace(/\d/g,x=>DIGITS[+x])}
+function pad(v){return String(v).padStart(2,"0")}
+function keyOf(y,m,d){return `${y}/${pad(m)}/${pad(d)}`}
+function todayKey(){const p=jParts(new Date());return keyOf(p.y,p.m,p.d)}
+const OFFICIAL_EVENTS_1405={"1405/01/01":["نوروز"],"1405/01/02":["نوروز"],"1405/01/03":["نوروز"],"1405/01/04":["نوروز"],"1405/01/12":["روز جمهوری اسلامی ایران"],"1405/01/13":["روز طبیعت"],"1405/02/01":["روز بزرگداشت سعدی"],"1405/02/10":["روز ملی خلیج فارس"],"1405/02/25":["روز بزرگداشت فردوسی"],"1405/02/28":["روز بزرگداشت خیام"],"1405/03/03":["روز آزادسازی خرمشهر"],"1405/03/14":["روز بزرگداشت امام خمینی"],"1405/03/15":["قیام ۱۵ خرداد"],"1405/04/07":["حادثه هفتم تیر"],"1405/04/14":["روز قلم"],"1405/04/25":["روز بهزیستی"],"1405/05/08":["روز بزرگداشت شیخ شهاب‌الدین سهروردی"],"1405/05/17":["روز خبرنگار"],"1405/06/01":["روز بزرگداشت ابوعلی سینا؛ روز پزشک"],"1405/06/13":["روز ملی سینما"],"1405/06/27":["روز شعر و ادب فارسی؛ بزرگداشت شهریار"],"1405/07/01":["آغاز هفته دفاع مقدس"],"1405/07/08":["روز بزرگداشت مولوی"],"1405/07/20":["روز بزرگداشت حافظ"],"1405/08/13":["روز دانش‌آموز"],"1405/08/24":["روز کتاب، کتابخوانی و کتابدار"],"1405/09/16":["روز دانشجو"],"1405/09/30":["شب یلدا"],"1405/10/01":["روز بزرگداشت رودکی"],"1405/10/05":["روز ایمنی در برابر زلزله"],"1405/11/22":["پیروزی انقلاب اسلامی"],"1405/12/05":["روز مهندس"],"1405/12/15":["روز درختکاری"],"1405/12/29":["روز ملی شدن صنعت نفت"]};
+function officialEventsFor(key){return OFFICIAL_EVENTS_1405[key]||[]}
+function keyParts(key){if(!key)return null;const a=key.split("/").map(Number);return {y:a[0],m:a[1],d:a[2]}}
+function toDate(y,m,d){
+ const target=y*10000+m*100+d;
+ const start=new Date(y+620,2,1);
+ const end=new Date(y+623,2,1);
+ for(let t=start.getTime();t<end.getTime();t+=86400000){
+  const dt=new Date(t),p=jParts(dt);
+  if(p.y===y&&p.m===m&&p.d===d)return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());
+ }
+ return null;
+}
+function monthLength(y,m){
+ for(let d=31;d>=1;d--)if(toDate(y,m,d))return d;
+ return 29;
+}
+function shiftMonth(y,m,n){
+ const total=y*12+m-1+n;
+ return {y:Math.floor(total/12),m:((total%12)+12)%12+1};
+}
+function dateKey(date){const p=jParts(date);return keyOf(p.y,p.m,p.d)}
+function formatDate(key){
+ const p=keyParts(key);return p?`${faNum(p.y)}/${faNum(p.m)}/${faNum(p.d)}`:"";
+}
+function longDate(key){
+ const p=keyParts(key);return p?`${faNum(p.d)} ${MONTHS[p.m-1]} ${faNum(p.y)}`:"";
+}
+function loadData(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(raw){
+   const data=JSON.parse(raw);
+   notes=Array.isArray(data.notes)?data.notes:[];
+   alarms=Array.isArray(data.alarms)?data.alarms:[];
+   settings={...settings,...(data.settings||{})};
+  }else{
+   // مهاجرت از نسخه قبلی یادک
+   const old=localStorage.getItem("yadak_v3_jalali");
+   if(old){const data=JSON.parse(old);notes=Array.isArray(data.notes)?data.notes:[];alarms=Array.isArray(data.alarms)?data.alarms:[];settings={...settings,...(data.settings||{})}}
+  }
+ }catch(e){console.warn(e)}
+}
+function saveData(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({notes,alarms,settings}))}
+ catch(e){toast("فضای ذخیره‌سازی کافی نیست")}
+ renderAll();
+}
+function saveSettings(){
+ settings.sound=$("soundSwitch").checked;
+ settings.notifications=$("notifSwitch").checked;
+ saveData();
+}
+const THEMES={
+ default:["#f8f1f6","#51465b","#f4cddd"],
+ garden:["#eff7ef","#435e4a","#cde7c9"],
+ cafe:["#f6efe6","#655144","#e9cda9"],
+ autumn:["#f9f0e7","#6b4938","#efc79f"],
+ night:["#eae9f5","#3c405d","#d1c8fa"],
+ sky:["#edf6fc","#435b70","#c7e3f6"]
+};
+function setTheme(name){
+ settings.theme=name;
+ const t=THEMES[name]||THEMES.default;
+ document.documentElement.style.setProperty("--bg",t[0]);
+ document.documentElement.style.setProperty("--ink",t[1]);
+ document.documentElement.style.setProperty("--pink",t[2]);
+ if($("themeSelect"))$("themeSelect").value=name;
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({notes,alarms,settings}))}catch(e){}
+}
+function loadSettingsUI(){
+ $("themeSelect").value=settings.theme||"default";
+ $("notifSwitch").checked=!!settings.notifications;
+ $("soundSwitch").checked=settings.sound!==false;
+ if($("ringtoneInfo"))$("ringtoneInfo").textContent=settings.customRingtone?"صدای اختصاصی ذخیره‌شده فعال است.":"می‌توانی فایل صوتی کوتاهی انتخاب کنی. فایل حداکثر ۱٫۲ مگابایت باشد تا ذخیره محلی مطمئن‌تر بماند.";
+ setTheme(settings.theme||"default");
+}
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");$(btn.dataset.view).classList.add("active");
+  renderAll();
+ });
+});
+function openEditor(note=null){
+ $("editorTitle").textContent=note?"✏️ ویرایش یادآور":"🌷 یادآور جدید";
+ $("noteId").value=note?.id||"";
+ $("noteTitle").value=note?.title||"";
+ $("noteText").value=note?.text||"";
+ $("noteDate").value=note?.date?formatDate(note.date):formatDate(todayKey());
+ $("noteTime").value=note?.time||"";
+ $("noteCategory").value=note?.category||"شخصی";
+ $("noteRepeat").value=note?.repeat||"none";
+ $("notePriority").value=note?.priority||"normal";
+ document.querySelectorAll("#weekdayPicker input").forEach(cb=>cb.checked=(note?.weekdays||[]).includes(Number(cb.value)));
+ $("weekdayField").style.display=$("noteRepeat").value==="weekly"?"block":"none";
+ selectedColor=note?.color||"pink";selectedSticker=note?.sticker||"🌷";
+ renderColorPicker();renderStickerPicker();
+ $("checklistRows").innerHTML="";
+ (note?.checklist||[]).forEach(x=>addChecklistRow(x.text||"",!!x.checked));
+ $("editorOverlay").classList.add("open");
+}
+function closeEditor(){$("editorOverlay").classList.remove("open")}
+$("noteRepeat").addEventListener("change",()=>{ $("weekdayField").style.display=$("noteRepeat").value==="weekly"?"block":"none"; });
+function addChecklistRow(value="",checked=false){
+ const row=document.createElement("div");row.className="check-row";
+ const check=document.createElement("input");check.type="checkbox";check.checked=checked;check.style.flex="0 0 20px";
+ const input=document.createElement("input");input.placeholder="یک کار کوچک...";input.value=value;
+ const del=document.createElement("button");del.type="button";del.textContent="×";del.onclick=()=>row.remove();
+ row.append(check,input,del);$("checklistRows").appendChild(row);
+}
+function renderColorPicker(){
+ document.querySelectorAll("#colorPicker button").forEach(b=>{
+  b.classList.toggle("selected",b.dataset.color===selectedColor);
+  b.onclick=()=>{selectedColor=b.dataset.color;renderColorPicker()};
+ });
+}
+function renderStickerPicker(){
+ $("stickerPicker").innerHTML="";
+ STICKERS.forEach(s=>{
+  const b=document.createElement("button");b.type="button";b.textContent=s;
+  b.classList.toggle("selected",s===selectedSticker);
+  b.onclick=()=>{selectedSticker=s;renderStickerPicker()};
+  $("stickerPicker").appendChild(b);
+ });
+}
+function saveNote(){
+ const title=$("noteTitle").value.trim();
+ if(!title){toast("عنوان یادآور را بنویس 🌷");return}
+ const date=parseDateInput($("noteDate").value);
+ const checklist=[...$("checklistRows").children].map(row=>({
+  text:row.querySelector('input:not([type="checkbox"])').value.trim(),
+  checked:row.querySelector('[type="checkbox"]').checked
+ })).filter(x=>x.text);
+ const id=$("noteId").value||String(Date.now());
+ const old=notes.find(n=>n.id===id);
+ const item={
+  id,title,text:$("noteText").value.trim(),date,
+  time:$("noteTime").value,category:$("noteCategory").value,
+  repeat:$("noteRepeat").value,weekdays:[...document.querySelectorAll("#weekdayPicker input:checked")].map(cb=>Number(cb.value)),priority:$("notePriority").value,color:selectedColor,sticker:selectedSticker,alarmEnabled:old?.alarmEnabled!==false,
+  checklist,done:old?.done||false,created:old?.created||Date.now(),
+  position:old?.position||null
+ };
+ if(old)notes=notes.map(n=>n.id===id?item:n);else notes.unshift(item);
+ closeEditor();saveData();scheduleReminders();toast("یادآور ذخیره شد 💖");
+}
+function parseDateInput(str){
+ if(!str)return null;
+ const normalized=String(str).replace(/[۰-۹]/g,d=>String(DIGITS.indexOf(d))).replace(/-/g,"/");
+ const p=normalized.split("/").map(Number);
+ if(p.length!==3||!toDate(p[0],p[1],p[2]))return null;
+ return keyOf(p[0],p[1],p[2]);
+}
+function openDatePicker(){
+ const p=keyParts(parseDateInput($("noteDate").value)||todayKey());
+ pickerYear=p.y;pickerMonth=p.m;pickerSelected=keyOf(p.y,p.m,p.d);
+ renderDatePicker();$("dateOverlay").classList.add("open");
+}
+function closeDatePicker(){$("dateOverlay").classList.remove("open")}
+function changePickerMonth(delta){
+ const p=shiftMonth(pickerYear,pickerMonth,delta);pickerYear=p.y;pickerMonth=p.m;renderDatePicker();
+}
+function renderDatePicker(){
+ $("pickerMonthTitle").textContent=`${MONTHS[pickerMonth-1]} ${faNum(pickerYear)}`;
+ const grid=$("pickerGrid");grid.innerHTML="";
+ WEEK.forEach(w=>{const e=document.createElement("div");e.className="weekday";e.textContent=w;grid.appendChild(e)});
+ const first=toDate(pickerYear,pickerMonth,1);
+ const offset=(first.getDay()+1)%7;
+ for(let i=0;i<offset;i++){const b=document.createElement("div");b.className="date-day empty";grid.appendChild(b)}
+ for(let d=1;d<=monthLength(pickerYear,pickerMonth);d++){
+  const key=keyOf(pickerYear,pickerMonth,d),b=document.createElement("button");
+  b.type="button";b.className="date-day";b.textContent=faNum(d);
+  if(key===todayKey())b.classList.add("today");
+  if(key===pickerSelected)b.classList.add("selected");
+  b.onclick=()=>{pickerSelected=key;$("noteDate").value=formatDate(key);renderDatePicker()};
+  grid.appendChild(b);
+ }
+}
+function selectToday(){
+ pickerSelected=todayKey();const p=keyParts(pickerSelected);
+ pickerYear=p.y;pickerMonth=p.m;$("noteDate").value=formatDate(pickerSelected);renderDatePicker();
+}
+function clearDate(){$("noteDate").value="";pickerSelected=null;closeDatePicker()}
+function renderCalendar(targetId,y,m,selected,mini=false){
+ const target=$(targetId);target.innerHTML="";
+ const head=document.createElement("div");head.className="calendar-head";
+ const title=document.createElement("h3");title.textContent=`${MONTHS[m-1]} ${faNum(y)}`;
+ const prev=document.createElement("button");prev.textContent="‹";
+ const next=document.createElement("button");next.textContent="›";
+ prev.onclick=()=>{const p=shiftMonth(y,m,-1);if(mini){miniYear=p.y;miniMonth=p.m}else{calendarYear=p.y;calendarMonth=p.m}renderAll()};
+ next.onclick=()=>{const p=shiftMonth(y,m,1);if(mini){miniYear=p.y;miniMonth=p.m}else{calendarYear=p.y;calendarMonth=p.m}renderAll()};
+ head.append(prev,title,next);target.appendChild(head);
+ const grid=document.createElement("div");grid.className="calendar-grid";
+ WEEK.forEach(w=>{const d=document.createElement("div");d.className="weekday";d.textContent=w;grid.appendChild(d)});
+ const first=toDate(y,m,1),offset=(first.getDay()+1)%7;
+ for(let i=0;i<offset;i++){const b=document.createElement("div");b.className="day blank";grid.appendChild(b)}
+ for(let d=1;d<=monthLength(y,m);d++){
+  const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.textContent=faNum(d);
+  if(key===todayKey())b.classList.add("today");
+  if(key===selected)b.classList.add("selected");
+  if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");if(officialEventsFor(key).length)b.classList.add("has-official");
+  b.onclick=()=>{calendarSelected=key;renderAll()};
+  grid.appendChild(b);
+ }
+ target.appendChild(grid);
+}
+let miniYear=0,miniMonth=0;
+function renderMiniCalendar(){
+ if(!miniYear){const p=jParts(new Date());miniYear=p.y;miniMonth=p.m}
+ renderCalendar("miniCalendar",miniYear,miniMonth,todayKey(),true);
+}
+function renderFullCalendar(){
+ if(!calendarYear){const p=jParts(new Date());calendarYear=p.y;calendarMonth=p.m}
+ renderCalendar("fullCalendar",calendarYear,calendarMonth,calendarSelected,false);
+ const key=calendarSelected||todayKey();
+ $("calendarDayTitle").textContent="یادآورهای "+longDate(key);
+ const list=notes.filter(n=>n.date===key&&!n.done);
+ $("calendarDayNotes").innerHTML=list.length?list.map(noteHTML).join(""):'<div class="empty">برای این روز یادآوری ثبت نشده 🌱</div>';
+ const official=officialEventsFor(key);$("calendarDayEvents").innerHTML=official.length?`<div class="official-events"><h4>📌 مناسبت‌های این روز</h4><ul>${official.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul></div>`:"";
+}
+function noteHTML(n){
+ const checklist=n.checklist||[],checked=checklist.filter(x=>x.checked).length;
+ return `<article class="note ${n.color||"pink"}" data-note-id="${escapeHtml(n.id)}" onclick="editNote('${escapeHtml(n.id)}')">
+  <div class="note-sticker">${escapeHtml(n.sticker||"🌷")}</div>
+  <h4>${escapeHtml(n.title)}</h4><p>${escapeHtml(n.text||"")}</p>
+  <div class="note-meta">${n.date?`🗓 ${formatDate(n.date)}`:""} ${n.time?`⏰ ${faNum(n.time)}`:""} ${n.category?`🏷 ${escapeHtml(n.category)}`:""} ${n.repeat&&n.repeat!=="none"?`🔁 ${repeatLabel(n.repeat)}${n.repeat==="weekly"&&n.weekdays?.length?` (${n.weekdays.map(x=>WEEK[x]).join("،")})`:""}`:""} ${checklist.length?`☑ ${faNum(checked)}/${faNum(checklist.length)}`:""}</div>
+  <div>${priorityHTML(n)}${isOverdue(n)?`<span class="overdue-badge">عقب‌افتاده</span>`:""}</div>
+  <div class="note-bottom"><div class="note-actions">
+   <button onclick="event.stopPropagation();toggleDone('${escapeHtml(n.id)}')" title="انجام شد">${n.done?"↩":"✓"}</button>
+   <button onclick="event.stopPropagation();editNote('${escapeHtml(n.id)}')" title="ویرایش">✏</button>
+   <button onclick="event.stopPropagation();deleteNote('${escapeHtml(n.id)}')" title="حذف">🗑</button>
+  </div><span style="font-size:11px">${n.done?"✨ انجام شد":""}</span></div>
+  ${!n.done?`<div class="quick-actions"><button onclick="event.stopPropagation();snoozeNote('${escapeHtml(n.id)}',5)">⏳ ۵ دقیقه</button><button onclick="event.stopPropagation();snoozeNote('${escapeHtml(n.id)}',10)">۱۰ دقیقه</button><button onclick="event.stopPropagation();snoozeNote('${escapeHtml(n.id)}',15)">۱۵ دقیقه</button><button onclick="event.stopPropagation();moveNote('${escapeHtml(n.id)}','tomorrow')">فردا</button><button onclick="event.stopPropagation();moveNote('${escapeHtml(n.id)}','week')">هفته بعد</button></div>`:""}
+ </article>`;
+}
+function priorityHTML(n){const p=n.priority||"normal",labels={low:"کم‌اهمیت",normal:"عادی",important:"مهم",urgent:"فوری"};return `<span class="priority-badge priority-${p}">${labels[p]||"عادی"}</span>`}
+function isOverdue(n){if(n.done||!n.date)return false;const now=new Date(),parts=keyParts(n.date),dt=toDate(parts.y,parts.m,parts.d);if(!dt)return false;if(n.time){const [h,m]=n.time.split(":").map(Number);dt.setHours(h,m,0,0)}else dt.setHours(23,59,59,999);return dt.getTime()<now.getTime()}
+function moveNote(id,where){const n=notes.find(x=>x.id===id);if(!n)return;const base=n.date?keyParts(n.date):keyParts(todayKey());let dt=toDate(base.y,base.m,base.d)||new Date();dt.setDate(dt.getDate()+(where==="tomorrow"?1:7));n.date=dateKey(dt);saveData();scheduleReminders();toast(where==="tomorrow"?"به فردا منتقل شد 🌤":"به هفته بعد منتقل شد 📅")}
+function snoozeNote(id,minutes){const n=notes.find(x=>x.id===id);if(!n)return;const fire=new Date(Date.now()+minutes*60000);n.snoozeUntil=fire.getTime();if(!n.date||!n.time){n.date=dateKey(fire);n.time=`${String(fire.getHours()).padStart(2,"0")}:${String(fire.getMinutes()).padStart(2,"0")}`;}saveData();scheduleReminders();toast(`زنگ برای ${faNum(minutes)} دقیقه بعد تنظیم شد ⏳`)}
+function renderAlarmManager(){
+ const box=$("alarmManagerList");if(!box)return;
+ const list=alarms.slice().sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+ box.innerHTML=list.length?list.map(a=>`<div class="alarm-card"><div><h4>⏰ ${escapeHtml(a.title||"آلارم بیدارباش")}</h4><small>${faNum(a.time||"--:--")} · ${a.repeat==="weekly"?(a.weekdays||[]).map(x=>WEEK[x]).join("،")||"هفتگی":"هر روز"} · ${a.enabled===false?"خاموش":"فعال"}</small></div><div class="alarm-actions">${a.enabled!==false?`<button class="alarm-stop-btn" onclick="toggleAlarmEnabled('${escapeHtml(a.id)}',false)">🔕 خاموش کردن</button>`:`<button class="alarm-enable-btn" onclick="toggleAlarmEnabled('${escapeHtml(a.id)}',true)">🔔 فعال کردن</button>`}<button class="alarm-snooze-btn" onclick="snoozeStandaloneAlarm('${escapeHtml(a.id)}',5)">⏰ ۵ دقیقه تأخیر</button></div><div class="actions"><button class="btn small" onclick="editStandaloneAlarm('${escapeHtml(a.id)}')">✏️ ویرایش</button><button class="btn small danger" onclick="deleteStandaloneAlarm('${escapeHtml(a.id)}')">🗑 حذف</button></div></div>`).join(""):'<div class="empty">هنوز آلارم بیدارباشی تنظیم نکرده‌ای. 🌙</div>';
+}
+function openAlarmEditor(a=null){$("alarmEditId").value=a?.id||"";$("alarmEditTitle").value=a?.title||"بیدارباش";$("alarmEditTime").value=a?.time||"07:00";$("alarmEditRepeat").value=a?.repeat||"daily";document.querySelectorAll("#alarmEditWeekdays input").forEach(cb=>cb.checked=(a?.weekdays||[]).includes(Number(cb.value)));$("alarmEditWeekdayField").style.display=$("alarmEditRepeat").value==="weekly"?"block":"none";$("alarmEditorTitle").textContent=a?"✏️ ویرایش آلارم":"⏰ آلارم بیدارباش جدید";$("alarmEditorOverlay").classList.add("open")}
+function closeAlarmEditor(){$("alarmEditorOverlay").classList.remove("open")}
+$("alarmEditRepeat").addEventListener("change",()=>$("alarmEditWeekdayField").style.display=$("alarmEditRepeat").value==="weekly"?"block":"none");
+function saveAlarm(){const title=$("alarmEditTitle").value.trim()||"آلارم بیدارباش",time=$("alarmEditTime").value;if(!time){toast("ساعت آلارم را انتخاب کن");return}const bridge=appMintBridge();if(bridge&&typeof bridge.canOpenAppAtTime==="function"&&bridge.canOpenAppAtTime()==="denied"){try{if(typeof bridge.requestOpenAppPermission==="function"){const opened=bridge.requestOpenAppPermission();toast(opened?"اجازه نمایش تمام‌صفحه را در تنظیمات فعال کن؛ آلارم ذخیره می‌شود.":"اجازه نمایش تمام‌صفحه فعال نیست؛ از تنظیمات برنامه آن را فعال کن.")}else toast("مجوز نمایش تمام‌صفحه آلارم در تنظیمات اندروید فعال نیست.")}catch(e){console.warn("Full-screen alarm permission request failed",e);toast("مجوز نمایش تمام‌صفحه آلارم را در تنظیمات فعال کن.")}}const id=$("alarmEditId").value||"alarm_"+Date.now(),old=alarms.find(x=>x.id===id);const repeat=$("alarmEditRepeat").value,weekdays=[...document.querySelectorAll("#alarmEditWeekdays input:checked")].map(cb=>Number(cb.value));if(repeat==="weekly"&&!weekdays.length){toast("حداقل یک روز هفته را انتخاب کن");return}const item={id,title,time,repeat,weekdays,enabled:true,snoozeUntil:null,created:old?.created||Date.now()};if(old)alarms=alarms.map(x=>x.id===id?item:x);else alarms.unshift(item);closeAlarmEditor();saveData();scheduleReminders();toast("آلارم بیدارباش ذخیره شد ⏰")}
+function editStandaloneAlarm(id){const a=alarms.find(x=>x.id===id);if(a)openAlarmEditor(a)}
+function toggleAlarmEnabled(id,on){const a=alarms.find(x=>x.id===id);if(!a)return;a.enabled=on;saveData();scheduleReminders();toast(on?"آلارم فعال شد":"آلارم خاموش شد")}
+function deleteStandaloneAlarm(id){const a=alarms.find(x=>x.id===id);if(!a)return;cancelNativeAlarm(nativeAlarmIdAlarm(a));alarms=alarms.filter(x=>x.id!==id);saveData();scheduleReminders();toast("آلارم حذف شد")}
+function snoozeStandaloneAlarm(id,minutes){const a=alarms.find(x=>x.id===id);if(!a)return;a.snoozeUntil=Date.now()+minutes*60000;saveData();scheduleReminders();toast("آلارم برای ۵ دقیقه بعد به تعویق افتاد")}
+function repeatLabel(r){return {daily:"روزانه",weekly:"هفتگی",monthly:"ماهانه"}[r]||""}
+function editNote(id){const n=notes.find(x=>x.id===id);if(n)openEditor(n)}
+function toggleDone(id){
+ const n=notes.find(x=>x.id===id);if(!n)return;
+ n.done=!n.done;saveData();scheduleReminders();
+ if(n.done){playSound();toast("آفرین! یکی دیگه هم انجام شد 🌟")}
+}
+function deleteNote(id){
+ if(!confirm("این یادآور حذف شود؟"))return;
+ notes=notes.filter(n=>n.id!==id);saveData();scheduleReminders();toast("یادآور حذف شد");
+}
+function renderNotes(){
+ const q=($("searchBox")?.value||"").trim().toLowerCase();
+ const list=notes.filter(n=>!n.done&&(!q||`${n.title} ${n.text} ${n.category}`.toLowerCase().includes(q)));
+ $("notesGrid").innerHTML=list.length?list.map(noteHTML).join(""):'<div class="empty">یادآوری نداری 🌸</div>';
+}
+function renderHome(){
+ const active=notes.filter(n=>!n.done);
+ const today=active.filter(n=>n.date===todayKey());
+ $("pendingCount").textContent=faNum(active.length);
+ $("doneCount").textContent=faNum(notes.filter(n=>n.done).length);
+ $("todayCount").textContent=faNum(today.length);
+ const board=$("homeNotes");
+ // برگه‌های امروز و آینده روی میز نمایش داده می‌شوند
+ const upcoming=active.filter(n=>!n.date||n.date>=todayKey()).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+ if(!upcoming.length){board.innerHTML='<div class="empty">امروز برگه‌ای روی میزت نیست. یک یادآور تازه بساز 🌷</div>'}
+ else{
+  board.innerHTML=upcoming.map((n,i)=>{
+   const rotations=[-2,2,-1.5,1.5,-3,2.5];
+   return noteHTML(n).replace('class="note ',`style="--rotation:${n.position?.rotation??rotations[i%rotations.length]}deg" class="note `);
+  }).join("");
+  enablePaperDragging();
+ }
+ const quotes=["قدم‌های کوچک هم تو را به جاهای قشنگ می‌رسانند 🌱","به خودت فرصت بده، تو داری خوب پیش می‌روی 💖","امروز می‌تواند یک شروع تازه باشد ✨","کمی استراحت هم بخشی از برنامه است ☕","یادت باشد به خودت هم لبخند بزنی 🌸"];
+ $("dailyQuote").textContent=quotes[new Date().getDate()%quotes.length];
+ const h=new Date().getHours();
+ $("todayGreeting").textContent=h<12?"صبح بخیر! امروز با یک شروع نرم پیش برو ☀️":h<18?"روزت قشنگ! یک نفس عمیق بکش 🌼":"شب بخیر! خستگی امروز را زمین بگذار 🌙";
+}
+function enablePaperDragging(){
+ const board=$("homeNotes");
+ board.querySelectorAll(".note").forEach(card=>{
+  card.addEventListener("pointerdown",e=>{
+   if(e.target.closest("button"))return;
+   dragState={card,id:card.dataset.noteId,x:e.clientX,y:e.clientY,moved:false};
+   card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove",e=>{
+   if(!dragState||dragState.card!==card)return;
+   const dx=e.clientX-dragState.x,dy=e.clientY-dragState.y;
+   if(Math.abs(dx)+Math.abs(dy)>8)dragState.moved=true;
+   if(dragState.moved){card.classList.add("dragging");card.style.translate=`${dx}px ${dy}px`}
+  });
+  card.addEventListener("pointerup",()=>{
+   if(!dragState||dragState.card!==card)return;
+   const state=dragState;dragState=null;card.classList.remove("dragging");
+   if(state.moved){
+    const n=notes.find(x=>x.id===state.id);
+    if(n){
+     const rotation=(n.position?.rotation??0)+((Math.random()-.5)*1.4);
+     n.position={rotation};
+     card.style.translate="";
+     card.style.setProperty("--rotation",rotation+"deg");
+     saveData();
+    }
+   }
+  });
+ });
+}
+function renderArchive(){
+ const list=notes.filter(n=>n.done);
+ $("archiveGrid").innerHTML=list.length?list.map(n=>`<div class="archive-item"><div><h4>${escapeHtml(n.sticker||"🌷")} ${escapeHtml(n.title)}</h4><small>${n.date?formatDate(n.date):""}</small></div><button class="btn small" onclick="toggleDone('${escapeHtml(n.id)}')">بازگردانی</button></div>`).join(""):'<div class="empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>';
+}
+function renderAll(){renderHome();renderNotes();renderArchive();renderMiniCalendar();renderFullCalendar();renderAlarmManager()}
+function escapeHtml(str){return String(str??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]))}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2500)}
+function playSound(){
+ if(!settings.sound)return;
+ if(settings.customRingtone){try{const a=new Audio(settings.customRingtone);a.play().catch(()=>toneFallback());return}catch(e){}}
+ toneFallback();
+}
+function toneFallback(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.12,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.36)}catch(e){}}
+function loadCustomRingtone(input){const file=input.files?.[0];if(!file)return;if(file.size>1200*1024){toast("حجم فایل باید کمتر از ۱٫۲ مگابایت باشد");input.value="";return}const reader=new FileReader();reader.onload=()=>{settings.customRingtone=reader.result;saveData();$("ringtoneInfo").textContent="صدای انتخاب‌شده: "+file.name+" (ذخیره روی همین دستگاه)";toast("صدای اختصاصی ذخیره شد 🎵")};reader.readAsDataURL(file)}
+function clearCustomRingtone(){settings.customRingtone=null;saveData();$("ringtoneInfo").textContent="صدای پیش‌فرض یادک فعال است.";toast("صدای اختصاصی حذف شد")}
+function testSound(){playSound();toast("صدای یادک 🌷")}
+function toggleNotifications(checked){
+ settings.notifications=checked;
+ const bridge=appMintBridge();
+ if(checked&&bridge){
+  const status=checkAppMintAlarmSupport();
+  if(status==="ready"){
+   saveData();scheduleReminders();toast("آلارم‌های واقعی یادک فعال شدند 🔔");
+  }else{
+   settings.notifications=false;$("notifSwitch").checked=false;saveData();
+   toast(status==="needs_exact_alarm"?"مجوز آلارم دقیق را فعال کن":status==="not_enabled"?"در AppMint، مجوز Alarm clock را هنگام ساخت فعال کن":status==="needs_notification_permission"?"اجازه اعلان‌ها را در گوشی فعال کن":"وضعیت آلارم: "+status);
+  }
+  return;
+ }
+ if(checked&&"Notification"in window){
+  Notification.requestPermission().then(p=>{
+   settings.notifications=p==="granted";$('notifSwitch').checked=settings.notifications;
+   saveData();scheduleReminders();toast(p==="granted"?"اعلان‌ها فعال شدند 🔔":"اجازه اعلان داده نشد");
+  });
+ }else{saveSettings();scheduleReminders()}
+}
+function nextAlarmDateFor(n){
+ const today=keyParts(todayKey());let base=n.date?keyParts(n.date):today;let dt=toDate(base.y,base.m,base.d);if(!dt)return null;
+ if(n.time){const [hh,mm]=n.time.split(":").map(Number);dt.setHours(hh,mm,0,0)}
+ const now=new Date();
+ if(n.repeat==="weekly"&&Array.isArray(n.weekdays)&&n.weekdays.length){
+  const firstDate=new Date(dt);const startAt=new Date(now);
+  if(firstDate>startAt)startAt.setTime(firstDate.getTime());
+  for(let offset=0;offset<=14;offset++){const candidate=new Date(startAt);candidate.setDate(startAt.getDate()+offset);candidate.setHours(n.time?Number(n.time.split(":")[0]):23,n.time?Number(n.time.split(":")[1]):59,0,0);const idx=(candidate.getDay()+1)%7;if(n.weekdays.includes(idx)&&candidate>now)return candidate;}
+  return null;
+ }
+ if(n.repeat==="daily"&&dt<=now){dt=new Date(now);dt.setHours(n.time?Number(n.time.split(":")[0]):0,n.time?Number(n.time.split(":")[1]):0,0,0);if(dt<=now)dt.setDate(dt.getDate()+1);}
+ if(n.repeat==="monthly"&&dt<=now){for(let i=1;i<=12;i++){const sh=shiftMonth(base.y,base.m,i);dt=toDate(sh.y,sh.m,base.d);if(dt&&dt>now)break;}}
+ return dt;
+}
+function appMintBridge(){return window.WebToApk&&typeof window.WebToApk.scheduleNotificationEx==="function"?window.WebToApk:null}
+function nativeAlarmId(n){return "yadak_note_"+String(n.id||"").replace(/[^a-zA-Z0-9_-]/g,"_")}
+function nativeAlarmIdAlarm(a){return "yadak_alarm_"+String(a.id||"").replace(/[^a-zA-Z0-9_-]/g,"_")}
+function cancelNativeAlarm(id){const b=appMintBridge();if(b&&typeof b.cancelNotification==="function")try{b.cancelNotification(id)}catch(e){console.warn(e)}}
+function appMintRepeat(n){
+ if(n.repeat==="daily")return {repeat:"daily"};
+ if(n.repeat==="monthly")return {repeat:"monthly"};
+ if(n.repeat==="weekly"){
+  const days=Array.isArray(n.weekdays)&&n.weekdays.length?n.weekdays.map(x=>((Number(x)+5)%7)+1):undefined;
+  return days?{repeat:"weekly",days}:{repeat:"weekly"};
+ }
+ return {repeat:"none"};
+}
+function scheduleReminders(){
+ alarmTimers.forEach(clearTimeout);alarmTimers=[];
+ const bridge=appMintBridge();
+ notes.forEach(n=>{
+  const id=nativeAlarmId(n);cancelNativeAlarm(id);cancelNativeAlarm("yadak_"+String(n.id||"").replace(/[^a-zA-Z0-9_-]/g,"_"));
+  if(!settings.notifications||n.done||n.alarmEnabled===false||!n.date||!n.time)return;
+ let dt=nextAlarmDateFor(n);
+ if(n.snoozeUntil&&n.snoozeUntil>Date.now())dt=new Date(n.snoozeUntil);else n.snoozeUntil=null;
+ if(!dt||dt.getTime()<=Date.now())return;
+ if(bridge){
+  const repeatInfo=appMintRepeat(n);
+  const options={at:dt.getTime(),title:"یادک 🌷",body:n.title+(n.text?"\n"+n.text:""),alarm:false,sound:"",vibrate:true,...repeatInfo};
+  try{const ok=bridge.scheduleNotificationEx(id,JSON.stringify(options));if(!ok)console.warn("AppMint alarm schedule failed",id);}catch(e){console.warn("AppMint alarm bridge error",e)}
+ }else{
+  // Browser fallback: only works while the page is alive; never treated as a true background alarm.
+  if(!(typeof Notification!=="undefined"&&Notification.permission==="granted"))return;
+  const delay=dt.getTime()-Date.now();
+  if(delay>0&&delay<2147483647)alarmTimers.push(setTimeout(()=>{new Notification("یادک 🌷",{body:n.title,tag:n.id});playSound();if(n.repeat==="none")n.alarmEnabled=false;saveData();scheduleReminders()},delay));
+ }
+ });
+ // Separate wake-up alarms: independent records and native alarm mode.
+ if(bridge&&settings.notifications){alarms.forEach(a=>{const id=nativeAlarmIdAlarm(a);cancelNativeAlarm(id);if(a.enabled===false||!a.time)return;let dt=nextStandaloneAlarmDate(a);if(a.snoozeUntil&&a.snoozeUntil>Date.now())dt=new Date(a.snoozeUntil);else a.snoozeUntil=null;if(!dt||dt.getTime()<=Date.now())return;const repeatInfo=a.repeat==="weekly"?{repeat:"weekly",days:(a.weekdays||[]).map(x=>((Number(x)+5)%7)+1)}:{repeat:"daily"};const options={at:dt.getTime(),title:"یادک · بیدارباش ⏰",body:a.title||"وقت بیدار شدنه!",alarm:true,openApp:true,sound:"",vibrate:true,ringSeconds:600,snoozeMinutes:5,snoozeLabel:"۵ دقیقه تأخیر",dismissLabel:"خاموش کردن",...repeatInfo};try{const ok=bridge.scheduleNotificationEx(id,JSON.stringify(options));if(!ok)console.warn("AppMint wake alarm scheduling failed",id)}catch(e){console.warn("AppMint wake alarm bridge error",e)}})}
+}
+function nextStandaloneAlarmDate(a){const now=new Date(),[h,m]=String(a.time||"07:00").split(":").map(Number);if(a.repeat==="weekly"){const days=Array.isArray(a.weekdays)?a.weekdays:[];for(let offset=0;offset<=7;offset++){const d=new Date(now);d.setDate(now.getDate()+offset);d.setHours(h,m,0,0);const idx=(d.getDay()+1)%7;if(days.includes(idx)&&d>now)return d}return null}const d=new Date(now);d.setHours(h,m,0,0);if(d<=now)d.setDate(d.getDate()+1);return d}
+let ringingNoteId=null,ringingAlarmType="note";
+function showRingingAlarm(n,type="note"){ringingNoteId=n&&n.id?n.id:null;ringingAlarmType=type;const overlay=document.getElementById("ringingAlarmOverlay");if(!overlay)return;document.getElementById("ringAlarmName").textContent=n&&n.title?n.title:"آلارم در حال زنگ زدن است";document.getElementById("ringAlarmTime").textContent=n&&n.time?faNum(n.time):faNum(new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}));overlay.classList.add("show");}
+function hideRingingAlarm(){const overlay=document.getElementById("ringingAlarmOverlay");if(overlay)overlay.classList.remove("show");}
+function dismissAlarmFromOverlay(){const b=appMintBridge(),id=ringingAlarmType==="alarm"?nativeAlarmIdAlarm(alarms.find(x=>x.id===ringingNoteId)||{id:ringingNoteId}):nativeAlarmId(notes.find(x=>x.id===ringingNoteId)||{id:ringingNoteId});if(b&&typeof b.stopAlarm==="function")try{b.stopAlarm(id)}catch(e){console.warn(e)}if(ringingAlarmType==="alarm"){const a=alarms.find(x=>x.id===ringingNoteId);if(a&&a.repeat!=="weekly"&&a.repeat!=="daily")a.enabled=false;if(a)a.snoozeUntil=null;saveData();scheduleReminders()}else{const n=notes.find(x=>x.id===ringingNoteId);if(n&&n.repeat==="none"){n.alarmEnabled=false;n.snoozeUntil=null;saveData();scheduleReminders()}}hideRingingAlarm()}
+function snoozeAlarmFromOverlay(){const b=appMintBridge(),id=ringingAlarmType==="alarm"?nativeAlarmIdAlarm(alarms.find(x=>x.id===ringingNoteId)||{id:ringingNoteId}):nativeAlarmId(notes.find(x=>x.id===ringingNoteId)||{id:ringingNoteId});if(b&&typeof b.snoozeAlarm==="function")try{b.snoozeAlarm(id,5)}catch(e){console.warn(e)}if(ringingAlarmType==="alarm"){const a=alarms.find(x=>x.id===ringingNoteId);if(a){a.snoozeUntil=Date.now()+5*60000;saveData();scheduleReminders()}}else{const n=notes.find(x=>x.id===ringingNoteId);if(n){n.snoozeUntil=Date.now()+5*60000;saveData();scheduleReminders()}}hideRingingAlarm()}
+window.addEventListener("appmint:reminder",function(e){const d=e&&e.detail;if(!d||!d.id)return;const a=alarms.find(x=>nativeAlarmIdAlarm(x)===d.id||String(x.id)===String(d.id));if(a){if(d.ringing===true||d.action==="open"||d.action==="ringing")showRingingAlarm(a,"alarm");if(d.action==="dismiss"||d.action==="missed"){if(a.repeat!=="daily"&&a.repeat!=="weekly")a.enabled=false;a.snoozeUntil=null;saveData()}else if(d.action==="snooze"){a.snoozeUntil=d.snoozedUntil||Date.now()+5*60000;saveData()}return}const n=notes.find(x=>nativeAlarmId(x)===d.id||String(x.id)===String(d.id));if(!n)return;if(d.ringing===true||d.action==="open"||d.action==="ringing")showRingingAlarm(n,"note");if(d.action==="dismiss"||d.action==="missed"){if(n.repeat==="none")n.alarmEnabled=false;n.snoozeUntil=null;saveData()}else if(d.action==="snooze"){n.snoozeUntil=d.snoozedUntil||Date.now()+5*60000;saveData()}});
+function checkAppMintAlarmSupport(){
+ const b=appMintBridge();if(!b||typeof b.getAlarmSupport!=="function")return "not_appmint";
+ try{const status=b.getAlarmSupport();if(status==="needs_exact_alarm"&&typeof b.requestExactAlarms==="function")b.requestExactAlarms();return status;}catch(e){return "unknown"}
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({notes,alarms,settings},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="Yadak-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast("پشتیبان آماده شد 💾");
+}
+function importData(){
+ const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";
+ inp.onchange=()=>{
+  const file=inp.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    const data=JSON.parse(reader.result);
+    if(!Array.isArray(data.notes))throw Error("invalid");
+    if(!confirm("اطلاعات فعلی با پشتیبان جایگزین شود؟"))return;
+    notes=data.notes;alarms=Array.isArray(data.alarms)?data.alarms:[];settings={...settings,...data.settings};
+    saveData();loadSettingsUI();scheduleReminders();toast("پشتیبان بازیابی شد 🌷");
+   }catch(e){toast("فایل پشتیبان معتبر نیست")}
+  };
+  reader.readAsText(file);
+ };
+ inp.click();
+}
+// Prayer location module: uses its own storage key and does not touch reminder/alarm data.
+const YADAK_PRAYER_LOCATION_KEY="yadak_prayer_location_v1";
+let YADAK_PRAYER_CITIES=[
+ {name:"تهران، ایران",lat:35.6892,lon:51.3890,tz:3.5},{name:"قم، ایران",lat:34.6416,lon:50.8746,tz:3.5},{name:"مشهد، ایران",lat:36.2972,lon:59.6067,tz:3.5},{name:"اصفهان، ایران",lat:32.6546,lon:51.6680,tz:3.5},{name:"شیراز، ایران",lat:29.5918,lon:52.5837,tz:3.5},{name:"تبریز، ایران",lat:38.0800,lon:46.2919,tz:3.5},{name:"کرمان، ایران",lat:30.2832,lon:57.0780,tz:3.5},{name:"اهواز، ایران",lat:31.3183,lon:48.6706,tz:3.5},{name:"رشت، ایران",lat:37.2808,lon:49.5832,tz:3.5},{name:"یزد، ایران",lat:31.8974,lon:54.3569,tz:3.5},{name:"باکو، جمهوری آذربایجان",lat:40.4093,lon:49.8671,tz:4},{name:"گنجه، جمهوری آذربایجان",lat:40.6828,lon:46.3606,tz:4},{name:"استانبول، ترکیه",lat:41.0082,lon:28.9784,tz:3},{name:"آنکارا، ترکیه",lat:39.9334,lon:32.8597,tz:3},{name:"کابل، افغانستان",lat:34.5553,lon:69.2075,tz:4.5},{name:"هرات، افغانستان",lat:34.3529,lon:62.2040,tz:4.5},{name:"دوشنبه، تاجیکستان",lat:38.5598,lon:68.7870,tz:5},{name:"لندن، بریتانیا",lat:51.5072,lon:-0.1276,tz:0},{name:"پاریس، فرانسه",lat:48.8566,lon:2.3522,tz:1},{name:"نیویورک، آمریکا",lat:40.7128,lon:-74.0060,tz:-5}
+];
+const YADAK_IRAN_CITY_DATA_URL="https://raw.githubusercontent.com/arnpacc/iran-city-coordinates/main/geographic_coordinates_of_cities_in_iran.json";
+const YADAK_IRAN_CITY_CACHE_KEY="yadak_iran_city_coordinates_v1";
+let YADAK_IRAN_PROVINCES=[];
+function yadakPrayerNormalizeName(v){return String(v||"").replace(/[ي]/g,"ی").replace(/[ك]/g,"ک").replace(/\u200c/g," ").replace(/\s+/g," ").trim()}
+function yadakPrayerInitProvinceList(){const sel=$("prayerProvinceSelect");if(!sel)return;sel.innerHTML='<option value="">— استان را انتخاب کن —</option>';YADAK_IRAN_PROVINCES.forEach((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.province;sel.appendChild(o)})}
+function yadakPrayerProvinceChanged(value){const sel=$("prayerCitySelect");if(!sel)return;sel.innerHTML='<option value="">— شهر را انتخاب کن —</option>';sel.disabled=!value;if(!value)return;const p=YADAK_IRAN_PROVINCES[Number(value)];if(!p)return;(p.cities||[]).forEach((c,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=c.name;sel.appendChild(o)});yadakPrayerFilterCities($("prayerCitySearch")?.value||"")}
+function yadakPrayerFilterCities(q){const sel=$("prayerCitySelect");if(!sel)return;const value=$("prayerProvinceSelect")?.value;if(value===""||value==null)return;const p=YADAK_IRAN_PROVINCES[Number(value)];if(!p)return;const needle=yadakPrayerNormalizeName(q).toLocaleLowerCase("fa");const chosen=sel.value;sel.innerHTML='<option value="">— شهر را انتخاب کن —</option>';p.cities.forEach((c,i)=>{if(!needle||yadakPrayerNormalizeName(c.name).toLocaleLowerCase("fa").includes(needle)){const o=document.createElement("option");o.value=String(i);o.textContent=c.name;sel.appendChild(o)}});if(chosen&&Array.from(sel.options).some(o=>o.value===chosen))sel.value=chosen}
+function yadakPrayerApplyCityData(data){if(!Array.isArray(data)||!data.length)throw new Error("invalid city data");YADAK_IRAN_PROVINCES=data.filter(p=>p&&p.province&&Array.isArray(p.cities)).map(p=>({province:p.province,cities:p.cities.filter(c=>c&&c.name&&Number.isFinite(Number(c.latitude))&&Number.isFinite(Number(c.longitude))).map(c=>({name:c.name,lat:Number(c.latitude),lon:Number(c.longitude),tz:3.5}))}));if(!YADAK_IRAN_PROVINCES.length)throw new Error("empty provinces");yadakPrayerInitProvinceList();const status=$("prayerCityDataStatus");const total=YADAK_IRAN_PROVINCES.reduce((n,p)=>n+p.cities.length,0);if(status)status.textContent="فهرست شهرها بارگذاری شد: "+YADAK_IRAN_PROVINCES.length+" استان، "+total+" شهر دارای مختصات. برای استفاده بعدی ذخیره شده است."}
+async function yadakPrayerLoadIranCities(){const status=$("prayerCityDataStatus");try{let cached=null;try{cached=JSON.parse(localStorage.getItem(YADAK_IRAN_CITY_CACHE_KEY)||"null")}catch(e){}if(cached&&Array.isArray(cached)){yadakPrayerApplyCityData(cached);return}if(status)status.textContent="در حال دریافت فهرست استان‌ها و شهرها برای ذخیره آفلاین…";const response=await fetch(YADAK_IRAN_CITY_DATA_URL,{cache:"force-cache"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();yadakPrayerApplyCityData(data);try{localStorage.setItem(YADAK_IRAN_CITY_CACHE_KEY,JSON.stringify(data))}catch(e){if(status)status.textContent+=" (ذخیره آفلاین در حافظه ممکن نشد)"}}catch(e){if(status)status.textContent="دریافت فهرست شهرها ممکن نشد؛ اتصال اینترنت را بررسی کن یا از GPS و ورود مختصات دستی استفاده کن.";}}
+
+function yadakPrayerReadLocation(){try{const raw=localStorage.getItem(YADAK_PRAYER_LOCATION_KEY);return raw?JSON.parse(raw):null}catch(e){return null}}
+function yadakPrayerPersistLocation(obj){try{localStorage.setItem(YADAK_PRAYER_LOCATION_KEY,JSON.stringify(obj));yadakPrayerRenderLocation();yadakPrayerRecalculate();toast("موقعیت ذخیره شد 🌍");return true}catch(e){toast("ذخیره موقعیت در این محیط ممکن نشد");return false}}
+function yadakPrayerInitCityList(){const saved=yadakPrayerReadLocation();if(saved&&saved.cityName){const prov=YADAK_IRAN_PROVINCES.findIndex(p=>p.province===saved.provinceName);if(prov>=0){$("prayerProvinceSelect").value=String(prov);yadakPrayerProvinceChanged(String(prov));const city=YADAK_IRAN_PROVINCES[prov].cities.findIndex(c=>c.name===saved.cityName);if(city>=0)$("prayerCitySelect").value=String(city)}}else if(saved&&saved.cityIndex!=null&&YADAK_PRAYER_CITIES[saved.cityIndex]){const c=YADAK_PRAYER_CITIES[saved.cityIndex];$("prayerCustomName").value=c.name}}
+function yadakPrayerSelectCity(value){if(value==="")return;const provinceIndex=Number($("prayerProvinceSelect").value),province=YADAK_IRAN_PROVINCES[provinceIndex],city=province&&province.cities[Number(value)];if(!city)return;const name=city.name+"، "+province.province;$("prayerLat").value=city.lat;$("prayerLon").value=city.lon;$("prayerCustomName").value=name;if($("prayerTimezone"))$("prayerTimezone").value=city.tz??3.5;yadakPrayerPersistLocation({name,cityName:city.name,provinceName:province.province,lat:city.lat,lon:city.lon,source:"city",tzOffset:city.tz??3.5,savedAt:Date.now()})}
+function yadakPrayerSaveManual(){const lat=Number($("prayerLat").value),lon=Number($("prayerLon").value);if(!$("prayerLat").value||!$("prayerLon").value||!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180){toast("مختصات معتبر وارد کن (عرض −۹۰ تا ۹۰ و طول −۱۸۰ تا ۱۸۰)");return}const name=$("prayerCustomName").value.trim()||"موقعیت دستی";$("prayerCitySelect").value="";yadakPrayerPersistLocation({name,lat,lon,source:"manual",tzOffset:Number($('prayerTimezone')?.value||(-new Date().getTimezoneOffset()/60)),savedAt:Date.now()})}
+function yadakPrayerGetGPS(){if(!navigator.geolocation){toast("GPS/موقعیت‌یابی در این محیط پشتیبانی نمی‌شود");return}const status=$("prayerLocationStatus");status.textContent="در حال دریافت موقعیت از GPS… لطفاً اجازه موقعیت را بده.";navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude,accuracy=pos.coords.accuracy;const name=$("prayerCustomName").value.trim()||"موقعیت فعلی";$("prayerLat").value=lat.toFixed(6);$("prayerLon").value=lon.toFixed(6);$("prayerCitySelect").value="";yadakPrayerPersistLocation({name,lat,lon,source:"gps",accuracy,tzOffset:(($('prayerTimezone')?.value!=="")?Number($('prayerTimezone').value):(-new Date().getTimezoneOffset()/60)),savedAt:Date.now()});},err=>{let msg=err.code===1?"اجازه موقعیت رد شد. از تنظیمات گوشی مجوز Location را فعال کن.":err.code===2?"موقعیت پیدا نشد؛ GPS را روشن کن یا شهر را دستی انتخاب کن.":"دریافت موقعیت طول کشید؛ شهر یا مختصات را دستی انتخاب کن.";status.textContent=msg;toast(msg)}, {enableHighAccuracy:true,timeout:20000,maximumAge:60000})}
+function yadakPrayerRenderLocation(){const loc=yadakPrayerReadLocation(),status=$("prayerLocationStatus"),meta=$("prayerLocationMeta"),summary=$("prayerLocationSummary");if(!loc){status.textContent="هنوز موقعیتی انتخاب نشده است. GPS را امتحان کن یا شهر را انتخاب کن.";meta.textContent="موقعیت ذخیره‌شده‌ای وجود ندارد.";summary.textContent="—";if(typeof yadakQiblaRender==="function")yadakQiblaRender();return}status.textContent="موقعیت: "+loc.name+" | "+Number(loc.lat).toFixed(5)+", "+Number(loc.lon).toFixed(5);meta.textContent=loc.source==="gps"?"منبع: GPS گوشی · دقت گزارش‌شده: "+(loc.accuracy?Math.round(loc.accuracy)+" متر":"نامشخص")+". برای اوقات شرعی و قبله از همین مختصات استفاده خواهد شد.":"منبع: "+(loc.source==="city"?"شهر انتخاب‌شده":"مختصات دستی")+". برای اوقات شرعی و قبله از همین مختصات استفاده خواهد شد.";summary.textContent=loc.name;if(typeof yadakQiblaRender==="function")yadakQiblaRender()} function yadakPrayerClearLocation(){try{localStorage.removeItem(YADAK_PRAYER_LOCATION_KEY)}catch(e){}$("prayerCitySelect").value="";$("prayerLat").value="";$("prayerLon").value="";$("prayerCustomName").value="";yadakPrayerRenderLocation();toast("موقعیت پاک شد")}
+function yadakPrayerSetup(){yadakPrayerInitCityList();const loc=yadakPrayerReadLocation(),settings=yadakPrayerReadSettings();let tz=loc&&Number.isFinite(loc.tzOffset)?loc.tzOffset:(-new Date().getTimezoneOffset()/60);if(loc&&loc.cityIndex!=null&&YADAK_PRAYER_CITIES[loc.cityIndex]&&Number.isFinite(YADAK_PRAYER_CITIES[loc.cityIndex].tz))tz=YADAK_PRAYER_CITIES[loc.cityIndex].tz;if($('prayerTimezone'))$('prayerTimezone').value=tz;if($('prayerMethod')&&settings.method)$('prayerMethod').value=settings.method;if($('prayerAsr')&&settings.asr)$('prayerAsr').value=settings.asr;yadakPrayerRenderLocation();yadakPrayerRecalculate();}
+
+// Stage 3: offline prayer time calculation. Isolated from reminder/alarm scheduler.
+const YADAK_PRAYER_SETTINGS_KEY="yadak_prayer_settings_v1";
+function yadakPrayerReadSettings(){try{return JSON.parse(localStorage.getItem(YADAK_PRAYER_SETTINGS_KEY)||"{}")||{}}catch(e){return {}}}
+// Fixed Tehran Geophysics Institute method: Fajr 17.7°, Maghrib 4.5°.
+const YADAK_TEHRAN_PRAYER_METHOD={fajr:17.7,maghrib:4.5};
+function ypD(x){return x*Math.PI/180} function ypR(x){return x*180/Math.PI} function ypNorm(x){return ((x%360)+360)%360}
+function ypJulian(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function ypSolar(jd){const T=(jd-2451545)/36525,L0=ypNorm(280.46646+T*(36000.76983+T*.0003032)),M=ypNorm(357.52911+T*(35999.05029-.0001537*T)),e=.016708634-T*(.000042037+.0000001267*T),C=Math.sin(ypD(M))*(1.914602-T*(.004817+.000014*T))+Math.sin(ypD(2*M))*(.019993-.000101*T)+Math.sin(ypD(3*M))*.000289,trueLong=L0+C,omega=125.04-1934.136*T,lambda=trueLong-.00569-.00478*Math.sin(ypD(omega)),eps0=23+(26+(21.448-T*(46.815+T*(.00059-T*.001813)))/60)/60,eps=eps0+.00256*Math.cos(ypD(omega)),decl=ypR(Math.asin(Math.sin(ypD(eps))*Math.sin(ypD(lambda)))),y=Math.tan(ypD(eps/2))**2,eq=4*ypR(y*Math.sin(2*ypD(L0))-2*e*Math.sin(ypD(M))+4*e*y*Math.sin(ypD(M))*Math.cos(2*ypD(L0))-.5*y*y*Math.sin(4*ypD(L0))-1.25*e*e*Math.sin(2*ypD(M)));return{decl,eq}}
+function ypHourAngle(alt,lat,decl){const c=(Math.sin(ypD(alt))-Math.sin(ypD(lat))*Math.sin(ypD(decl)))/(Math.cos(ypD(lat))*Math.cos(ypD(decl)));return c<-1||c>1?NaN:ypR(Math.acos(c))}
+function ypToClock(mins){if(!Number.isFinite(mins))return'—';mins=((mins%1440)+1440)%1440;const h=Math.floor(mins/60),m=Math.floor(mins%60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function yadakPrayerComputeForDate(loc,date,tz){const lat=Number(loc.lat),lon=Number(loc.lon),jd=ypJulian(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate()),solar=ypSolar(jd+0.5-tz/24),noon=720-solar.eq-4*lon+tz*60,sunHA=ypHourAngle(-.833,lat,solar.decl),sunrise=noon-4*sunHA,sunset=noon+4*sunHA,fajrHA=ypHourAngle(-YADAK_TEHRAN_PRAYER_METHOD.fajr,lat,solar.decl),magHA=ypHourAngle(-YADAK_TEHRAN_PRAYER_METHOD.maghrib,lat,solar.decl);return{fajr:noon-4*fajrHA,sunrise,noon,sunset,maghrib:noon+4*magHA}}
+function yadakPrayerRecalculate(){const loc=yadakPrayerReadLocation();if(!loc||!$('prayerTimesGrid'))return;const tzInput=$('prayerTimezone'),tz=Number(tzInput?.value??loc.tzOffset??(-new Date().getTimezoneOffset()/60));if(!Number.isFinite(tz)||tz<-12||tz>14)return;try{localStorage.setItem(YADAK_PRAYER_SETTINGS_KEY,JSON.stringify({method:'tehran',tz}))}catch(e){}const now=new Date(),targetDate=new Date(now.getTime()+tz*3600000),day=new Date(Date.UTC(targetDate.getUTCFullYear(),targetDate.getUTCMonth(),targetDate.getUTCDate())),times=yadakPrayerComputeForDate(loc,day,tz),nextFajr=yadakPrayerComputeForDate(loc,new Date(day.getTime()+86400000),tz).fajr,midnight=(times.sunset+nextFajr+1440)/2,items=[['اذان صبح',times.fajr],['طلوع',times.sunrise],['اذان ظهر',times.noon],['غروب',times.sunset],['اذان مغرب',times.maghrib],['نیمه‌شب شرعی',midnight]];const grid=$('prayerTimesGrid');grid.innerHTML=items.map(([name,mins])=>`<div class="stat"><strong>${ypToClock(mins)}</strong><span>${name}</span></div>`).join('');const notice=$('prayerCalcNotice');if(notice)notice.textContent='محاسبه آفلاین با روش مؤسسه ژئوفیزیک دانشگاه تهران (فجر ۱۷٫۷°، مغرب ۴٫۵°). اختلاف ساعت موقعیت: UTC'+(tz>=0?'+':'')+tz+'. طلوع و غروب خورشیدی؛ نیمه‌شب شرعی بین غروب و فجر فردا.';const dateLabel=$('prayerCalcDate');if(dateLabel)dateLabel.textContent=targetDate.toLocaleDateString('fa-IR');yadakPrayerTickCountdown();if(typeof yadakAdhanSchedule==="function")yadakAdhanSchedule();}
+function yadakPrayerTickCountdown(){const loc=yadakPrayerReadLocation();if(!loc)return;const tz=Number($('prayerTimezone')?.value??loc.tzOffset??(-new Date().getTimezoneOffset()/60)),now=new Date(),localTarget=new Date(now.getTime()+tz*3600000),base=new Date(Date.UTC(localTarget.getUTCFullYear(),localTarget.getUTCMonth(),localTarget.getUTCDate())),today=yadakPrayerComputeForDate(loc,base,tz),tomorrow=yadakPrayerComputeForDate(loc,new Date(base.getTime()+86400000),tz),prayerList=[['اذان صبح',today.fajr],['اذان ظهر',today.noon],['اذان مغرب',today.maghrib]],currentMinutes=localTarget.getUTCHours()*60+localTarget.getUTCMinutes()+localTarget.getUTCSeconds()/60,next=prayerList.find(x=>x[1]>currentMinutes)||['اذان صبح',tomorrow.fajr+1440],remaining=Math.max(0,Math.round((next[1]-currentMinutes)*60)),h=Math.floor(remaining/3600),m=Math.floor(remaining%3600/60),sec=remaining%60;const cd=$('prayerCountdown'),title=$('prayerNextTitle'),detail=$('prayerNextDetail');if(cd)cd.textContent=[h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');if(title)title.textContent='نماز بعدی · '+next[0];if(detail)detail.textContent='تا '+next[0]+' باقی مانده';}
+setInterval(yadakPrayerTickCountdown,1000);
+
+
+// Qibla compass: shares the prayer location; independent of alarm/reminder scheduling.
+let yadakQiblaHeading=null, yadakQiblaListening=false;
+function yadakQiblaBearing(lat,lon){
+ const toRad=Math.PI/180, p1=lat*toRad, p2=21.422487*toRad, dl=(39.826206-lon)*toRad;
+ const y=Math.sin(dl), x=Math.cos(p1)*Math.tan(p2)-Math.sin(p1)*Math.cos(dl);
+ return (Math.atan2(y,x)/toRad+360)%360;
+}
+function yadakQiblaRender(){
+ const loc=yadakPrayerReadLocation(), needle=$("qiblaNeedle"), bearingEl=$("qiblaBearing"), locEl=$("qiblaLocationText");
+ if(!loc||!Number.isFinite(Number(loc.lat))||!Number.isFinite(Number(loc.lon))){
+  if(bearingEl)bearingEl.textContent="—°";if(locEl)locEl.textContent="برای نمایش جهت قبله، ابتدا موقعیت را انتخاب کن.";return;
+ }
+ const b=yadakQiblaBearing(Number(loc.lat),Number(loc.lon));
+ if(bearingEl)bearingEl.textContent=Math.round(b)+"°";
+ if(locEl)locEl.textContent="جهت قبله از موقعیت «"+(loc.name||"انتخاب‌شده")+"»";
+ if(needle)needle.style.transform="translate(-50%,-100%) rotate("+(b-(yadakQiblaHeading||0))+"deg)";
+}
+function yadakQiblaOrientation(e){
+ let h=null;
+ if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
+ else if(typeof e.alpha==="number")h=(360-e.alpha)%360;
+ if(h!==null&&Number.isFinite(h)){
+  yadakQiblaHeading=h;
+  const status=$("qiblaStatus");if(status)status.textContent="قطب‌نمای زنده فعال است؛ گوشی را آرام بچرخان.";
+  yadakQiblaRender();
+ }
+}
+async function yadakQiblaStart(){
+ if(!yadakPrayerReadLocation()){toast("ابتدا موقعیت یا شهر را انتخاب کن");return}
+ if(yadakQiblaListening){toast("قطب‌نما فعال است");return}
+ try{
+  if(typeof DeviceOrientationEvent==="undefined"){toast("حسگر جهت‌یابی در این دستگاه یا محیط در دسترس نیست");return}
+  if(typeof DeviceOrientationEvent.requestPermission==="function"){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=="granted"){toast("اجازه دسترسی به حسگر صادر نشد");return}
+  }
+  window.addEventListener("deviceorientation",yadakQiblaOrientation,true);
+  window.addEventListener("deviceorientationabsolute",yadakQiblaOrientation,true);
+  yadakQiblaListening=true;
+  const status=$("qiblaStatus");if(status)status.textContent="در انتظار دریافت اطلاعات قطب‌نما از گوشی…";
+  toast("درخواست فعال‌سازی قطب‌نما ارسال شد");
+ }catch(err){const status=$("qiblaStatus");if(status)status.textContent="فعال‌سازی حسگر ممکن نشد؛ زاویه قبله نسبت به شمال نمایش داده می‌شود.";toast("حسگر قطب‌نما در دسترس نیست")}
+}
+
+
+// Adhan player: isolated storage and scheduling; does not modify reminder/alarm records.
+const YADAK_ADHAN_DB="yadak_adhan_audio_db", YADAK_ADHAN_STORE="audio", YADAK_ADHAN_SETTINGS="yadak_adhan_settings_v1";
+const YADAK_MUEZZINS=[{id:"rahim",name:"رحیم مؤذن‌زاده"},{id:"abuzayd",name:"ابوزید"},{id:"sobhdel",name:"حسین صبح‌دل"},{id:"aghati",name:"محمد آقاتی"}];
+let yadakAdhanObjectUrl=null, yadakAdhanTimer=null, yadakAdhanLastKey="", yadakAdhanQueue=[], yadakAdhanPlaying=false, yadakAdhanCurrentUrl=null;
+function yadakAdhanSettings(){try{return JSON.parse(localStorage.getItem(YADAK_ADHAN_SETTINGS)||"{}")||{}}catch(e){return {}}}
+function yadakAdhanSaveSettings(){const s={...yadakAdhanSettings(),enabled:$("adhanEnabled")?.checked!==false,fajr:$("adhanFajr")?.checked!==false,dhuhr:$("adhanDhuhr")?.checked!==false,maghrib:$("adhanMaghrib")?.checked!==false,selected:Object.fromEntries(YADAK_MUEZZINS.map(m=>[m.id,$("muezzin_"+m.id+"_selected")?.checked===true]))};try{localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify(s))}catch(e){}}
+function yadakAdhanDb(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("ذخیره‌سازی فایل صوتی پشتیبانی نمی‌شود"));return}const req=indexedDB.open(YADAK_ADHAN_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(YADAK_ADHAN_STORE))req.result.createObjectStore(YADAK_ADHAN_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("خطای پایگاه داده"))})}
+async function yadakAdhanStoreFile(file,key){const db=await yadakAdhanDb();await new Promise((resolve,reject)=>{const tx=db.transaction(YADAK_ADHAN_STORE,"readwrite");tx.objectStore(YADAK_ADHAN_STORE).put({blob:file,name:file.name,type:file.type||"audio/mpeg"},key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+async function yadakAdhanLoadFile(key){const db=await yadakAdhanDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction(YADAK_ADHAN_STORE,"readonly"),r=tx.objectStore(YADAK_ADHAN_STORE).get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});db.close();return value}
+function yadakAdhanSetAudio(blob,name){const audio=$("yadakAdhanAudio");if(!audio)return;if(yadakAdhanObjectUrl)URL.revokeObjectURL(yadakAdhanObjectUrl);yadakAdhanObjectUrl=URL.createObjectURL(blob);audio.src=yadakAdhanObjectUrl;const status=$("adhanFileStatus");if(status)status.textContent="فایل صوتی آماده است: "+(name||"فایل اذان")}
+async function yadakAdhanPickMuezzinFile(id,input){const file=input?.files?.[0];if(!file)return;if(!file.type.startsWith("audio/")&&!/\.(mp3|m4a|aac|ogg|wav|opus)$/i.test(file.name)){toast("لطفاً فایل صوتی انتخاب کن");return}try{await yadakAdhanStoreFile(file,"muezzin_"+id);Object.keys(yadakAdhanSoundDataCache).forEach(k=>{if(k.startsWith(id+"_"))delete yadakAdhanSoundDataCache[k]});const st=$("muezzin_"+id+"_status");if(st)st.textContent="ذخیره شد: "+file.name;yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true);toast("فایل مؤذن ذخیره شد")}catch(e){console.warn(e);toast("ذخیره فایل مؤذن ممکن نشد")}}
+async function yadakAdhanSelectedFiles(){const s=yadakAdhanSettings(),ids=YADAK_MUEZZINS.filter(m=>s.selected?.[m.id]===true).map(m=>m.id),files=[];for(const id of ids){try{const saved=await yadakAdhanLoadFile("muezzin_"+id);if(saved?.blob)files.push({id,name:YADAK_MUEZZINS.find(m=>m.id===id)?.name||id,blob:saved.blob})}catch(e){console.warn(e)}}return files}
+function yadakAdhanPlayNext(){const audio=$("yadakAdhanAudio");if(!audio)return;if(!yadakAdhanQueue.length){yadakAdhanPlaying=false;const s=$("adhanStatus");if(s)s.textContent="پخش نوبتی مؤذن‌ها به پایان رسید.";return}const item=yadakAdhanQueue.shift();if(yadakAdhanCurrentUrl)URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=URL.createObjectURL(item.blob);audio.src=yadakAdhanCurrentUrl;audio.currentTime=0;yadakAdhanPlaying=true;const status=$("adhanStatus");if(status)status.textContent="در حال پخش: "+item.name;audio.play().catch(e=>{console.warn(e);yadakAdhanPlaying=false;yadakAdhanQueue=[];if(status)status.textContent="پخش انجام نشد؛ یک‌بار دکمه پخش آزمایشی را لمس کن."})}
+function yadakAdhanOnEnded(){if(yadakAdhanPlaying)yadakAdhanPlayNext()}
+async function yadakAdhanTest(){yadakAdhanStop(false);const files=await yadakAdhanSelectedFiles();if(!files.length){toast("ابتدا دست‌کم یک مؤذن را انتخاب کن و فایل صوتی‌اش را ذخیره کن");return}yadakAdhanQueue=files.slice();yadakAdhanPlayNext()}
+function yadakAdhanStop(show=true){const a=$("yadakAdhanAudio");yadakAdhanQueue=[];yadakAdhanPlaying=false;if(a){a.pause();a.onended=null;try{a.currentTime=0}catch(e){}a.onended=yadakAdhanOnEnded}if(yadakAdhanCurrentUrl){URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=null}const s=$("adhanStatus");if(show&&s)s.textContent="پخش متوقف شد."}
+function yadakAdhanPrayerEvents(){const loc=yadakPrayerReadLocation();if(!loc)return [];const tz=Number($("prayerTimezone")?.value??loc.tzOffset??(-new Date().getTimezoneOffset()/60));const now=new Date(),target=new Date(now.getTime()+tz*3600000),day=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth(),target.getUTCDate())),settings=yadakAdhanSettings(),rows=[];for(let offset=0;offset<=1;offset++){const d=new Date(day.getTime()+offset*86400000),times=yadakPrayerComputeForDate(loc,d,tz);[["fajr","اذان صبح",times.fajr],["dhuhr","اذان ظهر",times.noon],["maghrib","اذان مغرب",times.maghrib]].forEach(([key,label,mins])=>{if(settings.enabled&&settings[key]){const utc=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+(mins-tz*60)*60000;rows.push({key,label,at:utc,date:d.toISOString().slice(0,10)})}})}return rows.sort((a,b)=>a.at-b.at)}
+function yadakAdhanNativeId(){return "yadak_adhan_next"}
+let yadakAdhanNativeScheduledAt=0,yadakAdhanNativeSelectedId="",yadakAdhanSoundDataCache={};
+function yadakAdhanCancelNative(){const b=appMintBridge();if(b&&typeof b.cancelNotification==="function")try{b.cancelNotification(yadakAdhanNativeId())}catch(e){console.warn("Cancel native adhan failed",e)}}
+function yadakAdhanBlobToDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("فایل صوتی خوانده نشد"));reader.readAsDataURL(blob)})}
+async function yadakAdhanNativeSchedule(askPermissions=false){
+ const status=$("adhanStatus"),b=appMintBridge();
+ if(yadakAdhanTimer){clearTimeout(yadakAdhanTimer);yadakAdhanTimer=null}
+ if(!$("adhanEnabled")||!$("adhanEnabled").checked){yadakAdhanCancelNative();yadakAdhanNativeScheduledAt=0;if(status)status.textContent="اذان‌گو غیرفعال است.";return false}
+ if(!b||typeof b.scheduleNotificationEx!=="function"){if(status)status.textContent="زمان‌بندی بومی اذان فقط در نسخه نصب‌شده با AppMint در دسترس است.";return false}
+ const next=yadakAdhanPrayerEvents().find(x=>x.at>Date.now());
+ if(!next){yadakAdhanCancelNative();if(status)status.textContent="برای زمان‌بندی اذان، ابتدا موقعیت را انتخاب کن.";return false}
+ const files=await yadakAdhanSelectedFiles();
+ if(!files.length){yadakAdhanCancelNative();if(status)status.textContent="یک مؤذن را انتخاب و فایل صوتی او را ذخیره کن.";return false}
+ const selected=files[0],scheduleKey=selected.id+"_"+selected.blob.size+"_"+selected.blob.type+"_"+selected.name;if(selected.blob.size>8*1024*1024){if(status)status.textContent="فایل اذان بیش از ۸ مگابایت است؛ برای زمان‌بندی بومی فایل کوتاه‌تر انتخاب کن تا برنامه سنگین نشود.";return false}
+ if(!askPermissions&&yadakAdhanNativeScheduledAt===next.at&&yadakAdhanNativeSelectedId===scheduleKey){if(status)status.textContent="اذان بومی از قبل زمان‌بندی شده: "+next.label;return true}
+ if(askPermissions){try{
+  if(typeof b.getAlarmSupport==="function"){const support=b.getAlarmSupport();if(support==="needs_exact_alarm"&&typeof b.requestExactAlarms==="function")b.requestExactAlarms();if(support==="needs_notification_permission"&&typeof b.requestNotificationPermission==="function")b.requestNotificationPermission();if(support==="not_enabled"){if(status)status.textContent="گزینه Alarm clock باید در مرحلهٔ دسترسی‌های AppMint هنگام ساخت فعال شود.";return false}}
+  if(typeof b.canOpenAppAtTime==="function"&&b.canOpenAppAtTime()==="denied"&&typeof b.requestOpenAppPermission==="function")b.requestOpenAppPermission()
+ }catch(e){console.warn("AppMint permission check failed",e)}}
+ let sound=yadakAdhanSoundDataCache[scheduleKey];if(!sound){try{sound=await yadakAdhanBlobToDataUrl(selected.blob);yadakAdhanSoundDataCache[scheduleKey]=sound}catch(e){if(status)status.textContent="خواندن فایل اذان ناموفق بود.";return false}}
+ yadakAdhanCancelNative();
+ const opts={at:next.at,repeat:"none",title:"یادک · "+next.label,body:"وقت اذان رسیده است",alarm:true,sound,openApp:true,vibrate:true,ringSeconds:1800,snoozeMinutes:0,dismissLabel:"پایان اذان"};
+ let ok=false;try{ok=b.scheduleNotificationEx(yadakAdhanNativeId(),JSON.stringify(opts))===true}catch(e){console.warn("Native adhan scheduling error",e)}
+ if(ok){yadakAdhanNativeScheduledAt=next.at;yadakAdhanNativeSelectedId=scheduleKey}
+ if(status){const openAllowed=typeof b.canOpenAppAtTime!=="function"||b.canOpenAppAtTime()==="granted";status.textContent=ok?("اذان بومی زمان‌بندی شد: "+next.label+" · "+new Date(next.at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})+" · مؤذن: "+selected.name+(openAllowed?"":" · مجوز بازشدن روی صفحه قفل فعال نیست؛ صدا زمان‌بندی شده اما برنامه خودکار بالا نمی‌آید.")):"زمان‌بندی بومی اذان ناموفق بود؛ مجوزها و فایل صوتی را بررسی کن."; }
+ return ok
+}
+function yadakAdhanSchedule(){yadakAdhanNativeSchedule(false)}
+window.addEventListener("appmint:reminder",function(e){const d=e&&e.detail;if(!d||d.id!==yadakAdhanNativeId())return;if(d.action==="open"||d.ringing===true){yadakAdhanNativeScheduledAt=0;yadakAdhanNativeSelectedId="";yadakAdhanNativeSchedule(false)}})
+function yadakAdhanInit(){const s=yadakAdhanSettings(),initialSelected=YADAK_MUEZZINS.find(m=>s.selected?.[m.id]===true)?.id||"";if(s.selected&&YADAK_MUEZZINS.filter(m=>s.selected[m.id]===true).length>1){s.selected=Object.fromEntries(YADAK_MUEZZINS.map(m=>[m.id,m.id===initialSelected]));try{localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify({...yadakAdhanSettings(),selected:s.selected}))}catch(e){}}["enabled","fajr","dhuhr","maghrib"].forEach(k=>{const el=$("adhan"+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.checked=s[k]!==false});YADAK_MUEZZINS.forEach(m=>{const check=$("muezzin_"+m.id+"_selected"),input=$("muezzin_"+m.id+"_file");if(check)check.checked=s.selected?.[m.id]===true;if(check)check.addEventListener("change",()=>{if(check.checked)YADAK_MUEZZINS.forEach(other=>{if(other.id!==m.id){const el=$("muezzin_"+other.id+"_selected");if(el)el.checked=false}});yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true)});if(input)input.addEventListener("change",()=>yadakAdhanPickMuezzinFile(m.id,input));yadakAdhanLoadFile("muezzin_"+m.id).then(saved=>{const st=$("muezzin_"+m.id+"_status");if(st&&saved?.name)st.textContent="ذخیره‌شده: "+saved.name}).catch(e=>console.warn(e))});["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",()=>{yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true)})});const audio=$("yadakAdhanAudio");if(audio)audio.onended=yadakAdhanOnEnded;
+ // Migrate the previous single audio file to the first muezzin only if no named audio exists.
+ yadakAdhanLoadFile("muezzin_rahim").then(async existing=>{if(existing)return;const legacy=await yadakAdhanLoadFile("main").catch(()=>null);if(legacy?.blob){await yadakAdhanStoreFile(legacy.blob,"muezzin_rahim");const st=$("muezzin_rahim_status");if(st)st.textContent="فایل قبلی منتقل شد: "+legacy.name;const check=$("muezzin_rahim_selected");if(check&&!Object.prototype.hasOwnProperty.call(s.selected||{},"rahim")){check.checked=true;yadakAdhanSaveSettings()}}}).catch(e=>console.warn(e));
+ yadakAdhanSchedule();document.addEventListener("visibilitychange",()=>{if(!document.hidden)yadakAdhanSchedule()})}
+
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const b=appMintBridge();if(b&&typeof b.canOpenAppAtTime==="function"){scheduleReminders()}});
+
+loadData();
+// Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
+notes.forEach(n=>{if(n.alarmEnabled===undefined)n.alarmEnabled=true});
+loadSettingsUI();
+renderAll();
+yadakPrayerSetup();
+yadakPrayerLoadIranCities().then(()=>yadakPrayerInitCityList());
+yadakAdhanInit();
+yadakQiblaRender();
+scheduleReminders();
+</script>
+</body>
+</html>
