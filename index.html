@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#f8f1f6">
+<meta name="theme-color" content="#f7f1f8">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" crossorigin="anonymous">
 <title>یادک | نسخه ارتقای امکانات یادآوری</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
@@ -173,6 +174,36 @@ footer{text-align:center;padding:20px;color:#9a8ca5;font-size:11px}
 #ringingAlarmOverlay .ring-stop{background:#e54b4b;color:white}
 #ringingAlarmOverlay .ring-snooze{background:#efc05e;color:#292117}
 @media(max-height:560px){#ringingAlarmOverlay .ring-panel{gap:10px}#ringingAlarmOverlay button{min-height:76px}}
+
+
+/* Yadak Bootstrap 5 RTL visual refresh */
+:root{--bg:#f7f2f8;--ink:#463b50;--muted:#887b91;--shadow:0 10px 28px rgba(73,48,88,.09)}
+body{background-color:#f7f2f8;background-image:radial-gradient(#e8dceb 1px,transparent 1px);background-size:22px 22px}
+.app{max-width:1180px;padding:clamp(12px,3vw,26px)}
+header{padding:10px 2px 18px;border-bottom:1px solid #eadfec}
+.logo{border-radius:17px;background:linear-gradient(145deg,#f6d7e8,#d9cdf5);box-shadow:0 7px 20px #8d6ca522}
+.brand h1{font-weight:900;letter-spacing:-.4px}
+.tabs{position:sticky;top:0;z-index:30;padding:9px 0 12px;margin:0 0 18px;background:#f7f2f8ed;backdrop-filter:blur(14px);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid #eee5f0;background:#fff;color:#74677d;border-radius:13px;padding:10px 15px;box-shadow:0 3px 12px #5b45600a;transition:all .18s}
+.tab.active{background:linear-gradient(135deg,#e9dafa,#f6ddeb);color:#4d3b5d;border-color:#e4d3ef;box-shadow:0 6px 16px #8d6ca51c}
+.welcome{border:1px solid #fff;background:linear-gradient(125deg,#f6dbe9 0%,#e9ddf8 55%,#deedf8 100%);box-shadow:0 14px 32px #6b547516}
+.welcome h2{font-weight:900}
+.stat,.panel,.archive-item,.alarm-card,.alarm-item{border:1px solid #eee6f0;box-shadow:0 8px 22px rgba(73,48,88,.07)}
+.stat{border-radius:19px}
+.panel{border-radius:22px;background:#fffefa}
+.panel h3,.desk-title h3{font-weight:850;color:#4c4055}
+.btn,.alarm-new-btn,.check-add,.calendar-head button,.date-picker-head button{transition:transform .16s,box-shadow .16s}
+.btn:hover,.alarm-new-btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #66517420}
+.btn.primary,.alarm-new-btn{background:linear-gradient(135deg,#e8d8f6,#f4dce9);color:#4c3b59}
+.field input,.field textarea,.field select,.search{border:1px solid #e8dfeb;border-radius:12px;padding:12px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#b99bd2;box-shadow:0 0 0 .2rem #e8d8f655}
+.calendar-grid .day{border:1px solid #f0e9f2}
+.calendar-grid .day.selected{background:#e8d8f6;color:#4b365d}
+.official-events{border-radius:15px}
+.overlay .modal{box-shadow:0 22px 60px #392b4540}
+footer{padding-bottom:30px}
+@media(max-width:600px){.app{padding:12px}.tabs{margin-inline:-2px}.tab{padding:9px 12px;font-size:12px}.welcome{border-radius:22px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{font-size:19px}}
 
 </style>
 </head>
