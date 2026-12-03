@@ -940,33 +940,32 @@ function yadakAdhanPlayNext(){const audio=$("yadakAdhanAudio");if(!audio)return;
 function yadakAdhanOnEnded(){if(yadakAdhanPlaying)yadakAdhanPlayNext()}
 async function yadakAdhanTest(){yadakAdhanStop(false);const files=await yadakAdhanSelectedFiles();if(!files.length){toast("ابتدا دست‌کم یک مؤذن را انتخاب کن و فایل صوتی‌اش را ذخیره کن");return}yadakAdhanQueue=files.slice();yadakAdhanPlayNext()}
 function yadakAdhanStop(show=true){const a=$("yadakAdhanAudio");yadakAdhanQueue=[];yadakAdhanPlaying=false;if(a){a.pause();a.onended=null;try{a.currentTime=0}catch(e){}a.onended=yadakAdhanOnEnded}if(yadakAdhanCurrentUrl){URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=null}const s=$("adhanStatus");if(show&&s)s.textContent="پخش متوقف شد."}
-function yadakAdhanPrayerEvents(){const loc=yadakPrayerReadLocation();if(!loc)return [];const tz=Number($("prayerTimezone")?.value??loc.tzOffset??(-new Date().getTimezoneOffset()/60));const now=new Date(),target=new Date(now.getTime()+tz*3600000),day=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth(),target.getUTCDate())),settings=yadakAdhanSettings(),rows=[];for(let offset=0;offset<=1;offset++){const d=new Date(day.getTime()+offset*86400000),times=yadakPrayerComputeForDate(loc,d,tz);[["fajr","اذان صبح",times.fajr],["dhuhr","اذان ظهر",times.noon],["maghrib","اذان مغرب",times.maghrib]].forEach(([key,label,mins])=>{if(settings.enabled&&settings[key]){const utc=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+(mins-tz*60)*60000;rows.push({key,label,at:utc,date:d.toISOString().slice(0,10)})}})}return rows.sort((a,b)=>a.at-b.at)}
-function yadakAdhanNativeId(){return "yadak_adhan_next"}
+function yadakAdhanPrayerEvents(){const loc=yadakPrayerReadLocation();if(!loc)return [];const tz=Number($("prayerTimezone")?.value??loc.tzOffset??(-new Date().getTimezoneOffset()/60));const now=new Date(),target=new Date(now.getTime()+tz*3600000),day=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth(),target.getUTCDate())),settings=yadakAdhanSettings(),rows=[];for(let offset=0;offset<=7;offset++){const d=new Date(day.getTime()+offset*86400000),times=yadakPrayerComputeForDate(loc,d,tz);[["fajr","اذان صبح",times.fajr],["dhuhr","اذان ظهر",times.noon],["maghrib","اذان مغرب",times.maghrib]].forEach(([key,label,mins])=>{if(settings.enabled&&settings[key]){const utc=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+(mins-tz*60)*60000;rows.push({key,label,at:utc,date:d.toISOString().slice(0,10)})}})}return rows.sort((a,b)=>a.at-b.at)}
+function yadakAdhanNativeId(event){return event?"yadak_adhan_"+event.date+"_"+event.key:"yadak_adhan_next"}
 let yadakAdhanNativeScheduledAt=0,yadakAdhanNativeSelectedId="",yadakAdhanSoundDataCache={};
-function yadakAdhanCancelNative(){const b=appMintBridge();if(b&&typeof b.cancelNotification==="function")try{b.cancelNotification(yadakAdhanNativeId())}catch(e){console.warn("Cancel native adhan failed",e)}}
+function yadakAdhanCancelNative(){const b=appMintBridge();if(!b||typeof b.cancelNotification!=="function")return;try{b.cancelNotification("yadak_adhan_next");const now=new Date(),tz=Number($("prayerTimezone")?.value??0),target=new Date(now.getTime()+tz*3600000),day=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth(),target.getUTCDate()));for(let offset=-1;offset<=8;offset++){const date=new Date(day.getTime()+offset*86400000).toISOString().slice(0,10);["fajr","dhuhr","maghrib"].forEach(key=>b.cancelNotification("yadak_adhan_"+date+"_"+key))}}catch(e){console.warn("Cancel native adhan failed",e)}}
 function yadakAdhanBlobToDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("فایل صوتی خوانده نشد"));reader.readAsDataURL(blob)})}
 async function yadakAdhanNativeSchedule(askPermissions=false){
  const status=$("adhanStatus"),b=appMintBridge();
  if(yadakAdhanTimer){clearTimeout(yadakAdhanTimer);yadakAdhanTimer=null}
  if(!$("adhanEnabled")||!$("adhanEnabled").checked){yadakAdhanCancelNative();yadakAdhanNativeScheduledAt=0;if(status)status.textContent="اذان‌گو غیرفعال است.";return false}
- if(!b||typeof b.scheduleNotificationEx!=="function"){if(status)status.textContent="زمان‌بندی بومی اذان فقط در نسخه نصب‌شده با AppMint در دسترس است.";return false}
- const next=yadakAdhanPrayerEvents().find(x=>x.at>Date.now());
- if(!next){yadakAdhanCancelNative();if(status)status.textContent="برای زمان‌بندی اذان، ابتدا موقعیت را انتخاب کن.";return false}
+ if(!b||typeof b.scheduleNotificationEx!=="function"){if(status)status.textContent="پل بومی زمان‌بندی در دسترس نیست؛ برنامه را یک‌بار ببند و باز کن.";return false}
+ const events=yadakAdhanPrayerEvents().filter(x=>x.at>Date.now());
+ if(!events.length){yadakAdhanCancelNative();if(status)status.textContent="برای زمان‌بندی اذان، ابتدا موقعیت را انتخاب کن.";return false}
  const files=await yadakAdhanSelectedFiles();
  if(!files.length){yadakAdhanCancelNative();if(status)status.textContent="یک مؤذن را انتخاب و فایل صوتی او را ذخیره کن.";return false}
- const selected=files[0],scheduleKey=selected.id+"_"+selected.blob.size+"_"+selected.blob.type+"_"+selected.name;if(selected.blob.size>8*1024*1024){if(status)status.textContent="فایل اذان بیش از ۸ مگابایت است؛ برای زمان‌بندی بومی فایل کوتاه‌تر انتخاب کن تا برنامه سنگین نشود.";return false}
- if(!askPermissions&&yadakAdhanNativeScheduledAt===next.at&&yadakAdhanNativeSelectedId===scheduleKey){if(status)status.textContent="اذان بومی از قبل زمان‌بندی شده: "+next.label;return true}
+ const selected=files[0],scheduleKey=selected.id+"_"+selected.blob.size+"_"+selected.blob.type+"_"+selected.name;
+ if(selected.blob.size>8*1024*1024){if(status)status.textContent="فایل اذان بیش از ۸ مگابایت است؛ فایل کوتاه‌تری انتخاب کن.";return false}
  if(askPermissions){try{
-  if(typeof b.getAlarmSupport==="function"){const support=b.getAlarmSupport();if(support==="needs_exact_alarm"&&typeof b.requestExactAlarms==="function")b.requestExactAlarms();if(support==="needs_notification_permission"&&typeof b.requestNotificationPermission==="function")b.requestNotificationPermission();if(support==="not_enabled"){if(status)status.textContent="گزینه Alarm clock باید در مرحلهٔ دسترسی‌های AppMint هنگام ساخت فعال شود.";return false}}
-  if(typeof b.canOpenAppAtTime==="function"&&b.canOpenAppAtTime()==="denied"&&typeof b.requestOpenAppPermission==="function")b.requestOpenAppPermission()
- }catch(e){console.warn("AppMint permission check failed",e)}}
+  if(typeof b.getAlarmSupport==="function"){const support=b.getAlarmSupport();if(support==="needs_exact_alarm"&&typeof b.requestExactAlarms==="function")b.requestExactAlarms();if(support==="needs_notification_permission"&&typeof b.requestNotificationPermission==="function")b.requestNotificationPermission();if(support==="not_enabled"){if(status)status.textContent="دسترسی زمان‌بندی دقیق در تنظیمات اندروید فعال نیست.";return false}}
+ }catch(e){console.warn("Native permission check failed",e)}}
  let sound=yadakAdhanSoundDataCache[scheduleKey];if(!sound){try{sound=await yadakAdhanBlobToDataUrl(selected.blob);yadakAdhanSoundDataCache[scheduleKey]=sound}catch(e){if(status)status.textContent="خواندن فایل اذان ناموفق بود.";return false}}
  yadakAdhanCancelNative();
- const opts={at:next.at,repeat:"none",title:"یادک · "+next.label,body:"وقت اذان رسیده است",alarm:true,sound,openApp:true,vibrate:true,ringSeconds:1800,snoozeMinutes:0,dismissLabel:"پایان اذان"};
- let ok=false;try{ok=b.scheduleNotificationEx(yadakAdhanNativeId(),JSON.stringify(opts))===true}catch(e){console.warn("Native adhan scheduling error",e)}
- if(ok){yadakAdhanNativeScheduledAt=next.at;yadakAdhanNativeSelectedId=scheduleKey}
- if(status){const openAllowed=typeof b.canOpenAppAtTime!=="function"||b.canOpenAppAtTime()==="granted";status.textContent=ok?("اذان بومی زمان‌بندی شد: "+next.label+" · "+new Date(next.at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})+" · مؤذن: "+selected.name+(openAllowed?"":" · مجوز بازشدن روی صفحه قفل فعال نیست؛ صدا زمان‌بندی شده اما برنامه خودکار بالا نمی‌آید.")):"زمان‌بندی بومی اذان ناموفق بود؛ مجوزها و فایل صوتی را بررسی کن."; }
- return ok
+ let count=0,failed=0;
+ for(const event of events){const opts={at:event.at,repeat:"none",title:"یادک · "+event.label,body:"وقت اذان رسیده است",alarm:false,wakeAlarm:false,sound,openApp:false,vibrate:true,ringSeconds:0};try{if(b.scheduleNotificationEx(yadakAdhanNativeId(event),JSON.stringify(opts))===true)count++;else failed++}catch(e){failed++;console.warn("Native adhan scheduling error",event.key,e)}}
+ yadakAdhanNativeScheduledAt=events[0].at;yadakAdhanNativeSelectedId=scheduleKey;
+ if(status){const first=events[0];status.textContent=failed===0?("اذان برای "+count+" نوبت آینده زمان‌بندی شد؛ نزدیک‌ترین نوبت: "+first.label+"، ساعت "+new Date(first.at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})+" · مؤذن: "+selected.name):(count+" نوبت زمان‌بندی شد؛ "+failed+" نوبت ناموفق بود. مجوز هشدار دقیق را بررسی کن.")}
+ return count>0&&failed===0
 }
 function yadakAdhanSchedule(){yadakAdhanNativeSchedule(false)}
 window.addEventListener("appmint:reminder",function(e){const d=e&&e.detail;if(!d||d.id!==yadakAdhanNativeId())return;if(d.action==="open"||d.ringing===true){yadakAdhanNativeScheduledAt=0;yadakAdhanNativeSelectedId="";yadakAdhanNativeSchedule(false)}})
