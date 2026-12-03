@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'Yadak_1.0.10_WakeAlarm_Recovery_Source_REPLACEMENT.zip'
+      - 'index.html'
       - '.github/workflows/build-yadak-1.0.10.yml'
 
 permissions:
@@ -65,6 +66,18 @@ jobs:
               raise SystemExit("Could not bump Android version")
           gradle.write_text(build, encoding="utf-8")
           PY
+
+      - name: Validate embedded JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
+          Path("/tmp/yadak-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          print(f"Extracted {len(scripts)} inline script blocks")
+          PY
+          node --check /tmp/yadak-inline.js
 
       - name: Build native Android APK
         working-directory: source/native-android
