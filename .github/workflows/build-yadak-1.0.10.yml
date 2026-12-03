@@ -1,10 +1,10 @@
-name: Build Yadak 1.0.10 Native APK
+name: Build Yadak 1.0.11 Native APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'Yadak_1.0.10_WakeAlarm_Recovery_Source.zip'
+      - 'Yadak_1.0.10_WakeAlarm_Recovery_Source_REPLACEMENT.zip'
       - '.github/workflows/build-yadak-1.0.10.yml'
 
 permissions:
@@ -38,11 +38,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract current source ZIP
+      - name: Extract corrected source ZIP
         run: |
-          test -f Yadak_1.0.10_WakeAlarm_Recovery_Source.zip
+          test -f Yadak_1.0.10_WakeAlarm_Recovery_Source_REPLACEMENT.zip
           mkdir source
-          unzip -q Yadak_1.0.10_WakeAlarm_Recovery_Source.zip -d source
+          unzip -q Yadak_1.0.10_WakeAlarm_Recovery_Source_REPLACEMENT.zip -d source
           test -f source/native-android/settings.gradle
           test -f source/native-android/app/src/main/AndroidManifest.xml
 
@@ -53,9 +53,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Yadak-1.0.10-native-debug
+          name: Yadak-1.0.11-native-debug
           path: source/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-
-# Retry build after correcting Android SDK setup.
