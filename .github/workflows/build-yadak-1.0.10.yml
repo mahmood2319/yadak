@@ -57,3 +57,16 @@ jobs:
           path: source/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Package native source for inspection
+        run: |
+          cd source
+          zip -qr ../Yadak-1.0.11-native-source.zip native-android
+
+      - name: Upload native source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yadak-1.0.11-native-source
+          path: Yadak-1.0.11-native-source.zip
+          if-no-files-found: error
+          retention-days: 14
