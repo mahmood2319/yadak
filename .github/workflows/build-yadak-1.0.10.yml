@@ -73,8 +73,8 @@ jobs:
           from pathlib import Path
           import re
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
-          Path("/tmp/yadak-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, re.I)
+          Path("/tmp/yadak-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           print(f"Extracted {len(scripts)} inline script blocks")
           PY
           node --check /tmp/yadak-inline.js
@@ -94,12 +94,12 @@ jobs:
       - name: Package native source for inspection
         run: |
           cd source
-          zip -qr ../Yadak-1.0.11-native-source.zip native-android
+          zip -qr ../Yadak-1.0.12-native-source.zip native-android
 
       - name: Upload native source
         uses: actions/upload-artifact@v4
         with:
-          name: Yadak-1.0.11-native-source
-          path: Yadak-1.0.11-native-source.zip
+          name: Yadak-1.0.12-native-source
+          path: Yadak-1.0.12-native-source.zip
           if-no-files-found: error
           retention-days: 14
