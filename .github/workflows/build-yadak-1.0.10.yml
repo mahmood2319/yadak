@@ -1,4 +1,4 @@
-name: Build Yadak 1.0.11 Native APK
+name: Build Yadak 1.0.12 Native APK
 
 on:
   workflow_dispatch:
@@ -45,6 +45,26 @@ jobs:
           unzip -q Yadak_1.0.10_WakeAlarm_Recovery_Source_REPLACEMENT.zip -d source
           test -f source/native-android/settings.gradle
           test -f source/native-android/app/src/main/AndroidManifest.xml
+          # Use the maintained UI source from the repository root in the APK.
+          cp index.html source/native-android/app/src/main/assets/index.html
+          # Share one persisted audio file across the seven-day adhan schedule.
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("source/native-android")
+          bridge = root / "app/src/main/java/ir/yadak/app/NativeBridge.java"
+          data = bridge.read_text(encoding="utf-8")
+          old = 'new File(activity.getFilesDir(),"adhan_"+Math.abs(id.hashCode())+".audio")'
+          new = 'new File(activity.getFilesDir(),id.startsWith("yadak_adhan_")?"adhan_shared.audio":"adhan_"+Math.abs(id.hashCode())+".audio")'
+          if old not in data:
+              raise SystemExit("NativeBridge audio storage pattern not found")
+          bridge.write_text(data.replace(old, new), encoding="utf-8")
+          gradle = root / "app/build.gradle"
+          build = gradle.read_text(encoding="utf-8")
+          build = build.replace("versionCode 111", "versionCode 112").replace("versionName '1.0.11-alarm-filepicker-fix'", "versionName '1.0.12-adhan-reminder-ui'")
+          if "versionCode 112" not in build:
+              raise SystemExit("Could not bump Android version")
+          gradle.write_text(build, encoding="utf-8")
+          PY
 
       - name: Build native Android APK
         working-directory: source/native-android
@@ -53,7 +73,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Yadak-1.0.11-native-debug
+          name: Yadak-1.0.12-native-debug
           path: source/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
