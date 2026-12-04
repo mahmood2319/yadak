@@ -1,0 +1,57 @@
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Yadak_1.0.13_AdhanScreen_Source.zip'
+      - '.github/workflows/build-yadak-1.0.13-from-zip.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Find and extract Yadak source ZIP
+        shell: bash
+        run: |
+          ZIP_FILE="Yadak_1.0.13_AdhanScreen_Source.zip"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "Source ZIP not found at repository root: $ZIP_FILE"
+            echo "Files in repository root:"
+            ls -la
+            exit 1
+          fi
+          mkdir -p /tmp/yadak-source
+          unzip -q "$ZIP_FILE" -d /tmp/yadak-source
+          ANDROID_DIR="$(find /tmp/yadak-source -type d -name native-android -print -quit)"
+          if [ -z "$ANDROID_DIR" ]; then
+            echo "native-android directory was not found inside the ZIP"
+            find /tmp/yadak-source -maxdepth 4 -type d -print
+            exit 1
+          fi
+          rm -rf native-android
+          cp -R "$ANDROID_DIR" ./native-android
+          test -f native-android/app/build.gradle || test -f native-android/app/build.gradle.kts
+          echo "Android project found at native-android"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle -p native-android assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yadak-1.0.13-adhan-screen-debug
+          path: native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
