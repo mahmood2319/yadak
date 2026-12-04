@@ -1,0 +1,64 @@
+name: Build Yadak 1.0.15 APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_zip:
+        description: Source ZIP filename in the repository root
+        required: false
+        default: Yadak_1.0.15_Menu_Weather_Source.zip
+  push:
+    paths:
+      - 'Yadak_1.0.15_Menu_Weather_Source.zip'
+      - '.github/workflows/build-yadak-1.0.15.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Yadak 1.0.15 source
+        shell: bash
+        run: |
+          ZIP_NAME="${{ inputs.source_zip || 'Yadak_1.0.15_Menu_Weather_Source.zip' }}"
+          if [ ! -f "$ZIP_NAME" ]; then
+            echo "Source archive not found: $ZIP_NAME"
+            echo "Files in repository root:"
+            ls -la
+            exit 1
+          fi
+          mkdir -p extracted
+          unzip -q "$ZIP_NAME" -d extracted
+          GRADLEW="$(find extracted -type f -name gradlew -print -quit)"
+          if [ -z "$GRADLEW" ]; then
+            echo "Could not find the Android Gradle wrapper (gradlew) in the ZIP."
+            find extracted -maxdepth 4 -type f | head -200
+            exit 1
+          fi
+          echo "ANDROID_PROJECT_DIR=$(dirname "$GRADLEW")" >> "$GITHUB_ENV"
+
+      - name: Build debug APK
+        shell: bash
+        run: |
+          cd "$ANDROID_PROJECT_DIR"
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yadak-1.0.15-debug-apk
+          path: ${{ env.ANDROID_PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
