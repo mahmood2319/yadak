@@ -12,6 +12,13 @@ jobs:
       - name: Checkout branch
         uses: actions/checkout@v4
 
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yadak-1.0.13-source
+          path: Yadak_1.0.13_AdhanScreen_Source.zip
+          if-no-files-found: error
+
       - name: Find and extract Yadak source ZIP
         shell: bash
         run: |
