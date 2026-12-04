@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'Yadak_1.0.14_FileChooser_Fix_Source.zip'
+      - '.github/workflows/build-yadak-1.0.14.yml'
 
 permissions:
   contents: read
