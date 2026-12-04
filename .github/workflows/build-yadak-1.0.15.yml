@@ -1,4 +1,5 @@
 
+
 name: Build Yadak 1.0.15 APK
 
 on:
@@ -22,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -31,7 +32,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract Android source
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract source
         shell: bash
         env:
           SOURCE_ZIP: ${{ github.event.inputs.source_zip }}
@@ -40,51 +49,32 @@ jobs:
 
           if [ ! -f "$ZIP_NAME" ]; then
             echo "Source ZIP not found: $ZIP_NAME"
-            ls -la
             exit 1
           fi
 
           mkdir -p extracted
           unzip -q "$ZIP_NAME" -d extracted
 
-          GRADLEW="$(find extracted -type f -name gradlew -print -quit)"
+          PROJECT_DIR="$(find extracted -type f -path '*/native-android/settings.gradle' -print -quit | xargs -r dirname)"
 
-          if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew not found in ZIP"
-            find extracted -maxdepth 5 -type f | head -250
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: native-android project not found"
+            find extracted -maxdepth 4 -type f | head -200
             exit 1
           fi
 
-          PROJECT_DIR="$(dirname "$GRADLEW")"
           echo "ANDROID_PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT_DIR"
 
       - name: Build APK
-        shell: bash
         run: |
           cd "$ANDROID_PROJECT_DIR"
-          chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
-
-      - name: Collect APK
-        shell: bash
-        run: |
-          mkdir -p apk-output
-          find "$ANDROID_PROJECT_DIR" \
-            -type f \
-            -path '*/build/outputs/apk/debug/*.apk' \
-            -exec cp {} apk-output/ \;
-
-          if [ -z "$(ls -A apk-output)" ]; then
-            echo "ERROR: No APK was generated"
-            exit 1
-          fi
-
-          ls -lh apk-output
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Yadak-1.0.15-debug-apk
-          path: apk-output/*.apk
+          path: ${{ env.ANDROID_PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
