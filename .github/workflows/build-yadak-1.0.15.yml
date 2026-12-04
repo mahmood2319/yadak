@@ -21,6 +21,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,9 +34,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -47,7 +48,7 @@ jobs:
           ZIP_NAME="${SOURCE_ZIP:-Yadak_1.0.15_Menu_Weather_Source.zip}"
 
           if [ ! -f "$ZIP_NAME" ]; then
-            echo "Source ZIP not found: $ZIP_NAME"
+            echo "ERROR: Source ZIP not found: $ZIP_NAME"
             exit 1
           fi
 
@@ -58,14 +59,21 @@ jobs:
 
           if [ -z "$PROJECT_DIR" ]; then
             echo "ERROR: native-android project not found"
-            find extracted -maxdepth 4 -type f | head -200
+            find extracted -maxdepth 5 -type f | head -200
             exit 1
           fi
 
           echo "ANDROID_PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project found: $PROJECT_DIR"
 
+      - name: Check Android SDK
+        run: |
+          echo "Android SDK: $ANDROID_HOME"
+          test -d "$ANDROID_HOME"
+          ls "$ANDROID_HOME"
+
       - name: Build APK
+        shell: bash
         run: |
           cd "$ANDROID_PROJECT_DIR"
           gradle --no-daemon assembleDebug
