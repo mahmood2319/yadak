@@ -57,9 +57,9 @@ jobs:
               if '</resources>' not in cs:
                   raise SystemExit("Existing colors.xml is malformed.")
               if 'yadak_splash_background' not in cs:
-                  colors.write_text(cs.replace('</resources>', '    <color name="yadak_splash_background">#f4e5d8</color>\\n</resources>'), encoding="utf-8")
+                  colors.write_text(cs.replace('</resources>', '    <color name="yadak_splash_background">#f4e5d8</color>\n</resources>'), encoding="utf-8")
           else:
-              colors.write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources>\\n    <color name="yadak_splash_background">#f4e5d8</color>\\n</resources>\\n', encoding="utf-8")
+              colors.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="yadak_splash_background">#f4e5d8</color>\n</resources>\n', encoding="utf-8")
           print("Splash background color resource fixed.")
           PY
 
