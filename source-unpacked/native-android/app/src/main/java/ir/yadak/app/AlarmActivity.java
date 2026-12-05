@@ -1,6 +1,8 @@
 package ir.yadak.app;
 
 import android.app.Activity;
+import android.content.Context;
+import android.media.AudioManager;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -13,6 +15,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import org.json.JSONObject;
 import java.text.SimpleDateFormat;
@@ -69,6 +72,27 @@ public class AlarmActivity extends Activity {
         prayer.setPadding(0, 18, 0, 12); root.addView(prayer, new LinearLayout.LayoutParams(-1, -2));
         TextView state = text("در حال پخش اذان", 19, Color.rgb(248, 218, 151), false);
         root.addView(state, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView volumeTitle = text("تنظیم صدای اذان", 15, Color.rgb(245, 220, 164), false);
+        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-1, -2);
+        vp.setMargins(0, 18, 0, 2);
+        root.addView(volumeTitle, vp);
+        SeekBar volume = new SeekBar(this);
+        volume.setMax(100);
+        volume.setProgress(100);
+        volume.setContentDescription("تنظیم بلندی صدای اذان");
+        root.addView(volume, new LinearLayout.LayoutParams(-1, 52));
+        volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    Intent change = new Intent(AlarmActivity.this, AlarmService.class)
+                            .setAction(AlarmService.SET_VOLUME).putExtra("volume", progress / 100f);
+                    startService(change);
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        });
         TextView clock = text(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()), 27, Color.WHITE, true);
         clock.setPadding(0, 24, 0, 20); root.addView(clock, new LinearLayout.LayoutParams(-1, -2));
 
@@ -93,10 +117,10 @@ public class AlarmActivity extends Activity {
         root.setPadding(28, 48, 28, 48); root.setBackgroundColor(Color.rgb(35, 28, 45));
         TextView title = text("یادک · زمان بیدار شدنه", 27, Color.WHITE, true);
         root.addView(title, new LinearLayout.LayoutParams(-1, 0, 1));
-        Button stop = new Button(this); stop.setText("خاموش کردن آلارم"); stop.setTextSize(22);
+        Button stop = new Button(this); stop.setText("خاموش کردن"); stop.setTextSize(22);
         stop.setTextColor(Color.rgb(50, 30, 45)); stop.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(255, 220, 228)));
         root.addView(stop, new LinearLayout.LayoutParams(-1, 150));
-        Button snooze = new Button(this); snooze.setText("۵ دقیقه تأخیر"); snooze.setTextSize(22);
+        Button snooze = new Button(this); snooze.setText("به تأخیر انداختن · ۵ دقیقه"); snooze.setTextSize(22);
         snooze.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(222, 210, 248)));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 150); sp.topMargin = 22; root.addView(snooze, sp);
         setContentView(root); stop.setOnClickListener(v -> stopCurrent());
