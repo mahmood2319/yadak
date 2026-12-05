@@ -1,4 +1,4 @@
-name: Build Zej 1.0.21 APK
+name: Build Zej 1.0.21 APK - Search
 
 on:
   workflow_dispatch:
