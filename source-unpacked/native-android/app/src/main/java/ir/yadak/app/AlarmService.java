@@ -4,7 +4,7 @@ public class AlarmService extends Service {
  public static final String PLAY="play",STOP="stop",SET_VOLUME="set_volume"; private MediaPlayer player; private PowerManager.WakeLock lock;
  private static final String WAKE_CHANNEL="yadak_wake_alarm_v3", ADHAN_CHANNEL="yadak_adhan_native_v2";
  private static final String ACTIVE_ID="active_alarm_id", ACTIVE_OPTIONS="active_alarm_options", ACTIVE_PATH="active_alarm_path";
- @Override public void onCreate(){super.onCreate();createChannel(WAKE_CHANNEL,"یادک · بیدارباش",true);createChannel(ADHAN_CHANNEL,"یادک · اذان",false);}
+ @Override public void onCreate(){super.onCreate();createChannel(WAKE_CHANNEL,"یادک · بیدارباش",true);createChannel(ADHAN_CHANNEL,"یادک · اذان",true);}
  private void createChannel(String id,String name,boolean publicVisibility){if(Build.VERSION.SDK_INT>=26){NotificationChannel ch=new NotificationChannel(id,name,NotificationManager.IMPORTANCE_HIGH);ch.setLockscreenVisibility(publicVisibility?Notification.VISIBILITY_PUBLIC:Notification.VISIBILITY_PRIVATE);ch.setSound(null,null);getSystemService(NotificationManager.class).createNotificationChannel(ch);}}
  @Override public int onStartCommand(Intent i,int flags,int startId){
   if(i==null){
@@ -27,11 +27,11 @@ public class AlarmService extends Service {
   PendingIntent fullPi=PendingIntent.getActivity(this,Math.abs(id==null?0:id.hashCode()),full,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
   String channel=wakeAlarm?WAKE_CHANNEL:ADHAN_CHANNEL;
   Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,channel):new Notification.Builder(this);
-  nb.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(title).setContentText(body).setContentIntent((wakeAlarm||adhan)?fullPi:content).setCategory(alarm?Notification.CATEGORY_ALARM:Notification.CATEGORY_REMINDER).setPriority(Notification.PRIORITY_MAX).setVisibility(wakeAlarm?Notification.VISIBILITY_PUBLIC:Notification.VISIBILITY_PRIVATE).setOngoing(alarm);
+  nb.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(title).setContentText(body).setContentIntent((wakeAlarm||adhan)?fullPi:content).setCategory((wakeAlarm||adhan||alarm)?Notification.CATEGORY_ALARM:Notification.CATEGORY_REMINDER).setPriority(Notification.PRIORITY_MAX).setVisibility((wakeAlarm||adhan)?Notification.VISIBILITY_PUBLIC:Notification.VISIBILITY_PRIVATE).setOngoing(alarm);
   if(wakeAlarm||adhan)nb.setFullScreenIntent(fullPi,true);
   try { startForeground(wakeAlarm?702:701,nb.build()); AlarmDiagnostics.record(this,"FOREGROUND_POSTED wakeAlarm="+wakeAlarm+" channel="+channel+" fullScreen="+(wakeAlarm||adhan)); } catch(Exception e) { AlarmDiagnostics.record(this,"FOREGROUND_FAILED "+e.getClass().getSimpleName()+": "+e.getMessage()); android.util.Log.e("YadakAlarm","startForeground failed",e); stopSelf(); return START_NOT_STICKY; }
   PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);lock=pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Yadak:Audio");if(!lock.isHeld())lock.acquire(35*60*1000L);
-  play(path,alarm);return START_STICKY;
+  play(path,alarm && !adhan);return START_STICKY;
  }
  private void play(String path,boolean loop){stopPlayerOnly();try{
   if((path==null||path.isEmpty())&&!loop){stopForeground(true);stopSelf();return;}
