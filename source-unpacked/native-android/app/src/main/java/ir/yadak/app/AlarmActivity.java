@@ -47,15 +47,6 @@ public class AlarmActivity extends Activity {
         return t;
     }
 
-    private LinearLayout.Layout(LinearLayout root, View view, int height) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, height < 0 ? height : dp(height));
-        root.addView(view, p); return p;
-    }
-
-    private void gap(LinearLayout root, int height) {
-        View v = new View(this); root.addView(v, new LinearLayout.LayoutParams(1, dp(height)));
-    }
-
     private JSONObject options() {
         try { return new JSONObject(getIntent().getStringExtra("options") == null ? "{}" : getIntent().getStringExtra("options")); }
         catch (Exception e) { return new JSONObject(); }
