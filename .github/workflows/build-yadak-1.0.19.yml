@@ -85,7 +85,7 @@ jobs:
       - name: Package complete source
         run: |
           cd source-unpacked
-          zip -qr ../Zej_1.0.21_Source.zip .
+          zip -qr ../Zej_1.0.22_Source.zip .
 
       - name: Upload APK and source ZIP
         uses: actions/upload-artifact@v4
@@ -93,6 +93,6 @@ jobs:
           name: Zej-1.0.22-Build
           path: |
             source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
-            Zej_1.0.21_Source.zip
+            Zej_1.0.22_Source.zip
           if-no-files-found: error
           retention-days: 14
