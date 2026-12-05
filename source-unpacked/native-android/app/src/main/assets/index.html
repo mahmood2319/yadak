@@ -329,7 +329,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 </section>
 
 <section id="notes" class="view"><div class="panel"><h3>📝 یادآورهای من</h3><input class="search" id="searchBox" placeholder="🔎 جستجو..." oninput="renderNotes()"><div id="notesGrid" class="notes-grid"></div></div></section>
-<section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم شمسی</h3><div id="fullCalendar"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
+<section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم</h3><div id="calendarModeSwitch" style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px"><button class="btn primary" data-calendar-mode="jalali" onclick="setCalendarMode(\'jalali\')">شمسی</button><button class="btn" data-calendar-mode="hijri" onclick="setCalendarMode(\'hijri\')">قمری</button><button class="btn" data-calendar-mode="gregorian" onclick="setCalendarMode(\'gregorian\')">میلادی</button></div><div id="fullCalendar"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
 <section id="archive" class="view"><div class="panel"><h3>📦 یادآورهای انجام‌شده</h3><div id="archiveGrid" class="archive-list"></div></div></section>
 <section id="alarms" class="view"><div class="panel"><h3>⏰ آلارم بیدارباش</h3><p style="font-size:12px;color:var(--muted);line-height:1.9">این آلارم‌ها مستقل از یادآورها هستند؛ با تغییر یا حذف یادآورها، ساعت بیدارباش تغییر نمی‌کند.</p><button class="alarm-new-btn" onclick="openAlarmEditor()">＋ تنظیم آلارم بیدارباش جدید</button><button class="btn" style="margin:10px 0;width:100%" onclick="showNativeAlarmDiagnostics()">🔎 بررسی وضعیت بیدارباش گوشی</button><div id="alarmManagerList"></div></div></section>
 <section id="zikr" class="view"><div class="panel zikr-panel">
@@ -1686,9 +1686,73 @@ function renderMiniCalendar(){
  if(!miniYear){const p=jParts(new Date());miniYear=p.y;miniMonth=p.m}
  renderCalendar("miniCalendar",miniYear,miniMonth,todayKey(),true);
 }
+let calendarMode="jalali";
+const calendarModeViews={jalali:null,hijri:null,gregorian:null};
+const GREG_MONTHS=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
+const HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});
+const HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{month:"long"});
+function calendarParts(date,mode){
+ if(mode==="jalali")return jParts(date);
+ if(mode==="gregorian")return {y:date.getFullYear(),m:date.getMonth()+1,d:date.getDate()};
+ const p=HIJRI_FMT.formatToParts(date);return {y:+p.find(x=>x.type==="year").value,m:+p.find(x=>x.type==="month").value,d:+p.find(x=>x.type==="day").value};
+}
+function calendarMonthDates(y,m,mode){
+ if(mode==="jalali"){const a=[];for(let d=1;d<=monthLength(y,m);d++){const dt=toDate(y,m,d);if(dt)a.push({d,date:dt})}return a}
+ if(mode==="gregorian"){const count=new Date(y,m,0).getDate();return Array.from({length:count},(_,i)=>({d:i+1,date:new Date(y,m-1,i+1)}))}
+ const start=new Date(y+579,0,1),end=new Date(y+581,0,1),a=[];
+ for(let t=start.getTime();t<end.getTime();t+=86400000){const dt=new Date(t),p=calendarParts(dt,"hijri");if(p.y===y&&p.m===m)a.push({d:p.d,date:dt})}
+ return a;
+}
+function calendarMonthTitle(y,m,mode){
+ if(mode==="jalali")return MONTHS[m-1]+" "+faNum(y);
+ if(mode==="gregorian")return GREG_MONTHS[m-1]+" "+faNum(y);
+ const found=calendarMonthDates(y,m,mode)[0];return (found?HIJRI_NAME_FMT.format(found.date):"ماه "+faNum(m))+" "+faNum(y);
+}
+function setCalendarMode(mode){
+ if(!["jalali","hijri","gregorian"].includes(mode))return;
+ calendarMode=mode;renderAll();
+}
+function moveCalendarMonth(y,m,delta,mode){
+ let total=y*12+m-1+delta,ny=Math.floor(total/12),nm=((total%12)+12)%12+1;
+ return {y:ny,m:nm};
+}
+function renderMultiCalendar(){
+ const target=$("fullCalendar");target.innerHTML="";
+ let view=calendarModeViews[calendarMode];
+ if(!view){view=calendarParts(new Date(),calendarMode);calendarModeViews[calendarMode]={y:view.y,m:view.m}}
+ view=calendarModeViews[calendarMode];
+ const head=document.createElement("div");head.className="calendar-head";
+ const title=document.createElement("h3");title.textContent=calendarMonthTitle(view.y,view.m,calendarMode);
+ const prev=document.createElement("button");prev.textContent="‹";prev.setAttribute("aria-label","ماه قبل");
+ const next=document.createElement("button");next.textContent="›";next.setAttribute("aria-label","ماه بعد");
+ prev.onclick=()=>{calendarModeViews[calendarMode]=moveCalendarMonth(view.y,view.m,-1,calendarMode);renderAll()};
+ next.onclick=()=>{calendarModeViews[calendarMode]=moveCalendarMonth(view.y,view.m,1,calendarMode);renderAll()};
+ head.append(prev,title,next);target.appendChild(head);
+ const grid=document.createElement("div");grid.className="calendar-grid";
+ WEEK.forEach(w=>{const d=document.createElement("div");d.className="weekday";d.textContent=w;grid.appendChild(d)});
+ const dates=calendarMonthDates(view.y,view.m,calendarMode);
+ if(!dates.length){target.textContent="نمایش این ماه در این تقویم ممکن نیست.";return}
+ const offset=(dates[0].date.getDay()+1)%7;
+ for(let i=0;i<offset;i++){const b=document.createElement("div");b.className="day blank";grid.appendChild(b)}
+ for(const item of dates){
+  const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.textContent=faNum(item.d);
+  if(key===todayKey())b.classList.add("today");
+  if(key===(calendarSelected||todayKey()))b.classList.add("selected");
+  if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
+  if(officialEventsFor(key).length)b.classList.add("has-official");
+  b.onclick=()=>{calendarSelected=key;renderAll()};
+  grid.appendChild(b);
+ }
+ target.appendChild(grid);
+ const labels={jalali:"شمسی",hijri:"قمری",gregorian:"میلادی"};
+ const hint=document.createElement("div");hint.style.cssText="font-size:11px;color:var(--muted);margin-top:9px;text-align:center";
+ hint.textContent="نمایش "+labels[calendarMode]+" · تاریخ‌های یادآورها بر اساس همان روز حفظ می‌شوند";
+ target.appendChild(hint);
+}
 function renderFullCalendar(){
  if(!calendarYear){const p=jParts(new Date());calendarYear=p.y;calendarMonth=p.m}
- renderCalendar("fullCalendar",calendarYear,calendarMonth,calendarSelected,false);
+ renderMultiCalendar();
+ document.querySelectorAll("[data-calendar-mode]").forEach(b=>{const active=b.dataset.calendarMode===calendarMode;b.classList.toggle("primary",active);b.setAttribute("aria-pressed",String(active))});
  const key=calendarSelected||todayKey();
  $("calendarDayTitle").textContent="یادآورهای "+longDate(key)+(hijriDate(key)?" · قمری: "+hijriDate(key):"");
  const list=notes.filter(n=>n.date===key&&!n.done);
