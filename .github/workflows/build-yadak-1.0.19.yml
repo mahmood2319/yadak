@@ -79,10 +79,11 @@ jobs:
           from pathlib import Path
           html = Path("source-unpacked/native-android/app/src/main/assets/index.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
-          Path("/tmp/zej-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/zej-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           print(f"Extracted {len(scripts)} inline script blocks")
           PY
           node --check /tmp/zej-inline.js
+          node --check source-unpacked/native-android/app/src/main/assets/dua-library.js
 
       - name: Configure permanent signing key when repository secrets are available
         if: ${{ env.ZEJ_KEYSTORE_BASE64 != '' }}
