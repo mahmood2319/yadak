@@ -1,0 +1,13 @@
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#211a2a</item>
+        <item name="android:navigationBarColor">#211a2a</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="SplashTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/yadak_splash_screen</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

@@ -1,0 +1,150 @@
+
+name: Build Yadak APK from ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Yadak_1.5.7_Native_Cloud_Build_Kit.zip'
+      - '.github/workflows/build-from-zip.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK licenses and install packages
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project ZIP
+        run: |
+          mkdir -p project
+          unzip -q Yadak_1.5.7_Native_Cloud_Build_Kit.zip -d project
+
+      - name: Fix Persian calendar in AlarmReceiver
+        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/src/main/java/ir/yadak/app/AlarmReceiver.kt")
+          s = p.read_text(encoding="utf-8")
+
+          start = s.index("    private fun addJalaliMonthClamped(millis: Long): Long {")
+          brace = s.index("{", start)
+          depth = 0
+          end = None
+
+          for i in range(brace, len(s)):
+              if s[i] == "{":
+                  depth += 1
+              elif s[i] == "}":
+                  depth -= 1
+                  if depth == 0:
+                      end = i + 1
+                      break
+
+          if end is None:
+              raise RuntimeError("Could not locate calendar function")
+
+          replacement = """    private fun addJalaliMonthClamped(millis: Long): Long {
+              if (Build.VERSION.SDK_INT >= 24) {
+                  val persian: android.icu.util.Calendar =
+                      android.icu.util.Calendar.getInstance(
+                          android.icu.util.ULocale("fa_IR@calendar=persian")
+                      )
+                  persian.timeInMillis = millis
+                  val desiredDay = persian.get(android.icu.util.Calendar.DAY_OF_MONTH)
+                  persian.set(android.icu.util.Calendar.DAY_OF_MONTH, 1)
+                  persian.add(android.icu.util.Calendar.MONTH, 1)
+                  persian.set(
+                      android.icu.util.Calendar.DAY_OF_MONTH,
+                      minOf(desiredDay, persian.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH))
+                  )
+                  return persian.timeInMillis
+              }
+
+              val gregorian = Calendar.getInstance().apply { timeInMillis = millis }
+              val desiredDay = gregorian.get(Calendar.DAY_OF_MONTH)
+              gregorian.set(Calendar.DAY_OF_MONTH, 1)
+              gregorian.add(Calendar.MONTH, 1)
+              gregorian.set(
+                  Calendar.DAY_OF_MONTH,
+                  minOf(desiredDay, gregorian.getActualMaximum(Calendar.DAY_OF_MONTH))
+              )
+              return gregorian.timeInMillis
+          }"""
+
+          p.write_text(s[:start] + replacement + s[end:], encoding="utf-8")
+          print("Persian calendar function patched successfully")
+          PY
+
+      - name: Configure dependency repositories
+        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
+        run: |
+          cat >> app/build.gradle <<'EOF'
+
+          repositories {
+              google()
+              mavenCentral()
+          }
+          EOF
+
+      - name: Align Java and Kotlin JVM targets
+        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
+        run: |
+          cat >> app/build.gradle <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+
+      - name: Build debug APK
+        working-directory: project/Yadak_1.5.7_Native_Cloud_Build_Kit
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yadak-1.5.7-debug-apk
+          path: project/Yadak_1.5.7_Native_Cloud_Build_Kit/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
