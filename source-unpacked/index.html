@@ -706,7 +706,15 @@ function renderFullCalendar(){
  $("calendarDayTitle").textContent="یادآورهای "+longDate(key)+(hijriDate(key)?" · قمری: "+hijriDate(key):"");
  const list=notes.filter(n=>n.date===key&&!n.done);
  $("calendarDayNotes").innerHTML=list.length?list.map(noteHTML).join(""):'<div class="empty">برای این روز یادآوری ثبت نشده 🌱</div>';
- const official=officialEventsFor(key);$("calendarDayEvents").innerHTML=official.length?`<div class="official-events"><h4>📌 مناسبت‌های این روز</h4><ul>${official.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul></div>`:"";
+ const official=officialEventsFor(key);$("calendarDayEvents").innerHTML=official.length?\`<div class="official-events"><h4>📌 مناسبت‌های این روز</h4><ul>\${official.map(e=>\`<li>\${escapeHtml(e)}</li>\`).join("")}</ul><button class="btn primary" type="button" onclick="addReminderForOfficialDay('\\${key}')">＋ ثبت یادآور برای این مناسبت</button></div>\`:"";
+}
+function addReminderForOfficialDay(key){
+ const events=officialEventsFor(key);if(!events.length)return;
+ calendarSelected=key;openEditor();
+ $("noteDate").value=formatDate(key);
+ $("noteTitle").value=events[0];
+ $("noteText").value="یادآور مربوط به مناسبت: "+events.join("، ");
+ toast("تاریخ مناسبت برای یادآور انتخاب شد 🌷");
 }
 function noteHTML(n){
  const checklist=n.checklist||[],checked=checklist.filter(x=>x.checked).length;
