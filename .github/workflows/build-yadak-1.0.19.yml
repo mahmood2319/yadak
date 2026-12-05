@@ -79,6 +79,23 @@ jobs:
           PY
           node --check /tmp/yadak-inline.js
 
+      - name: Configure permanent signing key when repository secrets are available
+        if: ${{ secrets.ZEJ_KEYSTORE_BASE64 != '' }}
+        env:
+          ZEJ_KEYSTORE_BASE64: ${{ secrets.ZEJ_KEYSTORE_BASE64 }}
+          ZEJ_KEYSTORE_PASSWORD: ${{ secrets.ZEJ_KEYSTORE_PASSWORD }}
+          ZEJ_KEY_ALIAS: ${{ secrets.ZEJ_KEY_ALIAS }}
+          ZEJ_KEY_PASSWORD: ${{ secrets.ZEJ_KEY_PASSWORD }}
+        run: |
+          test -n "$ZEJ_KEYSTORE_PASSWORD"
+          test -n "$ZEJ_KEY_ALIAS"
+          test -n "$ZEJ_KEY_PASSWORD"
+          echo "$ZEJ_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/zej-signing.jks"
+          echo "ZEJ_KEYSTORE_PATH=$RUNNER_TEMP/zej-signing.jks" >> "$GITHUB_ENV"
+          echo "ZEJ_KEYSTORE_PASSWORD=$ZEJ_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ZEJ_KEY_ALIAS=$ZEJ_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ZEJ_KEY_PASSWORD=$ZEJ_KEY_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Build debug APK
         working-directory: source-unpacked/native-android
         run: gradle --no-daemon assembleDebug
