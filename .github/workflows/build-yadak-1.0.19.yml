@@ -1,4 +1,4 @@
-name: Build Zej 1.0.21 APK - Search
+name: Build Zej 1.0.22 APK - Search
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Zej 1.0.21 source
+      - name: Checkout Zej 1.0.22 source
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -84,7 +84,7 @@ jobs:
       - name: Upload APK and source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.21-Build
+          name: Zej-1.0.22-Build
           path: |
             source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
             Zej_1.0.21_Source.zip
