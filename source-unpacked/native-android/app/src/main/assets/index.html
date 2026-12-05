@@ -124,7 +124,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .calendar-grid .day.has-official:before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#e29b42;bottom:5px;left:5px}.calendar-grid .day.marked.has-official:after{left:12px}.official-events{margin:12px 0;padding:10px 12px;background:#fff7e8;border:1px solid #f0d6a4;border-radius:13px;font-size:12px;line-height:1.9}.official-events h4{margin:0 0 5px;font-size:13px}.official-events ul{margin:0;padding-right:18px}
 .calendar-grid .day.blank,.date-picker-grid .date-day.empty{background:transparent}
 .search{margin-bottom:14px}
- .global-search-btn{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#172b4d,#0c172c);color:#f0d28d;border:1px solid #b89554;font-size:21px;display:grid;place-items:center;box-shadow:0 5px 16px #101c3526}
+ .global-search-btn{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#172b4d,#0c172c);color:#f0d28d;border:1px solid #b89554;font-size:21px;display:grid;place-items:center;box-shadow:0 5px 16px #101c3526}.global-search-btn:before{content:"";width:13px;height:13px;border:2px solid #f0d28d;border-radius:50%;display:block;transform:translate(-2px,-2px)}.global-search-btn:after{content:"";position:absolute;width:8px;height:2px;background:#f0d28d;transform:translate(8px,8px) rotate(45deg);border-radius:2px}.global-search-btn{position:relative}.global-search-btn:before{position:relative}
  .global-search-btn:focus-visible,.global-result:focus-visible{outline:3px solid #c6a56a;outline-offset:2px}
  .global-search-input{font-size:16px;padding:14px 15px;border:1px solid #dfd2bd;border-radius:15px;background:#fff;width:100%;outline:none}
  .global-search-input:focus{border-color:#b89554;box-shadow:0 0 0 3px #b8955422}
@@ -248,7 +248,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 <div class="app">
 <header>
  <div class="brand"><div class="logo">زیج</div><div><h1>زیج</h1><small>همراه هوشمند زمان</small></div></div>
- <div class="header-actions">\n  <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو">⌕</button>
+ <div class="header-actions">\n  <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
   <button class="btn" onclick="exportData()">⬇ پشتیبان</button>
   <button class="btn" onclick="importData()">⬆ بازیابی</button>
@@ -463,7 +463,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
  <div class="date-picker-actions"><button onclick="selectToday()">امروز</button><button class="clear" onclick="clearDate()">پاک‌کردن تاریخ</button><button onclick="closeDatePicker()">تأیید</button></div>
 </div></div>
 <div class="overlay" id="globalSearchOverlay" onclick="if(event.target===this)closeGlobalSearch()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="globalSearchTitle">
-  <div class="modal-top"><h3 id="globalSearchTitle">⌕ جست‌وجو در زیج</h3><button class="close" type="button" onclick="closeGlobalSearch()" aria-label="بستن">✕</button></div>
+  <div class="modal-top"><h3 id="globalSearchTitle">🔍 جست‌وجو در زیج</h3><button class="close" type="button" onclick="closeGlobalSearch()" aria-label="بستن">✕</button></div>
   <input id="globalSearchInput" class="global-search-input" type="search" placeholder="عنوان، مناسبت یا موضوع را بنویس…" autocomplete="off" oninput="renderGlobalSearch(this.value)">
   <p class="global-search-hint">جست‌وجو در یادآورها، مناسبت‌های تقویم و مطالب دانشنامه انجام می‌شود.</p>
   <div id="globalSearchResults" class="global-search-results"><div class="global-empty">برای شروع، عبارت موردنظرت را بنویس.</div></div>
