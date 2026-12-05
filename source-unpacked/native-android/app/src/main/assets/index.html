@@ -1690,7 +1690,6 @@ let calendarMode="jalali";
 const calendarModeViews={jalali:null,hijri:null,gregorian:null};
 const GREG_MONTHS=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
 let HIJRI_FMT,HIJRI_NAME_FMT;try{HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{month:"long"})}catch(e){HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic",{month:"long"})}
-const HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{month:"long"});
 function calendarParts(date,mode){
  if(mode==="jalali")return jParts(date);
  if(mode==="gregorian")return {y:date.getFullYear(),m:date.getMonth()+1,d:date.getDate()};
