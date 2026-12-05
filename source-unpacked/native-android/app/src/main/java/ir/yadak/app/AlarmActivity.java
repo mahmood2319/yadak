@@ -95,7 +95,7 @@ public class AlarmActivity extends Activity {
 
         LinearLayout info = new LinearLayout(this); info.setOrientation(LinearLayout.VERTICAL);
         info.setGravity(Gravity.CENTER); info.setPadding(dp(18), dp(15), dp(18), dp(15));
-        info.setBackground(shape(Color.argb(35,255,255,255), 24, Color.argb(150, gold), 1));
+        info.setBackground(shape(Color.argb(35,255,255,255), 24, Color.argb(150, Color.red(gold), Color.green(gold), Color.blue(gold)), 1));
         TextView time = label(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()), 30, cream, true);
         info.addView(time, new LinearLayout.LayoutParams(-1, dp(48)));
         TextView listening = label("با آرامش به نوای اذان گوش بسپار", 14, Color.rgb(221, 226, 232), false);
@@ -153,7 +153,7 @@ public class AlarmActivity extends Activity {
 
         LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER); card.setPadding(dp(15), dp(14), dp(15), dp(14));
-        card.setBackground(shape(Color.argb(28,255,255,255), 24, Color.argb(150, gold), 1));
+        card.setBackground(shape(Color.argb(28,255,255,255), 24, Color.argb(150, Color.red(gold), Color.green(gold), Color.blue(gold)), 1));
         TextView hint = label("صبحی تازه، فرصتی تازه", 16, cream, true);
         card.addView(hint, new LinearLayout.LayoutParams(-1, dp(34)));
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, dp(62)); cp.topMargin = dp(10); cp.bottomMargin = dp(18); root.addView(card, cp);
