@@ -1,5 +1,5 @@
 package ir.yadak.app;
-import android.app.*;import android.content.*;import android.content.pm.PackageManager;import android.net.Uri;import android.os.Build;import android.os.PowerManager;import android.provider.Settings;import android.webkit.JavascriptInterface;import org.json.*;import java.io.*;
+import android.app.*;import android.content.*;import android.content.pm.PackageManager;import android.net.Uri;import android.os.Build;import android.os.PowerManager;import android.provider.Settings;import android.webkit.JavascriptInterface;import org.json.*;import java.io.*;import java.util.*;
 public class NativeBridge {
  private final Activity activity;public NativeBridge(Activity a){activity=a;}
  @JavascriptInterface public boolean scheduleNotificationEx(String id,String json){try{JSONObject o=new JSONObject(json);long at=o.optLong("at",0);if(at<=System.currentTimeMillis())return false;String sound=o.optString("sound","");String path="";if(sound.startsWith("data:")){path=saveDataSound(id,sound);if(path.isEmpty())return false;}o.remove("sound");schedule(activity,id,o.toString(),path);return true;}catch(Exception e){android.util.Log.e("YadakNative","scheduleNotificationEx failed",e);return false;}}
@@ -17,4 +17,56 @@ public class NativeBridge {
  private static String channelState(NotificationChannel c){return c==null?"ایجاد نشده":(c.getImportance()==NotificationManager.IMPORTANCE_NONE?"مسدود":"فعال؛ اهمیت "+c.getImportance());}
  public static void savePendingEvent(Context c,String id,String action){savePendingEvent(c,id,action,0);}
  public static void savePendingEvent(Context c,String id,String action,long until){c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("event_id",id).putString("event_action",action).putLong("event_until",until).apply();}
+
+ @JavascriptInterface public String exportNativeBackup(){
+  try{
+   JSONObject root=new JSONObject();root.put("format",1);
+   JSONObject saved=new JSONObject();Map<String,?> all=activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).getAll();
+   for(Map.Entry<String,?> e:all.entrySet()){Object v=e.getValue();if(v instanceof String||v instanceof Boolean||v instanceof Integer||v instanceof Long||v instanceof Float)saved.put(e.getKey(),v);}
+   root.put("preferences",saved);
+   JSONArray files=new JSONArray();File dir=activity.getFilesDir();File[] list=dir.listFiles();
+   if(list!=null)for(File file:list){
+    String name=file.getName();if(!name.startsWith("adhan_")||!name.endsWith(".audio")||!file.isFile())continue;
+    if(file.length()>20L*1024*1024)throw new IOException("Native audio file too large");
+    byte[] bytes=new byte[(int)file.length()];
+    try(FileInputStream in=new FileInputStream(file)){int off=0,n;while(off<bytes.length&&(n=in.read(bytes,off,bytes.length-off))>0)off+=n;if(off!=bytes.length)throw new IOException("Incomplete audio file");}
+    JSONObject item=new JSONObject();item.put("name",name);item.put("data",android.util.Base64.encodeToString(bytes,android.util.Base64.NO_WRAP));files.put(item);
+   }
+   root.put("files",files);return root.toString();
+  }catch(Exception e){android.util.Log.e("ZejBackup","Native backup export failed",e);return "";}
+ }
+ @JavascriptInterface public boolean importNativeBackup(String json){
+  try{
+   JSONObject root=new JSONObject(json);if(root.optInt("format")!=1) return false;
+   JSONObject saved=root.getJSONObject("preferences");JSONArray files=root.getJSONArray("files");
+   Map<String,String> restored=new HashMap<>();
+   for(int i=0;i<files.length();i++){
+    JSONObject item=files.getJSONObject(i);String name=item.getString("name");
+    if(!name.matches("adhan_[A-Za-z0-9_-]+\\\\.audio"))return false;
+    byte[] bytes=android.util.Base64.decode(item.getString("data"),android.util.Base64.DEFAULT);
+    if(bytes.length>20*1024*1024)return false;
+    File target=new File(activity.getFilesDir(),name),tmp=new File(activity.getFilesDir(),name+".tmp");
+    try(FileOutputStream out=new FileOutputStream(tmp)){out.write(bytes);out.getFD().sync();}
+    if(target.exists()&&!target.delete())return false;
+    if(!tmp.renameTo(target))return false;
+    restored.put(name,target.getAbsolutePath());
+   }
+   SharedPreferences.Editor editor=activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().clear();
+   Iterator<String> keys=saved.keys();
+   while(keys.hasNext()){
+    String key=keys.next();Object value=saved.get(key);
+    if(value==JSONObject.NULL)continue;
+    if(key.startsWith("sound_")&&value instanceof String){
+     String old=(String)value;String base=old.substring(old.lastIndexOf('/')+1);
+     value=restored.containsKey(base)?restored.get(base):"";
+    }
+    if(value instanceof String)editor.putString(key,(String)value);
+    else if(value instanceof Boolean)editor.putBoolean(key,(Boolean)value);
+    else if(value instanceof Integer)editor.putInt(key,(Integer)value);
+    else if(value instanceof Long)editor.putLong(key,(Long)value);
+    else if(value instanceof Double)editor.putFloat(key,((Double)value).floatValue());
+   }
+   return editor.commit();
+  }catch(Exception e){android.util.Log.e("ZejBackup","Native backup restore failed",e);return false;}
+ }
 }
