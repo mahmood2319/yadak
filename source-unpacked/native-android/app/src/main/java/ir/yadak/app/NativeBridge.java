@@ -42,7 +42,7 @@ public class NativeBridge {
    Map<String,String> restored=new HashMap<>();
    for(int i=0;i<files.length();i++){
     JSONObject item=files.getJSONObject(i);String name=item.getString("name");
-    if(!name.matches("adhan_[A-Za-z0-9_-]+\\\\.audio"))return false;
+    if(!name.matches("adhan_[A-Za-z0-9_-]+\\.audio"))return false;
     byte[] bytes=android.util.Base64.decode(item.getString("data"),android.util.Base64.DEFAULT);
     if(bytes.length>20*1024*1024)return false;
     File target=new File(activity.getFilesDir(),name),tmp=new File(activity.getFilesDir(),name+".tmp");
@@ -66,7 +66,14 @@ public class NativeBridge {
     else if(value instanceof Long)editor.putLong(key,(Long)value);
     else if(value instanceof Double)editor.putFloat(key,((Double)value).floatValue());
    }
-   return editor.commit();
+   if(!editor.commit())return false;
+   Map<String,?> restoredPrefs=activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).getAll();
+   for(Map.Entry<String,?> entry:restoredPrefs.entrySet()){
+    String key=entry.getKey();if(!key.startsWith("scheduled_")||!(entry.getValue() instanceof String))continue;
+    String id=key.substring("scheduled_".length());Object sound=restoredPrefs.get("sound_"+id);
+    try{schedule(activity,id,(String)entry.getValue(),sound instanceof String?(String)sound:"");}catch(Exception scheduleError){android.util.Log.e("ZejBackup","Restored alarm could not be scheduled: "+id,scheduleError);}
+   }
+   return true;
   }catch(Exception e){android.util.Log.e("ZejBackup","Native backup restore failed",e);return false;}
  }
 }
