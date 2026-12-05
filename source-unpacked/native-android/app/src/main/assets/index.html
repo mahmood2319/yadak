@@ -1964,7 +1964,7 @@ function checkAppMintAlarmSupport(){
  const b=appMintBridge();if(!b||typeof b.getAlarmSupport!=="function")return "not_appmint";
  try{const status=b.getAlarmSupport();if(status==="needs_exact_alarm"&&typeof b.requestExactAlarms==="function")b.requestExactAlarms();return status;}catch(e){return "unknown"}
 }
-const ZEJ_BACKUP_FORMAT=2;
+const ZEJ_BACKUP_FORMAT=3;
 function yadakBackupBlobToDataUrl(blob){
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -2032,18 +2032,23 @@ async function exportData(){
    return {...value,blob:{dataUrl:await yadakBackupBlobToDataUrl(value.blob),name:value.name||"",type:value.type||value.blob.type||"audio/mpeg"}};
   });
   const quran=await yadakBackupReadStore(YADAK_QURAN_DB,1,"surahs",db=>{if(!db.objectStoreNames.contains("surahs"))db.createObjectStore("surahs",{keyPath:"id"})},async value=>value);
+  const nativeRaw=window.YadakNative&&typeof window.YadakNative.exportNativeBackup==="function"?window.YadakNative.exportNativeBackup():"";
+  if(!nativeRaw)throw new Error("Native Android backup bridge unavailable");
+  const native=JSON.parse(nativeRaw);
+  if(native.format!==1||!native.preferences||!Array.isArray(native.files))throw new Error("Native backup data invalid");
   const backup={
    app:"zej",formatVersion:ZEJ_BACKUP_FORMAT,createdAt:new Date().toISOString(),
    localStorage:local,
    databases:{adhanAudio:audio,quranOffline:quran},
-   summary:{localStorageItems:Object.keys(local).length,muezzinAudioFiles:audio.length,offlineSurahs:quran.length,notes:Array.isArray(notes)?notes.length:0,alarms:Array.isArray(alarms)?alarms.length:0}
+   nativeAndroid:native,
+   summary:{localStorageItems:Object.keys(local).length,muezzinAudioFiles:audio.length,offlineSurahs:quran.length,nativeAudioFiles:native.files.length,nativeScheduledAlarms:Object.keys(native.preferences).filter(k=>k.startsWith("scheduled_")).length,notes:Array.isArray(notes)?notes.length:0,alarms:Array.isArray(alarms)?alarms.length:0}
   };
   const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="Zej-full-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
   const s=backup.summary;
-  toast("پشتیبان کامل آماده شد · "+faNum(s.muezzinAudioFiles)+" فایل صوتی و "+faNum(s.offlineSurahs)+" سوره");
+  toast("پشتیبان کامل آماده شد · "+faNum(s.muezzinAudioFiles+s.nativeAudioFiles)+" فایل صوتی و "+faNum(s.offlineSurahs)+" سوره");
  }catch(e){console.error("Zej full backup failed",e);toast("ساخت پشتیبان کامل ناموفق بود؛ فضای ذخیره‌سازی را بررسی کن")}
 }
 async function importData(){
@@ -2056,6 +2061,7 @@ async function importData(){
    if(!data||typeof data!=="object")throw new Error("invalid");
    // Compatibility with older notes/alarms-only backups.
    if(data.formatVersion!==ZEJ_BACKUP_FORMAT){
+    if(data.formatVersion===2)throw new Error("این پشتیبان نسخه قبلی است و اطلاعات بومی اندروید را ندارد؛ برای انتقال کامل از نسخه جدید پشتیبان بگیر.");
     if(!Array.isArray(data.notes))throw new Error("invalid");
     if(!confirm("این پشتیبان قدیمی است و فقط یادداشت‌ها، آلارم‌ها و تنظیمات اصلی را دارد. اطلاعات فعلی این بخش جایگزین شود؟"))return;
     notes=data.notes;alarms=Array.isArray(data.alarms)?data.alarms:[];
@@ -2063,7 +2069,7 @@ async function importData(){
     saveData();loadSettingsUI();scheduleReminders();toast("پشتیبان قدیمی بازیابی شد");
     return;
    }
-   if(data.app!=="zej"||!data.localStorage||typeof data.localStorage!=="object"||!data.databases||!Array.isArray(data.databases.adhanAudio)||!Array.isArray(data.databases.quranOffline))throw new Error("invalid");
+   if(data.app!=="zej"||!data.localStorage||typeof data.localStorage!=="object"||!data.databases||!Array.isArray(data.databases.adhanAudio)||!Array.isArray(data.databases.quranOffline)||!data.nativeAndroid||data.nativeAndroid.format!==1||!data.nativeAndroid.preferences||!Array.isArray(data.nativeAndroid.files))throw new Error("invalid");
    // Validate and decode all audio before changing any stored data.
    const audioRows=data.databases.adhanAudio.map(row=>{
     if(!row||typeof row.key!=="string"||!row.value||!row.value.blob||typeof row.value.blob.dataUrl!=="string")throw new Error("audio");
@@ -2077,6 +2083,7 @@ async function importData(){
    if(!confirm("بازیابی کامل انجام شود؟ اطلاعات فعلی زیج جایگزین می‌شود.\n\n"+detail+"\n\nاین کار قابل بازگشت خودکار نیست؛ ابتدا از اطلاعات فعلی پشتیبان بگیر."))return;
    await yadakBackupWriteStore(YADAK_ADHAN_DB,1,YADAK_ADHAN_STORE,db=>{if(!db.objectStoreNames.contains(YADAK_ADHAN_STORE))db.createObjectStore(YADAK_ADHAN_STORE)},audioRows,false);
    await yadakBackupWriteStore(YADAK_QURAN_DB,1,"surahs",db=>{if(!db.objectStoreNames.contains("surahs"))db.createObjectStore("surahs",{keyPath:"id"})},quranRows,true);
+   if(!window.YadakNative||typeof window.YadakNative.importNativeBackup!=="function"||window.YadakNative.importNativeBackup(JSON.stringify(data.nativeAndroid))!==true)throw new Error("بازیابی اطلاعات بومی اندروید ناموفق بود");
    localStorage.clear();
    Object.entries(data.localStorage).forEach(([key,value])=>{if(typeof key==="string"&&typeof value==="string")localStorage.setItem(key,value)});
    loadData();loadSettingsUI();
