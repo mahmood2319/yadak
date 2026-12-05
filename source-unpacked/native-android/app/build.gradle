@@ -1,8 +1,33 @@
 plugins { id 'com.android.application' }
 
+def stableStorePath = System.getenv('ZEJ_KEYSTORE_PATH')
+def stableStorePassword = System.getenv('ZEJ_KEYSTORE_PASSWORD')
+def stableKeyAlias = System.getenv('ZEJ_KEY_ALIAS')
+def stableKeyPassword = System.getenv('ZEJ_KEY_PASSWORD')
+def hasStableSigning = [stableStorePath, stableStorePassword, stableKeyAlias, stableKeyPassword].every { it != null && !it.isEmpty() }
+
 android {
     namespace 'ir.yadak.app'
     compileSdk 35
+    if (hasStableSigning) {
+        signingConfigs {
+            stable {
+                storeFile file(stableStorePath)
+                storePassword stableStorePassword
+                keyAlias stableKeyAlias
+                keyPassword stableKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (hasStableSigning) {
+                signingConfig signingConfigs.stable
+            }
+        }
+    }
+
     defaultConfig {
         applicationId 'ir.yadak.app'
         minSdk 23
