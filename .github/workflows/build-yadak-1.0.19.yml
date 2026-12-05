@@ -69,7 +69,7 @@ jobs:
       - name: Verify Zej release metadata
         run: |
           grep -q "applicationId 'ir.yadak.app'" source-unpacked/native-android/app/build.gradle
-          grep -q "versionCode 128" source-unpacked/native-android/app/build.gradle
+          grep -q "versionCode 129" source-unpacked/native-android/app/build.gradle
           grep -q "versionName '1.0.29'" source-unpacked/native-android/app/build.gradle
 
       - name: Validate embedded JavaScript
