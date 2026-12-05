@@ -500,7 +500,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
  <button type="button" data-mag="4" aria-label="بزرگ‌نمایی چهار برابر">۴×</button>
  <button type="button" id="yadakMagnifierClose" aria-label="بستن ذره‌بین">✕</button>
 </div>
-<div id="yadakMagnifierHint" role="status">ذره‌بین روشن است؛ انگشت یا نشانگر را روی نوشته حرکت بده.</div>
+<div id="yadakMagnifierHint" role="status">ذره‌بین روشن است؛ انگشت یا نشانگر را روی نوشته حرکت بده. تصویر ذره‌بین بالای محل لمس دیده می‌شود.</div>
 
 <div class="overlay" id="editorOverlay"><div class="modal">
  <div class="modal-top"><h3 id="editorTitle">🌷 یادآور جدید</h3><button class="close" onclick="closeEditor()">✕</button></div>
@@ -2153,7 +2153,7 @@ function yadakDuaRender(filter){const list=$("duaList");if(!list)return;const it
   lastX=x;lastY=y;
   const size=lens.getBoundingClientRect().width||200;
   const left=Math.max(6,Math.min(window.innerWidth-size-6,x-size/2));
-  const top=Math.max(6,Math.min(window.innerHeight-size-6,y-size/2));
+  const top=Math.max(6,Math.min(window.innerHeight-size-6,y-size-30));
   lens.style.left=left+"px";lens.style.top=top+"px";
   const px=x-sourceRect.left,py=y-sourceRect.top;
   clone.style.transform="translate("+((size/2)-(px*zoom))+"px,"+((size/2)-(py*zoom))+"px) scale("+zoom+")";
