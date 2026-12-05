@@ -52,8 +52,8 @@ jobs:
           import re
           from pathlib import Path
           html = Path("source-unpacked/native-android/app/src/main/assets/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
-          Path("/tmp/yadak-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          Path("/tmp/yadak-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           print(f"Extracted {len(scripts)} inline script blocks")
           PY
           node --check /tmp/yadak-inline.js
