@@ -260,7 +260,23 @@ body[data-theme="library"] .welcome p{color:#725a45}
  .dua-source{font-size:11px;color:#8b7b64;margin-top:8px}
  @media(min-width:650px){.quran-actions{grid-template-columns:1fr 1fr}.dua-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
- </style>
+ 
+ /* Accessible on-screen magnifier */
+ #yadakMagnifierToggle{position:fixed;z-index:9000;right:18px;bottom:18px;width:60px;height:60px;border:2px solid #e8d19d;border-radius:50%;background:#172b4d;color:#ffe8b5;box-shadow:0 5px 18px #172b4d55;font-size:29px;display:grid;place-items:center;cursor:pointer}
+ #yadakMagnifierToggle:focus-visible,#yadakMagnifierLens button:focus-visible{outline:3px solid #d69b3b;outline-offset:3px}
+ #yadakMagnifierLens{display:none;position:fixed;z-index:8999;width:min(220px,58vw);height:min(220px,58vw);border:5px solid #d8b66f;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 8px 28px #101b2c66;pointer-events:none;touch-action:none}
+ #yadakMagnifierLens.open{display:block}
+ #yadakMagnifierViewport{position:absolute;inset:0;overflow:hidden;border-radius:50%;background:#fff}
+ #yadakMagnifierClone{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none!important}
+ #yadakMagnifierTools{position:fixed;z-index:9001;right:88px;bottom:25px;display:none;align-items:center;gap:5px;background:#172b4d;padding:6px;border:1px solid #d8b66f;border-radius:14px;box-shadow:0 4px 14px #172b4d44}
+ #yadakMagnifierTools.open{display:flex}
+ #yadakMagnifierTools button{border:1px solid #d8c18e;background:#fff7e8;color:#243653;border-radius:9px;min-width:36px;min-height:36px;font:700 13px inherit;padding:5px}
+ #yadakMagnifierTools button.active{background:#e8d19d}
+ #yadakMagnifierHint{position:fixed;z-index:9002;left:50%;bottom:24px;transform:translateX(-50%);display:none;background:#172b4d;color:#fff4d7;border-radius:12px;padding:9px 14px;font-size:12px;box-shadow:0 4px 14px #0003;max-width:80vw;text-align:center}
+ #yadakMagnifierHint.open{display:block}
+ @media(max-width:520px){#yadakMagnifierTools{right:84px;bottom:26px}#yadakMagnifierLens{width:190px;height:190px}}
+
+</style>
 </head>
 <body>
 <div id="ringingAlarmOverlay" aria-live="assertive" role="alertdialog">
@@ -474,6 +490,17 @@ body[data-theme="library"] .welcome p{color:#725a45}
  </section>
  <footer>زیج · همراه هوشمند زمان</footer>
 </div>
+
+
+<button id="yadakMagnifierToggle" type="button" aria-label="روشن یا خاموش کردن ذره‌بین" aria-pressed="false" title="ذره‌بین سالمندان">🔍</button>
+<div id="yadakMagnifierLens" aria-hidden="true"><div id="yadakMagnifierViewport"><div id="yadakMagnifierClone"></div></div></div>
+<div id="yadakMagnifierTools" aria-label="تنظیم بزرگ‌نمایی">
+ <button type="button" data-mag="2" class="active" aria-label="بزرگ‌نمایی دو برابر">۲×</button>
+ <button type="button" data-mag="3" aria-label="بزرگ‌نمایی سه برابر">۳×</button>
+ <button type="button" data-mag="4" aria-label="بزرگ‌نمایی چهار برابر">۴×</button>
+ <button type="button" id="yadakMagnifierClose" aria-label="بستن ذره‌بین">✕</button>
+</div>
+<div id="yadakMagnifierHint" role="status">ذره‌بین روشن است؛ انگشت یا نشانگر را روی نوشته حرکت بده.</div>
 
 <div class="overlay" id="editorOverlay"><div class="modal">
  <div class="modal-top"><h3 id="editorTitle">🌷 یادآور جدید</h3><button class="close" onclick="closeEditor()">✕</button></div>
@@ -2095,6 +2122,56 @@ const YADAK_DUAS=[
 ];
 function yadakDuaRender(filter){const list=$("duaList");if(!list)return;const items=YADAK_DUAS.filter(x=>filter==="all"||x.group===filter);list.innerHTML=items.map(x=>'<article class="dua-card"><h4>'+escapeHtml(x.title)+'</h4><div class="dua-ar">'+escapeHtml(x.ar)+'</div><div class="dua-meaning">'+escapeHtml(x.meaning)+'</div><div class="dua-source">'+escapeHtml(x.source)+'</div></article>').join("")}
 
+
+
+/* Magnifies the actual visible app content by rendering a scaled clone of the active page. */
+(function yadakMagnifierSetup(){
+ const toggle=document.getElementById("yadakMagnifierToggle"),lens=document.getElementById("yadakMagnifierLens"),clone=document.getElementById("yadakMagnifierClone"),tools=document.getElementById("yadakMagnifierTools"),hint=document.getElementById("yadakMagnifierHint");
+ if(!toggle||!lens||!clone||!tools)return;
+ let enabled=false,zoom=2,source=null,sourceRect=null,lastX=window.innerWidth/2,lastY=window.innerHeight/2,hintTimer=null;
+ function rebuild(){
+  source=document.querySelector(".view.active")||document.querySelector(".app");
+  if(!source)return;
+  sourceRect=source.getBoundingClientRect();
+  const copy=source.cloneNode(true);
+  copy.classList.add("yadak-magnifier-copy");
+  copy.querySelectorAll("script,button,input,select,textarea,[contenteditable=true]").forEach(el=>{if(el.matches("input,textarea"))el.setAttribute("value",el.value||"");el.style.pointerEvents="none"});
+  copy.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+  clone.replaceChildren(copy);
+  clone.style.width=sourceRect.width+"px";
+  clone.style.height=Math.max(sourceRect.height,source.scrollHeight||0)+"px";
+  copy.style.width=sourceRect.width+"px";
+  copy.style.maxWidth="none";
+  copy.style.minHeight=Math.max(sourceRect.height,source.scrollHeight||0)+"px";
+  copy.style.margin="0";
+  copy.style.transform="none";
+  copy.style.pointerEvents="none";
+  positionLens(lastX,lastY);
+ }
+ function positionLens(x,y){
+  if(!enabled||!source||!sourceRect)return;
+  lastX=x;lastY=y;
+  const size=lens.getBoundingClientRect().width||200;
+  const left=Math.max(6,Math.min(window.innerWidth-size-6,x-size/2));
+  const top=Math.max(6,Math.min(window.innerHeight-size-6,y-size/2));
+  lens.style.left=left+"px";lens.style.top=top+"px";
+  const px=x-sourceRect.left,py=y-sourceRect.top;
+  clone.style.transform="translate("+((size/2)-(px*zoom))+"px,"+((size/2)-(py*zoom))+"px) scale("+zoom+")";
+ }
+ function showHint(){hint.classList.add("open");clearTimeout(hintTimer);hintTimer=setTimeout(()=>hint.classList.remove("open"),3500)}
+ function setEnabled(value){
+  enabled=value;toggle.setAttribute("aria-pressed",String(enabled));lens.classList.toggle("open",enabled);tools.classList.toggle("open",enabled);hint.classList.toggle("open",enabled);
+  if(enabled){rebuild();showHint()}else{source=null;sourceRect=null;clone.replaceChildren();hint.classList.remove("open")}
+ }
+ toggle.addEventListener("click",()=>setEnabled(!enabled));
+ document.getElementById("yadakMagnifierClose")?.addEventListener("click",()=>setEnabled(false));
+ tools.querySelectorAll("[data-mag]").forEach(b=>b.addEventListener("click",()=>{zoom=Number(b.dataset.mag)||2;tools.querySelectorAll("[data-mag]").forEach(x=>x.classList.toggle("active",x===b));if(enabled){rebuild();positionLens(lastX,lastY)}}));
+ document.addEventListener("pointermove",e=>{if(!enabled)return;if(!source||!source.isConnected)rebuild();positionLens(e.clientX,e.clientY)},{passive:true});
+ document.addEventListener("touchmove",e=>{if(!enabled||!e.touches?.length)return;const t=e.touches[0];positionLens(t.clientX,t.clientY)},{passive:true});
+ window.addEventListener("scroll",()=>{if(enabled)rebuild()},{passive:true});
+ window.addEventListener("resize",()=>{if(enabled)rebuild()});
+ document.addEventListener("click",e=>{if(!enabled)return;if(e.target.closest("#yadakMagnifierToggle,#yadakMagnifierTools"))return;setTimeout(()=>{if(enabled)rebuild()},120)});
+})();
 
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
