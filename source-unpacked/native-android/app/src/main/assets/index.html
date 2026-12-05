@@ -171,6 +171,15 @@ body[data-theme="night"] .calendar-grid .day.selected{background:#d79a24;color:#
 body[data-theme="night"] .welcome{background:linear-gradient(125deg,#263b5c,#1c2b48);color:#f6e8c3}
 body[data-theme="night"] .welcome p{color:#d6c89f}
 body[data-theme="cafe"]{--bg:#f3e6d5;--ink:#563522;--muted:#927760;--accent:#89502e;--accent-soft:#ead3b8;--surface:#fff9ef;--calendar-line:#e6d1b8;--ornament:#bd8955;--page-pattern:radial-gradient(#a7794a24 1px,transparent 1px)}
+body[data-theme="miniature"]{--bg:#f5e8cf;--ink:#315b50;--muted:#7c7661;--accent:#a95d3b;--accent-soft:#e8d2a6;--surface:#fffaf0;--calendar-line:#e6d4b4;--ornament:#bd8b45;--page-pattern:radial-gradient(#b98b4b24 1px,transparent 1px)}
+body[data-theme="miniature"] .welcome{background-image:linear-gradient(90deg,#f8edd8 0%,#f8edd8df 42%,#f8edd855 75%,transparent 100%),url('illustrations/persian-garden.svg');background-size:cover;background-position:center;color:#315b50;border:1px solid #d8bd86}
+body[data-theme="miniature"] .welcome p{color:#526b5d}
+body[data-theme="autumn"]{--bg:#f6e6d1;--ink:#673e2c;--muted:#98765f;--accent:#a94f31;--accent-soft:#f0d0ad;--surface:#fff9ef;--calendar-line:#e8cdb0;--ornament:#c27a3e;--page-pattern:radial-gradient(#bd754222 1px,transparent 1px)}
+body[data-theme="autumn"] .welcome{background-image:linear-gradient(90deg,#f6e5cd 0%,#f6e5cde8 40%,#f6e5cd66 76%,transparent 100%),url('illustrations/autumn-story.svg');background-size:cover;background-position:center;color:#673e2c;border:1px solid #d9a879}
+body[data-theme="autumn"] .welcome p{color:#80583f}
+body[data-theme="library"]{--bg:#eee3d5;--ink:#594333;--muted:#8d7864;--accent:#8c583b;--accent-soft:#e6d0b8;--surface:#fffaf2;--calendar-line:#e3d2bf;--ornament:#a77a50;--page-pattern:radial-gradient(#8c684022 1px,transparent 1px)}
+body[data-theme="library"] .welcome{background-image:linear-gradient(90deg,#f4e9db 0%,#f4e9dbed 40%,#f4e9db66 76%,transparent 100%),url('illustrations/book-cafe.svg');background-size:cover;background-position:center;color:#594333;border:1px solid #d2b99d}
+body[data-theme="library"] .welcome p{color:#725a45}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.app{padding:14px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}}
 @media(max-width:480px){.notes-grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.brand h1{font-size:20px}.welcome{padding:19px}.header-actions .btn{padding:8px 11px}.desk-board{gap:15px 9px;padding:20px 6px}.desk-board .note{width:46%;min-height:165px;padding:16px 12px}.desk-title small{max-width:125px;text-align:left}}
 
@@ -328,7 +337,7 @@ body[data-theme="cafe"]{--bg:#f3e6d5;--ink:#563522;--muted:#927760;--accent:#895
 <section id="settings" class="view">
  <div class="panel"><h3>⚙ تنظیمات</h3>
   <div class="field"><label>تم برنامه</label><select id="themeSelect" onchange="setTheme(this.value)">
-   <option value="classic">🍑 کلاسیک کرم و آجری</option><option value="garden">🌿 باغ ایرانی</option><option value="lilac">💜 یاسی و بنفش</option><option value="sky">☁ آبی آسمانی</option><option value="night">🌙 شب و طلایی</option><option value="cafe">☕ قهوه‌ای و کافه‌ای</option>
+   <option value="classic">🍑 کلاسیک کرم و آجری</option><option value="garden">🌿 باغ ایرانی</option><option value="lilac">💜 یاسی و بنفش</option><option value="sky">☁ آبی آسمانی</option><option value="night">🌙 شب و طلایی</option><option value="cafe">☕ قهوه‌ای و کافه‌ای</option><option value="miniature">🪷 نگار ایرانی (تصویرسازی باغ)</option><option value="autumn">🍂 قصهٔ پاییز (تصویرسازی)</option><option value="library">📚 کتاب و کافه (تصویرسازی)</option>
   </select></div>
   <div class="switch-row"><span>🔔 اعلان‌ها</span><input type="checkbox" id="notifSwitch" onchange="toggleNotifications(this.checked)"></div>
   <hr style="border:0;border-top:1px solid #eee;margin:15px 0">
@@ -1276,7 +1285,10 @@ const THEMES={
  lilac:{bg:"#f4eafa",ink:"#50345f",accent:"#793c91",soft:"#ead8f1"},
  sky:{bg:"#eaf5fc",ink:"#234b70",accent:"#176bb5",soft:"#d7eafa"},
  night:{bg:"#101d35",ink:"#f3e5bc",accent:"#e2a92f",soft:"#263a59"},
- cafe:{bg:"#f3e6d5",ink:"#563522",accent:"#89502e",soft:"#ead3b8"}
+ cafe:{bg:"#f3e6d5",ink:"#563522",accent:"#89502e",soft:"#ead3b8"},
+ miniature:{bg:"#f5e8cf",ink:"#315b50",accent:"#a95d3b",soft:"#e8d2a6"},
+ autumn:{bg:"#f6e6d1",ink:"#673e2c",accent:"#a94f31",soft:"#f0d0ad"},
+ library:{bg:"#eee3d5",ink:"#594333",accent:"#8c583b",soft:"#e6d0b8"}
 };
 function setTheme(name){
  if(!THEMES[name])name="classic";
