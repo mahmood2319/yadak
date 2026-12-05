@@ -2242,7 +2242,7 @@ async function yadakQiblaStart(){
 
 // Adhan player: isolated storage and scheduling; does not modify reminder/alarm records.
 const YADAK_ADHAN_DB="yadak_adhan_audio_db", YADAK_ADHAN_STORE="audio", YADAK_ADHAN_SETTINGS="yadak_adhan_settings_v1";
-const YADAK_MUEZZIN_DEFAULTS=[{id:"rahim",name:"رحیم مؤذن‌زاده"},{id:"abuzayd",name:"ابوزید"},{id:"sobhdel",name:"حسین صبح‌دل"},{id:"aghati",name:"محمد آقاتی"},{id:"ali_ahmad_mulla",name:"علی احمد ملا"},{id:"mohammad_refat",name:"محمد رفعت"},{id:"nasreddin_tobar",name:"نصرالدین طوبار"}];
+const YADAK_MUEZZIN_DEFAULTS=[{id:"rahim",name:"رحیم مؤذن‌زاده"},{id:"abuzayd",name:"ابوزید"},{id:"sobhdel",name:"حسین صبح‌دل"},{id:"aghati",name:"محمد آقاتی"}];
 const YADAK_MUEZZIN_CUSTOM_KEY="yadak_custom_muezzins_v1";
 let YADAK_MUEZZINS=YADAK_MUEZZIN_DEFAULTS.slice();
 function yadakAdhanLoadMuezzins(){try{const custom=JSON.parse(localStorage.getItem(YADAK_MUEZZIN_CUSTOM_KEY)||"[]");YADAK_MUEZZINS=YADAK_MUEZZIN_DEFAULTS.concat(Array.isArray(custom)?custom.filter(x=>x&&/^custom_[a-z0-9_]+$/.test(x.id)&&typeof x.name==="string"&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim()})):[])}catch(e){YADAK_MUEZZINS=YADAK_MUEZZIN_DEFAULTS.slice()}}
