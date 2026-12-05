@@ -60,6 +60,12 @@ jobs:
           print("Zej icon, splash and native labels generated")
           PY
 
+      - name: Verify Zej release metadata
+        run: |
+          grep -q "applicationId 'ir.yadak.app'" source-unpacked/native-android/app/build.gradle
+          grep -q "versionCode 122" source-unpacked/native-android/app/build.gradle
+          grep -q "versionName '1.0.22'" source-unpacked/native-android/app/build.gradle
+
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
