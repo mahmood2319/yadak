@@ -1,7 +1,7 @@
 package ir.yadak.app;
 import android.app.*;import android.content.*;import android.media.*;import android.os.*;import org.json.JSONObject;import java.io.File;
 public class AlarmService extends Service {
- public static final String PLAY="play",STOP="stop"; private MediaPlayer player; private PowerManager.WakeLock lock;
+ public static final String PLAY="play",STOP="stop",SET_VOLUME="set_volume"; private MediaPlayer player; private PowerManager.WakeLock lock;
  private static final String WAKE_CHANNEL="yadak_wake_alarm_v3", ADHAN_CHANNEL="yadak_adhan_native_v2";
  private static final String ACTIVE_ID="active_alarm_id", ACTIVE_OPTIONS="active_alarm_options", ACTIVE_PATH="active_alarm_path";
  @Override public void onCreate(){super.onCreate();createChannel(WAKE_CHANNEL,"یادک · بیدارباش",true);createChannel(ADHAN_CHANNEL,"یادک · اذان",false);}
@@ -14,6 +14,7 @@ public class AlarmService extends Service {
    AlarmDiagnostics.record(this,"SERVICE_RESTART_RESTORING id="+savedId);
    i=new Intent(this,AlarmService.class).setAction(PLAY).putExtra("id",savedId).putExtra("options",savedJson).putExtra("soundPath",savedPath);
   }
+  if(SET_VOLUME.equals(i.getAction())){float volume=Math.max(0f,Math.min(1f,i.getFloatExtra("volume",1f)));if(player!=null){try{player.setVolume(volume,volume);AlarmDiagnostics.record(this,"PLAYER_VOLUME_CHANGED value="+volume);}catch(Exception e){AlarmDiagnostics.record(this,"PLAYER_VOLUME_FAILED "+e.getMessage());}}return START_STICKY;}
   if(STOP.equals(i.getAction())){AlarmDiagnostics.record(this,"SERVICE_STOP_REQUEST");getSharedPreferences("yadak_native",MODE_PRIVATE).edit().remove(ACTIVE_ID).remove(ACTIVE_OPTIONS).remove(ACTIVE_PATH).apply();stopPlayback();stopForeground(true);stopSelf();return START_NOT_STICKY;}
   String id=i.getStringExtra("id"),json=i.getStringExtra("options"),path=i.getStringExtra("soundPath");JSONObject o;try{o=new JSONObject(json==null?"{}":json);}catch(Exception e){o=new JSONObject();}
   getSharedPreferences("yadak_native",MODE_PRIVATE).edit().putString(ACTIVE_ID,id).putString(ACTIVE_OPTIONS,json==null?"{}":json).putString(ACTIVE_PATH,path==null?"":path).apply();
