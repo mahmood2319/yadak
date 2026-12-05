@@ -2024,6 +2024,7 @@ async function yadakBackupWriteStore(dbName,version,storeName,upgrade,rows,keyPa
 }
 async function exportData(){
  try{
+  if(!confirm("پشتیبان کامل شامل یادداشت‌ها، تنظیمات و فایل‌های صوتی توست و رمزگذاری نشده است. آن را فقط در محل امن نگه دار و برای دیگران نفرست. ادامه می‌دهی؟"))return;
   const local={};
   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key!==null)local[key]=localStorage.getItem(key)}
   const audio=await yadakBackupReadStore(YADAK_ADHAN_DB,1,YADAK_ADHAN_STORE,db=>{if(!db.objectStoreNames.contains(YADAK_ADHAN_STORE))db.createObjectStore(YADAK_ADHAN_STORE)},async value=>{
@@ -2050,7 +2051,8 @@ async function importData(){
  inp.onchange=async()=>{
   const file=inp.files&&inp.files[0];if(!file)return;
   try{
-   const data=JSON.parse(await file.text());
+   const rawText=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("خواندن فایل ناموفق بود"));reader.readAsText(file)});
+   const data=JSON.parse(rawText);
    if(!data||typeof data!=="object")throw new Error("invalid");
    // Compatibility with older notes/alarms-only backups.
    if(data.formatVersion!==ZEJ_BACKUP_FORMAT){
@@ -2081,6 +2083,9 @@ async function importData(){
    if(typeof yadakZikrLoad==="function"){yadakZikrLoad();yadakZikrRender()}
    if(typeof yadakPrayerRenderLocation==="function")yadakPrayerRenderLocation();
    if(typeof yadakPrayerRecalculate==="function")yadakPrayerRecalculate();
+   if(typeof yadakAdhanSoundDataCache==="object")yadakAdhanSoundDataCache={};
+   if(typeof yadakAdhanNativeScheduledAt!=="undefined")yadakAdhanNativeScheduledAt=0;
+   if(typeof yadakAdhanNativeSelectedId!=="undefined")yadakAdhanNativeSelectedId="";
    if(typeof yadakAdhanNativeSchedule==="function")await yadakAdhanNativeSchedule(false);
    scheduleReminders();
    if(typeof yadakQuranStatus==="function")yadakQuranStatus("اطلاعات آفلاین از پشتیبان بازیابی شد.");
