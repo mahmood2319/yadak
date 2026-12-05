@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#f8f1f6">
-<title>Jeera | مدیریت لحظه‌های روز</title>
+<meta name="theme-color" content="#101c35">
+<title>زیج | همراه هوشمند زمان</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
 
@@ -217,6 +217,8 @@ body[data-theme="library"] .welcome p{color:#725a45}
 .weather-day{background:#fff;border-radius:16px;padding:13px 8px;text-align:center;box-shadow:var(--shadow)}
 .weather-day strong,.weather-day span{display:block}.weather-day span{font-size:12px;color:var(--muted);margin-top:5px}
 @media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:10px}.tab{padding:9px 12px;font-size:12px}.app{padding:12px}}
+
+.logo{background:linear-gradient(145deg,#172b4d,#0c172c);color:#e8c77e;border:1px solid #b89554;font-size:21px;font-weight:900;letter-spacing:-1px;border-radius:16px;box-shadow:0 5px 18px #101c3533}.zikr-panel{background:linear-gradient(145deg,#fffaf0,#f4eadb);border:1px solid #e6d2ad}.zikr-card{background:linear-gradient(145deg,#142442,#0e192e);color:#f2d99c;border-radius:24px;padding:22px 16px;text-align:center;box-shadow:0 12px 30px #101c3530}.zikr-current{font-size:18px;font-weight:700;line-height:2;min-height:44px}.zikr-count{font-size:54px;font-weight:900;line-height:1.35;color:#f0cf82;font-variant-numeric:tabular-nums}.zikr-progress{height:9px;border-radius:99px;background:#ffffff26;overflow:hidden;margin:12px 0 7px}.zikr-progress>span{display:block;height:100%;background:linear-gradient(90deg,#b89554,#f0d28d);border-radius:99px;transition:width .2s}.zikr-tap{width:116px;height:116px;border-radius:50%;margin:17px auto 12px;background:linear-gradient(145deg,#f2d99c,#bd9651);color:#17233b;font-size:38px;font-weight:900;box-shadow:0 7px 0 #806333,0 12px 24px #0004;display:grid;place-items:center;touch-action:manipulation}.zikr-tap:active{transform:translateY(4px);box-shadow:0 3px 0 #806333,0 7px 14px #0004}.zikr-muted{color:#c6b78f;font-size:12px}@media(max-width:600px){.zikr-count{font-size:48px}.zikr-tap{width:108px;height:108px}}
 </style>
 </head>
 <body>
@@ -233,7 +235,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 
 <div class="app">
 <header>
- <div class="brand"><div class="logo">🌷</div><div><h1>Jeera</h1><small>یادآورهای کوچولوی زندگی</small></div></div>
+ <div class="brand"><div class="logo">زیج</div><div><h1>زیج</h1><small>همراه هوشمند زمان</small></div></div>
  <div class="header-actions">
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
   <button class="btn" onclick="exportData()">⬇ پشتیبان</button>
@@ -245,6 +247,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
  <button class="tab" data-view="calendar">🗓 تقویم</button>
  <button class="tab" data-view="notes">📝 یادآورها</button>
  <button class="tab" data-view="alarms">⏰ بیدارباش</button>
+ <button class="tab" data-view="zikr">📿 ذکرشمار</button>
  <button class="tab" data-view="weather">🌤 هواشناسی</button>
  <button class="tab" data-view="more">☰ بیشتر</button>
 </nav>
@@ -272,6 +275,14 @@ body[data-theme="library"] .welcome p{color:#725a45}
 <section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم شمسی</h3><div id="fullCalendar"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
 <section id="archive" class="view"><div class="panel"><h3>📦 یادآورهای انجام‌شده</h3><div id="archiveGrid" class="archive-list"></div></div></section>
 <section id="alarms" class="view"><div class="panel"><h3>⏰ آلارم بیدارباش</h3><p style="font-size:12px;color:var(--muted);line-height:1.9">این آلارم‌ها مستقل از یادآورها هستند؛ با تغییر یا حذف یادآورها، ساعت بیدارباش تغییر نمی‌کند.</p><button class="alarm-new-btn" onclick="openAlarmEditor()">＋ تنظیم آلارم بیدارباش جدید</button><button class="btn" style="margin:10px 0;width:100%" onclick="showNativeAlarmDiagnostics()">🔎 بررسی وضعیت بیدارباش گوشی</button><div id="alarmManagerList"></div></div></section>
+<section id="zikr" class="view"><div class="panel zikr-panel">
+<h3>📿 ذکرشمار زیج</h3><p style="font-size:13px;line-height:1.9;color:var(--muted)">ذکر دلخواهت را انتخاب کن یا ذکر تازه‌ای اضافه کن. شمارش هر ذکر جداگانه ذخیره می‌شود.</p>
+<div class="field"><label for="zikrSelect">انتخاب ذکر</label><select id="zikrSelect" onchange="yadakZikrSelect(this.value)"></select></div>
+<div class="field"><label for="zikrGoal">هدف شمارش</label><select id="zikrGoal" onchange="yadakZikrGoalModeChanged()"><option value="33">۳۳ ذکر</option><option value="100">۱۰۰ ذکر</option><option value="custom">تعداد دلخواه</option></select></div>
+<div class="field" id="zikrCustomGoalWrap" style="display:none"><label for="zikrCustomGoal">تعداد دلخواه</label><input id="zikrCustomGoal" type="number" min="1" max="999999" value="100" onchange="yadakZikrSaveCustomGoal()"></div>
+<div class="field"><label for="zikrNewText">افزودن ذکر دلخواه</label><div style="display:flex;gap:8px"><input id="zikrNewText" placeholder="متن ذکر خودت را بنویس..." maxlength="120"><button class="btn primary" type="button" onclick="yadakZikrAddCustom()">＋ افزودن</button></div></div>
+<div class="zikr-card"><div class="zikr-current" id="zikrCurrentText">صلوات</div><div class="zikr-count" id="zikrCount">۰</div><div class="zikr-muted" id="zikrGoalLabel">از ۳۳ ذکر</div><div class="zikr-progress"><span id="zikrProgress" style="width:0%"></span></div><div class="zikr-muted" id="zikrRemaining">۳۳ ذکر باقی مانده</div><button class="zikr-tap" type="button" onclick="yadakZikrIncrement()" aria-label="افزایش شمارش">+</button><div><button class="btn" type="button" onclick="yadakZikrReset()">↺ صفر کردن شمارش</button></div></div>
+</div></section>
 <section id="prayer" class="view">
  <div class="panel"><h3>🕌 اوقات شرعی و قبله</h3><p style="font-size:13px;line-height:1.9;color:var(--muted);margin-top:-5px">انتخاب موقعیت از GPS، استان و شهر یا ورود مختصات دستی. اطلاعات شهرها پس از دریافت اولیه در گوشی ذخیره می‌شود تا دفعات بعد آفلاین هم در دسترس باشد. این بخش مستقل است و تنظیمات آلارم و یادآورها را تغییر نمی‌دهد.</p>
   <div class="panel" style="box-shadow:none;background:linear-gradient(125deg,#e2f0e8,#e3edf7,#e9e1f6)"><h3 style="margin-top:0">📍 موقعیت من</h3><p id="prayerLocationStatus" style="font-size:13px;line-height:1.8;color:#46545a">هنوز موقعیتی انتخاب نشده است. می‌توانی GPS را امتحان کنی یا شهر را انتخاب کنی.</p>
@@ -295,12 +306,6 @@ body[data-theme="library"] .welcome p{color:#725a45}
     <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_abuzayd_selected" type="checkbox" style="width:auto"> ابوزید</label><input id="muezzin_abuzayd_file" type="file" accept="audio/*"><small id="muezzin_abuzayd_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('abuzayd')">▶ پیش‌شنیدن صدا</button></div>
     <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_sobhdel_selected" type="checkbox" style="width:auto"> حسین صبح‌دل</label><input id="muezzin_sobhdel_file" type="file" accept="audio/*"><small id="muezzin_sobhdel_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('sobhdel')">▶ پیش‌شنیدن صدا</button></div>
     <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_aghati_selected" type="checkbox" style="width:auto"> محمد آقاتی</label><input id="muezzin_aghati_file" type="file" accept="audio/*"><small id="muezzin_aghati_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('aghati')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_rezaeian_selected" type="checkbox" style="width:auto"> حسن رضاییان</label><input id="muezzin_rezaeian_file" type="file" accept="audio/*"><small id="muezzin_rezaeian_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('rezaeian')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_sharif_selected" type="checkbox" style="width:auto"> حسین‌علی شریف</label><input id="muezzin_sharif_file" type="file" accept="audio/*"><small id="muezzin_sharif_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('sharif')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_sabzeali_selected" type="checkbox" style="width:auto"> محمدحسین سبزعلی</label><input id="muezzin_sabzeali_file" type="file" accept="audio/*"><small id="muezzin_sabzeali_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('sabzeali')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_mansouri_selected" type="checkbox" style="width:auto"> کریم منصوری</label><input id="muezzin_mansouri_file" type="file" accept="audio/*"><small id="muezzin_mansouri_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('mansouri')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_salimi_selected" type="checkbox" style="width:auto"> عباس سلیمی</label><input id="muezzin_salimi_file" type="file" accept="audio/*"><small id="muezzin_salimi_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('salimi')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_salim_selected" type="checkbox" style="width:auto"> سلیم مؤذن‌زاده اردبیلی</label><input id="muezzin_salim_file" type="file" accept="audio/*"><small id="muezzin_salim_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('salim')">▶ پیش‌شنیدن صدا</button></div>
    </div>
    <p id="adhanFileStatus" style="font-size:12px;color:var(--muted)">برای هر مؤذن، فایل صوتی خودش را انتخاب کن.</p>
    <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
@@ -344,7 +349,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
   <div class="switch-row"><span>🔊 صدای یادآور</span><input type="checkbox" id="soundSwitch" checked onchange="saveSettings()"></div>
   <div class="field" style="margin-top:15px"><button class="btn" onclick="testSound()">🔔 آزمایش صدا</button></div>
   <div class="field"><label>🎵 صدای اختصاصی (فایل صوتی از گوشی)</label><input id="ringtoneFile" type="file" accept="audio/*" onchange="loadCustomRingtone(this)"><div class="custom-audio-info" id="ringtoneInfo">می‌توانی فایل صوتی کوتاهی انتخاب کنی. فایل حداکثر ۱٫۲ مگابایت باشد تا ذخیره محلی مطمئن‌تر بماند.</div><button class="btn small" type="button" onclick="clearCustomRingtone()">حذف صدای انتخابی</button></div>
-  <p style="font-size:12px;color:var(--muted);line-height:2">یادک اطلاعات را روی همین دستگاه ذخیره می‌کند. در نسخه نصب‌شده با AppMint، آلارم واقعی نیازمند فعال‌کردن مجوز Alarm clock در مرحله دسترسی هنگام ساخت APK است. در مرورگر، آلارم پس‌زمینه تضمین نمی‌شود.</p>
+  <p style="font-size:12px;color:var(--muted);line-height:2">زیج اطلاعات را روی همین دستگاه ذخیره می‌کند. در نسخه نصب‌شده با AppMint، آلارم واقعی نیازمند فعال‌کردن مجوز Alarm clock در مرحله دسترسی هنگام ساخت APK است. در مرورگر، آلارم پس‌زمینه تضمین نمی‌شود.</p>
  </div>
 </section>
 
@@ -367,15 +372,16 @@ body[data-theme="library"] .welcome p{color:#725a45}
 </section>
 
 <section id="more" class="view">
- <div class="panel"><h3>☰ بخش‌های بیشتر</h3><p style="font-size:13px;color:var(--muted)">بخش‌های تکمیلی یادک اینجا قرار دارند.</p>
+ <div class="panel"><h3>☰ بخش‌های بیشتر</h3><p style="font-size:13px;color:var(--muted)">بخش‌های تکمیلی زیج اینجا قرار دارند.</p>
   <div class="more-grid">
+<button class="more-item" type="button" data-open-view="zikr"><span>📿</span><b>ذکرشمار</b><small>تسبیح دیجیتال و شمارش جداگانه ذکرها</small></button>
    <button class="more-item" type="button" data-open-view="prayer"><span>🕌</span><b>اوقات شرعی و قبله</b><small>اذان، مؤذن و جهت قبله</small></button>
    <button class="more-item" type="button" data-open-view="archive"><span>📦</span><b>یادآورهای انجام‌شده</b><small>مرور کارهای تکمیل‌شده</small></button>
    <button class="more-item" type="button" data-open-view="settings"><span>⚙️</span><b>تنظیمات</b><small>ظاهر، صدا و اعلان‌ها</small></button>
   </div>
  </div>
 </section>
-<footer>Jeera 🌷 یادآوری برای لحظه‌های قشنگ</footer>
+<footer>زیج · همراه هوشمند زمان</footer>
 </div>
 
 <div class="overlay" id="editorOverlay"><div class="modal">
@@ -1264,7 +1270,7 @@ function loadData(){
    alarms=Array.isArray(data.alarms)?data.alarms:[];
    settings={...settings,...(data.settings||{})};
   }else{
-   // مهاجرت از نسخه قبلی یادک
+   // مهاجرت از نسخه قبلی زیج
    const old=localStorage.getItem("yadak_v3_jalali");
    if(old){const data=JSON.parse(old);notes=Array.isArray(data.notes)?data.notes:[];alarms=Array.isArray(data.alarms)?data.alarms:[];settings={...settings,...(data.settings||{})}}
   }
@@ -1649,15 +1655,15 @@ function playSound(){
 }
 function toneFallback(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.12,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.36)}catch(e){}}
 function loadCustomRingtone(input){const file=input.files?.[0];if(!file)return;if(file.size>1200*1024){toast("حجم فایل باید کمتر از ۱٫۲ مگابایت باشد");input.value="";return}const reader=new FileReader();reader.onload=()=>{settings.customRingtone=reader.result;saveData();$("ringtoneInfo").textContent="صدای انتخاب‌شده: "+file.name+" (ذخیره روی همین دستگاه)";toast("صدای اختصاصی ذخیره شد 🎵")};reader.readAsDataURL(file)}
-function clearCustomRingtone(){settings.customRingtone=null;saveData();$("ringtoneInfo").textContent="صدای پیش‌فرض یادک فعال است.";toast("صدای اختصاصی حذف شد")}
-function testSound(){playSound();toast("صدای یادک 🌷")}
+function clearCustomRingtone(){settings.customRingtone=null;saveData();$("ringtoneInfo").textContent="صدای پیش‌فرض زیج فعال است.";toast("صدای اختصاصی حذف شد")}
+function testSound(){playSound();toast("صدای زیج 🌷")}
 function toggleNotifications(checked){
  settings.notifications=checked;
  const bridge=appMintBridge();
  if(checked&&bridge){
   const status=checkAppMintAlarmSupport();
   if(status==="ready"){
-   saveData();scheduleReminders();toast("آلارم‌های واقعی یادک فعال شدند 🔔");
+   saveData();scheduleReminders();toast("آلارم‌های واقعی زیج فعال شدند 🔔");
   }else{
    settings.notifications=false;$("notifSwitch").checked=false;saveData();
    toast(status==="needs_exact_alarm"?"مجوز آلارم دقیق را فعال کن":status==="not_enabled"?"در AppMint، مجوز Alarm clock را هنگام ساخت فعال کن":status==="needs_notification_permission"?"اجازه اعلان‌ها را در گوشی فعال کن":"وضعیت آلارم: "+status);
@@ -1686,7 +1692,7 @@ function nextAlarmDateFor(n){
  return dt;
 }
 function appMintBridge(){return window.WebToApk&&typeof window.WebToApk.scheduleNotificationEx==="function"?window.WebToApk:null}
-function showNativeAlarmDiagnostics(){const b=appMintBridge();if(!b||typeof b.showAlarmDiagnostics!=="function"){toast("گزارش وضعیت فقط در نسخهٔ بومی یادک در دسترس است.");return}try{b.showAlarmDiagnostics()}catch(e){console.warn("Native alarm diagnostics failed",e);toast("نمایش گزارش وضعیت ممکن نشد.")}}
+function showNativeAlarmDiagnostics(){const b=appMintBridge();if(!b||typeof b.showAlarmDiagnostics!=="function"){toast("گزارش وضعیت فقط در نسخهٔ بومی زیج در دسترس است.");return}try{b.showAlarmDiagnostics()}catch(e){console.warn("Native alarm diagnostics failed",e);toast("نمایش گزارش وضعیت ممکن نشد.")}}
 function nativeAlarmId(n){return "yadak_note_"+String(n.id||"").replace(/[^a-zA-Z0-9_-]/g,"_")}
 function nativeAlarmIdAlarm(a){return "yadak_alarm_"+String(a.id||"").replace(/[^a-zA-Z0-9_-]/g,"_")}
 function cancelNativeAlarm(id){const b=appMintBridge();if(b&&typeof b.cancelNotification==="function")try{b.cancelNotification(id)}catch(e){console.warn(e)}}
@@ -1710,17 +1716,17 @@ function scheduleReminders(){
  if(!dt||dt.getTime()<=Date.now())return;
  if(bridge){
   const repeatInfo=appMintRepeat(n);
-  const options={at:dt.getTime(),title:"یادک 🌷",body:n.title+(n.text?"\n"+n.text:""),alarm:false,sound:"",vibrate:true,...repeatInfo};
+  const options={at:dt.getTime(),title:"زیج 🌷",body:n.title+(n.text?"\n"+n.text:""),alarm:false,sound:"",vibrate:true,...repeatInfo};
   try{const ok=bridge.scheduleNotificationEx(id,JSON.stringify(options));if(!ok)console.warn("AppMint alarm schedule failed",id);}catch(e){console.warn("AppMint alarm bridge error",e)}
  }else{
   // Browser fallback: only works while the page is alive; never treated as a true background alarm.
   if(!(typeof Notification!=="undefined"&&Notification.permission==="granted"))return;
   const delay=dt.getTime()-Date.now();
-  if(delay>0&&delay<2147483647)alarmTimers.push(setTimeout(()=>{new Notification("یادک 🌷",{body:n.title,tag:n.id});playSound();if(n.repeat==="none")n.alarmEnabled=false;saveData();scheduleReminders()},delay));
+  if(delay>0&&delay<2147483647)alarmTimers.push(setTimeout(()=>{new Notification("زیج 🌷",{body:n.title,tag:n.id});playSound();if(n.repeat==="none")n.alarmEnabled=false;saveData();scheduleReminders()},delay));
  }
  });
  // Separate wake-up alarms: independent records and native alarm mode.
- if(bridge&&settings.notifications){alarms.forEach(a=>{const id=nativeAlarmIdAlarm(a);cancelNativeAlarm(id);if(a.enabled===false||!a.time)return;let dt=nextStandaloneAlarmDate(a);if(a.snoozeUntil&&a.snoozeUntil>Date.now())dt=new Date(a.snoozeUntil);else a.snoozeUntil=null;if(!dt||dt.getTime()<=Date.now())return;const repeatInfo=a.repeat==="weekly"?{repeat:"weekly",days:(a.weekdays||[]).map(x=>((Number(x)+5)%7)+1)}:{repeat:"daily"};const options={at:dt.getTime(),title:"یادک · بیدارباش ⏰",body:a.title||"وقت بیدار شدنه!",alarm:true,wakeAlarm:true,openApp:true,sound:"",vibrate:true,ringSeconds:600,snoozeMinutes:5,snoozeLabel:"۵ دقیقه تأخیر",dismissLabel:"خاموش کردن",...repeatInfo};try{const ok=bridge.scheduleNotificationEx(id,JSON.stringify(options));if(!ok)console.warn("AppMint wake alarm scheduling failed",id)}catch(e){console.warn("AppMint wake alarm bridge error",e)}})}
+ if(bridge&&settings.notifications){alarms.forEach(a=>{const id=nativeAlarmIdAlarm(a);cancelNativeAlarm(id);if(a.enabled===false||!a.time)return;let dt=nextStandaloneAlarmDate(a);if(a.snoozeUntil&&a.snoozeUntil>Date.now())dt=new Date(a.snoozeUntil);else a.snoozeUntil=null;if(!dt||dt.getTime()<=Date.now())return;const repeatInfo=a.repeat==="weekly"?{repeat:"weekly",days:(a.weekdays||[]).map(x=>((Number(x)+5)%7)+1)}:{repeat:"daily"};const options={at:dt.getTime(),title:"زیج · بیدارباش ⏰",body:a.title||"وقت بیدار شدنه!",alarm:true,wakeAlarm:true,openApp:true,sound:"",vibrate:true,ringSeconds:600,snoozeMinutes:5,snoozeLabel:"۵ دقیقه تأخیر",dismissLabel:"خاموش کردن",...repeatInfo};try{const ok=bridge.scheduleNotificationEx(id,JSON.stringify(options));if(!ok)console.warn("AppMint wake alarm scheduling failed",id)}catch(e){console.warn("AppMint wake alarm bridge error",e)}})}
 }
 function nextStandaloneAlarmDate(a){const now=new Date(),[h,m]=String(a.time||"07:00").split(":").map(Number);if(a.repeat==="weekly"){const days=Array.isArray(a.weekdays)?a.weekdays:[];for(let offset=0;offset<=7;offset++){const d=new Date(now);d.setDate(now.getDate()+offset);d.setHours(h,m,0,0);const idx=(d.getDay()+1)%7;if(days.includes(idx)&&d>now)return d}return null}const d=new Date(now);d.setHours(h,m,0,0);if(d<=now)d.setDate(d.getDate()+1);return d}
 let ringingNoteId=null,ringingAlarmType="note";
@@ -1844,7 +1850,7 @@ async function yadakQiblaStart(){
 
 // Adhan player: isolated storage and scheduling; does not modify reminder/alarm records.
 const YADAK_ADHAN_DB="yadak_adhan_audio_db", YADAK_ADHAN_STORE="audio", YADAK_ADHAN_SETTINGS="yadak_adhan_settings_v1";
-const YADAK_MUEZZINS=[{id:"rahim",name:"رحیم مؤذن‌زاده"},{id:"abuzayd",name:"ابوزید"},{id:"sobhdel",name:"حسین صبح‌دل"},{id:"aghati",name:"محمد آقاتی"},{id:"rezaeian",name:"حسن رضاییان"},{id:"sharif",name:"حسین‌علی شریف"},{id:"sabzeali",name:"محمدحسین سبزعلی"},{id:"mansouri",name:"کریم منصوری"},{id:"salimi",name:"عباس سلیمی"},{id:"salim",name:"سلیم مؤذن‌زاده اردبیلی"}];
+const YADAK_MUEZZINS=[{id:"rahim",name:"رحیم مؤذن‌زاده"},{id:"abuzayd",name:"ابوزید"},{id:"sobhdel",name:"حسین صبح‌دل"},{id:"aghati",name:"محمد آقاتی"}];
 let yadakAdhanObjectUrl=null, yadakAdhanTimer=null, yadakAdhanLastKey="", yadakAdhanQueue=[], yadakAdhanPlaying=false, yadakAdhanCurrentUrl=null;
 function yadakAdhanSettings(){try{return JSON.parse(localStorage.getItem(YADAK_ADHAN_SETTINGS)||"{}")||{}}catch(e){return {}}}
 function yadakAdhanSaveSettings(){const s={...yadakAdhanSettings(),enabled:$("adhanEnabled")?.checked!==false,fajr:$("adhanFajr")?.checked!==false,dhuhr:$("adhanDhuhr")?.checked!==false,maghrib:$("adhanMaghrib")?.checked!==false,selected:Object.fromEntries(YADAK_MUEZZINS.map(m=>[m.id,$("muezzin_"+m.id+"_selected")?.checked===true]))};try{localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify(s))}catch(e){}}
@@ -1896,7 +1902,7 @@ async function yadakAdhanNativeSchedule(askPermissions=false){
  }catch(e){console.warn("AppMint permission check failed",e)}}
  let sound=yadakAdhanSoundDataCache[scheduleKey];if(!sound){try{sound=await yadakAdhanBlobToDataUrl(selected.blob);yadakAdhanSoundDataCache[scheduleKey]=sound}catch(e){if(status)status.textContent="خواندن فایل اذان ناموفق بود.";return false}}
  yadakAdhanCancelNative();
- const opts={at:next.at,repeat:"none",title:"یادک · "+next.label,body:"وقت اذان رسیده است · مؤذن: "+selected.name,alarm:true,wakeAlarm:false,sound,openApp:true,vibrate:true,ringSeconds:1800,snoozeMinutes:0,dismissLabel:"پایان اذان"};
+ const opts={at:next.at,repeat:"none",title:"زیج · "+next.label,body:"وقت اذان رسیده است · مؤذن: "+selected.name,alarm:true,wakeAlarm:false,sound,openApp:true,vibrate:true,ringSeconds:1800,snoozeMinutes:0,dismissLabel:"پایان اذان"};
  let ok=false;try{ok=b.scheduleNotificationEx(yadakAdhanNativeId(),JSON.stringify(opts))===true}catch(e){console.warn("Native adhan scheduling error",e)}
  if(ok){yadakAdhanNativeScheduledAt=next.at;yadakAdhanNativeSelectedId=scheduleKey}
  if(status){const openAllowed=typeof b.canOpenAppAtTime!=="function"||b.canOpenAppAtTime()==="granted";status.textContent=ok?("اذان بومی زمان‌بندی شد: "+next.label+" · "+new Date(next.at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})+" · مؤذن: "+selected.name+(openAllowed?"":" · مجوز بازشدن روی صفحه قفل فعال نیست؛ صدا زمان‌بندی شده اما برنامه خودکار بالا نمی‌آید.")):"زمان‌بندی بومی اذان ناموفق بود؛ مجوزها و فایل صوتی را بررسی کن."; }
@@ -1911,6 +1917,22 @@ function yadakAdhanInit(){const s=yadakAdhanSettings(),initialSelected=YADAK_MUE
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const b=appMintBridge();if(b&&typeof b.canOpenAppAtTime==="function"){scheduleReminders()}});
 
+
+const YADAK_ZIKR_KEY="zej_zikr_v1";
+const YADAK_ZIKR_PRESETS=[{id:"salavat",text:"اللهم صل علی محمد و آل محمد"},{id:"istighfar",text:"أستغفرالله ربی و أتوب إلیه"},{id:"subhan",text:"سبحان‌الله"},{id:"hamd",text:"الحمدلله"},{id:"akbar",text:"الله‌اکبر"},{id:"tahlil",text:"لا إله إلا الله"}];
+let yadakZikrState={active:"salavat",items:{}};
+function yadakZikrLoad(){try{const raw=JSON.parse(localStorage.getItem(YADAK_ZIKR_KEY)||"{}");yadakZikrState={active:raw.active||"salavat",items:raw.items&&typeof raw.items==="object"?raw.items:{}}}catch(e){yadakZikrState={active:"salavat",items:{}}}}
+function yadakZikrSave(){try{localStorage.setItem(YADAK_ZIKR_KEY,JSON.stringify(yadakZikrState))}catch(e){toast("ذخیره شمارش ممکن نشد")}}
+function yadakZikrEnsure(id,text){if(!yadakZikrState.items[id])yadakZikrState.items[id]={text,count:0,goal:33}}
+function yadakZikrInit(){yadakZikrLoad();YADAK_ZIKR_PRESETS.forEach(x=>yadakZikrEnsure(x.id,x.text));if(!yadakZikrState.items[yadakZikrState.active])yadakZikrState.active="salavat";yadakZikrSave();yadakZikrRender()}
+function yadakZikrRender(){const sel=$("zikrSelect");if(!sel)return;const custom=Object.keys(yadakZikrState.items).filter(id=>!YADAK_ZIKR_PRESETS.some(x=>x.id===id));sel.innerHTML=YADAK_ZIKR_PRESETS.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.text)+'</option>').join("")+custom.map(id=>'<option value="'+id+'">'+escapeHtml(yadakZikrState.items[id].text)+'</option>').join("");const id=yadakZikrState.active,item=yadakZikrState.items[id]||yadakZikrState.items.salavat;sel.value=id;$("zikrCurrentText").textContent=item.text;$("zikrCount").textContent=faNum(item.count);$("zikrGoalLabel").textContent="از "+faNum(item.goal)+" ذکر";const pct=Math.min(100,Math.round(item.count/Math.max(1,item.goal)*100));$("zikrProgress").style.width=pct+"%";$("zikrRemaining").textContent=item.count>=item.goal?"به هدف این دور رسیدی 🌟":faNum(item.goal-item.count)+" ذکر باقی مانده";$("zikrGoal").value=[33,100].includes(item.goal)?String(item.goal):"custom";$("zikrCustomGoalWrap").style.display=item.goal===33||item.goal===100?"none":"block";$("zikrCustomGoal").value=item.goal}
+function yadakZikrSelect(id){if(!yadakZikrState.items[id])return;yadakZikrState.active=id;yadakZikrSave();yadakZikrRender()}
+function yadakZikrAddCustom(){const input=$("zikrNewText"),value=(input.value||"").trim();if(!value){toast("متن ذکر را وارد کن");return}const id="custom_"+Date.now();yadakZikrState.items[id]={text:value,count:0,goal:33};yadakZikrState.active=id;input.value="";yadakZikrSave();yadakZikrRender();toast("ذکر جدید ذخیره شد")}
+function yadakZikrGoalModeChanged(){const mode=$("zikrGoal").value,item=yadakZikrState.items[yadakZikrState.active];if(!item)return;if(mode==="custom"){$("zikrCustomGoalWrap").style.display="block";$("zikrCustomGoal").value=item.goal;return}item.goal=Number(mode);yadakZikrSave();yadakZikrRender()}
+function yadakZikrSaveCustomGoal(){const item=yadakZikrState.items[yadakZikrState.active],value=Number($("zikrCustomGoal").value);if(!item)return;if(!Number.isInteger(value)||value<1||value>999999){toast("هدف باید عددی بین ۱ تا ۹۹۹۹۹۹ باشد");$("zikrCustomGoal").value=item.goal;return}item.goal=value;yadakZikrSave();yadakZikrRender()}
+function yadakZikrIncrement(){const item=yadakZikrState.items[yadakZikrState.active];if(!item)return;item.count++;yadakZikrSave();yadakZikrRender();if(item.count===item.goal)toast("آفرین! به هدف این ذکر رسیدی 🌟")}
+function yadakZikrReset(){const item=yadakZikrState.items[yadakZikrState.active];if(!item)return;if(!confirm("شمارش این ذکر از صفر شروع شود؟"))return;item.count=0;yadakZikrSave();yadakZikrRender();toast("شمارش این ذکر صفر شد")}
+
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
 notes.forEach(n=>{if(n.alarmEnabled===undefined)n.alarmEnabled=true});
@@ -1920,6 +1942,7 @@ yadakPrayerSetup();
 yadakWeatherSetup();
 yadakPrayerLoadIranCities().then(()=>{yadakPrayerInitCityList();yadakWeatherInitCityList()});
 yadakAdhanInit();
+yadakZikrInit();
 yadakQiblaRender();
 scheduleReminders();
 </script>
