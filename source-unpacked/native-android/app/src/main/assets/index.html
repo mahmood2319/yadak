@@ -1689,7 +1689,7 @@ function renderMiniCalendar(){
 let calendarMode="jalali";
 const calendarModeViews={jalali:null,hijri:null,gregorian:null};
 const GREG_MONTHS=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
-const HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});
+let HIJRI_FMT,HIJRI_NAME_FMT;try{HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{month:"long"})}catch(e){HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic",{month:"long"})}
 const HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{month:"long"});
 function calendarParts(date,mode){
  if(mode==="jalali")return jParts(date);
@@ -1699,7 +1699,7 @@ function calendarParts(date,mode){
 function calendarMonthDates(y,m,mode){
  if(mode==="jalali"){const a=[];for(let d=1;d<=monthLength(y,m);d++){const dt=toDate(y,m,d);if(dt)a.push({d,date:dt})}return a}
  if(mode==="gregorian"){const count=new Date(y,m,0).getDate();return Array.from({length:count},(_,i)=>({d:i+1,date:new Date(y,m-1,i+1)}))}
- const start=new Date(y+579,0,1),end=new Date(y+581,0,1),a=[];
+ const start=new Date(y+578,0,1),end=new Date(y+580,0,1),a=[];
  for(let t=start.getTime();t<end.getTime();t+=86400000){const dt=new Date(t),p=calendarParts(dt,"hijri");if(p.y===y&&p.m===m)a.push({d:p.d,date:dt})}
  return a;
 }
