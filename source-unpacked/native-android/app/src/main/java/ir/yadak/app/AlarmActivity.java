@@ -53,9 +53,10 @@ public class AlarmActivity extends Activity {
     }
 
     private void showAdhan() {
-        String title = "اذان";
+        String title = "اذان", subtitle = "در حال پخش اذان";
         try { JSONObject o = new JSONObject(getIntent().getStringExtra("options") == null ? "{}" : getIntent().getStringExtra("options"));
             title = o.optString("title", "یادک · اذان").replace("یادک · ", "").replace("یادک", "اذان");
+            subtitle = o.optString("body", subtitle);
         } catch (Exception ignored) { }
 
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
@@ -70,7 +71,7 @@ public class AlarmActivity extends Activity {
         root.addView(eyebrow, new LinearLayout.LayoutParams(-1, -2));
         TextView prayer = text(title, 34, Color.WHITE, true);
         prayer.setPadding(0, 18, 0, 12); root.addView(prayer, new LinearLayout.LayoutParams(-1, -2));
-        TextView state = text("در حال پخش اذان", 19, Color.rgb(248, 218, 151), false);
+        TextView state = text(subtitle, 17, Color.rgb(248, 218, 151), false);
         root.addView(state, new LinearLayout.LayoutParams(-1, -2));
 
         TextView volumeTitle = text("تنظیم صدای اذان", 15, Color.rgb(245, 220, 164), false);
