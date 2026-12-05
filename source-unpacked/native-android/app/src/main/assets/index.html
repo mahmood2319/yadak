@@ -211,6 +211,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 .more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .more-item{background:#fff;border:1px solid #eee5f2;border-radius:18px;padding:18px 14px;text-align:right;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
 .more-item span{font-size:27px}.more-item b{font-size:14px}.more-item small{font-size:11px;color:var(--muted)}
+ .about-hero{background:linear-gradient(135deg,#172b4d,#263e60);color:#f6e8c7;border-radius:22px;padding:24px;text-align:center;margin-bottom:14px}.about-hero .about-mark{font-size:42px;font-weight:900;line-height:1.5}.about-hero p{color:#e7dcc4;line-height:2;margin:8px 0 0}.knowledge-article{background:linear-gradient(145deg,#fffaf0,#f3e8d8);border:1px solid #e4d1b5;border-radius:20px;padding:20px;line-height:2.15}.knowledge-article h3{color:#80512f;margin:0 0 8px}.knowledge-article p{margin:8px 0}.knowledge-note{background:#fff;border-right:4px solid var(--accent);padding:12px 14px;border-radius:12px;margin-top:14px;font-size:13px}
 .weather-current{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 20px}
 .weather-temp{font-size:42px;font-weight:800;line-height:1.2}
 .weather-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px}
@@ -378,10 +379,37 @@ body[data-theme="library"] .welcome p{color:#725a45}
    <button class="more-item" type="button" data-open-view="prayer"><span>🕌</span><b>اوقات شرعی و قبله</b><small>اذان، مؤذن و جهت قبله</small></button>
    <button class="more-item" type="button" data-open-view="archive"><span>📦</span><b>یادآورهای انجام‌شده</b><small>مرور کارهای تکمیل‌شده</small></button>
    <button class="more-item" type="button" data-open-view="settings"><span>⚙️</span><b>تنظیمات</b><small>ظاهر، صدا و اعلان‌ها</small></button>
+    <button class="more-item" type="button" data-open-view="knowledge"><span>📚</span><b>دانشنامه زیج</b><small>آشنایی با زمان، آسمان و دانش نجوم</small></button>
+    <button class="more-item" type="button" data-open-view="about"><span>✨</span><b>درباره زیج</b><small>معنای نام و فلسفه همراه هوشمند زمان</small></button>
   </div>
  </div>
 </section>
-<footer>زیج · همراه هوشمند زمان</footer>
+<section id="knowledge" class="view">
+  <div class="panel">
+   <div class="desk-title"><h3>📚 دانشنامه زیج</h3><small>دانش، زمان و آسمان</small></div>
+   <article class="knowledge-article">
+    <h3>زیج چیست؟</h3>
+    <p>«زیج» در سنت علمی ایران و جهان اسلام، به‌ویژه در دانش نجوم، نامی برای مجموعه‌هایی از جدول‌ها و محاسبات نجومی بود. منجمان این جدول‌ها را برای محاسبه و بررسی موقعیت خورشید، ماه و سیاره‌ها، تنظیم تقویم و تعیین زمان به کار می‌بردند.</p>
+    <p>یک زیج معمولاً تنها چند جدول ساده نبود؛ ممکن بود در کنار جدول‌های عددی، روش‌ها و قواعد محاسبه، توضیح‌های رصدی و داده‌هایی درباره حرکت اجرام آسمانی را نیز در بر بگیرد. به همین دلیل، زیج‌ها از ابزارهای مهم کار علمی منجمان در دوره‌های گوناگون بودند.</p>
+    <p>تهیه زیج به دانش ریاضی، رصد آسمان و ثبت دقیق داده‌ها نیاز داشت. هر زیج می‌توانست بر پایه رصدهای تازه یا روش‌های محاسباتی زمان خود تنظیم و اصلاح شود و در شناخت آسمان و محاسبه زمان به کار آید.</p>
+    <div class="knowledge-note"><strong>چرا نام برنامه «زیج» است؟</strong><br>زیج یادآور پیوند دانش و زمان است؛ میراثی از تلاش انسان برای شناخت نظم آسمان و اندازه‌گیری گذر روزها و سال‌ها. نام برنامه از همین پیوند الهام گرفته است.</div>
+   </article>
+  </div>
+ </section>
+ <section id="about" class="view">
+  <div class="panel">
+   <div class="about-hero"><div class="about-mark">زیج</div><div style="font-size:15px;font-weight:800">همراه هوشمند زمان</div><p>آرامش در برنامه‌ریزی روزها، آگاهی از زمان و نگاهی به آسمان</p></div>
+   <article class="knowledge-article">
+    <h3>معنای نام زیج</h3>
+    <p>زیج اصطلاحی شناخته‌شده در تاریخ علم نجوم در ایران و جهان اسلام است. زیج‌ها مجموعه‌هایی از جدول‌ها و محاسبات بودند که برای شناخت موقعیت اجرام آسمانی، محاسبه زمان و تنظیم تقویم استفاده می‌شدند.</p>
+    <p>ما نام «زیج» را برای این برنامه برگزیدیم تا یادآور دقت، نظم، آگاهی و پیوند دیرینه دانش با زمان باشد.</p>
+    <div class="knowledge-note"><strong>زیج؛ همراه هوشمند زمان</strong><br>ابزاری برای نظم‌بخشیدن به کارهای روزانه و نزدیک‌ترشدن به دانایی.</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:16px">برای مطالعه توضیح تاریخی کامل‌تر، به بخش «دانشنامه زیج» برو.</p>
+    <button class="btn primary" type="button" data-open-view="knowledge">📚 رفتن به دانشنامه زیج</button>
+   </article>
+  </div>
+ </section>
+ <footer>زیج · همراه هوشمند زمان</footer>
 </div>
 
 <div class="overlay" id="editorOverlay"><div class="modal">
@@ -1389,7 +1417,7 @@ function yadakWeatherSetup(){
 
 function yadakNavigate(view){
  const target=$(view);if(!target)return;
- const tabView=(["prayer","archive","settings"].includes(view)?"more":view);
+ const tabView=(["prayer","archive","settings","knowledge","about"].includes(view)?"more":view);
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===tabView));
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));
  renderAll();
