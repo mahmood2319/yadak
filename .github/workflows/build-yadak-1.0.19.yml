@@ -13,6 +13,11 @@ permissions:
 
 jobs:
   build:
+    env:
+      ZEJ_KEYSTORE_BASE64: ${{ secrets.ZEJ_KEYSTORE_BASE64 }}
+      ZEJ_KEYSTORE_PASSWORD: ${{ secrets.ZEJ_KEYSTORE_PASSWORD }}
+      ZEJ_KEY_ALIAS: ${{ secrets.ZEJ_KEY_ALIAS }}
+      ZEJ_KEY_PASSWORD: ${{ secrets.ZEJ_KEY_PASSWORD }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Zej 1.0.24 source
@@ -80,12 +85,7 @@ jobs:
           node --check /tmp/yadak-inline.js
 
       - name: Configure permanent signing key when repository secrets are available
-        if: ${{ secrets.ZEJ_KEYSTORE_BASE64 != '' }}
-        env:
-          ZEJ_KEYSTORE_BASE64: ${{ secrets.ZEJ_KEYSTORE_BASE64 }}
-          ZEJ_KEYSTORE_PASSWORD: ${{ secrets.ZEJ_KEYSTORE_PASSWORD }}
-          ZEJ_KEY_ALIAS: ${{ secrets.ZEJ_KEY_ALIAS }}
-          ZEJ_KEY_PASSWORD: ${{ secrets.ZEJ_KEY_PASSWORD }}
+        if: ${{ env.ZEJ_KEYSTORE_BASE64 != '' }}
         run: |
           test -n "$ZEJ_KEYSTORE_PASSWORD"
           test -n "$ZEJ_KEY_ALIAS"
