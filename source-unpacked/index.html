@@ -454,6 +454,12 @@ function formatDate(key){
 function longDate(key){
  const p=keyParts(key);return p?`${faNum(p.d)} ${MONTHS[p.m-1]} ${faNum(p.y)}`:"";
 }
+function hijriDate(key){
+ const p=keyParts(key);if(!p)return "";
+ const date=toDate(p.y,p.m,p.d);if(!date)return "";
+ try{return new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(date)}
+ catch(e){try{return new Intl.DateTimeFormat("fa-IR-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(date)}catch(e2){return ""}}
+}
 function loadData(){
  try{
   const raw=localStorage.getItem(STORAGE_KEY);
@@ -697,7 +703,7 @@ function renderFullCalendar(){
  if(!calendarYear){const p=jParts(new Date());calendarYear=p.y;calendarMonth=p.m}
  renderCalendar("fullCalendar",calendarYear,calendarMonth,calendarSelected,false);
  const key=calendarSelected||todayKey();
- $("calendarDayTitle").textContent="یادآورهای "+longDate(key);
+ $("calendarDayTitle").textContent="یادآورهای "+longDate(key)+(hijriDate(key)?" · قمری: "+hijriDate(key):"");
  const list=notes.filter(n=>n.date===key&&!n.done);
  $("calendarDayNotes").innerHTML=list.length?list.map(noteHTML).join(""):'<div class="empty">برای این روز یادآوری ثبت نشده 🌱</div>';
  const official=officialEventsFor(key);$("calendarDayEvents").innerHTML=official.length?`<div class="official-events"><h4>📌 مناسبت‌های این روز</h4><ul>${official.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul></div>`:"";
