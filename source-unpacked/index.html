@@ -1053,7 +1053,7 @@ async function yadakAdhanNativeSchedule(askPermissions=false){
  }catch(e){console.warn("AppMint permission check failed",e)}}
  let sound=yadakAdhanSoundDataCache[scheduleKey];if(!sound){try{sound=await yadakAdhanBlobToDataUrl(selected.blob);yadakAdhanSoundDataCache[scheduleKey]=sound}catch(e){if(status)status.textContent="خواندن فایل اذان ناموفق بود.";return false}}
  yadakAdhanCancelNative();
- const opts={at:next.at,repeat:"none",title:"یادک · "+next.label,body:"وقت اذان رسیده است",alarm:true,wakeAlarm:false,sound,openApp:true,vibrate:true,ringSeconds:1800,snoozeMinutes:0,dismissLabel:"پایان اذان"};
+ const opts={at:next.at,repeat:"none",title:"یادک · "+next.label,body:"وقت اذان رسیده است · مؤذن: "+selected.name,alarm:true,wakeAlarm:false,sound,openApp:true,vibrate:true,ringSeconds:1800,snoozeMinutes:0,dismissLabel:"پایان اذان"};
  let ok=false;try{ok=b.scheduleNotificationEx(yadakAdhanNativeId(),JSON.stringify(opts))===true}catch(e){console.warn("Native adhan scheduling error",e)}
  if(ok){yadakAdhanNativeScheduledAt=next.at;yadakAdhanNativeSelectedId=scheduleKey}
  if(status){const openAllowed=typeof b.canOpenAppAtTime!=="function"||b.canOpenAppAtTime()==="granted";status.textContent=ok?("اذان بومی زمان‌بندی شد: "+next.label+" · "+new Date(next.at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})+" · مؤذن: "+selected.name+(openAllowed?"":" · مجوز بازشدن روی صفحه قفل فعال نیست؛ صدا زمان‌بندی شده اما برنامه خودکار بالا نمی‌آید.")):"زمان‌بندی بومی اذان ناموفق بود؛ مجوزها و فایل صوتی را بررسی کن."; }
