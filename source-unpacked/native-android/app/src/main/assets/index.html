@@ -261,21 +261,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
  .dua-source{font-size:11px;color:#8b7b64;margin-top:8px}
  @media(min-width:650px){.quran-actions{grid-template-columns:1fr 1fr}.dua-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
- 
- /* Accessible on-screen magnifier */
- #yadakMagnifierToggle{position:fixed;z-index:9000;right:18px;bottom:18px;width:60px;height:60px;border:2px solid #e8d19d;border-radius:50%;background:#172b4d;color:#ffe8b5;box-shadow:0 5px 18px #172b4d55;font-size:29px;display:grid;place-items:center;cursor:pointer}
- #yadakMagnifierToggle:focus-visible,#yadakMagnifierLens button:focus-visible{outline:3px solid #d69b3b;outline-offset:3px}
- #yadakMagnifierLens{display:none;position:fixed;z-index:8999;width:min(220px,58vw);height:min(220px,58vw);border:5px solid #d8b66f;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 8px 28px #101b2c66;pointer-events:none;touch-action:none}
- #yadakMagnifierLens.open{display:block}
- #yadakMagnifierViewport{position:absolute;inset:0;overflow:hidden;border-radius:50%;background:#fff}
- #yadakMagnifierClone{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none!important}
- #yadakMagnifierTools{position:fixed;z-index:9001;right:88px;bottom:25px;display:none;align-items:center;gap:5px;background:#172b4d;padding:6px;border:1px solid #d8b66f;border-radius:14px;box-shadow:0 4px 14px #172b4d44}
- #yadakMagnifierTools.open{display:flex}
- #yadakMagnifierTools button{border:1px solid #d8c18e;background:#fff7e8;color:#243653;border-radius:9px;min-width:36px;min-height:36px;font:700 13px inherit;padding:5px}
- #yadakMagnifierTools button.active{background:#e8d19d}
- #yadakMagnifierHint{position:fixed;z-index:9002;left:50%;bottom:24px;transform:translateX(-50%);display:none;background:#172b4d;color:#fff4d7;border-radius:12px;padding:9px 14px;font-size:12px;box-shadow:0 4px 14px #0003;max-width:80vw;text-align:center}
- #yadakMagnifierHint.open{display:block}
- @media(max-width:520px){#yadakMagnifierTools{right:84px;bottom:26px}#yadakMagnifierLens{width:190px;height:190px}}
+
 
 </style>
 </head>
@@ -294,7 +280,8 @@ body[data-theme="library"] .welcome p{color:#725a45}
 <div class="app">
 <header>
  <div class="brand"><div class="logo">زیج</div><div><h1>زیج</h1><small>همراه هوشمند زمان</small></div></div>
- <div class="header-actions">\n  <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
+ <div class="header-actions">
+  <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
   <button class="btn" onclick="exportData()">⬇ پشتیبان کامل</button>
   <button class="btn" onclick="importData()">⬆ بازیابی کامل</button>
@@ -330,7 +317,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 </section>
 
 <section id="notes" class="view"><div class="panel"><h3>📝 یادآورهای من</h3><input class="search" id="searchBox" placeholder="🔎 جستجو..." oninput="renderNotes()"><div id="notesGrid" class="notes-grid"></div></div></section>
-<section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم</h3><div id="calendarModeSwitch" style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px"><button class="btn primary" data-calendar-mode="jalali" onclick="setCalendarMode(\'jalali\')">شمسی</button><button class="btn" data-calendar-mode="hijri" onclick="setCalendarMode(\'hijri\')">قمری</button><button class="btn" data-calendar-mode="gregorian" onclick="setCalendarMode(\'gregorian\')">میلادی</button></div><div id="fullCalendar"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
+<section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم</h3><div id="calendarModeSwitch" style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px"><button class="btn primary" data-calendar-mode="jalali" onclick="setCalendarMode(\'jalali\')">شمسی</button><button class="btn" data-calendar-mode="hijri" onclick="setCalendarMode(\'hijri\')">قمری</button><button class="btn" data-calendar-mode="gregorian" onclick="setCalendarMode(\'gregorian\')">میلادی</button></div><div id="fullCalendar"></div><div id="calendarDateSummary" class="official-events" aria-live="polite"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
 <section id="archive" class="view"><div class="panel"><h3>📦 یادآورهای انجام‌شده</h3><div id="archiveGrid" class="archive-list"></div></div></section>
 <section id="alarms" class="view"><div class="panel"><h3>⏰ آلارم بیدارباش</h3><p style="font-size:12px;color:var(--muted);line-height:1.9">این آلارم‌ها مستقل از یادآورها هستند؛ با تغییر یا حذف یادآورها، ساعت بیدارباش تغییر نمی‌کند.</p><button class="alarm-new-btn" onclick="openAlarmEditor()">＋ تنظیم آلارم بیدارباش جدید</button><button class="btn" style="margin:10px 0;width:100%" onclick="showNativeAlarmDiagnostics()">🔎 بررسی وضعیت بیدارباش گوشی</button><div id="alarmManagerList"></div></div></section>
 <section id="zikr" class="view"><div class="panel zikr-panel">
@@ -438,24 +425,11 @@ body[data-theme="library"] .welcome p{color:#725a45}
    <button class="more-item" type="button" data-open-view="settings"><span>⚙️</span><b>تنظیمات</b><small>ظاهر، صدا و اعلان‌ها</small></button>
     <button class="more-item" type="button" data-open-view="quran"><span>📖</span><b>قرآن کریم</b><small>متن عربی، ترجمه فارسی و مطالعه آفلاین</small></button>
    <button class="more-item" type="button" data-open-view="duas"><span>🤲</span><b>ادعیه و مناجات</b><small>دعاهای قرآنی و نیایش‌های منتخب</small></button>
-   <button class="more-item" type="button" data-open-view="knowledge"><span>📚</span><b>دانشنامه زیج</b><small>آشنایی با زمان، آسمان و دانش نجوم</small></button>
     <button class="more-item" type="button" data-open-view="about"><span>✨</span><b>درباره زیج</b><small>معنای نام و فلسفه همراه هوشمند زمان</small></button>
   </div>
  </div>
 </section>
-<section id="knowledge" class="view">
-  <div class="panel">
-   <div class="desk-title"><h3>📚 دانشنامه زیج</h3><small>دانش، زمان و آسمان</small></div>
-   <article class="knowledge-article">
-    <h3>زیج چیست؟</h3>
-    <p>«زیج» در سنت علمی ایران و جهان اسلام، به‌ویژه در دانش نجوم، نامی برای مجموعه‌هایی از جدول‌ها و محاسبات نجومی بود. منجمان این جدول‌ها را برای محاسبه و بررسی موقعیت خورشید، ماه و سیاره‌ها، تنظیم تقویم و تعیین زمان به کار می‌بردند.</p>
-    <p>یک زیج معمولاً تنها چند جدول ساده نبود؛ ممکن بود در کنار جدول‌های عددی، روش‌ها و قواعد محاسبه، توضیح‌های رصدی و داده‌هایی درباره حرکت اجرام آسمانی را نیز در بر بگیرد. به همین دلیل، زیج‌ها از ابزارهای مهم کار علمی منجمان در دوره‌های گوناگون بودند.</p>
-    <p>تهیه زیج به دانش ریاضی، رصد آسمان و ثبت دقیق داده‌ها نیاز داشت. هر زیج می‌توانست بر پایه رصدهای تازه یا روش‌های محاسباتی زمان خود تنظیم و اصلاح شود و در شناخت آسمان و محاسبه زمان به کار آید.</p>
-    <div class="knowledge-note"><strong>چرا نام برنامه «زیج» است؟</strong><br>زیج یادآور پیوند دانش و زمان است؛ میراثی از تلاش انسان برای شناخت نظم آسمان و اندازه‌گیری گذر روزها و سال‌ها. نام برنامه از همین پیوند الهام گرفته است.</div>
-   </article>
-  </div>
- </section>
- <section id="about" class="view">
+<section id="about" class="view">
   <div class="panel">
    <div class="about-hero"><div class="about-mark">زیج</div><div style="font-size:15px;font-weight:800">همراه هوشمند زمان</div><p>آرامش در برنامه‌ریزی روزها، آگاهی از زمان و نگاهی به آسمان</p></div>
    <article class="knowledge-article">
@@ -463,8 +437,6 @@ body[data-theme="library"] .welcome p{color:#725a45}
     <p>زیج اصطلاحی شناخته‌شده در تاریخ علم نجوم در ایران و جهان اسلام است. زیج‌ها مجموعه‌هایی از جدول‌ها و محاسبات بودند که برای شناخت موقعیت اجرام آسمانی، محاسبه زمان و تنظیم تقویم استفاده می‌شدند.</p>
     <p>ما نام «زیج» را برای این برنامه برگزیدیم تا یادآور دقت، نظم، آگاهی و پیوند دیرینه دانش با زمان باشد.</p>
     <div class="knowledge-note"><strong>زیج؛ همراه هوشمند زمان</strong><br>ابزاری برای نظم‌بخشیدن به کارهای روزانه و نزدیک‌ترشدن به دانایی.</div>
-    <p style="font-size:12px;color:var(--muted);margin-top:16px">برای مطالعه توضیح تاریخی کامل‌تر، به بخش «دانشنامه زیج» برو.</p>
-    <button class="btn primary" type="button" data-open-view="knowledge">📚 رفتن به دانشنامه زیج</button>
    </article>
   </div>
  </section>
@@ -483,8 +455,14 @@ body[data-theme="library"] .welcome p{color:#725a45}
  </section>
  <section id="duas" class="view">
   <div class="panel quran-panel">
-   <div class="desk-title"><h3>🤲 ادعیه و مناجات</h3><small>نیایش‌هایی از آیات قرآن کریم</small></div>
-   <p class="quran-intro">مجموعه‌ای از دعاهای قرآنی با معنی روان و نشانی آیه؛ برای مطالعه و همراهی در لحظه‌های روزانه.</p>
+   <div class="desk-title"><h3>🤲 ادعیه و مناجات</h3><small>دعاهای مشهور شیعه از منابع دعایی</small></div>
+   <p class="quran-intro">در این بخش دعاهای شناخته‌شدهٔ شیعه با متن عربی و ترجمهٔ فارسی گردآوری می‌شوند. متن کامل دعای جوشن کبیر در نسخهٔ معتبر مفاتیح‌الجنان، از پیوند زیر در دسترس است.</p>
+   <article class="dua-card" style="margin-bottom:14px">
+    <h4>دعای جوشن کبیر</h4>
+    <div class="dua-meaning">دعای صدبندی با هزار نام و صفت الهی؛ از دعاهای مشهور شب‌های قدر. متن کامل عربی و ترجمهٔ فارسی را می‌توانی از نسخهٔ برخط مفاتیح‌الجنان بخوانی.</div>
+    <div class="actions" style="margin-top:12px"><a class="btn primary" href="https://persianquran.com/dua/mafatih/41/" target="_blank" rel="noopener">متن دعای جوشن کبیر</a><a class="btn" href="https://saten.ir/wp-content/uploads/2022/04/doa_joshan_kabir_asl.pdf" target="_blank" rel="noopener">نسخه PDF</a></div>
+    <div class="dua-source">منبع متن: مفاتیح‌الجنان · دعای جوشن کبیر</div>
+   </article>
    <div class="dua-filter" id="duaFilters"><button class="dua-filter-btn active" type="button" data-dua-filter="all">همه دعاها</button><button class="dua-filter-btn" type="button" data-dua-filter="forgiveness">آمرزش و توبه</button><button class="dua-filter-btn" type="button" data-dua-filter="guidance">هدایت و آرامش</button><button class="dua-filter-btn" type="button" data-dua-filter="knowledge">علم و زندگی</button></div>
    <div id="duaList" class="dua-list"></div>
   </div>
@@ -492,16 +470,6 @@ body[data-theme="library"] .welcome p{color:#725a45}
  <footer>زیج · همراه هوشمند زمان</footer>
 </div>
 
-
-<button id="yadakMagnifierToggle" type="button" aria-label="روشن یا خاموش کردن ذره‌بین" aria-pressed="false" title="ذره‌بین سالمندان">🔍</button>
-<div id="yadakMagnifierLens" aria-hidden="true"><div id="yadakMagnifierViewport"><div id="yadakMagnifierClone"></div></div></div>
-<div id="yadakMagnifierTools" aria-label="تنظیم بزرگ‌نمایی">
- <button type="button" data-mag="2" class="active" aria-label="بزرگ‌نمایی دو برابر">۲×</button>
- <button type="button" data-mag="3" aria-label="بزرگ‌نمایی سه برابر">۳×</button>
- <button type="button" data-mag="4" aria-label="بزرگ‌نمایی چهار برابر">۴×</button>
- <button type="button" id="yadakMagnifierClose" aria-label="بستن ذره‌بین">✕</button>
-</div>
-<div id="yadakMagnifierHint" role="status">ذره‌بین روشن است؛ انگشت یا نشانگر را روی نوشته حرکت بده. تصویر ذره‌بین بالای محل لمس دیده می‌شود.</div>
 
 <div class="overlay" id="editorOverlay"><div class="modal">
  <div class="modal-top"><h3 id="editorTitle">🌷 یادآور جدید</h3><button class="close" onclick="closeEditor()">✕</button></div>
@@ -1353,7 +1321,64 @@ const OFFICIAL_EVENTS_1405={
     "روز صنعت طلا، جواهر، نقره و گوهرسنگ‌ها"
   ]
 };
-function officialEventsFor(key){return OFFICIAL_EVENTS_1405[key]||[]}
+const RECURRING_SOLAR_EVENTS={
+ "01/01":["نوروز"],
+ "01/02":["عید نوروز"],
+ "01/03":["عید نوروز"],
+ "01/04":["عید نوروز"],
+ "01/12":["روز جمهوری اسلامی ایران"],
+ "01/13":["روز طبیعت"],
+ "02/01":["روز بزرگداشت سعدی"],
+ "02/10":["روز ملی خلیج فارس"],
+ "02/25":["روز بزرگداشت فردوسی"],
+ "02/28":["روز بزرگداشت خیام"],
+ "03/14":["روز بزرگداشت امام خمینی"],
+ "03/15":["قیام ۱۵ خرداد"],
+ "04/07":["حادثه هفتم تیر"],
+ "04/14":["روز قلم"],
+ "05/17":["روز خبرنگار"],
+ "06/01":["روز بزرگداشت ابوعلی سینا؛ روز پزشک"],
+ "06/27":["روز شعر و ادب فارسی"],
+ "07/01":["آغاز هفته دفاع مقدس"],
+ "07/08":["روز بزرگداشت مولوی"],
+ "07/20":["روز بزرگداشت حافظ"],
+ "08/13":["روز دانش‌آموز"],
+ "08/24":["روز کتاب، کتابخوانی و کتابدار"],
+ "09/16":["روز دانشجو"],
+ "09/30":["شب یلدا"],
+ "10/01":["روز بزرگداشت رودکی"],
+ "11/22":["پیروزی انقلاب اسلامی"],
+ "12/05":["روز مهندس"],
+ "12/15":["روز درختکاری"],
+ "12/29":["روز ملی شدن صنعت نفت"]
+};
+const RECURRING_HIJRI_EVENTS={
+ "1/1":"آغاز سال قمری",
+ "1/10":"عاشورای حسینی",
+ "2/20":"اربعین حسینی",
+ "3/17":"ولادت پیامبر اکرم (ص) و امام جعفر صادق (ع)",
+ "7/13":"ولادت امیرالمؤمنین امام علی (ع)",
+ "7/27":"مبعث پیامبر اکرم (ص)",
+ "8/15":"ولادت امام مهدی (عج)",
+ "9/1":"آغاز ماه مبارک رمضان",
+ "9/19":"شب قدر",
+ "9/21":"شب قدر",
+ "9/23":"شب قدر",
+ "10/1":"عید سعید فطر",
+ "12/10":"عید سعید قربان",
+ "12/18":"عید غدیر خم"
+};
+function officialEventsFor(key){
+ const exact=OFFICIAL_EVENTS_1405[key];
+ if(exact)return exact;
+ const p=keyParts(key);if(!p)return [];
+ const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
+ const dt=toDate(p.y,p.m,p.d);
+ if(!dt)return solar;
+ const hp=calendarParts(dt,"hijri");
+ const lunar=RECURRING_HIJRI_EVENTS[hp.m+"/"+hp.d];
+ return lunar?[...solar,lunar]:solar;
+}
 function keyParts(key){if(!key)return null;const a=key.split("/").map(Number);return {y:a[0],m:a[1],d:a[2]}}
 function toDate(y,m,d){
  const target=y*10000+m*100+d;
@@ -1379,6 +1404,17 @@ function formatDate(key){
 }
 function longDate(key){
  const p=keyParts(key);return p?`${faNum(p.d)} ${MONTHS[p.m-1]} ${faNum(p.y)}`:"";
+}
+function calendarDateSummary(key){
+ const p=keyParts(key);if(!p)return "";
+ const date=toDate(p.y,p.m,p.d);if(!date)return "";
+ const greg=new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{year:"numeric",month:"long",day:"numeric"}).format(date);
+ const hijri=hijriDate(key);
+ return '<div style="font-weight:800;margin-bottom:7px">📅 تاریخ همین روز در سه تقویم</div>'+
+ '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px">'+
+ '<div style="background:var(--surface);border:1px solid var(--calendar-line);border-radius:11px;padding:9px">☀️ <b>شمسی</b><br>'+escapeHtml(longDate(key))+'</div>'+
+ '<div style="background:var(--surface);border:1px solid var(--calendar-line);border-radius:11px;padding:9px">🌙 <b>قمری</b><br>'+escapeHtml(hijri||"نامشخص")+'</div>'+
+ '<div style="background:var(--surface);border:1px solid var(--calendar-line);border-radius:11px;padding:9px">🌍 <b>میلادی</b><br>'+escapeHtml(greg)+'</div></div>';
 }
 function hijriDate(key){
  const p=keyParts(key);if(!p)return "";
@@ -1754,7 +1790,8 @@ function renderFullCalendar(){
  renderMultiCalendar();
  document.querySelectorAll("[data-calendar-mode]").forEach(b=>{const active=b.dataset.calendarMode===calendarMode;b.classList.toggle("primary",active);b.setAttribute("aria-pressed",String(active))});
  const key=calendarSelected||todayKey();
- $("calendarDayTitle").textContent="یادآورهای "+longDate(key)+(hijriDate(key)?" · قمری: "+hijriDate(key):"");
+ $("calendarDateSummary").innerHTML=calendarDateSummary(key);
+ $("calendarDayTitle").textContent="یادآورهای "+longDate(key);
  const list=notes.filter(n=>n.date===key&&!n.done);
  $("calendarDayNotes").innerHTML=list.length?list.map(noteHTML).join(""):'<div class="empty">برای این روز یادآوری ثبت نشده 🌱</div>';
  const official=officialEventsFor(key);$("calendarDayEvents").innerHTML=official.length?`<div class="official-events"><h4>📌 مناسبت‌های این روز</h4><ul>${official.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul><button class="btn primary" type="button" onclick="addReminderForOfficialDay('${key}')">＋ ثبت یادآور برای این مناسبت</button></div>`:"";
@@ -2301,54 +2338,7 @@ function yadakDuaRender(filter){const list=$("duaList");if(!list)return;const it
 
 
 
-/* Magnifies the actual visible app content by rendering a scaled clone of the active page. */
-(function yadakMagnifierSetup(){
- const toggle=document.getElementById("yadakMagnifierToggle"),lens=document.getElementById("yadakMagnifierLens"),clone=document.getElementById("yadakMagnifierClone"),tools=document.getElementById("yadakMagnifierTools"),hint=document.getElementById("yadakMagnifierHint");
- if(!toggle||!lens||!clone||!tools)return;
- let enabled=false,zoom=2,source=null,sourceRect=null,lastX=window.innerWidth/2,lastY=window.innerHeight/2,hintTimer=null;
- function rebuild(){
-  source=document.querySelector(".view.active")||document.querySelector(".app");
-  if(!source)return;
-  sourceRect=source.getBoundingClientRect();
-  const copy=source.cloneNode(true);
-  copy.classList.add("yadak-magnifier-copy");
-  copy.querySelectorAll("script,button,input,select,textarea,[contenteditable=true]").forEach(el=>{if(el.matches("input,textarea"))el.setAttribute("value",el.value||"");el.style.pointerEvents="none"});
-  copy.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
-  clone.replaceChildren(copy);
-  clone.style.width=sourceRect.width+"px";
-  clone.style.height=Math.max(sourceRect.height,source.scrollHeight||0)+"px";
-  copy.style.width=sourceRect.width+"px";
-  copy.style.maxWidth="none";
-  copy.style.minHeight=Math.max(sourceRect.height,source.scrollHeight||0)+"px";
-  copy.style.margin="0";
-  copy.style.transform="none";
-  copy.style.pointerEvents="none";
-  positionLens(lastX,lastY);
- }
- function positionLens(x,y){
-  if(!enabled||!source||!sourceRect)return;
-  lastX=x;lastY=y;
-  const size=lens.getBoundingClientRect().width||200;
-  const left=Math.max(6,Math.min(window.innerWidth-size-6,x-size/2));
-  const top=Math.max(6,Math.min(window.innerHeight-size-6,y-size-30));
-  lens.style.left=left+"px";lens.style.top=top+"px";
-  const px=x-sourceRect.left,py=y-sourceRect.top;
-  clone.style.transform="translate("+((size/2)-(px*zoom))+"px,"+((size/2)-(py*zoom))+"px) scale("+zoom+")";
- }
- function showHint(){hint.classList.add("open");clearTimeout(hintTimer);hintTimer=setTimeout(()=>hint.classList.remove("open"),3500)}
- function setEnabled(value){
-  enabled=value;toggle.setAttribute("aria-pressed",String(enabled));lens.classList.toggle("open",enabled);tools.classList.toggle("open",enabled);hint.classList.toggle("open",enabled);
-  if(enabled){rebuild();showHint()}else{source=null;sourceRect=null;clone.replaceChildren();hint.classList.remove("open")}
- }
- toggle.addEventListener("click",()=>setEnabled(!enabled));
- document.getElementById("yadakMagnifierClose")?.addEventListener("click",()=>setEnabled(false));
- tools.querySelectorAll("[data-mag]").forEach(b=>b.addEventListener("click",()=>{zoom=Number(b.dataset.mag)||2;tools.querySelectorAll("[data-mag]").forEach(x=>x.classList.toggle("active",x===b));if(enabled){rebuild();positionLens(lastX,lastY)}}));
- document.addEventListener("pointermove",e=>{if(!enabled)return;if(!source||!source.isConnected)rebuild();positionLens(e.clientX,e.clientY)},{passive:true});
- document.addEventListener("touchmove",e=>{if(!enabled||!e.touches?.length)return;const t=e.touches[0];positionLens(t.clientX,t.clientY)},{passive:true});
- window.addEventListener("scroll",()=>{if(enabled)rebuild()},{passive:true});
- window.addEventListener("resize",()=>{if(enabled)rebuild()});
- document.addEventListener("click",e=>{if(!enabled)return;if(e.target.closest("#yadakMagnifierToggle,#yadakMagnifierTools"))return;setTimeout(()=>{if(enabled)rebuild()},120)});
-})();
+
 
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
