@@ -259,7 +259,16 @@ body[data-theme="library"] .welcome p{color:#725a45}
  .dua-ar{font-family:serif;font-size:23px;line-height:2.1;text-align:center;color:#172b4d;direction:rtl}
  .dua-meaning{font-size:13px;line-height:2;color:#51483c;margin-top:9px}
  .dua-source{font-size:11px;color:#8b7b64;margin-top:8px}
- @media(min-width:650px){.quran-actions{grid-template-columns:1fr 1fr}.dua-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+   .dua-reader{margin-top:16px;padding:18px;border:1px solid #dfcfb2;border-radius:20px;background:#fffdf8}
+  .dua-reader-head,.dua-reader-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dua-page-count{font-size:12px;color:var(--muted);font-weight:700}
+  .dua-reader-title{text-align:center;margin:18px 0;color:#805b2e;font-size:19px}
+  .dua-reader-label{font-size:12px;font-weight:800;color:#8b6a39;margin:18px 0 7px}
+  .dua-reader-ar{font-family:serif;font-size:clamp(25px,5vw,32px);line-height:2.35;text-align:justify;color:#172b4d;padding:14px 10px;background:#f8f3e8;border-radius:14px}
+  .dua-reader-fa{font-size:16px;line-height:2.25;text-align:justify;color:#40372d;padding:12px 10px}
+  .dua-reader-nav{margin-top:20px}
+  .dua-reader-nav button{min-width:120px}
+  @media(min-width:650px){.quran-actions{grid-template-columns:1fr 1fr}.dua-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
 
@@ -456,20 +465,11 @@ body[data-theme="library"] .welcome p{color:#725a45}
  </section>
  <section id="duas" class="view">
   <div class="panel quran-panel">
-   <div class="desk-title"><h3>🤲 ادعیه و مناجات</h3><small>دعاهای مشهور شیعه از منابع دعایی</small></div>
-   <p class="quran-intro">در این بخش دعاهای شناخته‌شدهٔ شیعه با متن عربی و ترجمهٔ فارسی گردآوری می‌شوند. متن کامل دعای جوشن کبیر در نسخهٔ معتبر مفاتیح‌الجنان، از پیوند زیر در دسترس است.</p>
-   <article class="dua-card" style="margin-bottom:14px">
-    <h4>دعای جوشن کبیر</h4>
-    <div class="dua-meaning">دعای صدبندی با هزار نام و صفت الهی؛ از دعاهای مشهور شب‌های قدر. متن کامل عربی و ترجمهٔ فارسی را می‌توانی از نسخهٔ برخط مفاتیح‌الجنان بخوانی.</div>
-    <div class="actions" style="margin-top:12px"><a class="btn primary" href="https://saten.ir/wp-content/uploads/2022/04/doa_joshan_kabir_asl.pdf" target="_blank" rel="noopener">مطالعه متن کامل جوشن کبیر (PDF)</a></div>
-    <div class="dua-source">منبع متن: مفاتیح‌الجنان · دعای جوشن کبیر</div>
-   </article>
-   <h3 style="margin-top:18px">📖 فهرست دعاها و زیارت‌های مفاتیح‌الجنان</h3>
-   <p class="quran-intro">فهرست زیر داخل زیج قرار دارد. برای جلوگیری از درج متن‌های ناقص یا دارای اختلاف نسخه، متن کامل هر دعا فعلاً از مجموعهٔ مفاتیح‌الجنان باز می‌شود؛ آماده‌سازی نسخهٔ کامل آفلاین مرحلهٔ جداگانه‌ای است.</p>
-   <div id="mafatihCatalog" class="dua-list"></div>
-   <div class="dua-source" style="margin:8px 0 16px"><a href="https://hadana.ir/mafatih/" target="_blank" rel="noopener">مشاهده مجموعه کامل مفاتیح‌الجنان</a></div>
-   <div class="dua-filter" id="duaFilters"><button class="dua-filter-btn active" type="button" data-dua-filter="all">همه دعاها</button><button class="dua-filter-btn" type="button" data-dua-filter="forgiveness">آمرزش و توبه</button><button class="dua-filter-btn" type="button" data-dua-filter="guidance">هدایت و آرامش</button><button class="dua-filter-btn" type="button" data-dua-filter="knowledge">علم و زندگی</button></div>
+   <div class="desk-title"><h3>🤲 دعاها و مناجات</h3><small>متن عربی همراه ترجمهٔ فارسی</small></div>
+   <p class="quran-intro">دعا را انتخاب کن تا متن عربی و ترجمهٔ فارسی را با خط درشت بخوانی. برای متن‌های چندبخشی از دکمه‌های صفحهٔ قبل و بعد استفاده کن. مجموعهٔ کامل مفاتیح‌الجنان به‌تدریج با متن‌های بازبینی‌شده به این بخش افزوده می‌شود.</p>
+   <div class="dua-filter" id="duaFilters"><button class="dua-filter-btn active" type="button" data-dua-filter="all">همه</button><button class="dua-filter-btn" type="button" data-dua-filter="forgiveness">آمرزش و توبه</button><button class="dua-filter-btn" type="button" data-dua-filter="guidance">هدایت و آرامش</button><button class="dua-filter-btn" type="button" data-dua-filter="knowledge">علم و زندگی</button></div>
    <div id="duaList" class="dua-list"></div>
+   <div id="duaReader" class="dua-reader" hidden><div class="dua-reader-head"><button class="btn small" type="button" onclick="yadakDuaBack()">بازگشت به فهرست</button><span id="duaPageCount" class="dua-page-count"></span></div><h3 id="duaReaderTitle" class="dua-reader-title"></h3><div class="dua-reader-label">متن عربی</div><div id="duaReaderArabic" class="dua-reader-ar" dir="rtl"></div><div class="dua-reader-label">ترجمهٔ فارسی</div><div id="duaReaderMeaning" class="dua-reader-fa"></div><div id="duaReaderSource" class="dua-source"></div><div class="dua-reader-nav"><button class="btn" id="duaPrevPage" type="button" onclick="yadakDuaTurnPage(-1)">صفحهٔ قبل</button><button class="btn primary" id="duaNextPage" type="button" onclick="yadakDuaTurnPage(1)">صفحهٔ بعد</button></div></div>
   </div>
  </section>
  <footer>زیج · همراه هوشمند زمان</footer>
@@ -2339,7 +2339,7 @@ async function yadakQuranLoadVersion(){try{const r=await fetch("https://quranenc
 function yadakQuranDb(){if(yadakQuranDbPromise)return yadakQuranDbPromise;yadakQuranDbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("ذخیره‌سازی آفلاین در این مرورگر پشتیبانی نمی‌شود"));return}const req=indexedDB.open(YADAK_QURAN_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("surahs"))db.createObjectStore("surahs",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return yadakQuranDbPromise}
 async function yadakQuranCacheGet(id){try{const db=await yadakQuranDb();return await new Promise((resolve,reject)=>{const r=db.transaction("surahs","readonly").objectStore("surahs").get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}catch(e){return null}}
 async function yadakQuranCachePut(item){const db=await yadakQuranDb();return new Promise((resolve,reject)=>{const tx=db.transaction("surahs","readwrite");tx.objectStore("surahs").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-function yadakQuranInit(){const sel=$("quranSurahSelect");if(!sel)return;yadakQuranLoadVersion();sel.innerHTML=YADAK_QURAN_NAMES.map((n,i)=>'<option value="'+(i+1)+'">'+faNum(i+1)+' · سوره '+n+'</option>').join("");$("duaFilters").addEventListener("click",e=>{const b=e.target.closest("[data-dua-filter]");if(!b)return;document.querySelectorAll(".dua-filter-btn").forEach(x=>x.classList.toggle("active",x===b));yadakDuaRender(b.dataset.duaFilter)});yadakDuaRender("all")}
+function yadakQuranInit(){const sel=$("quranSurahSelect");if(sel){yadakQuranLoadVersion();sel.innerHTML=YADAK_QURAN_NAMES.map((n,i)=>'<option value="'+(i+1)+'">'+faNum(i+1)+' · سوره '+n+'</option>').join("")}const filters=$("duaFilters");if(filters)filters.addEventListener("click",e=>{const b=e.target.closest("[data-dua-filter]");if(!b)return;document.querySelectorAll(".dua-filter-btn").forEach(x=>x.classList.toggle("active",x===b));yadakDuaRender(b.dataset.duaFilter)});yadakDuaRender("all")}
 function yadakQuranStatus(t){const el=$("quranStatus");if(el)el.textContent=t}
 function yadakQuranRender(item){const rows=item.verses||[];$("quranContent").innerHTML='<div class="quran-surah-heading"><strong>سوره '+escapeHtml(YADAK_QURAN_NAMES[item.id-1]||"قرآن کریم")+'</strong><small>'+faNum(item.id)+' · '+faNum(rows.length)+' آیه · ترجمه فارسی</small></div>'+rows.map(v=>'<article class="quran-ayah"><div class="quran-ayah-ar">'+escapeHtml(v.arabic_text||"")+' <span class="quran-ayah-no">'+faNum(v.aya)+'</span></div><div class="quran-ayah-fa">'+escapeHtml(v.translation||"")+'</div></article>').join("")}
 async function yadakQuranLoad(id){const cached=await yadakQuranCacheGet(id);if(cached&&cached.verses?.length){yadakQuranRender(cached);yadakQuranStatus("این سوره از حافظه گوشی نمایش داده شد و بدون اینترنت هم در دسترس است.");return cached}yadakQuranStatus("در حال دریافت سوره از منبع معتبر…");$("quranContent").innerHTML='<div class="quran-empty">کمی صبر کن…</div>';const response=await fetch("https://quranenc.com/api/v1/translation/sura/persian_ih/"+id);if(!response.ok)throw new Error("دریافت سوره ناموفق بود ("+response.status+")");const data=await response.json();const verses=Array.isArray(data)?data:(data.result||[]);if(!verses.length)throw new Error("متن این سوره از منبع دریافت نشد.");const item={id,verses,source:"QuranEnc.com",translation:"Persian Translation - Rowwad Translation Center",cachedAt:Date.now()};await yadakQuranCachePut(item);yadakQuranRender(item);yadakQuranStatus("سوره دریافت و روی گوشی ذخیره شد؛ از این پس آفلاین هم قابل مطالعه است. · منبع: QuranEnc.com");return item}
@@ -2349,18 +2349,24 @@ yadakQuranStatus(failed.length?"ذخیره‌سازی انجام شد، اما "
 const YADAK_MAFATIH_CATALOG=[
 ["دعای کمیل","شب‌های جمعه"],["دعای توسل","شب‌های چهارشنبه"],["دعای ندبه","صبح جمعه"],["دعای عهد","هر صبح"],["دعای صباح","صبح‌ها"],["دعای جوشن کبیر","شب‌های قدر"],["دعای جوشن صغیر","مناسبت‌ها و زمان نیاز"],["دعای سمات","عصر جمعه"],["دعای مجیر","روزهای ماه رمضان"],["دعای مشلول","برای حاجت و نیایش"],["دعای عرفه","روز عرفه"],["دعای مکارم‌الاخلاق","هر زمان"],["مناجات شعبانیه","ماه شعبان"],["مناجات خمس‌عشر","نیایش و خلوت با خدا"],["دعای فرج","هر زمان"],["دعای عدیله","مناسبت‌ها"],["دعای یستشیر","هر زمان"],["دعای عشرات","صبح و شام"],["دعای عالیة‌المضامین","هر زمان"],["دعای ام‌داوود","ایام‌البیض ماه رجب"],["زیارت عاشورا","روز عاشورا و هر روز"],["زیارت جامعه کبیره","زیارت امامان"],["زیارت امین‌الله","زیارت امامان"],["زیارت وارث","زیارت امام حسین (ع)"],["حدیث کساء","محافل و مناسبت‌ها"],["تعقیبات نمازهای یومیه","پس از نماز"],["دعاهای روزهای هفته","هر روز هفته"],["دعاهای ماه رمضان","ماه رمضان"],["دعاهای ماه رجب","ماه رجب"],["دعاهای ماه شعبان","ماه شعبان"]
 ];
-function yadakMafatihRender(){const root=$("mafatihCatalog");if(!root)return;root.innerHTML=YADAK_MAFATIH_CATALOG.map(x=>'<article class="dua-card"><h4>'+escapeHtml(x[0])+'</h4><div class="dua-meaning">زمان پیشنهادی: '+escapeHtml(x[1])+'</div><div class="actions" style="margin-top:9px"><a class="btn" href="https://hadana.ir/mafatih/" target="_blank" rel="noopener">متن کامل در مفاتیح‌الجنان</a></div></article>').join("")}
+function yadakMafatihRender(){}
 const YADAK_DUAS=[
 {title:"دعای نیکی دنیا و آخرت",group:"forgiveness",ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",meaning:"پروردگارا، در دنیا به ما نیکی عطا کن و در آخرت نیز نیکی نصیبمان فرما و ما را از عذاب آتش نگه دار.",source:"سوره بقره، آیه ۲۰۱"},
 {title:"دعای توبه و آمرزش",group:"forgiveness",ar:"رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",meaning:"پروردگارا، ما به خود ستم کردیم؛ اگر ما را نیامرزی و بر ما رحم نکنی، از زیانکاران خواهیم بود.",source:"سوره اعراف، آیه ۲۳"},
-{title:"دعای گشایش سینه و آسانی کار",group:"guidance",ar:"رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ۝ يَفْقَهُوا قَوْلِي",meaning:"پروردگارا، سینه‌ام را گشاده کن، کارم را برایم آسان ساز و گره از زبانم بگشا تا سخنم را دریابند.",source:"سوره طه، آیات ۲۵ تا ۲۸"},
+{title:"دعای گشایش سینه و آسانی کار",group:"guidance",ar:"رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ۝ يَفْقَهُوا قَوْلِي",meaning:"پروردگارا، سینه‌ام را گشاده کن، کارم را برایم آسان ساز و گره از زبانم بگشا تا سخنم را دریابند.",pages:[{ar:"رَبِّ اشْرَحْ لِي صَدْرِي",meaning:"پروردگارا، سینه‌ام را گشاده کن."},{ar:"وَيَسِّرْ لِي أَمْرِي",meaning:"و کارم را برایم آسان ساز."},{ar:"وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي",meaning:"و گره از زبانم بگشا."},{ar:"يَفْقَهُوا قَوْلِي",meaning:"تا سخنم را دریابند."}],source:"سوره طه، آیات ۲۵ تا ۲۸"},
 {title:"دعای افزایش دانش",group:"knowledge",ar:"رَبِّ زِدْنِي عِلْمًا",meaning:"پروردگارا، بر دانش من بیفزا.",source:"سوره طه، آیه ۱۱۴"},
 {title:"دعای رهایی از اندوه و خطا",group:"forgiveness",ar:"لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",meaning:"معبودی جز تو نیست؛ تو پاک و منزهی. به‌راستی من از ستمکاران بوده‌ام.",source:"سوره انبیاء، آیه ۸۷"},
 {title:"دعای پایداری دل",group:"guidance",ar:"رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",meaning:"پروردگارا، پس از آنکه هدایتمان کردی دل‌هایمان را منحرف مکن و از جانب خود رحمتی به ما ببخش؛ همانا تو بسیار بخشنده‌ای.",source:"سوره آل‌عمران، آیه ۸"},
 {title:"دعای برپاداشتن نماز",group:"knowledge",ar:"رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ",meaning:"پروردگارا، مرا و از نسل مرا برپا دارنده نماز قرار ده؛ پروردگارا، دعایم را بپذیر.",source:"سوره ابراهیم، آیه ۴۰"},
 {title:"دعای بخشایش و مهربانی",group:"forgiveness",ar:"رَبَّنَا آمَنَّا فَاغْفِرْ لَنَا وَارْحَمْنَا وَأَنْتَ خَيْرُ الرَّاحِمِينَ",meaning:"پروردگارا، ایمان آوردیم؛ پس ما را بیامرز و بر ما رحم کن که تو بهترین مهربانانی.",source:"سوره مؤمنون، آیه ۱۰۹"}
 ];
-function yadakDuaRender(filter){const list=$("duaList");if(!list)return;const items=YADAK_DUAS.filter(x=>filter==="all"||x.group===filter);list.innerHTML=items.map(x=>'<article class="dua-card"><h4>'+escapeHtml(x.title)+'</h4><div class="dua-ar">'+escapeHtml(x.ar)+'</div><div class="dua-meaning">'+escapeHtml(x.meaning)+'</div><div class="dua-source">'+escapeHtml(x.source)+'</div></article>').join("")}
+let yadakDuaCurrentIndex=-1,yadakDuaCurrentPage=0;
+function yadakDuaPages(item){return item.pages&&item.pages.length?item.pages:[{ar:item.ar,meaning:item.meaning}]}
+function yadakDuaRender(filter){const list=$("duaList"),reader=$("duaReader");if(!list)return;if(reader)reader.hidden=true;list.hidden=false;const items=YADAK_DUAS.map((x,i)=>({item:x,index:i})).filter(x=>filter==="all"||x.item.group===filter);list.innerHTML=items.map(x=>'<article class="dua-card"><button class="dua-open-btn" style="width:100%;text-align:right;background:transparent;padding:0" type="button" onclick="yadakDuaOpen('+x.index+')"><h4>'+escapeHtml(x.item.title)+'</h4><div class="dua-meaning">برای مطالعهٔ متن عربی و ترجمهٔ فارسی لمس کن</div><div class="dua-source">'+escapeHtml(x.item.source)+'</div></button></article>').join("")}
+function yadakDuaOpen(index){const item=YADAK_DUAS[index];if(!item)return;yadakDuaCurrentIndex=index;yadakDuaCurrentPage=0;$("duaList").hidden=true;$("duaReader").hidden=false;yadakDuaShowPage();$("duaReader").scrollIntoView({behavior:"smooth",block:"start"})}
+function yadakDuaShowPage(){const item=YADAK_DUAS[yadakDuaCurrentIndex];if(!item)return;const pages=yadakDuaPages(item),page=pages[yadakDuaCurrentPage];$("duaReaderTitle").textContent=item.title;$("duaReaderArabic").textContent=page.ar||"";$("duaReaderMeaning").textContent=page.meaning||"";$("duaReaderSource").textContent=item.source||"";$("duaPageCount").textContent="صفحهٔ "+faNum(yadakDuaCurrentPage+1)+" از "+faNum(pages.length);$("duaPrevPage").disabled=yadakDuaCurrentPage===0;$("duaNextPage").disabled=yadakDuaCurrentPage===pages.length-1}
+function yadakDuaTurnPage(step){const item=YADAK_DUAS[yadakDuaCurrentIndex];if(!item)return;const pages=yadakDuaPages(item);yadakDuaCurrentPage=Math.max(0,Math.min(pages.length-1,yadakDuaCurrentPage+step));yadakDuaShowPage();$("duaReader").scrollIntoView({behavior:"smooth",block:"start"})}
+function yadakDuaBack(){$("duaReader").hidden=true;$("duaList").hidden=false;yadakDuaCurrentIndex=-1}
 
 
 
