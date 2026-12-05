@@ -282,10 +282,10 @@ body[data-theme="cafe"]{--bg:#f3e6d5;--ink:#563522;--muted:#927760;--accent:#895
    <h3 style="margin-top:0">🔊 تنظیمات اذان‌گو</h3>
    <p style="font-size:13px;line-height:1.9;color:var(--muted)">مؤذن‌های موردنظر را انتخاب کن و برای هرکدام فایل صوتی جداگانه تعیین کن. فایل‌ها به‌ترتیب پخش می‌شوند.</p>
    <div id="adhanMuezzinList" style="display:grid;gap:10px;margin:12px 0">
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_rahim_selected" type="checkbox" style="width:auto"> رحیم مؤذن‌زاده</label><input id="muezzin_rahim_file" type="file" accept="audio/*"><small id="muezzin_rahim_status">فایلی انتخاب نشده</small></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_abuzayd_selected" type="checkbox" style="width:auto"> ابوزید</label><input id="muezzin_abuzayd_file" type="file" accept="audio/*"><small id="muezzin_abuzayd_status">فایلی انتخاب نشده</small></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_sobhdel_selected" type="checkbox" style="width:auto"> حسین صبح‌دل</label><input id="muezzin_sobhdel_file" type="file" accept="audio/*"><small id="muezzin_sobhdel_status">فایلی انتخاب نشده</small></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_aghati_selected" type="checkbox" style="width:auto"> محمد آقاتی</label><input id="muezzin_aghati_file" type="file" accept="audio/*"><small id="muezzin_aghati_status">فایلی انتخاب نشده</small></div>
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_rahim_selected" type="checkbox" style="width:auto"> رحیم مؤذن‌زاده</label><input id="muezzin_rahim_file" type="file" accept="audio/*"><small id="muezzin_rahim_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('rahim')">▶ پیش‌شنیدن صدا</button></div>
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_abuzayd_selected" type="checkbox" style="width:auto"> ابوزید</label><input id="muezzin_abuzayd_file" type="file" accept="audio/*"><small id="muezzin_abuzayd_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('abuzayd')">▶ پیش‌شنیدن صدا</button></div>
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_sobhdel_selected" type="checkbox" style="width:auto"> حسین صبح‌دل</label><input id="muezzin_sobhdel_file" type="file" accept="audio/*"><small id="muezzin_sobhdel_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('sobhdel')">▶ پیش‌شنیدن صدا</button></div>
+    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_aghati_selected" type="checkbox" style="width:auto"> محمد آقاتی</label><input id="muezzin_aghati_file" type="file" accept="audio/*"><small id="muezzin_aghati_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('aghati')">▶ پیش‌شنیدن صدا</button></div>
    </div>
    <p id="adhanFileStatus" style="font-size:12px;color:var(--muted)">برای هر مؤذن، فایل صوتی خودش را انتخاب کن.</p>
    <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
@@ -1816,6 +1816,22 @@ async function yadakAdhanPickMuezzinFile(id,input){const file=input?.files?.[0];
 async function yadakAdhanSelectedFiles(){const s=yadakAdhanSettings(),ids=YADAK_MUEZZINS.filter(m=>s.selected?.[m.id]===true).map(m=>m.id),files=[];for(const id of ids){try{const saved=await yadakAdhanLoadFile("muezzin_"+id);if(saved?.blob)files.push({id,name:YADAK_MUEZZINS.find(m=>m.id===id)?.name||id,blob:saved.blob})}catch(e){console.warn(e)}}return files}
 function yadakAdhanPlayNext(){const audio=$("yadakAdhanAudio");if(!audio)return;if(!yadakAdhanQueue.length){yadakAdhanPlaying=false;const s=$("adhanStatus");if(s)s.textContent="پخش نوبتی مؤذن‌ها به پایان رسید.";return}const item=yadakAdhanQueue.shift();if(yadakAdhanCurrentUrl)URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=URL.createObjectURL(item.blob);audio.src=yadakAdhanCurrentUrl;audio.currentTime=0;yadakAdhanPlaying=true;const status=$("adhanStatus");if(status)status.textContent="در حال پخش: "+item.name;audio.play().catch(e=>{console.warn(e);yadakAdhanPlaying=false;yadakAdhanQueue=[];if(status)status.textContent="پخش انجام نشد؛ یک‌بار دکمه پخش آزمایشی را لمس کن."})}
 function yadakAdhanOnEnded(){if(yadakAdhanPlaying)yadakAdhanPlayNext()}
+async function yadakAdhanPreview(id){
+ yadakAdhanStop(false);
+ const item=YADAK_MUEZZINS.find(m=>m.id===id);if(!item)return;
+ try{
+  const saved=await yadakAdhanLoadFile("muezzin_"+id);
+  if(!saved||!saved.blob){toast("ابتدا فایل صوتی این مؤذن را انتخاب و ذخیره کن");return}
+  const audio=$("yadakAdhanAudio");
+  if(yadakAdhanCurrentUrl)URL.revokeObjectURL(yadakAdhanCurrentUrl);
+  yadakAdhanCurrentUrl=URL.createObjectURL(saved.blob);
+  audio.src=yadakAdhanCurrentUrl;
+  audio.onended=()=>{yadakAdhanPlaying=false;if(yadakAdhanCurrentUrl){URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=null}const st=$("adhanStatus");if(st)st.textContent="پیش‌شنیدن صدای "+item.name+" تمام شد."};
+  yadakAdhanPlaying=true;
+  $("adhanStatus").textContent="پیش‌شنیدن صدا: "+item.name;
+  await audio.play();
+ }catch(e){yadakAdhanPlaying=false;toast("پخش پیش‌نمایش ممکن نشد؛ دوباره امتحان کن")}
+}
 async function yadakAdhanTest(){yadakAdhanStop(false);const files=await yadakAdhanSelectedFiles();if(!files.length){toast("ابتدا دست‌کم یک مؤذن را انتخاب کن و فایل صوتی‌اش را ذخیره کن");return}yadakAdhanQueue=files.slice();yadakAdhanPlayNext()}
 function yadakAdhanStop(show=true){const a=$("yadakAdhanAudio");yadakAdhanQueue=[];yadakAdhanPlaying=false;if(a){a.pause();a.onended=null;try{a.currentTime=0}catch(e){}a.onended=yadakAdhanOnEnded}if(yadakAdhanCurrentUrl){URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=null}const s=$("adhanStatus");if(show&&s)s.textContent="پخش متوقف شد."}
 function yadakAdhanPrayerEvents(){const loc=yadakPrayerReadLocation();if(!loc)return [];const tz=Number($("prayerTimezone")?.value??loc.tzOffset??(-new Date().getTimezoneOffset()/60));const now=new Date(),target=new Date(now.getTime()+tz*3600000),day=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth(),target.getUTCDate())),settings=yadakAdhanSettings(),rows=[];for(let offset=0;offset<=1;offset++){const d=new Date(day.getTime()+offset*86400000),times=yadakPrayerComputeForDate(loc,d,tz);[["fajr","اذان صبح",times.fajr],["dhuhr","اذان ظهر",times.noon],["maghrib","اذان مغرب",times.maghrib]].forEach(([key,label,mins])=>{if(settings.enabled&&settings[key]){const utc=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+(mins-tz*60)*60000;rows.push({key,label,at:utc,date:d.toISOString().slice(0,10)})}})}return rows.sort((a,b)=>a.at-b.at)}
