@@ -353,12 +353,13 @@ body[data-theme="library"] .welcome p{color:#725a45}
   <h2>🌤 هواشناسی</h2><p>وضعیت امروز و پیش‌بینی هفت روز آینده</p>
  </div>
  <div class="panel">
-  <div class="desk-title"><h3>📍 شهر و موقعیت</h3><button class="btn small" type="button" onclick="yadakWeatherUseGPS()">استفاده از موقعیت گوشی</button></div>
-  <div class="field"><label for="weatherCity">انتخاب شهر</label><select id="weatherCity" onchange="yadakWeatherSelectCity(this.value)">
-   <option value="">انتخاب شهر…</option>
-   <option value="35.6892,51.3890|تهران">تهران</option><option value="34.6416,50.8746|قم">قم</option><option value="36.2972,59.6067|مشهد">مشهد</option><option value="32.6546,51.6680|اصفهان">اصفهان</option><option value="29.5918,52.5837|شیراز">شیراز</option><option value="38.0800,46.2919|تبریز">تبریز</option><option value="37.2808,49.5832|رشت">رشت</option><option value="31.8974,54.3569|یزد">یزد</option><option value="31.3183,48.6706|اهواز">اهواز</option><option value="30.2832,57.0780|کرمان">کرمان</option>
-  </select></div>
-  <p id="weatherLocationStatus" style="font-size:12px;color:var(--muted);line-height:1.8">برای دیدن پیش‌بینی، شهر را انتخاب کن یا موقعیت گوشی را بگیر.</p>
+  <div class="desk-title"><h3>📍 انتخاب استان و شهر</h3><button class="btn small" type="button" onclick="yadakWeatherUseGPS()">استفاده از موقعیت گوشی</button></div>
+  <p style="font-size:12px;color:var(--muted);line-height:1.9;margin-top:-5px">فهرست استان‌ها و شهرها از همان بانک اطلاعاتی کامل اوقات شرعی بارگذاری می‌شود. با انتخاب استان، شهرهای همان استان نمایش داده می‌شوند.</p>
+  <div class="field"><label for="weatherProvince">۱) استان</label><select id="weatherProvince" onchange="yadakWeatherProvinceChanged(this.value)"><option value="">در حال بارگذاری استان‌ها…</option></select></div>
+  <div class="field"><label for="weatherCitySearch">۲) جست‌وجوی شهر</label><input id="weatherCitySearch" type="search" placeholder="نام شهر را بنویس…" oninput="yadakWeatherFilterCities(this.value)"></div>
+  <div class="field"><label for="weatherCity">۳) شهر</label><select id="weatherCity" onchange="yadakWeatherSelectCity(this.value)" disabled><option value="">ابتدا استان را انتخاب کن</option></select></div>
+  <p id="weatherCityDataStatus" style="font-size:11px;color:var(--muted);line-height:1.8">فهرست شهرها پس از دریافت داده بارگذاری می‌شود.</p>
+  <p id="weatherLocationStatus" style="font-size:12px;color:var(--muted);line-height:1.8">برای دیدن پیش‌بینی، استان و شهر را انتخاب کن یا موقعیت گوشی را بگیر.</p>
   <button class="btn primary" type="button" onclick="yadakWeatherRefresh()">↻ به‌روزرسانی هواشناسی</button>
  </div>
  <div id="weatherResult" class="panel"><div style="text-align:center;padding:22px;color:var(--muted)">هنوز اطلاعات هواشناسی دریافت نشده است.</div></div>
@@ -1315,10 +1316,32 @@ const YADAK_WEATHER_KEY="yadak_weather_location_v1";
 let yadakWeatherHasData=false;
 function yadakWeatherReadLocation(){try{const x=localStorage.getItem(YADAK_WEATHER_KEY);if(x)return JSON.parse(x);if(typeof YADAK_PRAYER_LOCATION_KEY!=="undefined"){const p=localStorage.getItem(YADAK_PRAYER_LOCATION_KEY);if(p){const loc=JSON.parse(p);if(loc&&Number.isFinite(Number(loc.lat))&&Number.isFinite(Number(loc.lon)))return {lat:Number(loc.lat),lon:Number(loc.lon),name:loc.name||"موقعیت ثبت‌شده",source:"prayer"}}}return null}catch(e){return null}}
 function yadakWeatherSaveLocation(loc){try{localStorage.setItem(YADAK_WEATHER_KEY,JSON.stringify(loc));return true}catch(e){return false}}
+function yadakWeatherProvinceChanged(value){
+ const sel=$("weatherCity");if(!sel)return;sel.innerHTML='<option value="">— شهر را انتخاب کن —</option>';sel.disabled=!value;
+ const p=YADAK_IRAN_PROVINCES[Number(value)];if(!p)return;
+ p.cities.forEach((c,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=c.name;sel.appendChild(o)});
+ yadakWeatherFilterCities($("weatherCitySearch")?.value||"");
+}
+function yadakWeatherFilterCities(q){
+ const sel=$("weatherCity"),pv=$("weatherProvince");if(!sel||!pv||pv.value==="")return;
+ const p=YADAK_IRAN_PROVINCES[Number(pv.value)];if(!p)return;
+ const needle=yadakPrayerNormalizeName(q).toLocaleLowerCase("fa"),chosen=sel.value;
+ sel.innerHTML='<option value="">— شهر را انتخاب کن —</option>';
+ p.cities.forEach((c,i)=>{if(!needle||yadakPrayerNormalizeName(c.name).toLocaleLowerCase("fa").includes(needle)){const o=document.createElement("option");o.value=String(i);o.textContent=c.name;sel.appendChild(o)}});
+ if(chosen&&Array.from(sel.options).some(o=>o.value===chosen))sel.value=chosen;
+}
+function yadakWeatherInitCityList(){
+ const pv=$("weatherProvince");if(!pv)return;
+ pv.innerHTML='<option value="">— استان را انتخاب کن —</option>';
+ YADAK_IRAN_PROVINCES.forEach((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.province;pv.appendChild(o)});
+ const loc=yadakWeatherReadLocation();
+ if(loc&&loc.provinceName){const pi=YADAK_IRAN_PROVINCES.findIndex(p=>p.province===loc.provinceName);if(pi>=0){pv.value=String(pi);yadakWeatherProvinceChanged(String(pi));const ci=YADAK_IRAN_PROVINCES[pi].cities.findIndex(c=>c.name===loc.cityName);if(ci>=0)$("weatherCity").value=String(ci)}}
+ const status=$("weatherCityDataStatus"),total=YADAK_IRAN_PROVINCES.reduce((n,p)=>n+p.cities.length,0);
+ if(status)status.textContent="فهرست آماده است: "+YADAK_IRAN_PROVINCES.length+" استان و "+total+" شهر دارای مختصات.";
+}
 function yadakWeatherSelectCity(value){
- if(!value)return;const parts=value.split("|"),coords=parts[0].split(",");
- const loc={lat:Number(coords[0]),lon:Number(coords[1]),name:parts[1],source:"city"};
- if(!Number.isFinite(loc.lat)||!Number.isFinite(loc.lon))return;
+ if(value==="")return;const pi=Number($("weatherProvince").value),p=YADAK_IRAN_PROVINCES[pi],city=p&&p.cities[Number(value)];if(!city)return;
+ const loc={lat:city.lat,lon:city.lon,name:city.name+"، "+p.province,cityName:city.name,provinceName:p.province,source:"city"};
  yadakWeatherSaveLocation(loc);$("weatherLocationStatus").textContent="شهر انتخاب‌شده: "+loc.name;
  yadakWeatherRefresh();
 }
@@ -1328,7 +1351,7 @@ function yadakWeatherUseGPS(){
  status.textContent="در حال دریافت موقعیت گوشی…";
  navigator.geolocation.getCurrentPosition(pos=>{
   const loc={lat:pos.coords.latitude,lon:pos.coords.longitude,name:"موقعیت فعلی من",source:"gps"};
-  yadakWeatherSaveLocation(loc);$("weatherCity").value="";
+  yadakWeatherSaveLocation(loc);$("weatherCity").value="";$("weatherProvince").value="";
   status.textContent="موقعیت گوشی دریافت شد.";yadakWeatherRefresh();
  },err=>{status.textContent=err.code===1?"اجازهٔ موقعیت مکانی داده نشد؛ شهر را دستی انتخاب کن.":"موقعیت پیدا نشد؛ GPS را روشن کن یا شهر را دستی انتخاب کن."},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
 }
@@ -1356,7 +1379,6 @@ async function yadakWeatherRefresh(){
 function yadakWeatherSetup(){
  const loc=yadakWeatherReadLocation();if(!loc)return;
  $("weatherLocationStatus").textContent="موقعیت ذخیره‌شده: "+loc.name;
- if(loc.source==="city"){$("weatherCity").value=loc.lat+","+loc.lon+"|"+loc.name}
 }
 
 function yadakNavigate(view){
@@ -1896,7 +1918,7 @@ loadSettingsUI();
 renderAll();
 yadakPrayerSetup();
 yadakWeatherSetup();
-yadakPrayerLoadIranCities().then(()=>yadakPrayerInitCityList());
+yadakPrayerLoadIranCities().then(()=>{yadakPrayerInitCityList();yadakWeatherInitCityList()});
 yadakAdhanInit();
 yadakQiblaRender();
 scheduleReminders();
