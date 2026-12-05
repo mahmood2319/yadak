@@ -1,4 +1,5 @@
 name: Build Zej 1.0.24 APK - Search
+# Includes full WebView and native Android backup/restore
 
 on:
   workflow_dispatch:
