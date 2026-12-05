@@ -231,7 +231,36 @@ body[data-theme="library"] .welcome p{color:#725a45}
 @media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:10px}.tab{padding:9px 12px;font-size:12px}.app{padding:12px}}
 
 .logo{background:linear-gradient(145deg,#172b4d,#0c172c);color:#e8c77e;border:1px solid #b89554;font-size:21px;font-weight:900;letter-spacing:-1px;border-radius:16px;box-shadow:0 5px 18px #101c3533}.zikr-panel{background:linear-gradient(145deg,#fffaf0,#f4eadb);border:1px solid #e6d2ad}.zikr-card{background:linear-gradient(145deg,#142442,#0e192e);color:#f2d99c;border-radius:24px;padding:22px 16px;text-align:center;box-shadow:0 12px 30px #101c3530}.zikr-current{font-size:18px;font-weight:700;line-height:2;min-height:44px}.zikr-count{font-size:54px;font-weight:900;line-height:1.35;color:#f0cf82;font-variant-numeric:tabular-nums}.zikr-progress{height:9px;border-radius:99px;background:#ffffff26;overflow:hidden;margin:12px 0 7px}.zikr-progress>span{display:block;height:100%;background:linear-gradient(90deg,#b89554,#f0d28d);border-radius:99px;transition:width .2s}.zikr-tap{width:116px;height:116px;border-radius:50%;margin:17px auto 12px;background:linear-gradient(145deg,#f2d99c,#bd9651);color:#17233b;font-size:38px;font-weight:900;box-shadow:0 7px 0 #806333,0 12px 24px #0004;display:grid;place-items:center;touch-action:manipulation}.zikr-tap:active{transform:translateY(4px);box-shadow:0 3px 0 #806333,0 7px 14px #0004}.zikr-muted{color:#c6b78f;font-size:12px}@media(max-width:600px){.zikr-count{font-size:48px}.zikr-tap{width:108px;height:108px}}
-</style>
+
+ .quran-panel{background:linear-gradient(145deg,#fffaf0,#f5ecdf);border:1px solid #e5d3b2}
+ .quran-toolbar{background:#fff;border:1px solid #eadfcf;border-radius:16px;padding:14px;margin:12px 0}
+ .quran-toolbar label{display:block;font-weight:800;margin-bottom:7px;color:#604b32}
+ .quran-toolbar select{width:100%;min-height:48px;border:1px solid #d9c8a9;border-radius:12px;padding:10px;background:#fff;font:inherit;color:#24324b}
+ .quran-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+ .quran-actions .btn{min-height:46px;border-radius:12px;font:inherit;font-weight:800}
+ .quran-status{font-size:12px;line-height:1.9;color:#6f624f;margin-top:9px}
+ .quran-content{display:flex;flex-direction:column;gap:10px}
+ .quran-empty{padding:26px 12px;text-align:center;color:#81735f;background:#fff;border-radius:16px;line-height:2}
+ .quran-surah-heading{background:linear-gradient(135deg,#172b4d,#263e60);color:#f5dfad;border-radius:16px;padding:16px;text-align:center}
+ .quran-surah-heading strong{display:block;font-size:20px}.quran-surah-heading small{display:block;color:#e5d7b6;margin-top:4px}
+ .quran-ayah{background:#fff;border:1px solid #eadfcf;border-radius:15px;padding:15px;line-height:2}
+ .quran-ayah-ar{font-family:serif;font-size:25px;line-height:2.15;text-align:justify;color:#172b4d;direction:rtl}
+ .quran-ayah-no{display:inline-grid;place-items:center;min-width:27px;height:27px;border-radius:50%;background:#f1e4c9;color:#76572b;font-size:12px;font-weight:800;margin-inline-start:6px}
+ .quran-ayah-fa{font-size:14px;color:#554b3e;line-height:2.1;margin-top:8px;border-top:1px solid #f0e8dc;padding-top:8px}
+ .quran-credit{font-size:10px;line-height:1.9;color:#82745f;margin-top:14px}
+ .quran-intro{font-size:13px;line-height:2;color:var(--muted)}
+ .dua-filter{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+ .dua-filter-btn{border:1px solid #dfcfb2;background:#fffaf1;color:#6c5735;border-radius:99px;padding:9px 13px;font:inherit;font-size:12px}
+ .dua-filter-btn.active{background:#172b4d;color:#f4dfb0;border-color:#172b4d}
+ .dua-list{display:grid;grid-template-columns:1fr;gap:11px}
+ .dua-card{background:#fff;border:1px solid #eadfcf;border-radius:16px;padding:16px}
+ .dua-card h4{margin:0 0 9px;color:#805b2e;font-size:14px}
+ .dua-ar{font-family:serif;font-size:23px;line-height:2.1;text-align:center;color:#172b4d;direction:rtl}
+ .dua-meaning{font-size:13px;line-height:2;color:#51483c;margin-top:9px}
+ .dua-source{font-size:11px;color:#8b7b64;margin-top:8px}
+ @media(min-width:650px){.quran-actions{grid-template-columns:1fr 1fr}.dua-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+ </style>
 </head>
 <body>
 <div id="ringingAlarmOverlay" aria-live="assertive" role="alertdialog">
@@ -1472,7 +1501,7 @@ $("globalSearchResults").addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("globalSearchOverlay").classList.contains("open"))closeGlobalSearch()});
 function yadakNavigate(view){
  const target=$(view);if(!target)return;
- const tabView=(["prayer","archive","settings","knowledge","about"].includes(view)?"more":view);
+ const tabView=(["prayer","archive","settings","knowledge","about","quran","duas"].includes(view)?"more":view);
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===tabView));
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));
  renderAll();
@@ -2016,6 +2045,33 @@ function yadakZikrSaveCustomGoal(){const item=yadakZikrState.items[yadakZikrStat
 function yadakZikrIncrement(){const item=yadakZikrState.items[yadakZikrState.active];if(!item)return;item.count++;yadakZikrSave();yadakZikrRender();if(item.count===item.goal)toast("آفرین! به هدف این ذکر رسیدی 🌟")}
 function yadakZikrReset(){const item=yadakZikrState.items[yadakZikrState.active];if(!item)return;if(!confirm("شمارش این ذکر از صفر شروع شود؟"))return;item.count=0;yadakZikrSave();yadakZikrRender();toast("شمارش این ذکر صفر شد")}
 
+
+const YADAK_QURAN_NAMES=["فاتحه","بقره","آل‌عمران","نساء","مائده","انعام","اعراف","انفال","توبه","یونس","هود","یوسف","رعد","ابراهیم","حجر","نحل","اسراء","کهف","مریم","طه","انبیاء","حج","مؤمنون","نور","فرقان","شعراء","نمل","قصص","عنکبوت","روم","لقمان","سجده","احزاب","سبأ","فاطر","یس","صافات","ص","زمر","غافر","فصلت","شوری","زخرف","دخان","جاثیه","احقاف","محمد","فتح","حجرات","ق","ذاریات","طور","نجم","قمر","الرحمن","واقعه","حدید","مجادله","حشر","ممتحنه","صف","جمعه","منافقون","تغابن","طلاق","تحریم","ملک","قلم","حاقه","معارج","نوح","جن","مزمل","مدثر","قیامت","انسان","مرسلات","نبأ","نازعات","عبس","تکویر","انفطار","مطففین","انشقاق","بروج","طارق","اعلی","غاشیه","فجر","بلد","شمس","لیل","ضحی","شرح","تین","علق","قدر","بینه","زلزله","عادیات","قارعه","تکاثر","عصر","همزه","فیل","قریش","ماعون","کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس"];
+const YADAK_QURAN_DB="zej_quran_offline_v1";
+let yadakQuranDbPromise=null,yadakQuranCurrent=0,yadakQuranRows=[];
+function yadakQuranDb(){if(yadakQuranDbPromise)return yadakQuranDbPromise;yadakQuranDbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("ذخیره‌سازی آفلاین در این مرورگر پشتیبانی نمی‌شود"));return}const req=indexedDB.open(YADAK_QURAN_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("surahs"))db.createObjectStore("surahs",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return yadakQuranDbPromise}
+async function yadakQuranCacheGet(id){try{const db=await yadakQuranDb();return await new Promise((resolve,reject)=>{const r=db.transaction("surahs","readonly").objectStore("surahs").get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}catch(e){return null}}
+async function yadakQuranCachePut(item){const db=await yadakQuranDb();return new Promise((resolve,reject)=>{const tx=db.transaction("surahs","readwrite");tx.objectStore("surahs").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function yadakQuranInit(){const sel=$("quranSurahSelect");if(!sel)return;sel.innerHTML=YADAK_QURAN_NAMES.map((n,i)=>'<option value="'+(i+1)+'">'+faNum(i+1)+' · سوره '+n+'</option>').join("");$("duaFilters").addEventListener("click",e=>{const b=e.target.closest("[data-dua-filter]");if(!b)return;document.querySelectorAll(".dua-filter-btn").forEach(x=>x.classList.toggle("active",x===b));yadakDuaRender(b.dataset.duaFilter)});yadakDuaRender("all")}
+function yadakQuranStatus(t){const el=$("quranStatus");if(el)el.textContent=t}
+function yadakQuranRender(item){const rows=item.verses||[];$("quranContent").innerHTML='<div class="quran-surah-heading"><strong>سوره '+escapeHtml(YADAK_QURAN_NAMES[item.id-1]||"قرآن کریم")+'</strong><small>'+faNum(item.id)+' · '+faNum(rows.length)+' آیه · ترجمه فارسی</small></div>'+rows.map(v=>'<article class="quran-ayah"><div class="quran-ayah-ar">'+escapeHtml(v.arabic_text||"")+' <span class="quran-ayah-no">'+faNum(v.aya)+'</span></div><div class="quran-ayah-fa">'+escapeHtml(v.translation||"")+'</div></article>').join("")}
+async function yadakQuranLoad(id){const cached=await yadakQuranCacheGet(id);if(cached&&cached.verses?.length){yadakQuranRender(cached);yadakQuranStatus("این سوره از حافظه گوشی نمایش داده شد و بدون اینترنت هم در دسترس است.");return cached}yadakQuranStatus("در حال دریافت سوره از منبع معتبر…");$("quranContent").innerHTML='<div class="quran-empty">کمی صبر کن…</div>';const response=await fetch("https://quranenc.com/api/v1/translation/sura/persian_ih/"+id);if(!response.ok)throw new Error("دریافت سوره ناموفق بود ("+response.status+")");const data=await response.json();const verses=Array.isArray(data)?data:(data.result||[]);if(!verses.length)throw new Error("متن این سوره از منبع دریافت نشد.");const item={id,verses,source:"QuranEnc.com",translation:"Persian Translation - Rowwad Translation Center",cachedAt:Date.now()};await yadakQuranCachePut(item);yadakQuranRender(item);yadakQuranStatus("سوره دریافت و روی گوشی ذخیره شد؛ از این پس آفلاین هم قابل مطالعه است. · منبع: QuranEnc.com");return item}
+async function yadakQuranOpenSelected(){const id=Number($("quranSurahSelect").value)||1;yadakQuranCurrent=id;try{await yadakQuranLoad(id)}catch(e){const cached=await yadakQuranCacheGet(id);if(cached){yadakQuranRender(cached);yadakQuranStatus("این سوره از نسخه ذخیره‌شده آفلاین نمایش داده شد.")}else{$("quranContent").innerHTML='<div class="quran-empty">اتصال اینترنت برقرار نیست یا دریافت سوره انجام نشد. دوباره تلاش کن.</div>';yadakQuranStatus(e.message||"دریافت متن ممکن نشد.")}}}
+async function yadakQuranDownloadAll(){const btn=event?.currentTarget;if(btn)btn.disabled=true;let done=0,failed=[];for(let id=1;id<=114;id++){try{if(!(await yadakQuranCacheGet(id))){const r=await fetch("https://quranenc.com/api/v1/translation/sura/persian_ih/"+id);if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json(),verses=Array.isArray(d)?d:(d.result||[]);if(!verses.length)throw new Error("empty");await yadakQuranCachePut({id,verses,source:"QuranEnc.com",translation:"Persian Translation - Rowwad Translation Center",cachedAt:Date.now()})}done++;yadakQuranStatus("دریافت آفلاین سوره‌ها: "+faNum(done)+" از ۱۱۴");}catch(e){failed.push(id)}}
+yadakQuranStatus(failed.length?"ذخیره‌سازی انجام شد، اما "+faNum(failed.length)+" سوره دریافت نشد. اتصال را بررسی و دوباره تلاش کن.":"هر ۱۱۴ سوره با ترجمه فارسی روی گوشی ذخیره شد؛ اکنون قرآن در حالت آفلاین هم در دسترس است.");if(btn)btn.disabled=false;if(!failed.length)toast("قرآن برای مطالعه آفلاین ذخیره شد")}
+const YADAK_DUAS=[
+{title:"دعای نیکی دنیا و آخرت",group:"forgiveness",ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",meaning:"پروردگارا، در دنیا به ما نیکی عطا کن و در آخرت نیز نیکی نصیبمان فرما و ما را از عذاب آتش نگه دار.",source:"سوره بقره، آیه ۲۰۱"},
+{title:"دعای توبه و آمرزش",group:"forgiveness",ar:"رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",meaning:"پروردگارا، ما به خود ستم کردیم؛ اگر ما را نیامرزی و بر ما رحم نکنی، از زیانکاران خواهیم بود.",source:"سوره اعراف، آیه ۲۳"},
+{title:"دعای گشایش سینه و آسانی کار",group:"guidance",ar:"رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ۝ يَفْقَهُوا قَوْلِي",meaning:"پروردگارا، سینه‌ام را گشاده کن، کارم را برایم آسان ساز و گره از زبانم بگشا تا سخنم را دریابند.",source:"سوره طه، آیات ۲۵ تا ۲۸"},
+{title:"دعای افزایش دانش",group:"knowledge",ar:"رَبِّ زِدْنِي عِلْمًا",meaning:"پروردگارا، بر دانش من بیفزا.",source:"سوره طه، آیه ۱۱۴"},
+{title:"دعای رهایی از اندوه و خطا",group:"forgiveness",ar:"لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",meaning:"معبودی جز تو نیست؛ تو پاک و منزهی. به‌راستی من از ستمکاران بوده‌ام.",source:"سوره انبیاء، آیه ۸۷"},
+{title:"دعای پایداری دل",group:"guidance",ar:"رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",meaning:"پروردگارا، پس از آنکه هدایتمان کردی دل‌هایمان را منحرف مکن و از جانب خود رحمتی به ما ببخش؛ همانا تو بسیار بخشنده‌ای.",source:"سوره آل‌عمران، آیه ۸"},
+{title:"دعای برپاداشتن نماز",group:"knowledge",ar:"رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ",meaning:"پروردگارا، مرا و از نسل مرا برپا دارنده نماز قرار ده؛ پروردگارا، دعایم را بپذیر.",source:"سوره ابراهیم، آیه ۴۰"},
+{title:"دعای بخشایش و مهربانی",group:"forgiveness",ar:"رَبَّنَا آمَنَّا فَاغْفِرْ لَنَا وَارْحَمْنَا وَأَنْتَ خَيْرُ الرَّاحِمِينَ",meaning:"پروردگارا، ایمان آوردیم؛ پس ما را بیامرز و بر ما رحم کن که تو بهترین مهربانانی.",source:"سوره مؤمنون، آیه ۱۰۹"}
+];
+function yadakDuaRender(filter){const list=$("duaList");if(!list)return;const items=YADAK_DUAS.filter(x=>filter==="all"||x.group===filter);list.innerHTML=items.map(x=>'<article class="dua-card"><h4>'+escapeHtml(x.title)+'</h4><div class="dua-ar">'+escapeHtml(x.ar)+'</div><div class="dua-meaning">'+escapeHtml(x.meaning)+'</div><div class="dua-source">'+escapeHtml(x.source)+'</div></article>').join("")}
+
+
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
 notes.forEach(n=>{if(n.alarmEnabled===undefined)n.alarmEnabled=true});
@@ -2026,6 +2082,7 @@ yadakWeatherSetup();
 yadakPrayerLoadIranCities().then(()=>{yadakPrayerInitCityList();yadakWeatherInitCityList()});
 yadakAdhanInit();
 yadakZikrInit();
+yadakQuranInit();
 yadakQiblaRender();
 scheduleReminders();
 </script>
