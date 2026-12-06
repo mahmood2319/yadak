@@ -1654,7 +1654,7 @@ $("globalSearchResults").addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("globalSearchOverlay").classList.contains("open"))closeGlobalSearch()});
 function yadakNavigate(view){
  const target=$(view);if(!target)return;
- const tabView=(["prayer","archive","settings","knowledge","about","quran","duas"].includes(view)?"more":view);
+ const tabView=(["prayer","archive","settings","knowledge","about","quran","duas","weather","zikr"].includes(view)?"more":view);
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===tabView));
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));
  renderAll();
