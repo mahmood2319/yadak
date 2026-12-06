@@ -22,6 +22,7 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix '.foxpreview'
             if (hasStableSigning) {
                 signingConfig signingConfigs.stable
             }
@@ -30,9 +31,10 @@ android {
 
     defaultConfig {
         applicationId 'ir.yadak.app'
+        
         minSdk 23
         targetSdk 35
-        versionCode 132
-        versionName '1.0.32'
+        versionCode 133
+        versionName '1.0.33-fox-test'
     }
 }
