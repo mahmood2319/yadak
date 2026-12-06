@@ -1,4 +1,4 @@
-name: Build Zej 1.0.35 APK with fennec mascot entrance animation
+name: Build Zej 1.0.36 APK with startup JavaScript validation
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Verify app assets and bundled audio
+      - name: Verify app assets, bundled audio, and JavaScript syntax
         run: |
           test -s source-unpacked/native-android/app/src/main/res/raw/adhan_rahim.mp3
           test -s source-unpacked/native-android/app/src/main/res/raw/adhan_abuzayd.mp3
@@ -38,15 +38,25 @@ jobs:
           test -f source-unpacked/index.html
           test -f source-unpacked/native-android/app/src/main/assets/index.html
           cmp -s source-unpacked/index.html source-unpacked/native-android/app/src/main/assets/index.html
-          grep -Fq 'id="zejFox"' source-unpacked/native-android/app/src/main/assets/index.html
-          grep -q "const startX=scene.left" source-unpacked/native-android/app/src/main/assets/index.html
-          grep -q "versionCode 135" source-unpacked/native-android/app/build.gradle
+          grep -Fq '<div class="logo">زیج</div>' source-unpacked/index.html
+          grep -Fq 'id="zejFox"' source-unpacked/index.html
+          grep -q "const startX=scene.left" source-unpacked/index.html
+          grep -q "versionCode 136" source-unpacked/native-android/app/build.gradle
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("source-unpacked/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
+          for i, script in enumerate(scripts):
+              Path(f"/tmp/zej-inline-{i}.js").write_text(script, encoding="utf-8")
+          PY
+          for script in /tmp/zej-inline-*.js; do node --check "$script"; done
       - name: Build APK
         working-directory: source-unpacked/native-android
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.35-Fennec-Entrance
+          name: Zej-1.0.36-Startup-Fix
           path: source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
