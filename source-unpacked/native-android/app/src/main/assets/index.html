@@ -350,6 +350,35 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .theme-preview-actions{display:flex;gap:8px;margin-top:9px}.theme-preview-actions .btn{flex:1}
 @media(prefers-reduced-motion:reduce){.season-weather:before{animation:none!important}.season-landscape{transition:none}}
 
+
+/* Zej fennec companion */
+.brand-copy{display:flex;flex-direction:column;gap:1px}
+.brand-title-row{display:flex;align-items:center;gap:5px;min-height:66px}
+.brand-title-row h1{line-height:1.2}
+.zej-fox{width:70px;height:70px;flex:0 0 70px;padding:0;margin:0;background:transparent;opacity:0;overflow:visible;filter:drop-shadow(0 4px 5px #80512b26);transform-origin:50% 82%;pointer-events:none;outline:none}
+.zej-fox svg{display:block;width:100%;height:100%;overflow:visible}
+.zej-fox.is-arriving{animation:zejFoxEntry 1.8s cubic-bezier(.2,.82,.2,1) both;pointer-events:none}
+.zej-fox.is-idle{opacity:1;pointer-events:auto;animation:zejFoxIdle 4.2s ease-in-out infinite}
+.zej-fox.is-reacting{opacity:1;pointer-events:auto;animation:zejFoxHello .72s ease-in-out both}
+.fox-tail{transform-box:fill-box;transform-origin:20% 75%;animation:zejFoxTail 3.4s ease-in-out infinite}
+.fox-ear-left{transform-box:fill-box;transform-origin:70% 95%;animation:zejFoxEar 4.8s ease-in-out infinite}
+.fox-ear-right{transform-box:fill-box;transform-origin:20% 95%;animation:zejFoxEar 4.8s ease-in-out infinite reverse}
+.fox-blink{opacity:0;animation:zejFoxBlink 5.8s ease-in-out infinite}
+@keyframes zejFoxEntry{
+ 0%{opacity:0;transform:translate(-185px,205px) scale(.62) rotate(-15deg)}
+ 36%{opacity:1;transform:translate(-125px,145px) scale(.78) rotate(8deg)}
+ 68%{opacity:1;transform:translate(-45px,48px) scale(1.08) rotate(-5deg)}
+ 84%{transform:translate(5px,-5px) scale(.96) rotate(3deg)}
+ 100%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}
+}
+@keyframes zejFoxIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(1deg)}}
+@keyframes zejFoxHello{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-11deg) scale(1.08)}55%{transform:rotate(9deg) scale(1.08)}}
+@keyframes zejFoxTail{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes zejFoxEar{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-7deg)}96%{transform:rotate(3deg)}}
+@keyframes zejFoxBlink{0%,42%,46%,100%{opacity:0}43%,45%{opacity:1}}
+@media(max-width:480px){.zej-fox{width:58px;height:58px;flex-basis:58px}.brand-title-row{min-height:58px}}
+@media(prefers-reduced-motion:reduce){.zej-fox,.fox-tail,.fox-ear-left,.fox-ear-right,.fox-blink{animation:none!important}.zej-fox.is-arriving{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -366,7 +395,49 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 
 <div class="app">
 <header>
- <div class="brand"><div class="logo">زیج</div><div><h1>زیج</h1><small>همراه هوشمند زمان</small></div></div>
+ <div class="brand">
+ <div class="logo">زیج</div>
+ <div class="brand-copy">
+  <div class="brand-title-row">
+   <h1>زیج</h1>
+   <button class="zej-fox" id="zejFox" type="button" onclick="yadakFoxReact()" aria-label="روباه کوچولوی زیج؛ لمس برای سلام" title="سلام! من روباه زیج هستم">
+    <svg viewBox="0 0 160 160" role="img" aria-hidden="true">
+     <defs>
+      <linearGradient id="foxFur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd58b"/><stop offset=".55" stop-color="#e99a45"/><stop offset="1" stop-color="#c96b32"/></linearGradient>
+      <linearGradient id="foxCream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5df"/><stop offset="1" stop-color="#e9d2ad"/></linearGradient>
+      <linearGradient id="foxEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4b1a0"/><stop offset="1" stop-color="#d77d70"/></linearGradient>
+     </defs>
+     <g class="fox-tail">
+      <path d="M57 112C35 139 8 132 13 105c4-22 26-31 44-17 12 9 13 18 8 28Z" fill="url(#foxFur)"/>
+      <path d="M17 107c-1 13 9 21 22 19-7-5-10-12-8-20 2-7 7-12 14-15-15-4-26 3-28 16Z" fill="#fff0d6"/>
+     </g>
+     <path d="M49 119c-5-25 10-43 34-44 27-1 43 19 39 42-3 17-18 27-39 27-19 0-31-8-34-25Z" fill="url(#foxFur)"/>
+     <path d="M65 126c-1 11 2 18 9 19h8v-23Z" fill="#f6dfbd"/>
+     <path d="M99 124v21h9c7-2 9-9 7-18Z" fill="#f6dfbd"/>
+     <g class="fox-ears">
+      <path class="fox-ear fox-ear-left" d="M45 65 34 9c-1-6 5-8 9-3l28 43Z" fill="url(#foxFur)" stroke="#c87839" stroke-width="2"/>
+      <path d="m45 48-5-29 17 29Z" fill="url(#foxEar)"/>
+      <path class="fox-ear fox-ear-right" d="M91 49 119 6c4-6 10-3 9 4l-8 59Z" fill="url(#foxFur)" stroke="#c87839" stroke-width="2"/>
+      <path d="m105 48 16-27-5 34Z" fill="url(#foxEar)"/>
+     </g>
+     <path d="M39 76c0-25 18-42 43-42 25 0 43 18 42 43-1 28-20 48-43 48-24 0-42-21-42-49Z" fill="url(#foxFur)"/>
+     <path d="M48 83c5-14 16-22 31-22 17 0 28 9 34 23-2 24-16 39-32 39-17 0-30-16-33-40Z" fill="url(#foxCream)"/>
+     <path d="M49 77c8-11 19-16 31-16 13 0 24 5 32 16-8 7-18 10-31 10-13 0-24-3-32-10Z" fill="#f7e5c7"/>
+     <ellipse cx="65" cy="77" rx="4.2" ry="6.2" fill="#30251f"/>
+     <ellipse cx="96" cy="77" rx="4.2" ry="6.2" fill="#30251f"/>
+     <circle cx="66.3" cy="75" r="1.4" fill="#fff"/>
+     <circle cx="97.3" cy="75" r="1.4" fill="#fff"/>
+     <path d="M74 94c3-4 9-4 12 0l-6 6Z" fill="#48312a"/>
+     <path d="M80 100c-1 5-5 7-9 5m9-5c1 5 5 7 9 5" fill="none" stroke="#9b5b49" stroke-width="1.8" stroke-linecap="round"/>
+     <path d="M51 92c7-4 13-4 19-1m21 0c6-3 12-3 19 1" fill="none" stroke="#d99b6b" stroke-width="1.5" stroke-linecap="round"/>
+     <g class="fox-blink" fill="none" stroke="#4a332b" stroke-width="2.5" stroke-linecap="round"><path d="M59 78q6 5 12 0"/><path d="M90 78q6 5 12 0"/></g>
+     <path d="M45 104c-7-1-10 1-13 4m84-4c7-1 10 1 13 4" stroke="#e7b78b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>
+   </button>
+  </div>
+  <small>همراه هوشمند زمان</small>
+ </div>
+</div>
  <div class="header-actions">
   <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
@@ -1732,12 +1803,32 @@ function yadakSeasonInit(){
  yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000);
 }
 
+
+function yadakFoxPlayEntry(){
+ const fox=$("zejFox");if(!fox)return;
+ fox.classList.remove("is-arriving","is-idle","is-reacting");
+ void fox.offsetWidth;
+ fox.classList.add("is-arriving");
+ fox.addEventListener("animationend",function finish(e){
+  if(e.animationName!=="zejFoxEntry")return;
+  fox.classList.remove("is-arriving");fox.classList.add("is-idle");
+ },{once:true});
+}
+function yadakFoxReact(){
+ const fox=$("zejFox");if(!fox)return;
+ fox.classList.remove("is-idle","is-reacting");void fox.offsetWidth;
+ fox.classList.add("is-reacting");
+ setTimeout(()=>{fox.classList.remove("is-reacting");fox.classList.add("is-idle")},780);
+}
+window.addEventListener("load",()=>setTimeout(yadakFoxPlayEntry,450),{once:true});
+
 function yadakNavigate(view){
  const target=$(view);if(!target)return;
  const tabView=(["notes","alarms","archive","settings","knowledge","about","quran","weather","zikr"].includes(view)?"more":view);
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===tabView));
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));
  renderAll();
+ if(view==="home")yadakFoxPlayEntry();
  if(view==="weather"&&yadakWeatherReadLocation()&&!yadakWeatherHasData)yadakWeatherRefresh();
 }
 document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>yadakNavigate(btn.dataset.view)));
