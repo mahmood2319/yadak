@@ -2,7 +2,7 @@ package ir.yadak.app;
 import android.Manifest;import android.app.Activity;import android.app.AlertDialog;import android.app.AlarmManager;import android.app.NotificationManager;import android.content.Intent;import android.net.Uri;import android.os.Build;import android.os.Bundle;import android.provider.Settings;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;import android.webkit.WebChromeClient;import android.webkit.ValueCallback;import android.webkit.GeolocationPermissions;import android.content.pm.PackageManager;import android.content.SharedPreferences;
 public class MainActivity extends Activity {
  private WebView web;private boolean pageReady=false;private ValueCallback<Uri[]> filePathCallback;private static final int FILE_CHOOSER_REQUEST=4207;private static final int GEOLOCATION_REQUEST=734;private GeolocationPermissions.Callback geoCallback;private String geoOrigin;
- @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);web.setBackgroundColor(0xfff8f1f6);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(true);s.setMediaPlaybackRequiresUserGesture(false);s.setGeolocationEnabled(true);web.addJavascriptInterface(new NativeBridge(this),"YadakNative");web.setWebChromeClient(new WebChromeClient(){
+ @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);web.setBackgroundColor(0xfff8f1f6);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(true);s.setMediaPlaybackRequiresUserGesture(false);s.setGeolocationEnabled(true);web.addJavascriptInterface(new NativeBridge(this),"YadakNative");web.setWebChromeClient(new WebChromeClient(){
   @Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback callback){
    if(Build.VERSION.SDK_INT<23||(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)){callback.invoke(origin,true,true);return;}
    geoOrigin=origin;geoCallback=callback;
@@ -13,13 +13,25 @@ public class MainActivity extends Activity {
    filePathCallback=callback;
    try{
     Intent chooserIntent=params.createIntent();
+    chooserIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     startActivityForResult(chooserIntent,FILE_CHOOSER_REQUEST);
     return true;
-   }catch(Exception e){
-    filePathCallback=null;
-    callback.onReceiveValue(null);
-    new AlertDialog.Builder(MainActivity.this).setMessage("باز کردن فایل‌های صوتی ممکن نشد.").setPositiveButton("باشه",null).show();
-    return false;
+   }catch(Exception firstError){
+    try{
+     Intent fallback=new Intent(Intent.ACTION_GET_CONTENT);
+     fallback.addCategory(Intent.CATEGORY_OPENABLE);
+     fallback.setType("*/*");
+     String[] accepted=params.getAcceptTypes();
+     if(accepted!=null&&accepted.length>0)fallback.putExtra(Intent.EXTRA_MIME_TYPES,accepted);
+     fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     startActivityForResult(fallback,FILE_CHOOSER_REQUEST);
+     return true;
+    }catch(Exception secondError){
+     filePathCallback=null;
+     callback.onReceiveValue(null);
+     new AlertDialog.Builder(MainActivity.this).setMessage("باز کردن فایل انتخابی ممکن نشد. لطفاً از برنامهٔ مدیریت فایل گوشی دوباره تلاش کن.").setPositiveButton("باشه",null).show();
+     return false;
+    }
    }
   }
  });web.setWebViewClient(new WebViewClient(){@Override public void onPageFinished(WebView v,String u){pageReady=true;String shim="(function(){if(window.YadakNative&&!window.WebToApk){var n=window.YadakNative;window.WebToApk={scheduleNotificationEx:function(id,json){return n.scheduleNotificationEx(String(id),String(json))===true},cancelNotification:function(id){n.cancelNotification(String(id))},getAlarmSupport:function(){return n.getAlarmSupport()},requestExactAlarms:function(){n.requestExactAlarms()},requestNotificationPermission:function(){n.requestNotificationPermission()},canOpenAppAtTime:function(){return n.canOpenAppAtTime()},requestOpenAppPermission:function(){n.requestOpenAppPermission()},showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))},snoozeAlarm:function(id,m){n.snoozeAlarm(String(id),Number(m)||5)}};}})();";v.evaluateJavascript(shim,null);v.postDelayed(()->v.evaluateJavascript("if(typeof scheduleReminders==='function')scheduleReminders();if(typeof yadakAdhanSchedule==='function')yadakAdhanSchedule();",null),500);dispatchPendingEvent();}});setContentView(web);if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},31);web.loadUrl("file:///android_asset/index.html");web.postDelayed(this::askAlarmAccess,1400);}
@@ -39,6 +51,9 @@ public class MainActivity extends Activity {
   if(requestCode==FILE_CHOOSER_REQUEST){
    if(filePathCallback==null)return;
    Uri[] results=WebChromeClient.FileChooserParams.parseResult(resultCode,data);
+   if((results==null||results.length==0)&&resultCode==RESULT_OK&&data!=null&&data.getData()!=null){
+    results=new Uri[]{data.getData()};
+   }
    filePathCallback.onReceiveValue(results);
    filePathCallback=null;
   }
