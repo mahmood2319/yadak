@@ -30,6 +30,8 @@ android {
 
     defaultConfig {
         applicationId 'ir.yadak.app'
+        // Install alongside the stable app; never overwrite the user's 1.0.32 install.
+        applicationIdSuffix '.foxpreview'
         minSdk 23
         targetSdk 35
         versionCode 133
