@@ -345,6 +345,28 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .theme-preview-actions{display:flex;gap:8px;margin-top:9px}.theme-preview-actions .btn{flex:1}
 @media(prefers-reduced-motion:reduce){.season-weather:before{animation:none!important}.season-landscape{transition:none}}
 
+
+/* Zej experimental fox: refined layered illustration and restrained idle motion */
+#zejFox{
+ position:absolute;z-index:4;left:clamp(54px,15%,150px);bottom:-5px;
+ width:clamp(112px,25vw,158px);height:auto;aspect-ratio:1;
+ pointer-events:auto;filter:drop-shadow(0 7px 7px #17223830);
+ transform-origin:50% 100%;animation:zejFoxEnter 1.05s cubic-bezier(.2,.8,.25,1) both;
+}
+#zejFox svg{display:block;width:100%;height:auto;overflow:visible}
+#zejFox .fox-tail{transform-box:fill-box;transform-origin:88% 82%;animation:zejFoxTail 3.8s ease-in-out infinite}
+#zejFox .fox-body{transform-box:fill-box;transform-origin:50% 100%;animation:zejFoxBreath 4.4s ease-in-out infinite}
+#zejFox .fox-ear-left,#zejFox .fox-ear-right{transform-box:fill-box;transform-origin:50% 100%;animation:zejFoxEar 6.5s ease-in-out infinite}
+#zejFox .fox-eye{transform-box:fill-box;transform-origin:center;animation:zejFoxBlink 5.7s infinite}
+#zejFox:active{filter:drop-shadow(0 3px 4px #17223838)}
+#zejFox:focus-visible{outline:2px solid #f7d99b;outline-offset:3px;border-radius:50%}
+@keyframes zejFoxEnter{0%{opacity:0;transform:translate(-28px,18px) scale(.9)}65%{opacity:1;transform:translate(3px,-2px) scale(1.015)}100%{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes zejFoxTail{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+@keyframes zejFoxBreath{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1px) scaleY(1.012)}}
+@keyframes zejFoxEar{0%,91%,100%{transform:rotate(0)}94%{transform:rotate(-4deg)}97%{transform:rotate(2deg)}}
+@keyframes zejFoxBlink{0%,44%,46%,79%,81%,100%{transform:scaleY(1)}45%,80%{transform:scaleY(.12)}}
+@media(max-width:480px){#zejFox{left:clamp(42px,12%,76px);width:clamp(104px,29vw,132px);bottom:-4px}}
+@media(prefers-reduced-motion:reduce){#zejFox,#zejFox *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -380,6 +402,50 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 <section id="home" class="view active">
  <section class="season-slider" id="seasonSlider" aria-label="مناظر طبیعت چهار فصل">
  <div id="seasonUserImage" aria-hidden="true"></div><div class="season-weather" id="seasonWeather" data-effect="none" aria-hidden="true"></div>
+ <div id="zejFox" role="button" tabindex="0" aria-label="روباه زیج؛ برای سلام کردن لمس کن" title="سلام!" >
+ <svg viewBox="0 0 220 220" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="zfFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7a34f"/><stop offset=".48" stop-color="#d96b32"/><stop offset="1" stop-color="#a94327"/></linearGradient>
+   <linearGradient id="zfLight" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffe0ad"/><stop offset="1" stop-color="#f2bd83"/></linearGradient>
+   <linearGradient id="zfTail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e98743"/><stop offset=".65" stop-color="#bd542e"/><stop offset="1" stop-color="#8d3927"/></linearGradient>
+   <linearGradient id="zfCream" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2d9"/><stop offset="1" stop-color="#e8c7a2"/></linearGradient>
+  </defs>
+  <g class="fox-tail">
+   <path d="M91 151C56 169 28 159 25 133C21 105 47 88 73 101C96 112 104 130 111 145C104 150 98 152 91 151Z" fill="url(#zfTail)"/>
+   <path d="M31 131C31 111 49 99 67 106C84 112 91 129 99 144C82 153 62 155 47 147C37 143 32 138 31 131Z" fill="#e78a4c" opacity=".62"/>
+   <path d="M25 133C29 145 39 152 52 154C41 160 29 154 24 145C20 139 20 130 22 124Z" fill="url(#zfCream)"/>
+   <path d="M33 127C42 113 56 109 69 114" fill="none" stroke="#ffd09a" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+  </g>
+  <g class="fox-body">
+   <path d="M70 133C78 111 105 101 133 110C157 117 170 140 163 165L151 190H78L65 164C61 153 63 142 70 133Z" fill="url(#zfFur)"/>
+   <path d="M98 119C112 109 135 115 145 129C153 141 150 163 137 181H99C89 164 87 139 98 119Z" fill="url(#zfLight)"/>
+   <path d="M78 161C86 166 96 169 107 168L105 194H77C70 188 70 175 78 161Z" fill="#b84f2d"/>
+   <path d="M139 160C149 159 158 153 164 145C169 160 164 181 154 194H130Z" fill="#a84429"/>
+   <path d="M75 185C83 182 94 183 104 188L103 199H72C68 195 69 189 75 185Z" fill="#49352e"/>
+   <path d="M132 186C141 184 151 184 158 189C160 193 158 198 154 199H128Z" fill="#49352e"/>
+   <path d="M105 145C115 155 130 157 145 151" fill="none" stroke="#fff0d8" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+  </g>
+  <g class="fox-head">
+   <path d="M87 84L77 29C76 23 82 20 87 25L111 49C119 45 131 44 140 49L162 27C167 23 173 27 171 34L160 91C154 111 139 122 119 119C98 116 87 103 87 84Z" fill="url(#zfFur)"/>
+   <path class="fox-ear-left" d="M82 68L78 29C78 25 82 23 86 27L106 51Z" fill="#c75a31"/>
+   <path d="M84 55L82 34L98 51Z" fill="#633b35"/>
+   <path class="fox-ear-right" d="M142 51L164 28C168 24 172 28 170 34L158 75Z" fill="#a9472c"/>
+   <path d="M151 53L165 36L159 65Z" fill="#5b3732"/>
+   <path d="M91 76C101 59 121 53 139 61C154 68 158 84 151 99C144 114 129 120 111 113C94 107 85 92 91 76Z" fill="url(#zfLight)"/>
+   <path d="M96 91C103 99 113 104 126 104C139 104 147 97 151 89C149 107 136 117 119 116C104 114 95 104 96 91Z" fill="#f7dfbf"/>
+   <path d="M103 84C108 78 115 78 120 82" fill="none" stroke="#8e4c37" stroke-width="3" stroke-linecap="round"/>
+   <path d="M132 82C137 78 144 80 147 85" fill="none" stroke="#8e4c37" stroke-width="3" stroke-linecap="round"/>
+   <ellipse class="fox-eye" cx="113" cy="88" rx="3.1" ry="4.2" fill="#382b2b"/>
+   <ellipse class="fox-eye" cx="139" cy="88" rx="3.1" ry="4.2" fill="#382b2b"/>
+   <circle cx="114" cy="86.5" r="1" fill="#fff"/>
+   <circle cx="140" cy="86.5" r="1" fill="#fff"/>
+   <path d="M118 102C124 107 132 107 138 102" fill="none" stroke="#8b5142" stroke-width="2" stroke-linecap="round"/>
+   <path d="M119 96C123 92 132 92 137 96C135 102 130 105 125 104C121 103 119 100 119 96Z" fill="#fff1dc"/>
+   <path d="M125 97C128 94 133 94 136 97C134 101 131 102 128 102Z" fill="#49302e"/>
+   <path d="M126 97C129 95 132 95 134 97" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+   <path d="M103 108C110 115 119 118 128 117" fill="none" stroke="#fff1dc" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  </g>
+ </svg></div>
  <div class="season-slide" data-season="spring"><div class="season-landscape spring"><span class="season-sun"></span></div><div class="season-caption"><strong>بهار · طراوت دوباره</strong><small>آغاز فصل شکفتن و تازگی</small></div></div>
  <div class="season-slide" data-season="summer"><div class="season-landscape summer"><span class="season-sun"></span></div><div class="season-caption"><strong>تابستان · روشنای روز</strong><small>آسمان باز و دشت‌های سبز</small></div></div>
  <div class="season-slide" data-season="autumn"><div class="season-landscape autumn"><span class="season-sun"></span></div><div class="season-caption"><strong>پاییز · آرامش رنگ‌ها</strong><small>دشت‌های گرم و کوهستان آرام</small></div></div>
@@ -2513,6 +2579,14 @@ yadakQuranInit();
 yadakQiblaRender();
 yadakMafatihRender();
 scheduleReminders();
+
+// Gentle optional mascot interaction; no timers and no impact on the seasonal carousel.
+(function(){
+ const fox=document.getElementById("zejFox");if(!fox)return;
+ const greet=()=>{fox.classList.remove("fox-greet");void fox.offsetWidth;fox.classList.add("fox-greet");};
+ fox.addEventListener("click",greet);
+ fox.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();greet();}});
+})();
 </script>
 </body>
 </html>
