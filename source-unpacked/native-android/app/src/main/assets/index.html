@@ -355,12 +355,12 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .brand-copy{display:flex;flex-direction:column;gap:1px}
 .brand-title-row{display:flex;align-items:center;gap:5px;min-height:66px}
 .brand-title-row h1{line-height:1.2}
-.zej-fox{width:70px;height:70px;flex:0 0 70px;padding:0;margin:0;background:transparent;opacity:0;overflow:visible;filter:drop-shadow(0 4px 5px #80512b26);transform-origin:50% 82%;pointer-events:none;outline:none}
+.zej-fox{width:104px;height:104px;flex:0 0 104px;padding:0;margin:0;background:transparent;opacity:0;overflow:visible;filter:drop-shadow(0 4px 5px #80512b26);transform-origin:50% 82%;pointer-events:none;outline:none}
 .zej-fox svg{display:block;width:100%;height:100%;overflow:visible}
 .zej-fox.is-arriving{opacity:1;pointer-events:none;will-change:transform}
 .zej-fox.is-idle{opacity:1;pointer-events:auto;animation:zejFoxIdle 4.2s ease-in-out infinite}
 .zej-fox.is-reacting{opacity:1;pointer-events:auto;animation:zejFoxHello .72s ease-in-out both}
-.fox-tail{transform-box:fill-box;transform-origin:20% 75%;animation:zejFoxTail 3.4s ease-in-out infinite}
+.fox-tail{transform-box:fill-box;transform-origin:20% 75%;animation:zejFoxTail 1.65s cubic-bezier(.45,0,.55,1) infinite}.fox-body{transform-box:fill-box;transform-origin:50% 100%;animation:zejFoxBreathe 3.8s ease-in-out infinite}
 .fox-ear-left{transform-box:fill-box;transform-origin:70% 95%;animation:zejFoxEar 4.8s ease-in-out infinite}
 .fox-ear-right{transform-box:fill-box;transform-origin:20% 95%;animation:zejFoxEar 4.8s ease-in-out infinite reverse}
 .fox-blink{opacity:0;animation:zejFoxBlink 5.8s ease-in-out infinite}
@@ -373,10 +373,11 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 }
 @keyframes zejFoxIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(1deg)}}
 @keyframes zejFoxHello{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-11deg) scale(1.08)}55%{transform:rotate(9deg) scale(1.08)}}
-@keyframes zejFoxTail{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes zejFoxTail{0%,100%{transform:rotate(0)}28%{transform:rotate(-17deg)}55%{transform:rotate(11deg)}78%{transform:rotate(-7deg)}}
+@keyframes zejFoxBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1px) scaleY(1.025)}}
 @keyframes zejFoxEar{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-7deg)}96%{transform:rotate(3deg)}}
 @keyframes zejFoxBlink{0%,42%,46%,100%{opacity:0}43%,45%{opacity:1}}
-@media(max-width:480px){.zej-fox{width:58px;height:58px;flex-basis:58px}.brand-title-row{min-height:58px}}
+@media(max-width:480px){.zej-fox{width:86px;height:86px;flex-basis:86px}.brand-title-row{min-height:88px}}
 @media(prefers-reduced-motion:reduce){.zej-fox,.fox-tail,.fox-ear-left,.fox-ear-right,.fox-blink{animation:none!important}.zej-fox.is-arriving{opacity:1;transform:none}}
 
 </style>
@@ -411,9 +412,13 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
       <path d="M57 112C35 139 8 132 13 105c4-22 26-31 44-17 12 9 13 18 8 28Z" fill="url(#foxFur)"/>
       <path d="M17 107c-1 13 9 21 22 19-7-5-10-12-8-20 2-7 7-12 14-15-15-4-26 3-28 16Z" fill="#fff0d6"/>
      </g>
-     <path d="M49 119c-5-25 10-43 34-44 27-1 43 19 39 42-3 17-18 27-39 27-19 0-31-8-34-25Z" fill="url(#foxFur)"/>
-     <path d="M65 126c-1 11 2 18 9 19h8v-23Z" fill="#f6dfbd"/>
-     <path d="M99 124v21h9c7-2 9-9 7-18Z" fill="#f6dfbd"/>
+     <g class="fox-body">
+      <path d="M48 113C61 96 91 96 117 106c25 10 39 31 31 48-6 13-25 17-52 13-28-4-47-18-50-35-2-8-1-14 2-19Z" fill="url(#foxFur)"/>
+      <path d="M79 119c11 3 19 10 24 22 3 8 2 17-2 25-12 1-23-1-31-6 7-10 8-23 9-41Z" fill="url(#foxCream)"/>
+      <path d="M65 145c-4 7-4 14 1 19 5 3 14 3 20 0 2-5 0-12-4-18Z" fill="#f4dfc0"/>
+      <path d="M111 145c-2 7 0 14 5 18 6 2 14 1 18-3 1-6-2-12-7-17Z" fill="#f4dfc0"/>
+      <path d="M68 157q9 4 18 0m30 0q8 3 17-1" fill="none" stroke="#b96e3c" stroke-width="2" stroke-linecap="round"/>
+     </g>
      <g class="fox-ears">
       <path class="fox-ear fox-ear-left" d="M45 65 34 9c-1-6 5-8 9-3l28 43Z" fill="url(#foxFur)" stroke="#c87839" stroke-width="2"/>
       <path d="m45 48-5-29 17 29Z" fill="url(#foxEar)"/>
@@ -1817,11 +1822,13 @@ function yadakFoxPlayEntry(){
   const nearX=scene.left+scene.width*.27,nearY=scene.top-scene.height*.12;
   fox.classList.add("is-arriving");
   const motion=fox.animate([
-   {transform:"translate3d("+tx(startX)+"px,"+ty(startY)+"px,0) scale(.62) rotate(-15deg)",opacity:0,offset:0},
-   {transform:"translate3d("+tx(midX)+"px,"+ty(midY)+"px,0) scale(.82) rotate(7deg)",opacity:1,offset:.38},
-   {transform:"translate3d("+tx(nearX)+"px,"+ty(nearY)+"px,0) scale(1.06) rotate(-4deg)",opacity:1,offset:.76},
+   {transform:"translate3d("+tx(startX)+"px,"+ty(startY)+"px,0) scale(.72) rotate(13deg)",opacity:0,offset:0},
+   {transform:"translate3d("+tx(midX)+"px,"+ty(midY)+"px,0) scale(.86) rotate(-9deg)",opacity:1,offset:.24},
+   {transform:"translate3d("+tx(midX-22)+"px,"+ty(midY-12)+"px,0) scale(1.02) rotate(7deg)",opacity:1,offset:.43},
+   {transform:"translate3d("+tx(nearX)+"px,"+ty(nearY)+"px,0) scale(1.09) rotate(-5deg)",opacity:1,offset:.72},
+   {transform:"translate3d(0,-7px,0) scale(1.04) rotate(3deg)",opacity:1,offset:.88},
    {transform:"translate3d(0,0,0) scale(1) rotate(0)",opacity:1,offset:1}
-  ],{duration:2050,easing:"cubic-bezier(.2,.82,.2,1)",fill:"none"});
+  ],{duration:2850,easing:"cubic-bezier(.2,.82,.2,1)",fill:"none"});
   motion.onfinish=finish;
   motion.oncancel=finish;
 }
