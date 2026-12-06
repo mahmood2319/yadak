@@ -1,9 +1,9 @@
-name: Build Zej 1.0.38 recovered release
+name: Build Zej 1.0.39 restore test
 
 on:
   push:
     branches:
-      - recovery/zej-1.0.37-from-32
+      - test/zej-1.0.39-restore
     paths:
       - "source-unpacked/**"
       - ".github/workflows/build-zej-1.0.37-recovery.yml"
@@ -91,8 +91,8 @@ jobs:
           test -s source-unpacked/native-android/app/src/main/res/raw/adhan_sobhdel.mp3
           test -s source-unpacked/native-android/app/src/main/res/raw/adhan_aghati.mp3
           cmp source-unpacked/index.html source-unpacked/native-android/app/src/main/assets/index.html
-          grep -q "versionCode 138" source-unpacked/native-android/app/build.gradle
-          grep -q "versionName '1.0.38'" source-unpacked/native-android/app/build.gradle
+          grep -q "versionCode 139" source-unpacked/native-android/app/build.gradle
+          grep -q "versionName '1.0.39-test'" source-unpacked/native-android/app/build.gradle
           grep -q 'async function yadakAdhanInit' source-unpacked/index.html
           ! grep -q 'await yadakAdhanSeedBundledFiles' <(grep -o 'function yadakAdhanInit[^}]*' source-unpacked/index.html)
           python3 - <<'PY'
@@ -130,19 +130,19 @@ jobs:
           test -s "$APK"
           AAPT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)
           "$AAPT" dump badging "$APK" > /tmp/zej-badging.txt
-          grep -q "package: name='ir.yadak.app' versionCode='138' versionName='1.0.38'" /tmp/zej-badging.txt
-          grep -q "application-label:'زیج'" /tmp/zej-badging.txt
+          grep -q "package: name='ir.yadak.zejrestore' versionCode='139' versionName='1.0.39-test'" /tmp/zej-badging.txt
+          grep -q "application-label:'زیج آزمایشی'" /tmp/zej-badging.txt
           unzip -l "$APK" | grep -q 'ic_launcher.png'
           unzip -l "$APK" | grep -q 'yadak_splash.webp'
           echo "APK identity and generated Zej branding verified"
 
       - name: Package complete source
         run: |
-          zip -qr Zej_1.0.38_Source.zip source-unpacked source-unpacked/CHANGELOG_1.0.37_FA.txt
+          zip -qr Zej_1.0.39_Restore_Test_Source.zip source-unpacked source-unpacked/CHANGELOG_1.0.37_FA.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.38-Recovered
+          name: Zej-1.0.39-Restore-Test
           path: |
             source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
             Zej_1.0.38_Source.zip
