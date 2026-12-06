@@ -3,10 +3,10 @@ name: Build Zej 1.0.38 recovered release
 on:
   push:
     branches:
-      - recovery/zej-1.0.38-from-32
+      - recovery/zej-1.0.37-from-32
     paths:
       - "source-unpacked/**"
-      - ".github/workflows/build-zej-1.0.38-recovery.yml"
+      - ".github/workflows/build-zej-1.0.37-recovery.yml"
   workflow_dispatch:
 
 permissions:
@@ -121,7 +121,7 @@ jobs:
 
       - name: Package complete source
         run: |
-          zip -qr Zej_1.0.38_Source.zip source-unpacked source-unpacked/CHANGELOG_1.0.38_FA.txt
+          zip -qr Zej_1.0.38_Source.zip source-unpacked source-unpacked/CHANGELOG_1.0.37_FA.txt
 
       - uses: actions/upload-artifact@v4
         with:
