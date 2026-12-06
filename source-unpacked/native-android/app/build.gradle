@@ -26,6 +26,12 @@ android {
                 signingConfig signingConfigs.stable
             }
         }
+        release {
+            // A standalone installable release variant; user agreed to remove the old app.
+            // Uses a fresh local debug certificate because the previous private key is unavailable.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+        }
     }
 
     defaultConfig {
