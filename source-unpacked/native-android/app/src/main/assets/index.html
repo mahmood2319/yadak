@@ -341,8 +341,8 @@ body[data-theme="library"] .welcome p{color:#725a45}
 <nav class="tabs" aria-label="منوی پایین برنامه">
  <button class="tab active" data-view="home">⌂<span>خانه</span></button>
  <button class="tab" data-view="calendar">▦<span>تقویم</span></button>
- <button class="tab" data-view="notes">▤<span>یادآورها</span></button>
- <button class="tab" data-view="alarms">◷<span>بیدارباش</span></button>
+ <button class="tab" data-view="prayer">◉<span>اوقات</span></button>
+ <button class="tab" data-view="duas">❋<span>ادعیه</span></button>
  <button class="tab" data-view="more">☷<span>بیشتر</span></button>
 </nav>
 
@@ -476,6 +476,8 @@ body[data-theme="library"] .welcome p{color:#725a45}
 <section id="more" class="view">
  <div class="panel"><h3>☰ بخش‌های بیشتر</h3><p style="font-size:13px;color:var(--muted)">بخش‌های تکمیلی زیج اینجا قرار دارند.</p>
   <div class="more-grid">
+   <button class="more-item" type="button" data-open-view="notes"><span>📝</span><b>یادآورها</b><small>ساخت، ویرایش و مدیریت یادآورها</small></button>
+   <button class="more-item" type="button" data-open-view="alarms"><span>⏰</span><b>بیدارباش</b><small>تنظیم آلارم‌های مستقل بیدارباش</small></button>
 <button class="more-item" type="button" data-open-view="zikr"><span>📿</span><b>ذکرشمار</b><small>تسبیح دیجیتال و شمارش جداگانه ذکرها</small></button>
    <button class="more-item" type="button" data-open-view="weather"><span>🌤</span><b>هواشناسی</b><small>وضعیت هوا و پیش‌بینی روزهای آینده</small></button>
    <button class="more-item" type="button" data-open-view="prayer"><span>🕌</span><b>اوقات شرعی و قبله</b><small>اذان، مؤذن و جهت قبله</small></button>
@@ -1654,7 +1656,7 @@ $("globalSearchResults").addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("globalSearchOverlay").classList.contains("open"))closeGlobalSearch()});
 function yadakNavigate(view){
  const target=$(view);if(!target)return;
- const tabView=(["prayer","archive","settings","knowledge","about","quran","duas","weather","zikr"].includes(view)?"more":view);
+ const tabView=(["notes","alarms","archive","settings","knowledge","about","quran","weather","zikr"].includes(view)?"more":view);
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===tabView));
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));
  renderAll();
