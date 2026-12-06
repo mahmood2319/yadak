@@ -34,7 +34,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.32-fox-experimental-debug
+          name: Zej-1.0.33-fox-preview-debug
           path: source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
