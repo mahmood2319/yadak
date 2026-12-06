@@ -48,5 +48,17 @@ public class MainActivity extends Activity {
   if(filePathCallback!=null){filePathCallback.onReceiveValue(null);filePathCallback=null;}
   super.onDestroy();
  }
- @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
+ private int dp(float value){return (int)(value*getResources().getDisplayMetrics().density+0.5f);}
+ private android.graphics.drawable.GradientDrawable exitButtonBackground(int color){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(14));return d;}
+ private void showExitConfirmation(){
+  android.widget.LinearLayout root=new android.widget.LinearLayout(this);root.setOrientation(android.widget.LinearLayout.VERTICAL);root.setPadding(dp(24),dp(22),dp(24),dp(18));root.setBackground(exitButtonBackground(0xfff8f4ee));root.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+  android.widget.TextView title=new android.widget.TextView(this);title.setText("خروج از زیج");title.setTextColor(0xff382d3d);title.setTextSize(19);title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.RIGHT);root.addView(title,new android.widget.LinearLayout.LayoutParams(-1,-2));
+  android.widget.TextView message=new android.widget.TextView(this);message.setText("می‌خواهی از برنامه خارج شوی؟");message.setTextColor(0xff62596a);message.setTextSize(14);message.setGravity(android.view.Gravity.RIGHT);android.widget.LinearLayout.LayoutParams mp=new android.widget.LinearLayout.LayoutParams(-1,-2);mp.topMargin=dp(12);mp.bottomMargin=dp(20);root.addView(message,mp);
+  android.widget.LinearLayout actions=new android.widget.LinearLayout(this);actions.setOrientation(android.widget.LinearLayout.HORIZONTAL);actions.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+  android.widget.Button cancel=new android.widget.Button(this);cancel.setText("انصراف");cancel.setTextColor(0xffffffff);cancel.setTextSize(14);cancel.setAllCaps(false);cancel.setBackground(exitButtonBackground(0xff456b58));
+  android.widget.Button exit=new android.widget.Button(this);exit.setText("خروج");exit.setTextColor(0xffffffff);exit.setTextSize(14);exit.setAllCaps(false);exit.setBackground(exitButtonBackground(0xffb84242));
+  android.widget.LinearLayout.LayoutParams bp=new android.widget.LinearLayout.LayoutParams(0,dp(48),1);bp.leftMargin=dp(6);actions.addView(cancel,bp);android.widget.LinearLayout.LayoutParams ep=new android.widget.LinearLayout.LayoutParams(0,dp(48),1);ep.rightMargin=dp(6);actions.addView(exit,ep);root.addView(actions);
+  AlertDialog dialog=new AlertDialog.Builder(this).create();dialog.setView(root);dialog.setCancelable(true);dialog.setCanceledOnTouchOutside(true);cancel.setOnClickListener(v->dialog.dismiss());exit.setOnClickListener(v->{dialog.dismiss();finish();});dialog.show();if(dialog.getWindow()!=null)dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+ }
+ @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else showExitConfirmation();}
 }
