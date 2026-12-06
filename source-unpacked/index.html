@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101c35">
 <title>زیج | همراه هوشمند زمان</title>
+<!-- Zej 1.0.24: complete native Android backup and restore; optional stable APK signing workflow validated -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
 
@@ -124,6 +125,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .calendar-grid .day.has-official:before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#e29b42;bottom:5px;left:5px}.calendar-grid .day.marked.has-official:after{left:12px}.official-events{margin:12px 0;padding:10px 12px;background:#fff7e8;border:1px solid #f0d6a4;border-radius:13px;font-size:12px;line-height:1.9}.official-events h4{margin:0 0 5px;font-size:13px}.official-events ul{margin:0;padding-right:18px}
 .calendar-grid .day.blank,.date-picker-grid .date-day.empty{background:transparent}
 .search{margin-bottom:14px}
+ .global-search-btn{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#172b4d,#0c172c);color:#f0d28d;border:1px solid #b89554;font-size:21px;display:grid;place-items:center;box-shadow:0 5px 16px #101c3526}.global-search-btn:before{content:"";width:13px;height:13px;border:2px solid #f0d28d;border-radius:50%;display:block;transform:translate(-2px,-2px)}.global-search-btn:after{content:"";position:absolute;width:8px;height:2px;background:#f0d28d;transform:translate(8px,8px) rotate(45deg);border-radius:2px}.global-search-btn{position:relative}.global-search-btn:before{position:relative}
+ .global-search-btn:focus-visible,.global-result:focus-visible{outline:3px solid #c6a56a;outline-offset:2px}
+ .global-search-input{font-size:16px;padding:14px 15px;border:1px solid #dfd2bd;border-radius:15px;background:#fff;width:100%;outline:none}
+ .global-search-input:focus{border-color:#b89554;box-shadow:0 0 0 3px #b8955422}
+ .global-search-hint{font-size:11px;color:var(--muted);line-height:1.8;margin:8px 2px 12px}
+ .global-search-results{display:grid;gap:8px}
+ .global-result{display:block;width:100%;text-align:right;background:#fffaf2;border:1px solid #eee1cf;border-radius:14px;padding:12px 14px}
+ .global-result strong{display:block;font-size:13px;color:#4b3c2c}
+ .global-result small{display:block;font-size:11px;color:#887b6a;margin-top:4px;line-height:1.7}
+ .global-result .result-kind{display:inline-block;font-size:10px;color:#8b6232;background:#f6ead5;padding:2px 7px;border-radius:99px;margin-bottom:5px}
+ .global-empty{text-align:center;padding:22px 12px;color:var(--muted);font-size:13px;background:#fffaf2;border-radius:14px}
 .reminder-box{padding:12px;border-radius:15px;background:#f6ebfa;font-size:12px}
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
 .switch-row input{width:18px;height:18px}
@@ -211,6 +223,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 .more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .more-item{background:#fff;border:1px solid #eee5f2;border-radius:18px;padding:18px 14px;text-align:right;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
 .more-item span{font-size:27px}.more-item b{font-size:14px}.more-item small{font-size:11px;color:var(--muted)}
+ .about-hero{background:linear-gradient(135deg,#172b4d,#263e60);color:#f6e8c7;border-radius:22px;padding:24px;text-align:center;margin-bottom:14px}.about-hero .about-mark{font-size:42px;font-weight:900;line-height:1.5}.about-hero p{color:#e7dcc4;line-height:2;margin:8px 0 0}.knowledge-article{background:linear-gradient(145deg,#fffaf0,#f3e8d8);border:1px solid #e4d1b5;border-radius:20px;padding:20px;line-height:2.15}.knowledge-article h3{color:#80512f;margin:0 0 8px}.knowledge-article p{margin:8px 0}.knowledge-note{background:#fff;border-right:4px solid var(--accent);padding:12px 14px;border-radius:12px;margin-top:14px;font-size:13px}
 .weather-current{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 20px}
 .weather-temp{font-size:42px;font-weight:800;line-height:1.2}
 .weather-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px}
@@ -219,6 +232,88 @@ body[data-theme="library"] .welcome p{color:#725a45}
 @media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:10px}.tab{padding:9px 12px;font-size:12px}.app{padding:12px}}
 
 .logo{background:linear-gradient(145deg,#172b4d,#0c172c);color:#e8c77e;border:1px solid #b89554;font-size:21px;font-weight:900;letter-spacing:-1px;border-radius:16px;box-shadow:0 5px 18px #101c3533}.zikr-panel{background:linear-gradient(145deg,#fffaf0,#f4eadb);border:1px solid #e6d2ad}.zikr-card{background:linear-gradient(145deg,#142442,#0e192e);color:#f2d99c;border-radius:24px;padding:22px 16px;text-align:center;box-shadow:0 12px 30px #101c3530}.zikr-current{font-size:18px;font-weight:700;line-height:2;min-height:44px}.zikr-count{font-size:54px;font-weight:900;line-height:1.35;color:#f0cf82;font-variant-numeric:tabular-nums}.zikr-progress{height:9px;border-radius:99px;background:#ffffff26;overflow:hidden;margin:12px 0 7px}.zikr-progress>span{display:block;height:100%;background:linear-gradient(90deg,#b89554,#f0d28d);border-radius:99px;transition:width .2s}.zikr-tap{width:116px;height:116px;border-radius:50%;margin:17px auto 12px;background:linear-gradient(145deg,#f2d99c,#bd9651);color:#17233b;font-size:38px;font-weight:900;box-shadow:0 7px 0 #806333,0 12px 24px #0004;display:grid;place-items:center;touch-action:manipulation}.zikr-tap:active{transform:translateY(4px);box-shadow:0 3px 0 #806333,0 7px 14px #0004}.zikr-muted{color:#c6b78f;font-size:12px}@media(max-width:600px){.zikr-count{font-size:48px}.zikr-tap{width:108px;height:108px}}
+
+ .quran-panel{background:linear-gradient(145deg,#fffaf0,#f5ecdf);border:1px solid #e5d3b2}
+ .quran-toolbar{background:#fff;border:1px solid #eadfcf;border-radius:16px;padding:14px;margin:12px 0}
+ .quran-toolbar label{display:block;font-weight:800;margin-bottom:7px;color:#604b32}
+ .quran-toolbar select{width:100%;min-height:48px;border:1px solid #d9c8a9;border-radius:12px;padding:10px;background:#fff;font:inherit;color:#24324b}
+ .quran-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+ .quran-actions .btn{min-height:46px;border-radius:12px;font:inherit;font-weight:800}
+ .quran-status{font-size:12px;line-height:1.9;color:#6f624f;margin-top:9px}
+ .quran-content{display:flex;flex-direction:column;gap:10px}
+ .quran-empty{padding:26px 12px;text-align:center;color:#81735f;background:#fff;border-radius:16px;line-height:2}
+ .quran-surah-heading{background:linear-gradient(135deg,#172b4d,#263e60);color:#f5dfad;border-radius:16px;padding:16px;text-align:center}
+ .quran-surah-heading strong{display:block;font-size:20px}.quran-surah-heading small{display:block;color:#e5d7b6;margin-top:4px}
+ .quran-ayah{background:#fff;border:1px solid #eadfcf;border-radius:15px;padding:15px;line-height:2}
+ .quran-ayah-ar{font-family:serif;font-size:25px;line-height:2.15;text-align:justify;color:#172b4d;direction:rtl}
+ .quran-ayah-no{display:inline-grid;place-items:center;min-width:27px;height:27px;border-radius:50%;background:#f1e4c9;color:#76572b;font-size:12px;font-weight:800;margin-inline-start:6px}
+ .quran-ayah-fa{font-size:14px;color:#554b3e;line-height:2.1;margin-top:8px;border-top:1px solid #f0e8dc;padding-top:8px}
+ .quran-credit{font-size:10px;line-height:1.9;color:#82745f;margin-top:14px}
+ .quran-intro{font-size:13px;line-height:2;color:var(--muted)}
+ .dua-filter{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+ .dua-filter-btn{border:1px solid #dfcfb2;background:#fffaf1;color:#6c5735;border-radius:99px;padding:9px 13px;font:inherit;font-size:12px}
+ .dua-filter-btn.active{background:#172b4d;color:#f4dfb0;border-color:#172b4d}
+ .dua-list{display:grid;grid-template-columns:1fr;gap:11px}
+ .dua-card{background:#fff;border:1px solid #eadfcf;border-radius:16px;padding:16px}
+ .dua-card h4{margin:0 0 9px;color:#805b2e;font-size:14px}
+ .dua-ar{font-family:serif;font-size:23px;line-height:2.1;text-align:center;color:#172b4d;direction:rtl}
+ .dua-meaning{font-size:13px;line-height:2;color:#51483c;margin-top:9px}
+ .dua-source{font-size:11px;color:#8b7b64;margin-top:8px}
+   .dua-reader{margin-top:16px;padding:18px;border:1px solid #dfcfb2;border-radius:20px;background:#fffdf8}
+  .dua-reader-head,.dua-reader-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dua-page-count{font-size:12px;color:var(--muted);font-weight:700}
+  .dua-reader-title{text-align:center;margin:18px 0;color:#805b2e;font-size:19px}
+  .dua-reader-label{font-size:12px;font-weight:800;color:#8b6a39;margin:18px 0 7px}
+  .dua-reader-ar{font-family:serif;font-size:clamp(25px,5vw,32px);line-height:2.35;text-align:justify;color:#172b4d;padding:14px 10px;background:#f8f3e8;border-radius:14px}
+  .dua-reader-fa{font-size:16px;line-height:2.25;text-align:justify;color:#40372d;padding:12px 10px}
+  .dua-reader-nav{margin-top:20px}
+  .dua-reader-nav button{min-width:120px}
+  @media(min-width:650px){.quran-actions{grid-template-columns:1fr 1fr}.dua-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+
+
+/* Zej 1.0.31: fixed bottom navigation and seasonal home carousel */
+.app{padding-bottom:112px}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5000;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 7px;margin:0;background:rgba(16,28,53,.96);border:1px solid #b89554;border-radius:21px;box-shadow:0 10px 34px #101c3544;backdrop-filter:blur(16px)}
+.tab{min-width:0;min-height:48px;padding:5px 2px;border-radius:13px;background:transparent;color:#e9dfc7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;line-height:1.05;white-space:normal}
+.tab span{font-size:10px;font-weight:600;line-height:1.4}
+.tab.active{background:linear-gradient(145deg,#f0d99e,#c59a50);color:#17233b;font-weight:900}
+.tab:hover{transform:none}
+.season-slider{position:relative;height:clamp(172px,34vw,250px);margin:0 0 9px;border-radius:25px;overflow:hidden;background:#182c45;box-shadow:0 12px 30px #14243a26;isolation:isolate}
+.season-slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 1.1s ease}
+.season-slide.active{opacity:1;pointer-events:auto}
+.season-landscape{position:absolute;inset:0;overflow:hidden;transform:scale(1.02);transition:transform 8s ease}
+.season-slide.active .season-landscape{transform:scale(1.08)}
+.season-landscape:before,.season-landscape:after{content:"";position:absolute;left:-8%;right:-8%;bottom:-18%;height:70%;border-radius:50% 50% 0 0}
+.season-landscape:before{bottom:7%;height:52%;transform:rotate(-5deg)}
+.season-landscape:after{height:55%;transform:rotate(4deg)}
+.season-sun{position:absolute;top:16%;left:16%;width:clamp(42px,8vw,72px);height:clamp(42px,8vw,72px);border-radius:50%;background:#fff2c6;box-shadow:0 0 48px 18px #fff2c655}
+.spring{background:linear-gradient(180deg,#9acbdc 0%,#d7e7d9 55%,#a5c58a 100%)}
+.spring:before{background:linear-gradient(145deg,#8aa98b,#4f8265);clip-path:polygon(0 100%,0 70%,14% 42%,28% 65%,45% 25%,62% 62%,78% 35%,100% 72%,100% 100%)}
+.spring:after{background:linear-gradient(150deg,#7ea56d,#32634e);clip-path:polygon(0 100%,0 48%,18% 31%,38% 60%,56% 28%,76% 54%,100% 35%,100% 100%)}
+.summer{background:linear-gradient(180deg,#68b8e4 0%,#c9e5e5 58%,#8fb77a 100%)}
+.summer .season-sun{background:#fff1a8;box-shadow:0 0 58px 24px #fff2b566}
+.summer:before{background:linear-gradient(145deg,#83a66d,#4f8056);clip-path:polygon(0 100%,0 67%,15% 34%,32% 58%,48% 18%,66% 57%,82% 31%,100% 69%,100% 100%)}
+.summer:after{background:linear-gradient(150deg,#74a35d,#2e694c);clip-path:polygon(0 100%,0 52%,18% 35%,38% 59%,56% 26%,76% 53%,100% 37%,100% 100%)}
+.autumn{background:linear-gradient(180deg,#8eafc2 0%,#edc18c 55%,#b66b42 100%)}
+.autumn .season-sun{background:#ffe0a0;box-shadow:0 0 52px 18px #ffc36b66}
+.autumn:before{background:linear-gradient(145deg,#b98251,#82513e);clip-path:polygon(0 100%,0 67%,15% 35%,32% 59%,48% 18%,66% 57%,82% 31%,100% 69%,100% 100%)}
+.autumn:after{background:linear-gradient(150deg,#c18a4b,#754633);clip-path:polygon(0 100%,0 52%,18% 35%,38% 59%,56% 26%,76% 53%,100% 37%,100% 100%)}
+.winter{background:linear-gradient(180deg,#9bbbd0 0%,#e3edf0 58%,#c4d5d9 100%)}
+.winter .season-sun{background:#fff7df;box-shadow:0 0 44px 15px #fff8df66}
+.winter:before{background:linear-gradient(145deg,#dce8e9,#8da9b5);clip-path:polygon(0 100%,0 68%,15% 32%,32% 60%,48% 12%,66% 58%,82% 30%,100% 69%,100% 100%)}
+.winter:after{background:linear-gradient(150deg,#f4f7f2,#a9c2c8);clip-path:polygon(0 100%,0 52%,18% 35%,38% 59%,56% 26%,76% 53%,100% 37%,100% 100%)}
+.season-caption{position:absolute;right:20px;left:20px;bottom:20px;z-index:2;color:#fff;text-shadow:0 2px 8px #101c3599;display:flex;flex-direction:column;gap:3px}
+.season-caption strong{font-size:clamp(17px,4vw,23px);font-weight:900}
+.season-caption small{font-size:12px;color:#fff9}
+.season-dots{position:absolute;z-index:3;left:18px;bottom:19px;display:flex;gap:6px}
+.season-dots button{width:7px;height:7px;border-radius:99px;padding:0;background:#ffffff80;transition:width .25s}
+.season-dots button.active{width:22px;background:#f4d99d}
+.season-greeting{margin:0 4px 16px;color:var(--muted);font-size:12px}
+@media(min-width:760px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 40px))}.app{padding-bottom:118px}}
+@media(prefers-reduced-motion:reduce){.season-slide,.season-landscape,.season-dots button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -237,23 +332,29 @@ body[data-theme="library"] .welcome p{color:#725a45}
 <header>
  <div class="brand"><div class="logo">زیج</div><div><h1>زیج</h1><small>همراه هوشمند زمان</small></div></div>
  <div class="header-actions">
+  <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
-  <button class="btn" onclick="exportData()">⬇ پشتیبان</button>
-  <button class="btn" onclick="importData()">⬆ بازیابی</button>
+  <button class="btn" onclick="exportData()">⬇ پشتیبان کامل</button>
+  <button class="btn" onclick="importData()">⬆ بازیابی کامل</button>
  </div>
 </header>
-<nav class="tabs" aria-label="منوی اصلی">
- <button class="tab active" data-view="home">🏡 خانه</button>
- <button class="tab" data-view="calendar">🗓 تقویم</button>
- <button class="tab" data-view="notes">📝 یادآورها</button>
- <button class="tab" data-view="alarms">⏰ بیدارباش</button>
- <button class="tab" data-view="zikr">📿 ذکرشمار</button>
- <button class="tab" data-view="weather">🌤 هواشناسی</button>
- <button class="tab" data-view="more">☰ بیشتر</button>
+<nav class="tabs" aria-label="منوی پایین برنامه">
+ <button class="tab active" data-view="home">⌂<span>خانه</span></button>
+ <button class="tab" data-view="calendar">▦<span>تقویم</span></button>
+ <button class="tab" data-view="notes">▤<span>یادآورها</span></button>
+ <button class="tab" data-view="alarms">◷<span>بیدارباش</span></button>
+ <button class="tab" data-view="more">☷<span>بیشتر</span></button>
 </nav>
 
 <section id="home" class="view active">
- <div class="welcome"><h2>یک روز دوست‌داشتنی در پیش داری 🌸</h2><p id="todayGreeting">آرام و قدم‌به‌قدم پیش برو.</p><span class="decoration">✨</span></div>
+ <section class="season-slider" id="seasonSlider" aria-label="مناظر طبیعت چهار فصل">
+ <div class="season-slide" data-season="spring"><div class="season-landscape spring"><span class="season-sun"></span></div><div class="season-caption"><strong>بهار · طراوت دوباره</strong><small>آغاز فصل شکفتن و تازگی</small></div></div>
+ <div class="season-slide" data-season="summer"><div class="season-landscape summer"><span class="season-sun"></span></div><div class="season-caption"><strong>تابستان · روشنای روز</strong><small>آسمان باز و دشت‌های سبز</small></div></div>
+ <div class="season-slide" data-season="autumn"><div class="season-landscape autumn"><span class="season-sun"></span></div><div class="season-caption"><strong>پاییز · آرامش رنگ‌ها</strong><small>دشت‌های گرم و کوهستان آرام</small></div></div>
+ <div class="season-slide" data-season="winter"><div class="season-landscape winter"><span class="season-sun"></span></div><div class="season-caption"><strong>زمستان · سکوت سپید</strong><small>قله‌های برفی و هوای پاک</small></div></div>
+ <div class="season-dots" id="seasonDots" aria-label="انتخاب فصل"><button type="button" aria-label="بهار" data-season-index="0"></button><button type="button" aria-label="تابستان" data-season-index="1"></button><button type="button" aria-label="پاییز" data-season-index="2"></button><button type="button" aria-label="زمستان" data-season-index="3"></button></div>
+</section>
+<p id="todayGreeting" class="season-greeting">آرام و قدم‌به‌قدم پیش برو.</p>
  <div class="stats">
   <div class="stat"><strong id="pendingCount">۰</strong><span>یادآور باقی‌مانده</span></div>
   <div class="stat"><strong id="doneCount">۰</strong><span>انجام‌شده</span></div>
@@ -272,7 +373,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 </section>
 
 <section id="notes" class="view"><div class="panel"><h3>📝 یادآورهای من</h3><input class="search" id="searchBox" placeholder="🔎 جستجو..." oninput="renderNotes()"><div id="notesGrid" class="notes-grid"></div></div></section>
-<section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم شمسی</h3><div id="fullCalendar"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
+<section id="calendar" class="view"><div class="panel"><h3>🗓 تقویم</h3><div id="fullCalendar"></div><div id="calendarDateSummary" class="official-events" aria-live="polite"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div></div></section>
 <section id="archive" class="view"><div class="panel"><h3>📦 یادآورهای انجام‌شده</h3><div id="archiveGrid" class="archive-list"></div></div></section>
 <section id="alarms" class="view"><div class="panel"><h3>⏰ آلارم بیدارباش</h3><p style="font-size:12px;color:var(--muted);line-height:1.9">این آلارم‌ها مستقل از یادآورها هستند؛ با تغییر یا حذف یادآورها، ساعت بیدارباش تغییر نمی‌کند.</p><button class="alarm-new-btn" onclick="openAlarmEditor()">＋ تنظیم آلارم بیدارباش جدید</button><button class="btn" style="margin:10px 0;width:100%" onclick="showNativeAlarmDiagnostics()">🔎 بررسی وضعیت بیدارباش گوشی</button><div id="alarmManagerList"></div></div></section>
 <section id="zikr" class="view"><div class="panel zikr-panel">
@@ -301,11 +402,12 @@ body[data-theme="library"] .welcome p{color:#725a45}
   <div class="panel" id="adhanPanel" style="box-shadow:none;background:linear-gradient(135deg,#fff4df,#f8e9d9)">
    <h3 style="margin-top:0">🔊 تنظیمات اذان‌گو</h3>
    <p style="font-size:13px;line-height:1.9;color:var(--muted)">مؤذن‌های موردنظر را انتخاب کن و برای هرکدام فایل صوتی جداگانه تعیین کن. فایل‌ها به‌ترتیب پخش می‌شوند.</p>
-   <div id="adhanMuezzinList" style="display:grid;gap:10px;margin:12px 0">
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_rahim_selected" type="checkbox" style="width:auto"> رحیم مؤذن‌زاده</label><input id="muezzin_rahim_file" type="file" accept="audio/*"><small id="muezzin_rahim_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('rahim')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_abuzayd_selected" type="checkbox" style="width:auto"> ابوزید</label><input id="muezzin_abuzayd_file" type="file" accept="audio/*"><small id="muezzin_abuzayd_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('abuzayd')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_sobhdel_selected" type="checkbox" style="width:auto"> حسین صبح‌دل</label><input id="muezzin_sobhdel_file" type="file" accept="audio/*"><small id="muezzin_sobhdel_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('sobhdel')">▶ پیش‌شنیدن صدا</button></div>
-    <div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_aghati_selected" type="checkbox" style="width:auto"> محمد آقاتی</label><input id="muezzin_aghati_file" type="file" accept="audio/*"><small id="muezzin_aghati_status">فایلی انتخاب نشده</small><button class="btn" type="button" onclick="yadakAdhanPreview('aghati')">▶ پیش‌شنیدن صدا</button></div>
+   <div id="adhanMuezzinList" style="display:grid;gap:10px;margin:12px 0"></div>
+   <div class="stat" style="display:grid;gap:8px;margin-bottom:12px">
+    <b>＋ افزودن مؤذن جدید</b>
+    <input id="newMuezzinName" type="text" maxlength="60" placeholder="نام مؤذن را بنویس">
+    <button class="btn primary" type="button" onclick="yadakAdhanAddMuezzin()">افزودن به فهرست</button>
+    <small style="color:var(--muted)">بعد از افزودن نام، فایل صوتی او را از گوشی انتخاب و ذخیره کن. فایل‌های انتخابی در پشتیبان کامل هم قرار می‌گیرند.</small>
    </div>
    <p id="adhanFileStatus" style="font-size:12px;color:var(--muted)">برای هر مؤذن، فایل صوتی خودش را انتخاب کن.</p>
    <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
@@ -375,14 +477,53 @@ body[data-theme="library"] .welcome p{color:#725a45}
  <div class="panel"><h3>☰ بخش‌های بیشتر</h3><p style="font-size:13px;color:var(--muted)">بخش‌های تکمیلی زیج اینجا قرار دارند.</p>
   <div class="more-grid">
 <button class="more-item" type="button" data-open-view="zikr"><span>📿</span><b>ذکرشمار</b><small>تسبیح دیجیتال و شمارش جداگانه ذکرها</small></button>
+   <button class="more-item" type="button" data-open-view="weather"><span>🌤</span><b>هواشناسی</b><small>وضعیت هوا و پیش‌بینی روزهای آینده</small></button>
    <button class="more-item" type="button" data-open-view="prayer"><span>🕌</span><b>اوقات شرعی و قبله</b><small>اذان، مؤذن و جهت قبله</small></button>
    <button class="more-item" type="button" data-open-view="archive"><span>📦</span><b>یادآورهای انجام‌شده</b><small>مرور کارهای تکمیل‌شده</small></button>
    <button class="more-item" type="button" data-open-view="settings"><span>⚙️</span><b>تنظیمات</b><small>ظاهر، صدا و اعلان‌ها</small></button>
+    <button class="more-item" type="button" data-open-view="quran"><span>📖</span><b>قرآن کریم</b><small>متن عربی، ترجمه فارسی و مطالعه آفلاین</small></button>
+   <button class="more-item" type="button" data-open-view="duas"><span>🤲</span><b>ادعیه و مناجات</b><small>دعاهای قرآنی و نیایش‌های منتخب</small></button>
+    <button class="more-item" type="button" data-open-view="about"><span>✨</span><b>درباره زیج</b><small>معنای نام و فلسفه همراه هوشمند زمان</small></button>
   </div>
  </div>
 </section>
-<footer>زیج · همراه هوشمند زمان</footer>
+<section id="about" class="view">
+  <div class="panel">
+   <div class="about-hero"><div class="about-mark">زیج</div><div style="font-size:15px;font-weight:800">همراه هوشمند زمان</div><p>آرامش در برنامه‌ریزی روزها، آگاهی از زمان و نگاهی به آسمان</p></div>
+   <article class="knowledge-article">
+    <h3>معنای نام زیج</h3>
+    <p>زیج اصطلاحی شناخته‌شده در تاریخ علم نجوم در ایران و جهان اسلام است. زیج‌ها مجموعه‌هایی از جدول‌ها و محاسبات بودند که برای شناخت موقعیت اجرام آسمانی، محاسبه زمان و تنظیم تقویم استفاده می‌شدند.</p>
+    <p>ما نام «زیج» را برای این برنامه برگزیدیم تا یادآور دقت، نظم، آگاهی و پیوند دیرینه دانش با زمان باشد.</p>
+    <div class="knowledge-note"><strong>زیج؛ همراه هوشمند زمان</strong><br>ابزاری برای نظم‌بخشیدن به کارهای روزانه و نزدیک‌ترشدن به دانایی.</div>
+   </article>
+  </div>
+ </section>
+
+ <section id="quran" class="view">
+  <div class="panel quran-panel">
+   <div class="desk-title"><h3>📖 قرآن کریم</h3><small>متن عربی همراه با ترجمه فارسی</small></div>
+   <div class="quran-toolbar">
+    <label for="quranSurahSelect">انتخاب سوره</label><select id="quranSurahSelect" onchange="yadakQuranOpenSelected()"></select>
+    <div class="quran-actions"><button class="btn primary" type="button" onclick="yadakQuranOpenSelected()">نمایش سوره</button><button class="btn secondary" type="button" onclick="yadakQuranDownloadAll(this)">دریافت همه سوره‌ها برای مطالعه آفلاین</button></div>
+    <div id="quranStatus" class="quran-status" role="status">برای شروع، یک سوره را انتخاب کن. سوره‌های دریافت‌شده روی گوشی ذخیره می‌شوند.</div>
+   </div>
+   <div id="quranContent" class="quran-content"><div class="quran-empty">🌿 متن سوره پس از انتخاب در این قسمت نمایش داده می‌شود.</div></div>
+   <div class="quran-credit">متن عربی و ترجمه معانی: دانشنامه قرآن کریم QuranEnc.com · ترجمه فارسی مرکز ترجمه روّاد. نسخه ترجمه: <span id="quranTranslationVersion">در حال دریافت اطلاعات نسخه…</span>. ترجمه، بیانِ معناست و جایگزین متن عربی قرآن نیست.</div>
+  </div>
+ </section>
+ <section id="duas" class="view">
+  <div class="panel quran-panel">
+   <div class="desk-title"><h3>🤲 دعاها و مناجات</h3><small>متن عربی همراه ترجمهٔ فارسی</small></div>
+   <p class="quran-intro">بیش از ۵۰ دعای مشهور، مناجات و زیارت با متن عربی و ترجمهٔ فارسی در خود برنامه قرار دارد و بدون اینترنت قابل مطالعه است. هر دعا به فرازهای خوانا تقسیم شده و می‌توانی صفحه‌به‌صفحه پیش بروی.</p>
+   <input id="duaSearchInput" class="global-search-input" type="search" placeholder="جست‌وجو در نام دعاها و زیارت‌ها…" autocomplete="off" oninput="yadakDuaRender(document.querySelector('.dua-filter-btn.active')?.dataset.duaFilter||'all')">
+   <div class="dua-filter" id="duaFilters"><button class="dua-filter-btn active" type="button" data-dua-filter="all">همه</button><button class="dua-filter-btn" type="button" data-dua-filter="روزانه">دعاهای روزانه</button><button class="dua-filter-btn" type="button" data-dua-filter="مناجات">مناجات</button><button class="dua-filter-btn" type="button" data-dua-filter="حاجت">حاجت و گشایش</button><button class="dua-filter-btn" type="button" data-dua-filter="امام زمان">امام زمان (عج)</button><button class="dua-filter-btn" type="button" data-dua-filter="زیارات">زیارت‌ها</button><button class="dua-filter-btn" type="button" data-dua-filter="مناسبتی">اعمال مناسبتی</button></div>
+   <div id="duaList" class="dua-list"></div>
+   <div id="duaReader" class="dua-reader" hidden><div class="dua-reader-head"><button class="btn small" type="button" onclick="yadakDuaBack()">بازگشت به فهرست</button><span id="duaPageCount" class="dua-page-count"></span></div><h3 id="duaReaderTitle" class="dua-reader-title"></h3><div class="dua-reader-label">متن عربی</div><div id="duaReaderArabic" class="dua-reader-ar" dir="rtl"></div><div class="dua-reader-label">ترجمهٔ فارسی</div><div id="duaReaderMeaning" class="dua-reader-fa"></div><div id="duaReaderSource" class="dua-source"></div><div class="dua-reader-nav"><button class="btn" id="duaPrevPage" type="button" onclick="yadakDuaTurnPage(-1)">صفحهٔ قبل</button><button class="btn primary" id="duaNextPage" type="button" onclick="yadakDuaTurnPage(1)">صفحهٔ بعد</button></div></div>
+  </div>
+ </section>
+ <footer>زیج · همراه هوشمند زمان</footer>
 </div>
+
 
 <div class="overlay" id="editorOverlay"><div class="modal">
  <div class="modal-top"><h3 id="editorTitle">🌷 یادآور جدید</h3><button class="close" onclick="closeEditor()">✕</button></div>
@@ -423,8 +564,15 @@ body[data-theme="library"] .welcome p{color:#725a45}
  <div id="pickerGrid" class="date-picker-grid"></div>
  <div class="date-picker-actions"><button onclick="selectToday()">امروز</button><button class="clear" onclick="clearDate()">پاک‌کردن تاریخ</button><button onclick="closeDatePicker()">تأیید</button></div>
 </div></div>
-<div id="toast" class="toast"></div>
+<div class="overlay" id="globalSearchOverlay" onclick="if(event.target===this)closeGlobalSearch()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="globalSearchTitle">
+  <div class="modal-top"><h3 id="globalSearchTitle">🔍 جست‌وجو در زیج</h3><button class="close" type="button" onclick="closeGlobalSearch()" aria-label="بستن">✕</button></div>
+  <input id="globalSearchInput" class="global-search-input" type="search" placeholder="عنوان، مناسبت یا موضوع را بنویس…" autocomplete="off" oninput="renderGlobalSearch(this.value)">
+  <p class="global-search-hint">جست‌وجو در یادآورها، مناسبت‌های تقویم و مطالب دانشنامه انجام می‌شود.</p>
+  <div id="globalSearchResults" class="global-search-results"><div class="global-empty">برای شروع، عبارت موردنظرت را بنویس.</div></div>
+ </div></div>
+ <div id="toast" class="toast"></div>
 
+<script src="dua-library.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -1228,7 +1376,75 @@ const OFFICIAL_EVENTS_1405={
     "روز صنعت طلا، جواهر، نقره و گوهرسنگ‌ها"
   ]
 };
-function officialEventsFor(key){return OFFICIAL_EVENTS_1405[key]||[]}
+const RECURRING_SOLAR_EVENTS={
+ "01/01":["آغاز نوروز"],"01/02":["تعطیلات نوروز"],"01/03":["تعطیلات نوروز"],"01/04":["تعطیلات نوروز"],"01/06":["زادروز زرتشت پیامبر"],"01/12":["روز جمهوری اسلامی ایران"],"01/13":["روز طبیعت؛ سیزده‌به‌در"],"01/17":["روز فرهنگ پهلوانی و ورزش زورخانه‌ای"],"01/20":["روز ملی فناوری هسته‌ای؛ روز هنر انقلاب اسلامی"],"01/21":["سالروز شهادت صیاد شیرازی"],"01/25":["روز بزرگداشت عطار نیشابوری"],"01/29":["روز ارتش جمهوری اسلامی ایران"],
+ "02/01":["روز بزرگداشت سعدی"],"02/02":["تأسیس سپاه پاسداران؛ روز زمین پاک"],"02/03":["روز بزرگداشت شیخ بهایی؛ روز معمار"],"02/05":["سالروز شکست حمله نظامی در طبس"],"02/10":["روز ملی خلیج فارس"],"02/11":["روز جهانی کار و کارگر"],"02/12":["روز معلم"],"02/15":["روز بزرگداشت شیخ صدوق"],"02/18":["روز بیماری‌های خاص و صعب‌العلاج"],"02/19":["روز اسناد ملی و میراث مکتوب"],"02/20":["روز گل محمدی و گلاب"],"02/25":["روز بزرگداشت فردوسی؛ پاسداشت زبان فارسی"],"02/28":["بزرگداشت خیام"],"02/30":["روز ملی جمعیت"],"02/31":["روز بوم‌گردی"],
+ "03/01":["روز بهره‌وری و بهینه‌سازی مصرف؛ بزرگداشت ملاصدرا"],"03/03":["آزادسازی خرمشهر؛ روز مقاومت، ایثار و پیروزی"],"03/04":["روز مقاومت و پایداری؛ روز دزفول"],"03/07":["روز نقشه‌برداری"],"03/10":["روز جهانی بدون دخانیات"],"03/14":["روز بزرگداشت امام خمینی"],"03/15":["قیام ۱۵ خرداد"],"03/21":["روز خانواده و تکریم بازنشستگان"],"03/27":["روز جهاد کشاورزی"],"03/29":["درگذشت دکتر علی شریعتی"],"03/31":["شهادت دکتر مصطفی چمران"],
+ "04/01":["روز تبلیغ و اطلاع‌رسانی دینی؛ روز اصناف"],"04/05":["روز تجلیل از اسرا و مفقودان"],"04/07":["شهادت آیت‌الله بهشتی و یاران؛ روز قوه قضائیه"],"04/08":["روز مبارزه با سلاح‌های شیمیایی"],"04/10":["روز صنعت و معدن"],"04/12":["روز افشای حقوق بشر آمریکایی"],"04/14":["روز قلم"],"04/18":["روز ادبیات کودکان و نوجوانان"],"04/21":["روز عفاف و حجاب"],"04/22":["روز بزرگداشت خوارزمی؛ روز فناوری اطلاعات"],"04/25":["روز بهزیستی و تأمین اجتماعی"],"04/26":["سالروز تأسیس شورای نگهبان"],"04/27":["اعلام پذیرش قطعنامه ۵۹۸"],"04/30":["بزرگداشت آیت‌الله کاشانی"],
+ "05/04":["بزرگداشت شیخ صفی‌الدین اردبیلی"],"05/05":["سالروز عملیات مرصاد"],"05/08":["بزرگداشت شیخ شهاب‌الدین سهروردی"],"05/09":["روز اهدای خون"],"05/14":["صدور فرمان مشروطیت؛ روز حقوق بشر اسلامی"],"05/16":["تشکیل جهاد دانشگاهی"],"05/17":["روز خبرنگار"],"05/18":["روز بزرگداشت شهدای مدافع حرم"],"05/26":["آغاز بازگشت آزادگان به میهن"],"05/28":["کودتای ۲۸ مرداد"],"05/31":["روز صنعت دفاعی"],
+ "06/01":["روز پزشک؛ بزرگداشت ابوعلی سینا"],"06/02":["آغاز هفته دولت"],"06/04":["روز کارمند"],"06/05":["بزرگداشت زکریای رازی؛ روز داروسازی"],"06/07":["روز وقف"],"06/10":["روز بانکداری اسلامی"],"06/11":["روز صنعت چاپ"],"06/12":["شهادت رئیسعلی دلواری؛ روز مبارزه با استعمار انگلیس"],"06/13":["روز تعاون؛ بزرگداشت ابوریحان بیرونی"],"06/14":["شهادت آیت‌الله قدوسی"],"06/17":["قیام ۱۷ شهریور"],"06/19":["وفات آیت‌الله سیدمحمود طالقانی"],"06/20":["شهادت آیت‌الله مدنی"],"06/21":["روز سینما"],"06/25":["ولادت حضرت عبدالعظیم حسنی"],"06/26":["روز فوریت‌های پزشکی و اورژانس"],"06/27":["روز شعر و ادب فارسی؛ بزرگداشت شهریار"],"06/31":["آغاز جنگ تحمیلی؛ آغاز هفته دفاع مقدس"],
+ "07/01":["روز پرچم"],"07/02":["روز بزرگداشت شهدای منا"],"07/04":["روز سرباز"],"07/05":["شکست حصر آبادان؛ روز گردشگری"],"07/07":["روز آتش‌نشانی و ایمنی"],"07/08":["روز بزرگداشت مولوی"],"07/10":["روز نخبگان"],"07/13":["هجرت امام خمینی به پاریس"],"07/14":["روز دامپزشکی"],"07/15":["روز روستا و عشایر"],"07/16":["روز جهانی کودک"],"07/17":["روز جهانی پست"],"07/20":["روز بزرگداشت حافظ"],"07/24":["روز پیوند اولیا و مربیان؛ روز جهانی غذا"],"07/26":["روز تربیت بدنی و ورزش"],"07/29":["روز صادرات"],
+ "08/01":["روز بزرگداشت ابوالفضل بیهقی"],"08/04":["اعتراض به پذیرش کاپیتولاسیون"],"08/08":["روز نوجوان و بسیج دانش‌آموزی"],"08/13":["روز ملی مبارزه با استکبار جهانی؛ روز دانش‌آموز"],"08/14":["روز فرهنگ عمومی"],"08/18":["روز بزرگداشت علامه اقبال لاهوری"],"08/21":["روز هوافضا"],"08/24":["روز کتاب، کتاب‌خوانی و کتابدار"],"08/25":["روز اصفهان"],"08/26":["سالروز آزادسازی سوسنگرد"],"08/30":["روز حکمت و فلسفه"],
+ "09/05":["روز بسیج مستضعفان"],"09/07":["روز نیروی دریایی"],"09/10":["روز مجلس"],"09/11":["شهادت میرزا کوچک‌خان جنگلی"],"09/12":["روز قانون اساسی جمهوری اسلامی ایران"],"09/15":["روز حسابدار"],"09/16":["روز دانشجو"],"09/18":["روز سد و نیروگاه برق‌آبی"],"09/19":["روز تشکیل شورای عالی انقلاب فرهنگی"],"09/25":["روز پژوهش"],"09/26":["روز حمل‌ونقل و رانندگان"],"09/27":["روز وحدت حوزه و دانشگاه"],"09/30":["شب یلدا"],
+ "10/01":["بزرگداشت رودکی"],"10/03":["روز ثبت احوال"],"10/05":["روز ایمنی در برابر زلزله"],"10/06":["روز دفاتر اسناد رسمی"],"10/07":["تشکیل نهضت سوادآموزی"],"10/09":["روز بصیرت و میثاق امت با ولایت"],"10/11":["آغاز سال نو میلادی"],"10/13":["روز جهانی مقاومت؛ شهادت سردار قاسم سلیمانی"],"10/17":["بزرگداشت خواجوی کرمانی"],"10/19":["قیام خونین مردم قم"],"10/20":["شهادت امیرکبیر"],"10/25":["روز تاریخ‌نگاری انقلاب اسلامی"],"10/26":["فرار شاه"],"10/27":["شهادت نواب صفوی و یاران"],"10/29":["روز معاینه فنی خودرو"],
+ "11/01":["بزرگداشت خاقانی شروانی"],"11/06":["سالروز حماسه مردم آمل"],"11/11":["روز ویراستار"],"11/12":["بازگشت امام خمینی به ایران؛ آغاز دهه فجر"],"11/14":["روز فناوری فضایی"],"11/19":["روز نیروی هوایی"],"11/20":["روز چهارمحال و بختیاری"],"11/22":["پیروزی انقلاب اسلامی ایران"],"11/29":["قیام مردم تبریز؛ روز اقتصاد مقاومتی و کارآفرینی"],
+ "12/05":["روز مهندس"],"12/08":["روز امور تربیتی و تربیت اسلامی"],"12/09":["روز حمایت از حقوق مصرف‌کنندگان"],"12/15":["روز درختکاری"],"12/16":["روز کارشناسان و متخصصان تغذیه"],"12/22":["روز بزرگداشت شهدا"],"12/23":["روز صنعت طلا و جواهر"],"12/25":["بزرگداشت پروین اعتصامی"],"12/29":["روز ملی شدن صنعت نفت ایران"]
+};
+const RECURRING_HIJRI_EVENTS={
+ "1/1":"آغاز سال هجری قمری",
+ "1/9":"تاسوعای حسینی",
+ "1/10":"عاشورای حسینی",
+ "2/7":"ولادت امام موسی کاظم (ع)",
+ "2/20":"اربعین حسینی",
+ "2/28":"رحلت پیامبر اکرم (ص) و شهادت امام حسن مجتبی (ع)",
+ "2/29":"شهادت امام رضا (ع)",
+ "2/30":"شهادت امام رضا (ع)",
+ "3/8":"شهادت امام حسن عسکری (ع)",
+ "3/9":"آغاز امامت حضرت ولی‌عصر (عج)",
+ "3/17":"ولادت پیامبر اکرم (ص) و امام جعفر صادق (ع)",
+ "5/5":"ولادت حضرت زینب (س)",
+ "6/3":"شهادت حضرت فاطمه زهرا (س)",
+ "6/20":"ولادت حضرت فاطمه زهرا (س)؛ روز مادر و زن",
+ "7/1":"ولادت امام محمد باقر (ع)",
+ "7/3":"شهادت امام علی‌النقی الهادی (ع)",
+ "7/10":"ولادت امام محمدتقی جوادالائمه (ع)",
+ "7/13":"ولادت امیرالمؤمنین امام علی (ع)؛ روز پدر",
+ "7/25":"شهادت امام موسی کاظم (ع)",
+ "7/27":"مبعث پیامبر اکرم (ص)",
+ "8/3":"ولادت امام حسین (ع)",
+ "8/4":"ولادت حضرت ابوالفضل العباس (ع)",
+ "8/5":"ولادت امام زین‌العابدین (ع)",
+ "8/15":"ولادت حضرت مهدی (عج)",
+ "9/1":"آغاز ماه مبارک رمضان",
+ "9/10":"وفات حضرت خدیجه (س)",
+ "9/15":"ولادت امام حسن مجتبی (ع)",
+ "9/19":"شب قدر",
+ "9/21":"شهادت امیرالمؤمنین امام علی (ع)؛ شب قدر",
+ "9/23":"شب قدر",
+ "10/1":"عید سعید فطر",
+ "10/25":"شهادت امام جعفر صادق (ع)",
+ "11/1":"ولادت حضرت فاطمه معصومه (س)",
+ "11/11":"ولادت امام رضا (ع)",
+ "11/29":"شهادت امام محمدتقی جوادالائمه (ع)",
+ "11/30":"شهادت امام محمدتقی جوادالائمه (ع)",
+ "12/1":"سالروز ازدواج امام علی (ع) و حضرت فاطمه (س)",
+ "12/7":"شهادت امام محمد باقر (ع)",
+ "12/9":"روز عرفه؛ روز نیایش",
+ "12/10":"عید سعید قربان",
+ "12/15":"ولادت امام علی‌النقی الهادی (ع)",
+ "12/18":"عید سعید غدیر خم",
+ "12/24":"روز مباهله"
+};function officialEventsFor(key){
+ const exact=OFFICIAL_EVENTS_1405[key];
+ if(exact)return exact;
+ const p=keyParts(key);if(!p)return [];
+ const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
+ const dt=toDate(p.y,p.m,p.d);
+ if(!dt)return solar;
+ const hp=calendarParts(dt,"hijri");
+ const lunar=RECURRING_HIJRI_EVENTS[hp.m+"/"+hp.d];
+ return lunar?[...solar,lunar]:solar;
+}
 function keyParts(key){if(!key)return null;const a=key.split("/").map(Number);return {y:a[0],m:a[1],d:a[2]}}
 function toDate(y,m,d){
  const target=y*10000+m*100+d;
@@ -1254,6 +1470,17 @@ function formatDate(key){
 }
 function longDate(key){
  const p=keyParts(key);return p?`${faNum(p.d)} ${MONTHS[p.m-1]} ${faNum(p.y)}`:"";
+}
+function calendarDateSummary(key){
+ const p=keyParts(key);if(!p)return "";
+ const date=toDate(p.y,p.m,p.d);if(!date)return "";
+ const greg=new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{year:"numeric",month:"long",day:"numeric"}).format(date);
+ const hijri=hijriDate(key);
+ return '<div style="font-weight:800;margin-bottom:7px">📅 تاریخ همین روز در سه تقویم</div>'+
+ '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px">'+
+ '<div style="background:var(--surface);border:1px solid var(--calendar-line);border-radius:11px;padding:9px">☀️ <b>شمسی</b><br>'+escapeHtml(longDate(key))+'</div>'+
+ '<div style="background:var(--surface);border:1px solid var(--calendar-line);border-radius:11px;padding:9px">🌙 <b>قمری</b><br>'+escapeHtml(hijri||"نامشخص")+'</div>'+
+ '<div style="background:var(--surface);border:1px solid var(--calendar-line);border-radius:11px;padding:9px">🌍 <b>میلادی</b><br>'+escapeHtml(greg)+'</div></div>';
 }
 function hijriDate(key){
  const p=keyParts(key);if(!p)return "";
@@ -1387,9 +1614,47 @@ function yadakWeatherSetup(){
  $("weatherLocationStatus").textContent="موقعیت ذخیره‌شده: "+loc.name;
 }
 
+let yadakSearchResults=[];
+function yadakSearchNormalize(value){
+ return String(value||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g," ").trim();
+}
+function openGlobalSearch(){
+ $("globalSearchOverlay").classList.add("open");
+ $("globalSearchInput").value="";
+ $("globalSearchResults").innerHTML='<div class="global-empty">برای شروع، عبارت موردنظرت را بنویس.</div>';
+ setTimeout(()=>$("globalSearchInput").focus(),60);
+}
+function closeGlobalSearch(){$("globalSearchOverlay").classList.remove("open")}
+function renderGlobalSearch(query){
+ const q=yadakSearchNormalize(query),box=$("globalSearchResults");
+ if(!q){box.innerHTML='<div class="global-empty">عنوان یادآور، نام مناسبت یا موضوعی از دانشنامه را جست‌وجو کن.</div>';return}
+ const results=[];
+ notes.forEach(n=>{
+  const hay=yadakSearchNormalize([n.title,n.text,n.category,n.date,n.time].join(" "));
+  if(hay.includes(q))results.push({kind:"note",id:n.id,title:n.title||"یادآور بدون عنوان",detail:(n.done?"انجام‌شده":"یادآور")+" · "+(n.date?formatDate(n.date):"بدون تاریخ")});
+ });
+ Object.entries(OFFICIAL_EVENTS_1405).forEach(([key,events])=>{
+  events.forEach(event=>{
+   if(yadakSearchNormalize(event+" "+key+" "+formatDate(key)).includes(q))results.push({kind:"event",key,title:event,detail:"مناسبت تقویم · "+formatDate(key)});
+  });
+ });
+ const knowledgeText="زیج چیست جدول محاسبات نجومی خورشید ماه سیاره تقویم تعیین زمان رصد ریاضی تاریخ علم ایران جهان اسلام دانشنامه";
+ if(yadakSearchNormalize(knowledgeText).includes(q))results.push({kind:"knowledge",title:"زیج چیست؟",detail:"دانشنامه زیج · معنای تاریخی و کاربرد زیج‌ها"});
+ yadakSearchResults=results.slice(0,40);
+ box.innerHTML=yadakSearchResults.length?yadakSearchResults.map((r,i)=>'<button class="global-result" type="button" data-search-index="'+i+'"><span class="result-kind">'+(r.kind==="note"?"یادآور":r.kind==="event"?"مناسبت تقویم":"دانشنامه")+'</span><strong>'+escapeHtml(r.title)+'</strong><small>'+escapeHtml(r.detail)+'</small></button>').join(""):'<div class="global-empty">نتیجه‌ای پیدا نشد. عبارت دیگری را امتحان کن. 🌱</div>';
+}
+$("globalSearchResults").addEventListener("click",e=>{
+ const button=e.target.closest("[data-search-index]");if(!button)return;
+ const item=yadakSearchResults[Number(button.dataset.searchIndex)];if(!item)return;
+ closeGlobalSearch();
+ if(item.kind==="note"){yadakNavigate("notes");const note=notes.find(n=>n.id===item.id);if(note)openEditor(note)}
+ else if(item.kind==="event"){const p=keyParts(item.key);calendarYear=p.y;calendarMonth=p.m;calendarSelected=item.key;yadakNavigate("calendar")}
+ else yadakNavigate("knowledge");
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("globalSearchOverlay").classList.contains("open"))closeGlobalSearch()});
 function yadakNavigate(view){
  const target=$(view);if(!target)return;
- const tabView=(["prayer","archive","settings"].includes(view)?"more":view);
+ const tabView=(["prayer","archive","settings","knowledge","about","quran","duas"].includes(view)?"more":view);
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===tabView));
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));
  renderAll();
@@ -1524,11 +1789,75 @@ function renderMiniCalendar(){
  if(!miniYear){const p=jParts(new Date());miniYear=p.y;miniMonth=p.m}
  renderCalendar("miniCalendar",miniYear,miniMonth,todayKey(),true);
 }
+let calendarMode="jalali";
+const calendarModeViews={jalali:null,hijri:null,gregorian:null};
+const GREG_MONTHS=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
+let HIJRI_FMT,HIJRI_NAME_FMT;try{HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{month:"long"})}catch(e){HIJRI_FMT=new Intl.DateTimeFormat("en-u-ca-islamic-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});HIJRI_NAME_FMT=new Intl.DateTimeFormat("fa-IR-u-ca-islamic",{month:"long"})}
+function calendarParts(date,mode){
+ if(mode==="jalali")return jParts(date);
+ if(mode==="gregorian")return {y:date.getFullYear(),m:date.getMonth()+1,d:date.getDate()};
+ const p=HIJRI_FMT.formatToParts(date);return {y:+p.find(x=>x.type==="year").value,m:+p.find(x=>x.type==="month").value,d:+p.find(x=>x.type==="day").value};
+}
+function calendarMonthDates(y,m,mode){
+ if(mode==="jalali"){const a=[];for(let d=1;d<=monthLength(y,m);d++){const dt=toDate(y,m,d);if(dt)a.push({d,date:dt})}return a}
+ if(mode==="gregorian"){const count=new Date(y,m,0).getDate();return Array.from({length:count},(_,i)=>({d:i+1,date:new Date(y,m-1,i+1)}))}
+ const start=new Date(y+578,0,1),end=new Date(y+580,0,1),a=[];
+ for(let t=start.getTime();t<end.getTime();t+=86400000){const dt=new Date(t),p=calendarParts(dt,"hijri");if(p.y===y&&p.m===m)a.push({d:p.d,date:dt})}
+ return a;
+}
+function calendarMonthTitle(y,m,mode){
+ if(mode==="jalali")return MONTHS[m-1]+" "+faNum(y);
+ if(mode==="gregorian")return GREG_MONTHS[m-1]+" "+faNum(y);
+ const found=calendarMonthDates(y,m,mode)[0];return (found?HIJRI_NAME_FMT.format(found.date):"ماه "+faNum(m))+" "+faNum(y);
+}
+function setCalendarMode(mode){
+ if(!["jalali","hijri","gregorian"].includes(mode))return;
+ calendarMode=mode;renderAll();
+}
+function moveCalendarMonth(y,m,delta,mode){
+ let total=y*12+m-1+delta,ny=Math.floor(total/12),nm=((total%12)+12)%12+1;
+ return {y:ny,m:nm};
+}
+function renderMultiCalendar(){
+ const target=$("fullCalendar");target.innerHTML="";
+ let view=calendarModeViews[calendarMode];
+ if(!view){view=calendarParts(new Date(),calendarMode);calendarModeViews[calendarMode]={y:view.y,m:view.m}}
+ view=calendarModeViews[calendarMode];
+ const head=document.createElement("div");head.className="calendar-head";
+ const title=document.createElement("h3");title.textContent=calendarMonthTitle(view.y,view.m,calendarMode);
+ const prev=document.createElement("button");prev.textContent="‹";prev.setAttribute("aria-label","ماه قبل");
+ const next=document.createElement("button");next.textContent="›";next.setAttribute("aria-label","ماه بعد");
+ prev.onclick=()=>{calendarModeViews[calendarMode]=moveCalendarMonth(view.y,view.m,-1,calendarMode);renderAll()};
+ next.onclick=()=>{calendarModeViews[calendarMode]=moveCalendarMonth(view.y,view.m,1,calendarMode);renderAll()};
+ head.append(prev,title,next);target.appendChild(head);
+ const grid=document.createElement("div");grid.className="calendar-grid";
+ WEEK.forEach(w=>{const d=document.createElement("div");d.className="weekday";d.textContent=w;grid.appendChild(d)});
+ const dates=calendarMonthDates(view.y,view.m,calendarMode);
+ if(!dates.length){target.textContent="نمایش این ماه در این تقویم ممکن نیست.";return}
+ const offset=(dates[0].date.getDay()+1)%7;
+ for(let i=0;i<offset;i++){const b=document.createElement("div");b.className="day blank";grid.appendChild(b)}
+ for(const item of dates){
+  const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.textContent=faNum(item.d);
+  if(key===todayKey())b.classList.add("today");
+  if(key===(calendarSelected||todayKey()))b.classList.add("selected");
+  if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
+  if(officialEventsFor(key).length)b.classList.add("has-official");
+  b.onclick=()=>{calendarSelected=key;renderAll()};
+  grid.appendChild(b);
+ }
+ target.appendChild(grid);
+ const labels={jalali:"شمسی",hijri:"قمری",gregorian:"میلادی"};
+ const hint=document.createElement("div");hint.style.cssText="font-size:11px;color:var(--muted);margin-top:9px;text-align:center";
+ hint.textContent="نمایش "+labels[calendarMode]+" · تاریخ‌های یادآورها بر اساس همان روز حفظ می‌شوند";
+ target.appendChild(hint);
+}
 function renderFullCalendar(){
  if(!calendarYear){const p=jParts(new Date());calendarYear=p.y;calendarMonth=p.m}
- renderCalendar("fullCalendar",calendarYear,calendarMonth,calendarSelected,false);
+ renderMultiCalendar();
+ document.querySelectorAll("[data-calendar-mode]").forEach(b=>{const active=b.dataset.calendarMode===calendarMode;b.classList.toggle("primary",active);b.setAttribute("aria-pressed",String(active))});
  const key=calendarSelected||todayKey();
- $("calendarDayTitle").textContent="یادآورهای "+longDate(key)+(hijriDate(key)?" · قمری: "+hijriDate(key):"");
+ $("calendarDateSummary").innerHTML=calendarDateSummary(key);
+ $("calendarDayTitle").textContent="یادآورهای "+longDate(key);
  const list=notes.filter(n=>n.date===key&&!n.done);
  $("calendarDayNotes").innerHTML=list.length?list.map(noteHTML).join(""):'<div class="empty">برای این روز یادآوری ثبت نشده 🌱</div>';
  const official=officialEventsFor(key);$("calendarDayEvents").innerHTML=official.length?`<div class="official-events"><h4>📌 مناسبت‌های این روز</h4><ul>${official.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul><button class="btn primary" type="button" onclick="addReminderForOfficialDay('${key}')">＋ ثبت یادآور برای این مناسبت</button></div>`:"";
@@ -1537,9 +1866,9 @@ function addReminderForOfficialDay(key){
  const events=officialEventsFor(key);if(!events.length)return;
  calendarSelected=key;openEditor();
  $("noteDate").value=formatDate(key);
- $("noteTitle").value=events[0];
- $("noteText").value="یادآور مربوط به مناسبت: "+events.join("، ");
- toast("تاریخ مناسبت برای یادآور انتخاب شد 🌷");
+ $("noteTitle").value="";
+ $("noteText").value="";
+ toast("تاریخ این مناسبت انتخاب شد؛ عنوان و توضیحات را خودت وارد کن 🌷");
 }
 function noteHTML(n){
  const checklist=n.checklist||[],checked=checklist.filter(x=>x.checked).length;
@@ -1739,27 +2068,158 @@ function checkAppMintAlarmSupport(){
  const b=appMintBridge();if(!b||typeof b.getAlarmSupport!=="function")return "not_appmint";
  try{const status=b.getAlarmSupport();if(status==="needs_exact_alarm"&&typeof b.requestExactAlarms==="function")b.requestExactAlarms();return status;}catch(e){return "unknown"}
 }
-function exportData(){
- const blob=new Blob([JSON.stringify({notes,alarms,settings},null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Yadak-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
- toast("پشتیبان آماده شد 💾");
-}
-function importData(){
- const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";
- inp.onchange=()=>{
-  const file=inp.files[0];if(!file)return;
+const ZEJ_BACKUP_FORMAT=3;
+function yadakBackupBlobToDataUrl(blob){
+ return new Promise((resolve,reject)=>{
   const reader=new FileReader();
-  reader.onload=()=>{
-   try{
-    const data=JSON.parse(reader.result);
-    if(!Array.isArray(data.notes))throw Error("invalid");
-    if(!confirm("اطلاعات فعلی با پشتیبان جایگزین شود؟"))return;
-    notes=data.notes;alarms=Array.isArray(data.alarms)?data.alarms:[];settings={...settings,...data.settings};
-    saveData();loadSettingsUI();scheduleReminders();toast("پشتیبان بازیابی شد 🌷");
-   }catch(e){toast("فایل پشتیبان معتبر نیست")}
+  reader.onload=()=>resolve(String(reader.result||""));
+  reader.onerror=()=>reject(reader.error||new Error("خواندن فایل پشتیبان ناموفق بود"));
+  reader.readAsDataURL(blob);
+ });
+}
+function yadakBackupDataUrlToBlob(dataUrl){
+ const comma=String(dataUrl||"").indexOf(",");
+ if(comma<0)throw new Error("فایل صوتی پشتیبان معتبر نیست");
+ const header=dataUrl.slice(0,comma),raw=atob(dataUrl.slice(comma+1)),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ const match=header.match(/^data:([^;]+)/i);
+ return new Blob([bytes],{type:match?match[1]:"application/octet-stream"});
+}
+function yadakBackupOpenDb(name,version,upgrade){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(name,version);
+  req.onupgradeneeded=()=>{try{upgrade&&upgrade(req.result)}catch(e){reject(e)}};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error("بازکردن حافظه آفلاین ناموفق بود"));
+ });
+}
+async function yadakBackupReadStore(dbName,version,storeName,upgrade,serialize){
+ const db=await yadakBackupOpenDb(dbName,version,upgrade);
+ try{
+  if(!db.objectStoreNames.contains(storeName))return [];
+  const rows=await new Promise((resolve,reject)=>{
+   const tx=db.transaction(storeName,"readonly"),store=tx.objectStore(storeName);
+   const keys=store.getAllKeys(),values=store.getAll();
+   tx.oncomplete=()=>resolve(keys.result.map((key,i)=>({key,value:values.result[i]})));
+   tx.onerror=()=>reject(tx.error||new Error("خواندن حافظه آفلاین ناموفق بود"));
+   tx.onabort=()=>reject(tx.error||new Error("خواندن حافظه آفلاین متوقف شد"));
+  });
+  const out=[];
+  for(const row of rows)out.push({key:row.key,value:await serialize(row.value)});
+  return out;
+ }finally{db.close()}
+}
+async function yadakBackupWriteStore(dbName,version,storeName,upgrade,rows,keyPath){
+ const db=await yadakBackupOpenDb(dbName,version,upgrade);
+ try{
+  if(!db.objectStoreNames.contains(storeName))throw new Error("ساختار حافظه آفلاین با این نسخه سازگار نیست");
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(storeName,"readwrite"),store=tx.objectStore(storeName);
+   store.clear();
+   for(const row of rows){
+    if(keyPath)store.put(row.value);
+    else store.put(row.value,row.key);
+   }
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error||new Error("بازیابی حافظه آفلاین ناموفق بود"));
+   tx.onabort=()=>reject(tx.error||new Error("بازیابی حافظه آفلاین متوقف شد"));
+  });
+ }finally{db.close()}
+}
+async function exportData(){
+ try{
+  if(!confirm("پشتیبان کامل شامل یادداشت‌ها، تنظیمات و فایل‌های صوتی توست و رمزگذاری نشده است. آن را فقط در محل امن نگه دار و برای دیگران نفرست. ادامه می‌دهی؟"))return;
+  const local={};
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key!==null)local[key]=localStorage.getItem(key)}
+  const audio=await yadakBackupReadStore(YADAK_ADHAN_DB,1,YADAK_ADHAN_STORE,db=>{if(!db.objectStoreNames.contains(YADAK_ADHAN_STORE))db.createObjectStore(YADAK_ADHAN_STORE)},async value=>{
+   if(!value||!value.blob)return value;
+   return {...value,blob:{dataUrl:await yadakBackupBlobToDataUrl(value.blob),name:value.name||"",type:value.type||value.blob.type||"audio/mpeg"}};
+  });
+  const quran=await yadakBackupReadStore(YADAK_QURAN_DB,1,"surahs",db=>{if(!db.objectStoreNames.contains("surahs"))db.createObjectStore("surahs",{keyPath:"id"})},async value=>value);
+  const nativeRaw=window.YadakNative&&typeof window.YadakNative.exportNativeBackup==="function"?window.YadakNative.exportNativeBackup():"";
+  if(!nativeRaw)throw new Error("Native Android backup bridge unavailable");
+  const native=JSON.parse(nativeRaw);
+  if(native.format!==1||!native.preferences||!Array.isArray(native.files))throw new Error("Native backup data invalid");
+  const backup={
+   app:"zej",formatVersion:ZEJ_BACKUP_FORMAT,createdAt:new Date().toISOString(),
+   localStorage:local,
+   databases:{adhanAudio:audio,quranOffline:quran},
+   nativeAndroid:native,
+   summary:{localStorageItems:Object.keys(local).length,muezzinAudioFiles:audio.length,offlineSurahs:quran.length,nativeAudioFiles:native.files.length,nativeScheduledAlarms:Object.keys(native.preferences).filter(k=>k.startsWith("scheduled_")).length,notes:Array.isArray(notes)?notes.length:0,alarms:Array.isArray(alarms)?alarms.length:0}
   };
-  reader.readAsText(file);
+  const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="Zej-full-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  const s=backup.summary;
+  toast("پشتیبان کامل آماده شد · "+faNum(s.muezzinAudioFiles+s.nativeAudioFiles)+" فایل صوتی و "+faNum(s.offlineSurahs)+" سوره");
+ }catch(e){console.error("Zej full backup failed",e);toast("ساخت پشتیبان کامل ناموفق بود؛ فضای ذخیره‌سازی را بررسی کن")}
+}
+async function importData(){
+ const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";
+ inp.onchange=async()=>{
+  const file=inp.files&&inp.files[0];if(!file)return;
+  try{
+   const rawText=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("خواندن فایل ناموفق بود"));reader.readAsText(file)});
+   const data=JSON.parse(rawText);
+   if(!data||typeof data!=="object")throw new Error("invalid");
+   // Compatibility with older notes/alarms-only backups.
+   if(data.formatVersion!==ZEJ_BACKUP_FORMAT){
+    if(data.formatVersion===2)throw new Error("این پشتیبان نسخه قبلی است و اطلاعات بومی اندروید را ندارد؛ برای انتقال کامل از نسخه جدید پشتیبان بگیر.");
+    if(!Array.isArray(data.notes))throw new Error("invalid");
+    if(!confirm("این پشتیبان قدیمی است و فقط یادداشت‌ها، آلارم‌ها و تنظیمات اصلی را دارد. اطلاعات فعلی این بخش جایگزین شود؟"))return;
+    notes=data.notes;alarms=Array.isArray(data.alarms)?data.alarms:[];
+    settings={...settings,...(data.settings||{})};
+    saveData();loadSettingsUI();scheduleReminders();toast("پشتیبان قدیمی بازیابی شد");
+    return;
+   }
+   if(data.app!=="zej"||!data.localStorage||typeof data.localStorage!=="object"||!data.databases||!Array.isArray(data.databases.adhanAudio)||!Array.isArray(data.databases.quranOffline)||!data.nativeAndroid||data.nativeAndroid.format!==1||!data.nativeAndroid.preferences||!Array.isArray(data.nativeAndroid.files))throw new Error("invalid");
+   // Validate and decode all audio before changing any stored data.
+   const audioRows=data.databases.adhanAudio.map(row=>{
+    if(!row||typeof row.key!=="string"||!row.value||!row.value.blob||typeof row.value.blob.dataUrl!=="string")throw new Error("audio");
+    const blob=yadakBackupDataUrlToBlob(row.value.blob.dataUrl);
+    return {key:row.key,value:{...row.value,blob,name:row.value.blob.name||row.value.name||"audio",type:row.value.blob.type||blob.type}};
+   });
+   const quranRows=data.databases.quranOffline;
+   if(quranRows.some(row=>!row||!row.value||!Number.isInteger(Number(row.value.id))))throw new Error("quran");
+   const summary=data.summary||{};
+   const detail="یادداشت‌ها: "+faNum(summary.notes||0)+"\nآلارم‌ها: "+faNum(summary.alarms||0)+"\nفایل‌های صوتی مؤذن: "+faNum(audioRows.length)+"\nسوره‌های ذخیره‌شده: "+faNum(quranRows.length);
+   if(!confirm("بازیابی کامل انجام شود؟ اطلاعات فعلی زیج جایگزین می‌شود.\n\n"+detail+"\n\nاین کار قابل بازگشت خودکار نیست؛ ابتدا از اطلاعات فعلی پشتیبان بگیر."))return;
+   await yadakBackupWriteStore(YADAK_ADHAN_DB,1,YADAK_ADHAN_STORE,db=>{if(!db.objectStoreNames.contains(YADAK_ADHAN_STORE))db.createObjectStore(YADAK_ADHAN_STORE)},audioRows,false);
+   await yadakBackupWriteStore(YADAK_QURAN_DB,1,"surahs",db=>{if(!db.objectStoreNames.contains("surahs"))db.createObjectStore("surahs",{keyPath:"id"})},quranRows,true);
+   if(!window.YadakNative||typeof window.YadakNative.importNativeBackup!=="function"||window.YadakNative.importNativeBackup(JSON.stringify(data.nativeAndroid))!==true)throw new Error("بازیابی اطلاعات بومی اندروید ناموفق بود");
+   localStorage.clear();
+   Object.entries(data.localStorage).forEach(([key,value])=>{if(typeof key==="string"&&typeof value==="string")localStorage.setItem(key,value)});
+   
+let yadakSeasonIndex=0,yadakSeasonTimer=null;
+function yadakSeasonShow(index){
+ const slides=[...document.querySelectorAll("#seasonSlider .season-slide")],dots=[...document.querySelectorAll("#seasonDots button")];
+ if(!slides.length)return;
+ yadakSeasonIndex=(index+slides.length)%slides.length;
+ slides.forEach((s,i)=>s.classList.toggle("active",i===yadakSeasonIndex));
+ dots.forEach((d,i)=>d.classList.toggle("active",i===yadakSeasonIndex));
+}
+function yadakSeasonInit(){
+ const p=jParts(new Date()),m=Number(p?.m||1),seasonIndex=m<=3?0:m<=6?1:m<=9?2:3;
+ yadakSeasonShow(seasonIndex);
+ document.querySelectorAll("#seasonDots button").forEach(b=>b.addEventListener("click",()=>{yadakSeasonShow(Number(b.dataset.seasonIndex)||0);if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000)}));
+ if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);
+ yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000);
+}
+
+loadData();
+loadSettingsUI();
+   if(typeof yadakZikrLoad==="function"){yadakZikrLoad();yadakZikrRender()}
+   if(typeof yadakPrayerRenderLocation==="function")yadakPrayerRenderLocation();
+   if(typeof yadakPrayerRecalculate==="function")yadakPrayerRecalculate();
+   if(typeof yadakAdhanSoundDataCache==="object")yadakAdhanSoundDataCache={};
+   if(typeof yadakAdhanNativeScheduledAt!=="undefined")yadakAdhanNativeScheduledAt=0;
+   if(typeof yadakAdhanNativeSelectedId!=="undefined")yadakAdhanNativeSelectedId="";
+   if(typeof yadakAdhanNativeSchedule==="function")await yadakAdhanNativeSchedule(false);
+   scheduleReminders();
+   if(typeof yadakQuranStatus==="function")yadakQuranStatus("اطلاعات آفلاین از پشتیبان بازیابی شد.");
+   toast("بازیابی کامل انجام شد؛ زمان‌بندی آلارم‌ها دوباره ساخته شد");
+  }catch(e){console.error("Zej restore failed",e);toast("فایل پشتیبان نامعتبر است یا بازیابی کامل نشد؛ اطلاعات فعلی را بررسی کن")}
  };
  inp.click();
 }
@@ -1850,10 +2310,16 @@ async function yadakQiblaStart(){
 
 // Adhan player: isolated storage and scheduling; does not modify reminder/alarm records.
 const YADAK_ADHAN_DB="yadak_adhan_audio_db", YADAK_ADHAN_STORE="audio", YADAK_ADHAN_SETTINGS="yadak_adhan_settings_v1";
-const YADAK_MUEZZINS=[{id:"rahim",name:"رحیم مؤذن‌زاده"},{id:"abuzayd",name:"ابوزید"},{id:"sobhdel",name:"حسین صبح‌دل"},{id:"aghati",name:"محمد آقاتی"}];
+const YADAK_MUEZZIN_DEFAULTS=[{id:"rahim",name:"رحیم مؤذن‌زاده"},{id:"abuzayd",name:"ابوزید"},{id:"sobhdel",name:"حسین صبح‌دل"},{id:"aghati",name:"محمد آقاتی"}];
+const YADAK_MUEZZIN_CUSTOM_KEY="yadak_custom_muezzins_v1";
+let YADAK_MUEZZINS=YADAK_MUEZZIN_DEFAULTS.slice();
+function yadakAdhanLoadMuezzins(){try{const custom=JSON.parse(localStorage.getItem(YADAK_MUEZZIN_CUSTOM_KEY)||"[]");YADAK_MUEZZINS=YADAK_MUEZZIN_DEFAULTS.concat(Array.isArray(custom)?custom.filter(x=>x&&/^custom_[a-z0-9_]+$/.test(x.id)&&typeof x.name==="string"&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim()})):[])}catch(e){YADAK_MUEZZINS=YADAK_MUEZZIN_DEFAULTS.slice()}}
+function yadakAdhanRenderMuezzins(){const root=$("adhanMuezzinList");if(!root)return;const s=yadakAdhanSettings();root.innerHTML=YADAK_MUEZZINS.map(m=>'<div class="stat" style="display:grid;grid-template-columns:1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="muezzin_'+m.id+'_selected" type="checkbox" style="width:auto"> '+escapeHtml(m.name)+'</label><input id="muezzin_'+m.id+'_file" type="file" accept="audio/*"><small id="muezzin_'+m.id+'_status">فایلی انتخاب نشده</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="yadakAdhanPreview(\''+m.id+'\')">▶ پیش‌شنیدن صدا</button>'+(m.id.startsWith("custom_")?'<button class="btn" type="button" onclick="yadakAdhanRemoveMuezzin(\''+m.id+'\')">حذف از فهرست</button>':"")+'</div></div>').join("");YADAK_MUEZZINS.forEach(m=>{const c=$("muezzin_"+m.id+"_selected"),input=$("muezzin_"+m.id+"_file");if(c){c.checked=s.selected?.[m.id]===true;c.addEventListener("change",()=>{if(c.checked)YADAK_MUEZZINS.forEach(o=>{if(o.id!==m.id){const x=$("muezzin_"+o.id+"_selected");if(x)x.checked=false}});yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true)})}if(input)input.addEventListener("change",()=>yadakAdhanPickMuezzinFile(m.id,input));yadakAdhanLoadFile("muezzin_"+m.id).then(v=>{const st=$("muezzin_"+m.id+"_status");if(st&&v?.name)st.textContent="ذخیره‌شده: "+v.name}).catch(e=>console.warn(e))})}
+function yadakAdhanAddMuezzin(){const input=$("newMuezzinName"),name=(input?.value||"").trim();if(!name){toast("نام مؤذن را وارد کن");return}if(YADAK_MUEZZINS.some(m=>m.name.toLocaleLowerCase("fa")===name.toLocaleLowerCase("fa"))){toast("این نام از قبل در فهرست هست");return}const id="custom_"+Date.now().toString(36);const custom=YADAK_MUEZZINS.filter(m=>m.id.startsWith("custom_"));custom.push({id,name});try{localStorage.setItem(YADAK_MUEZZIN_CUSTOM_KEY,JSON.stringify(custom))}catch(e){toast("ذخیره فهرست مؤذن‌ها ممکن نشد");return}if(input)input.value="";yadakAdhanLoadMuezzins();yadakAdhanRenderMuezzins();toast("مؤذن جدید به فهرست اضافه شد؛ حالا فایل صوتی‌اش را انتخاب کن")}
+async function yadakAdhanRemoveMuezzin(id){if(!id.startsWith("custom_"))return;if(!confirm("این مؤذن از فهرست حذف شود؟"))return;const custom=YADAK_MUEZZINS.filter(m=>m.id.startsWith("custom_")&&m.id!==id);try{localStorage.setItem(YADAK_MUEZZIN_CUSTOM_KEY,JSON.stringify(custom));const db=await yadakAdhanDb();await new Promise((resolve,reject)=>{const tx=db.transaction(YADAK_ADHAN_STORE,"readwrite");tx.objectStore(YADAK_ADHAN_STORE).delete("muezzin_"+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();const st=yadakAdhanSettings();if(st.selected)delete st.selected[id];localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify(st));yadakAdhanLoadMuezzins();yadakAdhanRenderMuezzins();yadakAdhanNativeSchedule(true);toast("مؤذن حذف شد")}catch(e){toast("حذف مؤذن کامل نشد")}}
 let yadakAdhanObjectUrl=null, yadakAdhanTimer=null, yadakAdhanLastKey="", yadakAdhanQueue=[], yadakAdhanPlaying=false, yadakAdhanCurrentUrl=null;
 function yadakAdhanSettings(){try{return JSON.parse(localStorage.getItem(YADAK_ADHAN_SETTINGS)||"{}")||{}}catch(e){return {}}}
-function yadakAdhanSaveSettings(){const s={...yadakAdhanSettings(),enabled:$("adhanEnabled")?.checked!==false,fajr:$("adhanFajr")?.checked!==false,dhuhr:$("adhanDhuhr")?.checked!==false,maghrib:$("adhanMaghrib")?.checked!==false,selected:Object.fromEntries(YADAK_MUEZZINS.map(m=>[m.id,$("muezzin_"+m.id+"_selected")?.checked===true]))};try{localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify(s))}catch(e){}}
+function yadakAdhanSaveSettings(){const old=yadakAdhanSettings();const selected={...(old.selected||{})};YADAK_MUEZZINS.forEach(m=>{selected[m.id]=$("muezzin_"+m.id+"_selected")?.checked===true});const s={...old,enabled:$("adhanEnabled")?.checked!==false,fajr:$("adhanFajr")?.checked!==false,dhuhr:$("adhanDhuhr")?.checked!==false,maghrib:$("adhanMaghrib")?.checked!==false,selected};try{localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify(s))}catch(e){}}
 function yadakAdhanDb(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("ذخیره‌سازی فایل صوتی پشتیبانی نمی‌شود"));return}const req=indexedDB.open(YADAK_ADHAN_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(YADAK_ADHAN_STORE))req.result.createObjectStore(YADAK_ADHAN_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("خطای پایگاه داده"))})}
 async function yadakAdhanStoreFile(file,key){const db=await yadakAdhanDb();await new Promise((resolve,reject)=>{const tx=db.transaction(YADAK_ADHAN_STORE,"readwrite");tx.objectStore(YADAK_ADHAN_STORE).put({blob:file,name:file.name,type:file.type||"audio/mpeg"},key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
 async function yadakAdhanLoadFile(key){const db=await yadakAdhanDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction(YADAK_ADHAN_STORE,"readonly"),r=tx.objectStore(YADAK_ADHAN_STORE).get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});db.close();return value}
@@ -1910,7 +2376,7 @@ async function yadakAdhanNativeSchedule(askPermissions=false){
 }
 function yadakAdhanSchedule(){yadakAdhanNativeSchedule(false)}
 window.addEventListener("appmint:reminder",function(e){const d=e&&e.detail;if(!d||d.id!==yadakAdhanNativeId())return;if(d.action==="open"||d.ringing===true){yadakAdhanNativeScheduledAt=0;yadakAdhanNativeSelectedId="";yadakAdhanNativeSchedule(false)}})
-function yadakAdhanInit(){const s=yadakAdhanSettings(),initialSelected=YADAK_MUEZZINS.find(m=>s.selected?.[m.id]===true)?.id||"";if(s.selected&&YADAK_MUEZZINS.filter(m=>s.selected[m.id]===true).length>1){s.selected=Object.fromEntries(YADAK_MUEZZINS.map(m=>[m.id,m.id===initialSelected]));try{localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify({...yadakAdhanSettings(),selected:s.selected}))}catch(e){}}["enabled","fajr","dhuhr","maghrib"].forEach(k=>{const el=$("adhan"+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.checked=s[k]!==false});YADAK_MUEZZINS.forEach(m=>{const check=$("muezzin_"+m.id+"_selected"),input=$("muezzin_"+m.id+"_file");if(check)check.checked=s.selected?.[m.id]===true;if(check)check.addEventListener("change",()=>{if(check.checked)YADAK_MUEZZINS.forEach(other=>{if(other.id!==m.id){const el=$("muezzin_"+other.id+"_selected");if(el)el.checked=false}});yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true)});if(input)input.addEventListener("change",()=>yadakAdhanPickMuezzinFile(m.id,input));yadakAdhanLoadFile("muezzin_"+m.id).then(saved=>{const st=$("muezzin_"+m.id+"_status");if(st&&saved?.name)st.textContent="ذخیره‌شده: "+saved.name}).catch(e=>console.warn(e))});["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",()=>{yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true)})});const audio=$("yadakAdhanAudio");if(audio)audio.onended=yadakAdhanOnEnded;
+function yadakAdhanInit(){yadakAdhanLoadMuezzins();const s=yadakAdhanSettings(),initialSelected=YADAK_MUEZZINS.find(m=>s.selected?.[m.id]===true)?.id||"";if(s.selected&&YADAK_MUEZZINS.filter(m=>s.selected[m.id]===true).length>1){s.selected=Object.fromEntries(YADAK_MUEZZINS.map(m=>[m.id,m.id===initialSelected]));try{localStorage.setItem(YADAK_ADHAN_SETTINGS,JSON.stringify({...yadakAdhanSettings(),selected:s.selected}))}catch(e){}}["enabled","fajr","dhuhr","maghrib"].forEach(k=>{const el=$("adhan"+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.checked=s[k]!==false});yadakAdhanRenderMuezzins();["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",()=>{yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true)})});const audio=$("yadakAdhanAudio");if(audio)audio.onended=yadakAdhanOnEnded;
  // Migrate the previous single audio file to the first muezzin only if no named audio exists.
  yadakAdhanLoadFile("muezzin_rahim").then(async existing=>{if(existing)return;const legacy=await yadakAdhanLoadFile("main").catch(()=>null);if(legacy?.blob){await yadakAdhanStoreFile(legacy.blob,"muezzin_rahim");const st=$("muezzin_rahim_status");if(st)st.textContent="فایل قبلی منتقل شد: "+legacy.name;const check=$("muezzin_rahim_selected");if(check&&!Object.prototype.hasOwnProperty.call(s.selected||{},"rahim")){check.checked=true;yadakAdhanSaveSettings()}}}).catch(e=>console.warn(e));
  yadakAdhanSchedule();document.addEventListener("visibilitychange",()=>{if(!document.hidden)yadakAdhanSchedule()})}
@@ -1933,17 +2399,61 @@ function yadakZikrSaveCustomGoal(){const item=yadakZikrState.items[yadakZikrStat
 function yadakZikrIncrement(){const item=yadakZikrState.items[yadakZikrState.active];if(!item)return;item.count++;yadakZikrSave();yadakZikrRender();if(item.count===item.goal)toast("آفرین! به هدف این ذکر رسیدی 🌟")}
 function yadakZikrReset(){const item=yadakZikrState.items[yadakZikrState.active];if(!item)return;if(!confirm("شمارش این ذکر از صفر شروع شود؟"))return;item.count=0;yadakZikrSave();yadakZikrRender();toast("شمارش این ذکر صفر شد")}
 
+
+const YADAK_QURAN_NAMES=["فاتحه","بقره","آل‌عمران","نساء","مائده","انعام","اعراف","انفال","توبه","یونس","هود","یوسف","رعد","ابراهیم","حجر","نحل","اسراء","کهف","مریم","طه","انبیاء","حج","مؤمنون","نور","فرقان","شعراء","نمل","قصص","عنکبوت","روم","لقمان","سجده","احزاب","سبأ","فاطر","یس","صافات","ص","زمر","غافر","فصلت","شوری","زخرف","دخان","جاثیه","احقاف","محمد","فتح","حجرات","ق","ذاریات","طور","نجم","قمر","الرحمن","واقعه","حدید","مجادله","حشر","ممتحنه","صف","جمعه","منافقون","تغابن","طلاق","تحریم","ملک","قلم","حاقه","معارج","نوح","جن","مزمل","مدثر","قیامت","انسان","مرسلات","نبأ","نازعات","عبس","تکویر","انفطار","مطففین","انشقاق","بروج","طارق","اعلی","غاشیه","فجر","بلد","شمس","لیل","ضحی","شرح","تین","علق","قدر","بینه","زلزله","عادیات","قارعه","تکاثر","عصر","همزه","فیل","قریش","ماعون","کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس"];
+const YADAK_QURAN_DB="zej_quran_offline_v1";
+let yadakQuranDbPromise=null,yadakQuranCurrent=0,yadakQuranRows=[],yadakQuranTranslationVersion="در حال دریافت اطلاعات نسخه…";
+async function yadakQuranLoadVersion(){try{const r=await fetch("https://quranenc.com/api/v1/translations/list/fa?localization=fa");if(!r.ok)throw new Error("version");const d=await r.json();const list=d.translations||d.result||[];const item=list.find(x=>x.key==="persian_ih");yadakQuranTranslationVersion=item?.version?("نسخه "+item.version):"در اطلاعات منبع اعلام نشده";}catch(e){yadakQuranTranslationVersion="هنگام اتصال به منبع بررسی می‌شود"}const el=$("quranTranslationVersion");if(el)el.textContent=yadakQuranTranslationVersion;}
+function yadakQuranDb(){if(yadakQuranDbPromise)return yadakQuranDbPromise;yadakQuranDbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("ذخیره‌سازی آفلاین در این مرورگر پشتیبانی نمی‌شود"));return}const req=indexedDB.open(YADAK_QURAN_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("surahs"))db.createObjectStore("surahs",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return yadakQuranDbPromise}
+async function yadakQuranCacheGet(id){try{const db=await yadakQuranDb();return await new Promise((resolve,reject)=>{const r=db.transaction("surahs","readonly").objectStore("surahs").get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}catch(e){return null}}
+async function yadakQuranCachePut(item){const db=await yadakQuranDb();return new Promise((resolve,reject)=>{const tx=db.transaction("surahs","readwrite");tx.objectStore("surahs").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function yadakQuranInit(){const sel=$("quranSurahSelect");if(sel){yadakQuranLoadVersion();sel.innerHTML=YADAK_QURAN_NAMES.map((n,i)=>'<option value="'+(i+1)+'">'+faNum(i+1)+' · سوره '+n+'</option>').join("")}const filters=$("duaFilters");if(filters)filters.addEventListener("click",e=>{const b=e.target.closest("[data-dua-filter]");if(!b)return;document.querySelectorAll(".dua-filter-btn").forEach(x=>x.classList.toggle("active",x===b));yadakDuaRender(b.dataset.duaFilter)});yadakDuaRender("all")}
+function yadakQuranStatus(t){const el=$("quranStatus");if(el)el.textContent=t}
+function yadakQuranRender(item){const rows=item.verses||[];$("quranContent").innerHTML='<div class="quran-surah-heading"><strong>سوره '+escapeHtml(YADAK_QURAN_NAMES[item.id-1]||"قرآن کریم")+'</strong><small>'+faNum(item.id)+' · '+faNum(rows.length)+' آیه · ترجمه فارسی</small></div>'+rows.map(v=>'<article class="quran-ayah"><div class="quran-ayah-ar">'+escapeHtml(v.arabic_text||"")+' <span class="quran-ayah-no">'+faNum(v.aya)+'</span></div><div class="quran-ayah-fa">'+escapeHtml(v.translation||"")+'</div></article>').join("")}
+async function yadakQuranLoad(id){const cached=await yadakQuranCacheGet(id);if(cached&&cached.verses?.length){yadakQuranRender(cached);yadakQuranStatus("این سوره از حافظه گوشی نمایش داده شد و بدون اینترنت هم در دسترس است.");return cached}yadakQuranStatus("در حال دریافت سوره از منبع معتبر…");$("quranContent").innerHTML='<div class="quran-empty">کمی صبر کن…</div>';const response=await fetch("https://quranenc.com/api/v1/translation/sura/persian_ih/"+id);if(!response.ok)throw new Error("دریافت سوره ناموفق بود ("+response.status+")");const data=await response.json();const verses=Array.isArray(data)?data:(data.result||[]);if(!verses.length)throw new Error("متن این سوره از منبع دریافت نشد.");const item={id,verses,source:"QuranEnc.com",translation:"Persian Translation - Rowwad Translation Center",cachedAt:Date.now()};await yadakQuranCachePut(item);yadakQuranRender(item);yadakQuranStatus("سوره دریافت و روی گوشی ذخیره شد؛ از این پس آفلاین هم قابل مطالعه است. · منبع: QuranEnc.com");return item}
+async function yadakQuranOpenSelected(){const id=Number($("quranSurahSelect").value)||1;yadakQuranCurrent=id;try{await yadakQuranLoad(id)}catch(e){const cached=await yadakQuranCacheGet(id);if(cached){yadakQuranRender(cached);yadakQuranStatus("این سوره از نسخه ذخیره‌شده آفلاین نمایش داده شد.")}else{$("quranContent").innerHTML='<div class="quran-empty">اتصال اینترنت برقرار نیست یا دریافت سوره انجام نشد. دوباره تلاش کن.</div>';yadakQuranStatus(e.message||"دریافت متن ممکن نشد.")}}}
+async function yadakQuranDownloadAll(btn){if(btn)btn.disabled=true;let done=0,failed=[];for(let id=1;id<=114;id++){try{if(!(await yadakQuranCacheGet(id))){const r=await fetch("https://quranenc.com/api/v1/translation/sura/persian_ih/"+id);if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json(),verses=Array.isArray(d)?d:(d.result||[]);if(!verses.length)throw new Error("empty");await yadakQuranCachePut({id,verses,source:"QuranEnc.com",translation:"Persian Translation - Rowwad Translation Center",cachedAt:Date.now()})}done++;yadakQuranStatus("دریافت آفلاین سوره‌ها: "+faNum(done)+" از ۱۱۴");}catch(e){failed.push(id)}}
+yadakQuranStatus(failed.length?"ذخیره‌سازی انجام شد، اما "+faNum(failed.length)+" سوره دریافت نشد. اتصال را بررسی و دوباره تلاش کن.":"هر ۱۱۴ سوره با ترجمه فارسی روی گوشی ذخیره شد؛ اکنون قرآن در حالت آفلاین هم در دسترس است.");if(btn)btn.disabled=false;if(!failed.length)toast("قرآن برای مطالعه آفلاین ذخیره شد")}
+const YADAK_MAFATIH_CATALOG=[
+["دعای کمیل","شب‌های جمعه"],["دعای توسل","شب‌های چهارشنبه"],["دعای ندبه","صبح جمعه"],["دعای عهد","هر صبح"],["دعای صباح","صبح‌ها"],["دعای جوشن کبیر","شب‌های قدر"],["دعای جوشن صغیر","مناسبت‌ها و زمان نیاز"],["دعای سمات","عصر جمعه"],["دعای مجیر","روزهای ماه رمضان"],["دعای مشلول","برای حاجت و نیایش"],["دعای عرفه","روز عرفه"],["دعای مکارم‌الاخلاق","هر زمان"],["مناجات شعبانیه","ماه شعبان"],["مناجات خمس‌عشر","نیایش و خلوت با خدا"],["دعای فرج","هر زمان"],["دعای عدیله","مناسبت‌ها"],["دعای یستشیر","هر زمان"],["دعای عشرات","صبح و شام"],["دعای عالیة‌المضامین","هر زمان"],["دعای ام‌داوود","ایام‌البیض ماه رجب"],["زیارت عاشورا","روز عاشورا و هر روز"],["زیارت جامعه کبیره","زیارت امامان"],["زیارت امین‌الله","زیارت امامان"],["زیارت وارث","زیارت امام حسین (ع)"],["حدیث کساء","محافل و مناسبت‌ها"],["تعقیبات نمازهای یومیه","پس از نماز"],["دعاهای روزهای هفته","هر روز هفته"],["دعاهای ماه رمضان","ماه رمضان"],["دعاهای ماه رجب","ماه رجب"],["دعاهای ماه شعبان","ماه شعبان"]
+];
+function yadakMafatihRender(){}
+const YADAK_DUAS=[...(window.YADAK_DUA_LIBRARY||[]),
+{title:"دعای نیکی دنیا و آخرت",group:"forgiveness",ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",meaning:"پروردگارا، در دنیا به ما نیکی عطا کن و در آخرت نیز نیکی نصیبمان فرما و ما را از عذاب آتش نگه دار.",source:"سوره بقره، آیه ۲۰۱"},
+{title:"دعای توبه و آمرزش",group:"forgiveness",ar:"رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",meaning:"پروردگارا، ما به خود ستم کردیم؛ اگر ما را نیامرزی و بر ما رحم نکنی، از زیانکاران خواهیم بود.",source:"سوره اعراف، آیه ۲۳"},
+{title:"دعای گشایش سینه و آسانی کار",group:"guidance",ar:"رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ۝ يَفْقَهُوا قَوْلِي",meaning:"پروردگارا، سینه‌ام را گشاده کن، کارم را برایم آسان ساز و گره از زبانم بگشا تا سخنم را دریابند.",pages:[{ar:"رَبِّ اشْرَحْ لِي صَدْرِي",meaning:"پروردگارا، سینه‌ام را گشاده کن."},{ar:"وَيَسِّرْ لِي أَمْرِي",meaning:"و کارم را برایم آسان ساز."},{ar:"وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي",meaning:"و گره از زبانم بگشا."},{ar:"يَفْقَهُوا قَوْلِي",meaning:"تا سخنم را دریابند."}],source:"سوره طه، آیات ۲۵ تا ۲۸"},
+{title:"دعای افزایش دانش",group:"knowledge",ar:"رَبِّ زِدْنِي عِلْمًا",meaning:"پروردگارا، بر دانش من بیفزا.",source:"سوره طه، آیه ۱۱۴"},
+{title:"دعای رهایی از اندوه و خطا",group:"forgiveness",ar:"لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",meaning:"معبودی جز تو نیست؛ تو پاک و منزهی. به‌راستی من از ستمکاران بوده‌ام.",source:"سوره انبیاء، آیه ۸۷"},
+{title:"دعای پایداری دل",group:"guidance",ar:"رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",meaning:"پروردگارا، پس از آنکه هدایتمان کردی دل‌هایمان را منحرف مکن و از جانب خود رحمتی به ما ببخش؛ همانا تو بسیار بخشنده‌ای.",source:"سوره آل‌عمران، آیه ۸"},
+{title:"دعای برپاداشتن نماز",group:"knowledge",ar:"رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ",meaning:"پروردگارا، مرا و از نسل مرا برپا دارنده نماز قرار ده؛ پروردگارا، دعایم را بپذیر.",source:"سوره ابراهیم، آیه ۴۰"},
+{title:"دعای بخشایش و مهربانی",group:"forgiveness",ar:"رَبَّنَا آمَنَّا فَاغْفِرْ لَنَا وَارْحَمْنَا وَأَنْتَ خَيْرُ الرَّاحِمِينَ",meaning:"پروردگارا، ایمان آوردیم؛ پس ما را بیامرز و بر ما رحم کن که تو بهترین مهربانانی.",source:"سوره مؤمنون، آیه ۱۰۹"}
+];
+let yadakDuaCurrentIndex=-1,yadakDuaCurrentPage=0;
+function yadakDuaPages(item){return item.pages&&item.pages.length?item.pages:[{ar:item.ar,meaning:item.meaning}]}
+function yadakDuaRender(filter){const list=$("duaList"),reader=$("duaReader");if(!list)return;if(reader)reader.hidden=true;list.hidden=false;const q=($("duaSearchInput")?.value||"").trim().toLocaleLowerCase("fa");const items=YADAK_DUAS.map((x,i)=>({item:x,index:i})).filter(x=>(filter==="all"||x.item.group===filter)&&(!q||x.item.title.toLocaleLowerCase("fa").includes(q)));list.innerHTML=items.length?items.map(x=>'<article class="dua-card"><button class="dua-open-btn" style="width:100%;text-align:right;background:transparent;padding:0" type="button" onclick="yadakDuaOpen('+x.index+')"><h4>'+escapeHtml(x.item.title)+'</h4><div class="dua-meaning">'+faNum((x.item.pages||[]).length)+' فراز · متن عربی و ترجمهٔ فارسی</div><div class="dua-source">'+escapeHtml(x.item.source||"مفاتیح‌الجنان")+'</div></button></article>').join(""):'<div class="dua-card">موردی با این نام پیدا نشد.</div>'}
+function yadakDuaOpen(index){const item=YADAK_DUAS[index];if(!item)return;yadakDuaCurrentIndex=index;yadakDuaCurrentPage=0;$("duaList").hidden=true;$("duaReader").hidden=false;yadakDuaShowPage();$("duaReader").scrollIntoView({behavior:"smooth",block:"start"})}
+function yadakDuaShowPage(){const item=YADAK_DUAS[yadakDuaCurrentIndex];if(!item)return;const pages=yadakDuaPages(item),page=pages[yadakDuaCurrentPage];$("duaReaderTitle").textContent=item.title;$("duaReaderArabic").textContent=page.ar||"";$("duaReaderMeaning").textContent=page.meaning||"";$("duaReaderSource").textContent=item.source||"";$("duaPageCount").textContent="صفحهٔ "+faNum(yadakDuaCurrentPage+1)+" از "+faNum(pages.length);$("duaPrevPage").disabled=yadakDuaCurrentPage===0;$("duaNextPage").disabled=yadakDuaCurrentPage===pages.length-1}
+function yadakDuaTurnPage(step){const item=YADAK_DUAS[yadakDuaCurrentIndex];if(!item)return;const pages=yadakDuaPages(item);yadakDuaCurrentPage=Math.max(0,Math.min(pages.length-1,yadakDuaCurrentPage+step));yadakDuaShowPage();$("duaReader").scrollIntoView({behavior:"smooth",block:"start"})}
+function yadakDuaBack(){$("duaReader").hidden=true;$("duaList").hidden=false;yadakDuaCurrentIndex=-1}
+
+
+
+
+
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
 notes.forEach(n=>{if(n.alarmEnabled===undefined)n.alarmEnabled=true});
 loadSettingsUI();
 renderAll();
+yadakSeasonInit();
 yadakPrayerSetup();
 yadakWeatherSetup();
 yadakPrayerLoadIranCities().then(()=>{yadakPrayerInitCityList();yadakWeatherInitCityList()});
 yadakAdhanInit();
 yadakZikrInit();
+yadakQuranInit();
 yadakQiblaRender();
+yadakMafatihRender();
 scheduleReminders();
 </script>
 </body>
