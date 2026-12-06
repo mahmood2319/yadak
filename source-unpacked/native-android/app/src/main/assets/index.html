@@ -366,6 +366,36 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 @keyframes zejOwlWing{0%,100%{transform:rotate(0)}45%{transform:rotate(-5deg)}60%{transform:rotate(2deg)}}
 @media(max-width:480px){.zej-owl-wrap{width:106px;height:72px}.brand{gap:8px}}
 @media(prefers-reduced-motion:reduce){.zej-owl,.zej-owl-head,.zej-owl-pupils,.zej-owl-lids,.zej-owl-wing{animation:none!important}}
+
+/* Dark theme readability: harmonized text, controls and cards across every dark palette. */
+body[data-theme="night"],body[data-theme="forest-night"],body[data-theme="moon-garden"],body[data-theme="lake-night"],body[data-theme="autumn-night"]{color:var(--ink);color-scheme:dark}
+body[data-theme="night"] .panel,body[data-theme="night"] .stat,body[data-theme="night"] .archive-item,body[data-theme="night"] .alarm-card,body[data-theme="night"] .alarm-item,
+body[data-theme="forest-night"] .panel,body[data-theme="forest-night"] .stat,body[data-theme="forest-night"] .archive-item,body[data-theme="forest-night"] .alarm-card,body[data-theme="forest-night"] .alarm-item,
+body[data-theme="moon-garden"] .panel,body[data-theme="moon-garden"] .stat,body[data-theme="moon-garden"] .archive-item,body[data-theme="moon-garden"] .alarm-card,body[data-theme="moon-garden"] .alarm-item,
+body[data-theme="lake-night"] .panel,body[data-theme="lake-night"] .stat,body[data-theme="lake-night"] .archive-item,body[data-theme="lake-night"] .alarm-card,body[data-theme="lake-night"] .alarm-item,
+body[data-theme="autumn-night"] .panel,body[data-theme="autumn-night"] .stat,body[data-theme="autumn-night"] .archive-item,body[data-theme="autumn-night"] .alarm-card,body[data-theme="autumn-night"] .alarm-item{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--calendar-line)!important}
+body[data-theme="night"] .modal,body[data-theme="forest-night"] .modal,body[data-theme="moon-garden"] .modal,body[data-theme="lake-night"] .modal,body[data-theme="autumn-night"] .modal{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--calendar-line)}
+body[data-theme="night"] .field input,body[data-theme="night"] .field textarea,body[data-theme="night"] .field select,body[data-theme="night"] .search,
+body[data-theme="forest-night"] .field input,body[data-theme="forest-night"] .field textarea,body[data-theme="forest-night"] .field select,body[data-theme="forest-night"] .search,
+body[data-theme="moon-garden"] .field input,body[data-theme="moon-garden"] .field textarea,body[data-theme="moon-garden"] .field select,body[data-theme="moon-garden"] .search,
+body[data-theme="lake-night"] .field input,body[data-theme="lake-night"] .field textarea,body[data-theme="lake-night"] .field select,body[data-theme="lake-night"] .search,
+body[data-theme="autumn-night"] .field input,body[data-theme="autumn-night"] .field textarea,body[data-theme="autumn-night"] .field select,body[data-theme="autumn-night"] .search{background:#101b2b!important;color:var(--ink)!important;border-color:var(--calendar-line)!important}
+body[data-theme="night"] .btn,body[data-theme="night"] .tab,body[data-theme="night"] .more-item,body[data-theme="night"] .alarm-new-btn,body[data-theme="night"] .date-picker-actions button,
+body[data-theme="forest-night"] .btn,body[data-theme="forest-night"] .tab,body[data-theme="forest-night"] .more-item,body[data-theme="forest-night"] .alarm-new-btn,body[data-theme="forest-night"] .date-picker-actions button,
+body[data-theme="moon-garden"] .btn,body[data-theme="moon-garden"] .tab,body[data-theme="moon-garden"] .more-item,body[data-theme="moon-garden"] .alarm-new-btn,body[data-theme="moon-garden"] .date-picker-actions button,
+body[data-theme="lake-night"] .btn,body[data-theme="lake-night"] .tab,body[data-theme="lake-night"] .more-item,body[data-theme="lake-night"] .alarm-new-btn,body[data-theme="lake-night"] .date-picker-actions button,
+body[data-theme="autumn-night"] .btn,body[data-theme="autumn-night"] .tab,body[data-theme="autumn-night"] .more-item,body[data-theme="autumn-night"] .alarm-new-btn,body[data-theme="autumn-night"] .date-picker-actions button{background:var(--accent-soft)!important;color:var(--ink)!important;border:1px solid var(--calendar-line)!important}
+body[data-theme="night"] .tab.active,body[data-theme="forest-night"] .tab.active,body[data-theme="moon-garden"] .tab.active,body[data-theme="lake-night"] .tab.active,body[data-theme="autumn-night"] .tab.active{background:var(--accent)!important;color:#17212c!important}
+body[data-theme="night"] .panel p,body[data-theme="night"] .panel label,body[data-theme="night"] .panel h1,body[data-theme="night"] .panel h2,body[data-theme="night"] .panel h3,body[data-theme="night"] .panel h4,
+body[data-theme="forest-night"] .panel p,body[data-theme="forest-night"] .panel label,body[data-theme="forest-night"] .panel h1,body[data-theme="forest-night"] .panel h2,body[data-theme="forest-night"] .panel h3,body[data-theme="forest-night"] .panel h4,
+body[data-theme="moon-garden"] .panel p,body[data-theme="moon-garden"] .panel label,body[data-theme="moon-garden"] .panel h1,body[data-theme="moon-garden"] .panel h2,body[data-theme="moon-garden"] .panel h3,body[data-theme="moon-garden"] .panel h4,
+body[data-theme="lake-night"] .panel p,body[data-theme="lake-night"] .panel label,body[data-theme="lake-night"] .panel h1,body[data-theme="lake-night"] .panel h2,body[data-theme="lake-night"] .panel h3,body[data-theme="lake-night"] .panel h4,
+body[data-theme="autumn-night"] .panel p,body[data-theme="autumn-night"] .panel label,body[data-theme="autumn-night"] .panel h1,body[data-theme="autumn-night"] .panel h2,body[data-theme="autumn-night"] .panel h3,body[data-theme="autumn-night"] .panel h4{color:var(--ink)!important}
+body[data-theme="night"] .panel small,body[data-theme="night"] .panel .muted,body[data-theme="forest-night"] .panel small,body[data-theme="forest-night"] .panel .muted,body[data-theme="moon-garden"] .panel small,body[data-theme="moon-garden"] .panel .muted,body[data-theme="lake-night"] .panel small,body[data-theme="lake-night"] .panel .muted,body[data-theme="autumn-night"] .panel small,body[data-theme="autumn-night"] .panel .muted{color:var(--muted)!important}
+body[data-theme="night"] .calendar-grid .day,body[data-theme="night"] .date-picker-grid .date-day,body[data-theme="forest-night"] .calendar-grid .day,body[data-theme="forest-night"] .date-picker-grid .date-day,body[data-theme="moon-garden"] .calendar-grid .day,body[data-theme="moon-garden"] .date-picker-grid .date-day,body[data-theme="lake-night"] .calendar-grid .day,body[data-theme="lake-night"] .date-picker-grid .date-day,body[data-theme="autumn-night"] .calendar-grid .day,body[data-theme="autumn-night"] .date-picker-grid .date-day{background:var(--accent-soft);color:var(--ink)}
+body[data-theme="night"] .desk-board,body[data-theme="forest-night"] .desk-board,body[data-theme="moon-garden"] .desk-board,body[data-theme="lake-night"] .desk-board,body[data-theme="autumn-night"] .desk-board{background:var(--surface);border:1px solid var(--calendar-line)}
+body[data-theme="night"] .desk-board .note,body[data-theme="forest-night"] .desk-board .note,body[data-theme="moon-garden"] .desk-board .note,body[data-theme="lake-night"] .desk-board .note,body[data-theme="autumn-night"] .desk-board .note{color:#443747}
+
 </style>
 </head>
 <body>
