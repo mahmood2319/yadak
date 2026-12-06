@@ -1,0 +1,155 @@
+name: Build Zej 1.0.40 fox and adhan test
+
+on:
+  push:
+    branches:
+      - test/zej-1.0.40-fox-adhan
+    paths:
+      - "source-unpacked/**"
+      - ".github/workflows/build-zej-1.0.40-fox-adhan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    env:
+      ZEJ_KEYSTORE_BASE64: ${{ secrets.ZEJ_KEYSTORE_BASE64 }}
+      ZEJ_KEYSTORE_PASSWORD: ${{ secrets.ZEJ_KEYSTORE_PASSWORD }}
+      ZEJ_KEY_ALIAS: ${{ secrets.ZEJ_KEY_ALIAS }}
+      ZEJ_KEY_PASSWORD: ${{ secrets.ZEJ_KEY_PASSWORD }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate official Zej launcher icon and splash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core python3-pil
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+          from pathlib import Path
+          root=Path("source-unpacked/native-android/app/src/main/res")
+          navy=(16,28,53); gold=(232,199,126); gold2=(184,149,84)
+          bold="/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"
+          regular="/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"
+          def icon(size):
+              im=Image.new("RGB",(size,size),navy).convert("RGBA")
+              glow=Image.new("RGBA",(size,size),(0,0,0,0)); gd=ImageDraw.Draw(glow)
+              gd.ellipse((size*.12,size*.08,size*.88,size*.84),fill=(40,58,88,90))
+              im=Image.alpha_composite(im,glow.filter(ImageFilter.GaussianBlur(size*.14)))
+              d=ImageDraw.Draw(im)
+              d.rounded_rectangle((size*.055,size*.055,size*.945,size*.945),radius=size*.13,outline=(*gold2,180),width=max(1,int(size*.004)))
+              d.ellipse((size*.18,size*.13,size*.82,size*.79),outline=(*gold2,95),width=max(1,int(size*.003)))
+              d.ellipse((size*.24,size*.18,size*.76,size*.73),outline=(*gold,65),width=max(1,int(size*.002)))
+              for x,y,r in [(0.19,.27,.009),(.79,.25,.008),(.22,.72,.006),(.78,.68,.007),(.5,.14,.006)]:
+                  x*=size; y*=size; r*=size
+                  d.ellipse((x-r,y-r,x+r,y+r),fill=(*gold,220))
+              f=ImageFont.truetype(bold,int(size*.255)); word="زیج"
+              b=d.textbbox((0,0),word,font=f,direction="rtl",language="fa"); w=b[2]-b[0]
+              d.text(((size-w)/2-b[0],size*.34-b[1]),word,font=f,fill=gold,direction="rtl",language="fa")
+              y=size*.655
+              d.line((size*.29,y,size*.71,y),fill=(*gold2,220),width=max(1,int(size*.004)))
+              d.ellipse((size*.485,y-size*.009,size*.515,y+size*.009),fill=gold)
+              tag="همراه هوشمند زمان"; ft=ImageFont.truetype(regular,int(size*.073))
+              tb=d.textbbox((0,0),tag,font=ft,direction="rtl",language="fa"); tw=tb[2]-tb[0]
+              d.text(((size-tw)/2-tb[0],size*.705-tb[1]),tag,font=ft,fill=gold,direction="rtl",language="fa")
+              return im.convert("RGB")
+          base=icon(512)
+          for density,px in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
+              folder=root/f"mipmap-{density}"; folder.mkdir(parents=True,exist_ok=True)
+              scaled=base.resize((px,px),Image.Resampling.LANCZOS)
+              scaled.save(folder/"ic_launcher.png",optimize=True)
+              scaled.save(folder/"ic_launcher_round.png",optimize=True)
+          W,H=1080,1920; sp=Image.new("RGB",(W,H),navy); sd=ImageDraw.Draw(sp)
+          for x,y,r in [(120,210,4),(870,290,3),(210,1480,3),(920,1620,4),(540,360,3),(760,1210,2),(300,800,2)]:
+              sd.ellipse((x-r,y-r,x+r,y+r),fill=gold2)
+          tile=base.resize((620,620),Image.Resampling.LANCZOS)
+          sp.paste(tile,((W-620)//2,(H-620)//2))
+          splash=root/"drawable-nodpi"/"yadak_splash.webp"; splash.parent.mkdir(parents=True,exist_ok=True)
+          sp.save(splash,"WEBP",quality=94,method=6)
+          for p in Path("source-unpacked/native-android/app/src/main/java").rglob("*.java"):
+              p.write_text(p.read_text(encoding="utf-8").replace("یادک","زیج"),encoding="utf-8")
+          styles=root/"values"/"styles.xml"
+          styles.write_text(styles.read_text(encoding="utf-8").replace("#211a2a","#101c35"),encoding="utf-8")
+          print("Zej icon, splash and native labels generated")
+          PY
+
+      - name: Verify source, audio and release identity
+        run: |
+          set -euo pipefail
+          test -s source-unpacked/native-android/app/src/main/res/raw/adhan_rahim.mp3
+          test -s source-unpacked/native-android/app/src/main/res/raw/adhan_abuzayd.mp3
+          test -s source-unpacked/native-android/app/src/main/res/raw/adhan_sobhdel.mp3
+          test -s source-unpacked/native-android/app/src/main/res/raw/adhan_aghati.mp3
+          cmp source-unpacked/index.html source-unpacked/native-android/app/src/main/assets/index.html
+          grep -q "versionCode 140" source-unpacked/native-android/app/build.gradle
+          grep -q "versionName '1.0.40-test'" source-unpacked/native-android/app/build.gradle
+          grep -q 'async function yadakAdhanInit' source-unpacked/index.html
+          grep -q 'await yadakAdhanSeedBundledFiles' source-unpacked/index.html
+          grep -q 'getBundledAdhanAudio' source-unpacked/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java
+          grep -q 'yadakAdhanSeedBundledFiles' source-unpacked/native-android/app/src/main/java/ir/yadak/app/MainActivity.java
+          grep -q 'class="fox-body"' source-unpacked/index.html
+          grep -q '.zej-fox{width:104px;height:104px' source-unpacked/index.html
+          grep -q 'duration:2850' source-unpacked/index.html
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html=Path("source-unpacked/index.html").read_text(encoding="utf-8")
+          blocks=re.findall(r"<script\b[^>]*>([\s\S]*?)</script>",html,re.I)
+          code="\n".join(x for x in blocks if x.strip())
+          Path("/tmp/zej-inline.js").write_text(code,encoding="utf-8")
+          if not code: raise SystemExit("No inline JavaScript found")
+          PY
+          node --check /tmp/zej-inline.js
+          echo "Source parity, bundled audio, release identity and JavaScript syntax verified"
+
+      - name: Configure permanent signing key when repository secrets are available
+        if: ${{ env.ZEJ_KEYSTORE_BASE64 != '' }}
+        run: |
+          test -n "$ZEJ_KEYSTORE_PASSWORD"
+          test -n "$ZEJ_KEY_ALIAS"
+          test -n "$ZEJ_KEY_PASSWORD"
+          echo "$ZEJ_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/zej-signing.jks"
+          echo "ZEJ_KEYSTORE_PATH=$RUNNER_TEMP/zej-signing.jks" >> "$GITHUB_ENV"
+          echo "ZEJ_KEYSTORE_PASSWORD=$ZEJ_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ZEJ_KEY_ALIAS=$ZEJ_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ZEJ_KEY_PASSWORD=$ZEJ_KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        working-directory: source-unpacked/native-android
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK package, version and Zej label
+        run: |
+          set -euo pipefail
+          APK="source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          AAPT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)
+          "$AAPT" dump badging "$APK" > /tmp/zej-badging.txt
+          grep -q "package: name='ir.yadak.zejrestore40' versionCode='140' versionName='1.0.40-test'" /tmp/zej-badging.txt
+          grep -q "application-label:'زیج آزمایشی ۴۰'" /tmp/zej-badging.txt
+          unzip -l "$APK" | grep -q 'ic_launcher.png'
+          unzip -l "$APK" | grep -q 'yadak_splash.webp'
+          echo "APK identity and generated Zej branding verified"
+
+      - name: Package complete source
+        run: |
+          zip -qr Zej_1.0.40_Fox_Adhan_Test_Source.zip source-unpacked source-unpacked/CHANGELOG_1.0.37_FA.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.40-Fox-Adhan-Test
+          path: |
+            source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
+            Zej_1.0.40_Fox_Adhan_Test_Source.zip
+          if-no-files-found: error
+          retention-days: 30
