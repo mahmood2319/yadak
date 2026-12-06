@@ -1,4 +1,4 @@
-name: Build Zej natural fox header preview APK
+name: Build Zej playful owl header preview APK
 
 on:
   workflow_dispatch:
@@ -27,8 +27,8 @@ jobs:
       - name: Verify experimental header and isolated package
         run: |
           test -s source-unpacked/native-android/app/src/main/assets/index.html
-          grep -q 'class="zej-fox-wrap"' source-unpacked/native-android/app/src/main/assets/index.html
-          grep -q '@keyframes zejFoxTail' source-unpacked/native-android/app/src/main/assets/index.html
+          grep -q 'class="zej-owl-wrap"' source-unpacked/native-android/app/src/main/assets/index.html
+          grep -q '@keyframes zejOwlLook' source-unpacked/native-android/app/src/main/assets/index.html
           grep -q "applicationIdSuffix '.foxpreview'" source-unpacked/native-android/app/build.gradle
           grep -q 'versionCode 133' source-unpacked/native-android/app/build.gradle
           grep -q 'زیج آزمایشی' source-unpacked/native-android/app/src/main/AndroidManifest.xml
@@ -37,7 +37,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.33-natural-fox-header-preview
+          name: Zej-1.0.33-playful-owl-header-preview
           path: source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
