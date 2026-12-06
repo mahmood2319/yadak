@@ -1654,6 +1654,22 @@ $("globalSearchResults").addEventListener("click",e=>{
  else yadakNavigate("knowledge");
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("globalSearchOverlay").classList.contains("open"))closeGlobalSearch()});
+let yadakSeasonIndex=0,yadakSeasonTimer=null;
+function yadakSeasonShow(index){
+ const slides=[...document.querySelectorAll("#seasonSlider .season-slide")],dots=[...document.querySelectorAll("#seasonDots button")];
+ if(!slides.length)return;
+ yadakSeasonIndex=(index+slides.length)%slides.length;
+ slides.forEach((s,i)=>s.classList.toggle("active",i===yadakSeasonIndex));
+ dots.forEach((d,i)=>d.classList.toggle("active",i===yadakSeasonIndex));
+}
+function yadakSeasonInit(){
+ const p=jParts(new Date()),m=Number(p?.m||1),seasonIndex=m<=3?0:m<=6?1:m<=9?2:3;
+ yadakSeasonShow(seasonIndex);
+ document.querySelectorAll("#seasonDots button").forEach(b=>b.addEventListener("click",()=>{yadakSeasonShow(Number(b.dataset.seasonIndex)||0);if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000)}));
+ if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);
+ yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000);
+}
+
 function yadakNavigate(view){
  const target=$(view);if(!target)return;
  const tabView=(["notes","alarms","archive","settings","knowledge","about","quran","weather","zikr"].includes(view)?"more":view);
@@ -2193,21 +2209,6 @@ async function importData(){
    localStorage.clear();
    Object.entries(data.localStorage).forEach(([key,value])=>{if(typeof key==="string"&&typeof value==="string")localStorage.setItem(key,value)});
    
-let yadakSeasonIndex=0,yadakSeasonTimer=null;
-function yadakSeasonShow(index){
- const slides=[...document.querySelectorAll("#seasonSlider .season-slide")],dots=[...document.querySelectorAll("#seasonDots button")];
- if(!slides.length)return;
- yadakSeasonIndex=(index+slides.length)%slides.length;
- slides.forEach((s,i)=>s.classList.toggle("active",i===yadakSeasonIndex));
- dots.forEach((d,i)=>d.classList.toggle("active",i===yadakSeasonIndex));
-}
-function yadakSeasonInit(){
- const p=jParts(new Date()),m=Number(p?.m||1),seasonIndex=m<=3?0:m<=6?1:m<=9?2:3;
- yadakSeasonShow(seasonIndex);
- document.querySelectorAll("#seasonDots button").forEach(b=>b.addEventListener("click",()=>{yadakSeasonShow(Number(b.dataset.seasonIndex)||0);if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000)}));
- if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);
- yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000);
-}
 
 loadData();
 loadSettingsUI();
