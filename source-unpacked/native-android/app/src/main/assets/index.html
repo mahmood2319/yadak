@@ -357,6 +357,7 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .brand-title-row h1{line-height:1.2}
 .zej-fox{width:70px;height:70px;flex:0 0 70px;padding:0;margin:0;background:transparent;opacity:0;overflow:visible;filter:drop-shadow(0 4px 5px #80512b26);transform-origin:50% 82%;pointer-events:none;outline:none}
 .zej-fox svg{display:block;width:100%;height:100%;overflow:visible}
+.zej-fox:focus-visible{outline:2px solid #b89554;outline-offset:3px;border-radius:50%}
 .zej-fox.is-arriving{animation:zejFoxEntry 1.8s cubic-bezier(.2,.82,.2,1) both;pointer-events:none}
 .zej-fox.is-idle{opacity:1;pointer-events:auto;animation:zejFoxIdle 4.2s ease-in-out infinite}
 .zej-fox.is-reacting{opacity:1;pointer-events:auto;animation:zejFoxHello .72s ease-in-out both}
@@ -1807,6 +1808,7 @@ function yadakSeasonInit(){
 function yadakFoxPlayEntry(){
  const fox=$("zejFox");if(!fox)return;
  fox.classList.remove("is-arriving","is-idle","is-reacting");
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){fox.classList.add("is-idle");return;}
  void fox.offsetWidth;
  fox.classList.add("is-arriving");
  fox.addEventListener("animationend",function finish(e){
