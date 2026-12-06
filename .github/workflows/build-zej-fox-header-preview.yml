@@ -1,0 +1,43 @@
+name: Build Zej natural fox header preview APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/zej-fox-header-natural-2026-12-06
+    paths:
+      - 'source-unpacked/native-android/**'
+      - '.github/workflows/build-zej-fox-header-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify experimental header and isolated package
+        run: |
+          test -s source-unpacked/native-android/app/src/main/assets/index.html
+          grep -q 'class="zej-fox-wrap"' source-unpacked/native-android/app/src/main/assets/index.html
+          grep -q '@keyframes zejFoxTail' source-unpacked/native-android/app/src/main/assets/index.html
+          grep -q "applicationIdSuffix '.foxpreview'" source-unpacked/native-android/app/build.gradle
+          grep -q 'versionCode 133' source-unpacked/native-android/app/build.gradle
+          grep -q 'زیج آزمایشی' source-unpacked/native-android/app/src/main/AndroidManifest.xml
+      - name: Build experimental debug APK
+        working-directory: source-unpacked/native-android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.33-natural-fox-header-preview
+          path: source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
