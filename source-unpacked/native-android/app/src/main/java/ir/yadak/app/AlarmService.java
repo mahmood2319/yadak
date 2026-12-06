@@ -1,7 +1,7 @@
 package ir.yadak.app;
 import android.app.*;import android.content.*;import android.media.*;import android.os.*;import org.json.JSONObject;import java.io.File;
 public class AlarmService extends Service {
- public static final String PLAY="play",STOP="stop",SET_VOLUME="set_volume"; private MediaPlayer player; private PowerManager.WakeLock lock;
+ public static final String PLAY="play",STOP="stop",SET_VOLUME="set_volume"; private MediaPlayer player; private PowerManager.WakeLock lock; private AudioManager audioManager; private int previousAlarmVolume=-1; private boolean adhanVolumeChanged=false;
  private static final String WAKE_CHANNEL="yadak_wake_alarm_v3", ADHAN_CHANNEL="yadak_adhan_native_v2";
  private static final String ACTIVE_ID="active_alarm_id", ACTIVE_OPTIONS="active_alarm_options", ACTIVE_PATH="active_alarm_path";
  @Override public void onCreate(){super.onCreate();createChannel(WAKE_CHANNEL,"یادک · بیدارباش",true);createChannel(ADHAN_CHANNEL,"یادک · اذان",true);}
@@ -31,18 +31,35 @@ public class AlarmService extends Service {
   if(wakeAlarm||adhan)nb.setFullScreenIntent(fullPi,true);
   try { startForeground(wakeAlarm?702:701,nb.build()); AlarmDiagnostics.record(this,"FOREGROUND_POSTED wakeAlarm="+wakeAlarm+" channel="+channel+" fullScreen="+(wakeAlarm||adhan)); } catch(Exception e) { AlarmDiagnostics.record(this,"FOREGROUND_FAILED "+e.getClass().getSimpleName()+": "+e.getMessage()); android.util.Log.e("YadakAlarm","startForeground failed",e); stopSelf(); return START_NOT_STICKY; }
   PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);lock=pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Yadak:Audio");if(!lock.isHeld())lock.acquire(35*60*1000L);
-  play(path,alarm && !adhan);return START_STICKY;
+  play(path,alarm && !adhan,adhan);return START_STICKY;
  }
- private void play(String path,boolean loop){stopPlayerOnly();try{
+ private void play(String path,boolean loop,boolean adhan){stopPlayerOnly();restoreAdhanVolume();try{
   if((path==null||path.isEmpty())&&!loop){stopForeground(true);stopSelf();return;}
-  player=new MediaPlayer();player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);player.setAudioAttributes(new AudioAttributes.Builder().setUsage(loop?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+  if(adhan){
+   try{
+    audioManager=(AudioManager)getSystemService(AUDIO_SERVICE);
+    if(audioManager!=null){
+     previousAlarmVolume=audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+     int max=audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+     int medium=Math.max(1,Math.round(max*0.55f));
+     if(previousAlarmVolume<medium){audioManager.setStreamVolume(AudioManager.STREAM_ALARM,medium,0);adhanVolumeChanged=true;AlarmDiagnostics.record(this,"ADHAN_ALARM_VOLUME_RAISED from="+previousAlarmVolume+" to="+medium);}
+    }
+   }catch(Exception e){AlarmDiagnostics.record(this,"ADHAN_VOLUME_SETUP_FAILED "+e.getMessage());}
+  }
+  player=new MediaPlayer();player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);player.setAudioAttributes(new AudioAttributes.Builder().setUsage((loop||adhan)?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
   if(path!=null&&!path.isEmpty()&&new File(path).exists())player.setDataSource(path);else player.setDataSource(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM));
   player.setLooping(loop);AlarmDiagnostics.record(this,"PLAYER_PREPARING loop="+loop+" path="+(path==null?"default":path));player.setOnPreparedListener(mp->{try{mp.start();AlarmDiagnostics.record(this,"PLAYER_STARTED loop="+loop+" duration="+mp.getDuration());}catch(Exception e){android.util.Log.e("YadakAlarm","MediaPlayer start failed",e);}});
   player.setOnErrorListener((mp,what,extra)->{AlarmDiagnostics.record(this,"PLAYER_ERROR what="+what+" extra="+extra);android.util.Log.e("YadakAlarm","MediaPlayer error "+what+"/"+extra);stopPlayerOnly();return true;});
   player.setOnCompletionListener(mp->{AlarmDiagnostics.record(this,"PLAYER_COMPLETED loop="+loop);if(!loop){stopPlayback();stopForeground(true);stopSelf();}});player.prepareAsync();
  }catch(Exception e){AlarmDiagnostics.record(this,"PLAYER_SETUP_FAILED "+e.getClass().getSimpleName()+": "+e.getMessage());android.util.Log.e("YadakAlarm","Playback setup failed",e);stopPlayback();stopForeground(true);stopSelf();}}
  private void stopPlayerOnly(){if(player!=null){try{if(player.isPlaying())player.stop();}catch(Exception ignored){}try{player.release();}catch(Exception ignored){}player=null;}}
- private void stopPlayback(){stopPlayerOnly();if(lock!=null&&lock.isHeld()){lock.release();lock=null;}}
+ private void restoreAdhanVolume(){
+  if(adhanVolumeChanged&&audioManager!=null&&previousAlarmVolume>=0){
+   try{audioManager.setStreamVolume(AudioManager.STREAM_ALARM,previousAlarmVolume,0);AlarmDiagnostics.record(this,"ADHAN_ALARM_VOLUME_RESTORED value="+previousAlarmVolume);}catch(Exception e){AlarmDiagnostics.record(this,"ADHAN_VOLUME_RESTORE_FAILED "+e.getMessage());}
+  }
+  adhanVolumeChanged=false;previousAlarmVolume=-1;audioManager=null;
+ }
+ private void stopPlayback(){stopPlayerOnly();restoreAdhanVolume();if(lock!=null&&lock.isHeld()){lock.release();lock=null;}}
  @Override public void onTaskRemoved(Intent rootIntent){AlarmDiagnostics.record(this,"SERVICE_TASK_REMOVED");super.onTaskRemoved(rootIntent);}
  @Override public void onDestroy(){AlarmDiagnostics.record(this,"SERVICE_DESTROYED");stopPlayback();super.onDestroy();}
  @Override public IBinder onBind(Intent i){return null;}
