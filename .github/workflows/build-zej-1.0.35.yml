@@ -38,7 +38,7 @@ jobs:
           test -f source-unpacked/index.html
           test -f source-unpacked/native-android/app/src/main/assets/index.html
           cmp -s source-unpacked/index.html source-unpacked/native-android/app/src/main/assets/index.html
-          grep -q "id=\\"zejFox\\"" source-unpacked/native-android/app/src/main/assets/index.html
+          grep -Fq 'id="zejFox"' source-unpacked/native-android/app/src/main/assets/index.html
           grep -q "const startX=scene.left" source-unpacked/native-android/app/src/main/assets/index.html
           grep -q "versionCode 135" source-unpacked/native-android/app/build.gradle
       - name: Build APK
