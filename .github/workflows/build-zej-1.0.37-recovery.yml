@@ -94,8 +94,8 @@ jobs:
           import re
           from pathlib import Path
           html=Path("source-unpacked/index.html").read_text(encoding="utf-8")
-          blocks=re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>",html,re.I)
-          code="\\n".join(x for x in blocks if x.strip())
+          blocks=re.findall(r"<script\b[^>]*>([\s\S]*?)</script>",html,re.I)
+          code="\n".join(x for x in blocks if x.strip())
           Path("/tmp/zej-inline.js").write_text(code,encoding="utf-8")
           if not code: raise SystemExit("No inline JavaScript found")
           PY
