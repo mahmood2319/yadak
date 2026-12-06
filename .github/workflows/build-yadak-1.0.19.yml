@@ -34,38 +34,6 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Generate Zej launcher icon and splash
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-core python3-pil
-          /usr/bin/python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont, ImageFilter
-          from pathlib import Path
-          root=Path("source-unpacked/native-android/app/src/main/res")
-          navy=(16,28,53); gold=(232,199,126); gold2=(184,149,84)
-          bold="/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"; regular="/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"
-          def icon(size):
-              im=Image.new("RGB",(size,size),navy).convert("RGBA"); glow=Image.new("RGBA",(size,size),(0,0,0,0)); gd=ImageDraw.Draw(glow)
-              gd.ellipse((size*.12,size*.08,size*.88,size*.84),fill=(40,58,88,90)); im=Image.alpha_composite(im,glow.filter(ImageFilter.GaussianBlur(size*.14))); d=ImageDraw.Draw(im)
-              d.rounded_rectangle((size*.055,size*.055,size*.945,size*.945),radius=size*.13,outline=(*gold2,180),width=max(1,int(size*.004)))
-              d.ellipse((size*.18,size*.13,size*.82,size*.79),outline=(*gold2,95),width=max(1,int(size*.003))); d.ellipse((size*.24,size*.18,size*.76,size*.73),outline=(*gold,65),width=max(1,int(size*.002)))
-              for x,y,r in [(0.19,.27,.009),(.79,.25,.008),(.22,.72,.006),(.78,.68,.007),(.5,.14,.006)]: x*=size; y*=size; r*=size; d.ellipse((x-r,y-r,x+r,y+r),fill=(*gold,220))
-              f=ImageFont.truetype(bold,int(size*.255)); word="زیج"; b=d.textbbox((0,0),word,font=f,direction="rtl",language="fa"); w=b[2]-b[0]; d.text(((size-w)/2-b[0],size*.34-b[1]),word,font=f,fill=gold,direction="rtl",language="fa")
-              y=size*.655; d.line((size*.29,y,size*.71,y),fill=(*gold2,220),width=max(1,int(size*.004))); d.ellipse((size*.485,y-size*.009,size*.515,y+size*.009),fill=gold)
-              tag="همراه هوشمند زمان"; ft=ImageFont.truetype(regular,int(size*.073)); tb=d.textbbox((0,0),tag,font=ft,direction="rtl",language="fa"); tw=tb[2]-tb[0]; d.text(((size-tw)/2-tb[0],size*.705-tb[1]),tag,font=ft,fill=gold,direction="rtl",language="fa")
-              return im.convert("RGB")
-          base=icon(512)
-          for density,px in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
-              folder=root/f"mipmap-{density}"; folder.mkdir(parents=True,exist_ok=True)
-              base.resize((px,px),Image.Resampling.LANCZOS).save(folder/"ic_launcher.png",optimize=True); base.resize((px,px),Image.Resampling.LANCZOS).save(folder/"ic_launcher_round.png",optimize=True)
-          W,H=1080,1920; sp=Image.new("RGB",(W,H),navy); sd=ImageDraw.Draw(sp)
-          for x,y,r in [(120,210,4),(870,290,3),(210,1480,3),(920,1620,4),(540,360,3),(760,1210,2),(300,800,2)]: sd.ellipse((x-r,y-r,x+r,y+r),fill=gold2)
-          tile=base.resize((620,620),Image.Resampling.LANCZOS); sp.paste(tile,((W-620)//2,(H-620)//2)); splash=root/"drawable-nodpi"/"yadak_splash.webp"; splash.parent.mkdir(parents=True,exist_ok=True); sp.save(splash,"WEBP",quality=94,method=6)
-          for p in Path("source-unpacked/native-android/app/src/main/java").rglob("*.java"): p.write_text(p.read_text(encoding="utf-8").replace("یادک","زیج"),encoding="utf-8")
-          styles=root/"values"/"styles.xml"; styles.write_text(styles.read_text(encoding="utf-8").replace("#211a2a","#101c35"),encoding="utf-8")
-          print("Zej icon, splash and native labels generated")
-          PY
-
       - name: Verify Zej release metadata
         run: |
           grep -q "applicationId 'ir.yadak.app'" source-unpacked/native-android/app/build.gradle
