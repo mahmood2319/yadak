@@ -346,19 +346,21 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 @media(prefers-reduced-motion:reduce){.season-weather:before{animation:none!important}.season-landscape{transition:none}}
 
 
-/* Zej fox: larger, clearly visible header companion; never inside the season slider */
+/* Zej owl mascot: expressive eyes, clearly visible and animated in the header */
 .brand{gap:12px;min-width:0}
-.zej-fox-wrap{width:132px;height:88px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:visible}
-.zej-fox{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 5px #69412a35);transform-origin:50% 85%;animation:zejFoxBreath 2.8s ease-in-out infinite}
-.zej-fox-tail{transform-box:view-box;transform-origin:48px 67px;animation:zejFoxTail 2.2s ease-in-out infinite}
-.zej-fox-head{transform-box:view-box;transform-origin:88px 62px;animation:zejFoxNod 3.6s ease-in-out infinite}
-.zej-fox-eyes{transform-box:view-box;transform-origin:91px 47px;animation:zejFoxBlink 4.2s ease-in-out infinite}
-@keyframes zejFoxBreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.8px) scale(1.012)}}
-@keyframes zejFoxTail{0%,100%{transform:rotate(0)}28%{transform:rotate(-10deg)}55%{transform:rotate(7deg)}78%{transform:rotate(-4deg)}}
-@keyframes zejFoxNod{0%,100%{transform:rotate(0)}38%{transform:rotate(-2.2deg)}68%{transform:rotate(1.2deg)}}
-@keyframes zejFoxBlink{0%,38%,41%,76%,79%,100%{transform:scaleY(1)}39.5%,77.5%{transform:scaleY(.08)}}
-@media(max-width:480px){.zej-fox-wrap{width:106px;height:72px}.brand{gap:8px}}
-@media(prefers-reduced-motion:reduce){.zej-fox,.zej-fox-tail,.zej-fox-head,.zej-fox-eyes{animation:none!important}}
+.zej-owl-wrap{width:132px;height:88px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:visible}
+.zej-owl{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 5px #44352235);transform-origin:50% 88%;animation:zejOwlBob 2.7s ease-in-out infinite}
+.zej-owl-head{transform-box:view-box;transform-origin:76px 51px;animation:zejOwlTilt 3.8s ease-in-out infinite}
+.zej-owl-pupils{transform-box:view-box;transform-origin:76px 48px;animation:zejOwlLook 2.6s ease-in-out infinite}
+.zej-owl-lids{transform-box:view-box;transform-origin:76px 48px;animation:zejOwlBlink 4.8s ease-in-out infinite}
+.zej-owl-wing{transform-box:view-box;transform-origin:47px 67px;animation:zejOwlWing 3.4s ease-in-out infinite}
+@keyframes zejOwlBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes zejOwlTilt{0%,100%{transform:rotate(0)}24%{transform:rotate(-4deg)}48%{transform:rotate(3deg)}72%{transform:rotate(-1.5deg)}}
+@keyframes zejOwlLook{0%,18%,100%{transform:translateX(-4px)}35%,58%{transform:translateX(4px)}76%{transform:translateX(0)}}
+@keyframes zejOwlBlink{0%,40%,43%,82%,85%,100%{transform:scaleY(1)}41.5%,83.5%{transform:scaleY(.08)}}
+@keyframes zejOwlWing{0%,100%{transform:rotate(0)}45%{transform:rotate(-5deg)}60%{transform:rotate(2deg)}}
+@media(max-width:480px){.zej-owl-wrap{width:106px;height:72px}.brand{gap:8px}}
+@media(prefers-reduced-motion:reduce){.zej-owl,.zej-owl-head,.zej-owl-pupils,.zej-owl-lids,.zej-owl-wing{animation:none!important}}
 </style>
 </head>
 <body>
@@ -375,32 +377,41 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 
 <div class="app">
 <header>
- <div class="brand"><div class="logo">زیج</div><div class="zej-fox-wrap" role="img" aria-label="روباه زیج"><svg class="zej-fox" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <div class="brand"><div class="logo">زیج</div><div class="zej-owl-wrap" role="img" aria-label="جغد بامزه زیج">
+<svg class="zej-owl" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs>
-  <linearGradient id="zf-coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b35f"/><stop offset=".48" stop-color="#c96b32"/><stop offset="1" stop-color="#813d27"/></linearGradient>
-  <linearGradient id="zf-shadow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#713923"/><stop offset="1" stop-color="#3d2927"/></linearGradient>
-  <linearGradient id="zf-cream" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#d9b995"/></linearGradient>
-  <linearGradient id="zf-ear" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a482b"/><stop offset="1" stop-color="#4c2b27"/></linearGradient>
-  <filter id="zf-soft"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <linearGradient id="zo-feather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b98a59"/><stop offset=".55" stop-color="#806044"/><stop offset="1" stop-color="#574333"/></linearGradient>
+  <linearGradient id="zo-belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#d9bd91"/></linearGradient>
+  <linearGradient id="zo-wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d0a16b"/><stop offset="1" stop-color="#775338"/></linearGradient>
+  <radialGradient id="zo-eye"><stop stop-color="#fff"/><stop offset="1" stop-color="#e8dccb"/></radialGradient>
  </defs>
- <ellipse cx="76" cy="88" rx="48" ry="5" fill="#5b3b32" opacity=".14" filter="url(#zf-soft)"/>
- <g class="zej-fox-tail"><path d="M56 70C34 80 13 73 12 56c-1-12 8-21 20-20-7 6-7 13-1 18 7 6 18 4 28-2z" fill="url(#zf-coat)"/><path d="M13 57c-2-9 5-18 17-21-5 7-5 13 1 18-5 5-12 7-18 3z" fill="url(#zf-cream)"/><path d="M24 45c5 7 13 9 23 7" fill="none" stroke="#f4c17c" stroke-width="2" opacity=".45"/></g>
- <path d="M42 70c2-17 17-29 37-30 20-1 33 12 33 28 0 10-9 16-23 16H57c-11 0-17-5-15-14z" fill="url(#zf-coat)"/>
- <path d="M67 54c9-7 23-8 33-1 7 5 10 14 7 23-7 5-18 7-29 3-10-4-15-14-11-25z" fill="url(#zf-cream)"/>
- <path d="M50 75c-2 7-1 11 4 11h10l3-14m30 1 1 9c1 4 5 4 10 4h7c3 0 4-2 2-4l-8-12" fill="url(#zf-shadow)"/>
- <g class="zej-fox-head"> <path d="M72 39c-9-5-14-16-12-29 9 4 16 11 19 20 5-9 13-15 24-17 2 14-4 25-16 30z" fill="url(#zf-coat)"/>
- <path d="M65 15c4 4 7 9 9 16-5-4-9-8-9-16zm31 1c-5 4-9 8-12 15 7-3 11-8 12-15z" fill="url(#zf-ear)"/>
- <path d="M70 39c6 4 16 5 24 1 7 2 12 8 13 15-6 10-18 15-30 11-9-3-15-11-14-19 1-3 3-6 7-8z" fill="url(#zf-coat)"/>
- <path d="M74 54c8-5 20-4 27 2 3 3 5 7 4 11-7 6-18 8-27 4-7-3-10-10-4-17z" fill="url(#zf-cream)"/>
- <path d="M91 52c8-2 15 1 18 7 2 5-1 9-7 11-5 1-11-1-15-5 5-1 8-4 8-7 0-2-2-4-4-6z" fill="#f3e1c6"/>
- <path d="M105 61c4-3 8-2 10 1-1 4-5 6-9 5-2-2-2-4-1-6z" fill="#302323"/>
- <path d="M81 47c3-2 7-2 10 0" fill="none" stroke="#5b3026" stroke-width="2" stroke-linecap="round"/>
- <g class="zej-fox-eyes"><ellipse cx="91" cy="47" rx="2.2" ry="3" fill="#2b211e"/><circle cx="91.7" cy="46" r=".7" fill="#fff5df"/></g>
- <path d="M83 56c3 2 6 2 9 0" fill="none" stroke="#80503b" stroke-width="1.2" stroke-linecap="round"/>
- <path d="M67 43c-4 5-5 11-3 17" fill="none" stroke="#f8c17a" stroke-width="2" opacity=".5" stroke-linecap="round"/>
- <path d="M50 70c5 4 10 5 16 4m28 6c5 2 10 2 15 0" fill="none" stroke="#f6d5a5" stroke-width="1.4" opacity=".4"/>
-</g>
-</svg></div></div>
+ <ellipse cx="76" cy="90" rx="39" ry="4.5" fill="#443522" opacity=".14"/>
+ <path d="M43 48 34 22Q51 25 61 39M89 39Q101 25 118 22L108 51" fill="url(#zo-feather)" stroke="#624832" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M44 39 40 29Q50 31 56 41M96 41Q103 31 112 29L106 42" fill="#d9b78c" opacity=".9"/>
+ <ellipse cx="76" cy="61" rx="39" ry="31" fill="url(#zo-feather)" stroke="#624832" stroke-width="2"/>
+ <path d="M48 61Q47 42 76 41Q105 42 104 61Q103 84 76 86Q49 84 48 61Z" fill="url(#zo-belly)"/>
+ <g class="zej-owl-wing"><path d="M43 54Q26 57 31 77Q35 88 51 79Q58 72 54 61Z" fill="url(#zo-wing)" stroke="#624832" stroke-width="1.8"/><path d="M37 68q7 1 11 8m-9-15q8 1 13 8" fill="none" stroke="#e0bd8e" stroke-width="1.5" stroke-linecap="round"/></g>
+ <path d="M109 56Q126 58 121 77Q117 87 102 79Q96 71 100 61Z" fill="url(#zo-wing)" stroke="#624832" stroke-width="1.8"/>
+ <g class="zej-owl-head">
+  <ellipse cx="76" cy="46" rx="35" ry="29" fill="url(#zo-feather)" stroke="#624832" stroke-width="2"/>
+  <path d="M45 51Q48 27 76 27Q104 27 107 51Q103 68 76 69Q49 68 45 51Z" fill="#a77c50"/>
+  <ellipse cx="62" cy="48" rx="15" ry="17" fill="url(#zo-eye)"/>
+  <ellipse cx="90" cy="48" rx="15" ry="17" fill="url(#zo-eye)"/>
+  <g class="zej-owl-pupils">
+   <ellipse cx="64" cy="49" rx="5.6" ry="8" fill="#34261e"/>
+   <ellipse cx="88" cy="49" rx="5.6" ry="8" fill="#34261e"/>
+   <circle cx="66" cy="46" r="2" fill="#fff"/>
+   <circle cx="90" cy="46" r="2" fill="#fff"/>
+  </g>
+  <g class="zej-owl-lids">
+   <path d="M47 45Q61 25 77 44Q91 25 105 45" fill="none" stroke="#6b4c35" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M70 57 76 65 82 57Q76 59 70 57Z" fill="#d58a32" stroke="#a86422" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M56 70q7 4 13 1m10 0q7 3 14-1" fill="none" stroke="#b48b62" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+ </g>
+ <path d="M63 86 60 92m29-6 3 6" stroke="#d58a32" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</div></div>
  <div class="header-actions">
   <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
