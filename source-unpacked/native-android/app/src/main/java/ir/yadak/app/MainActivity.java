@@ -13,12 +13,13 @@ public class MainActivity extends Activity {
    filePathCallback=callback;
    try{
     Intent chooserIntent=params.createIntent();
+    chooserIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     startActivityForResult(chooserIntent,FILE_CHOOSER_REQUEST);
     return true;
    }catch(Exception e){
     filePathCallback=null;
     callback.onReceiveValue(null);
-    new AlertDialog.Builder(MainActivity.this).setMessage("باز کردن فایل‌های صوتی ممکن نشد.").setPositiveButton("باشه",null).show();
+    new AlertDialog.Builder(MainActivity.this).setMessage("باز کردن فایل انتخابی ممکن نشد. دوباره از فایل‌گزین گوشی امتحان کن.").setPositiveButton("باشه",null).show();
     return false;
    }
   }

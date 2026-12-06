@@ -327,13 +327,19 @@ body[data-theme="autumn-night"]{--bg:#2b211d;--ink:#f2e4cb;--muted:#c2a98c;--acc
 body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .season-weather{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .35s}
 .season-weather.active{opacity:1}
-.season-weather:before{content:"";position:absolute;inset:-35% 0 0;pointer-events:none}
-.season-weather[data-effect="rain"]:before{background-image:repeating-linear-gradient(105deg,transparent 0 16px,#e9f6ff9c 17px,#e9f6ff9c 18px,transparent 19px 34px);background-size:80px 120px;animation:zejRain 1.1s linear infinite;opacity:.55}
+.season-weather:before,.season-weather:after{content:"";position:absolute;inset:-45% -8% -10%;pointer-events:none;will-change:background-position,transform}
+/* Rain: fine, varied diagonal streaks with two independent fall speeds. */
+.season-weather[data-effect="rain"]:before{background-image:linear-gradient(108deg,transparent 0 46%,#eef8ffb8 47% 49%,transparent 50%),linear-gradient(108deg,transparent 0 47%,#dceeff88 48% 49%,transparent 50%),linear-gradient(108deg,transparent 0 46%,#ffffff70 47% 48%,transparent 49%);background-size:47px 92px,71px 126px,103px 154px;animation:zejRain 1.05s linear infinite;opacity:.58}
+.season-weather[data-effect="rain"]:after{background-image:linear-gradient(108deg,transparent 0 47%,#ffffff70 48% 49%,transparent 50%),linear-gradient(108deg,transparent 0 46%,#dceeff66 47% 48%,transparent 49%);background-size:89px 138px,131px 176px;animation:zejRainSlow 1.65s linear infinite;opacity:.38}
 .season-weather[data-effect="snow"]:before{background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#fff9 0 1.5px,transparent 2.5px);background-size:73px 91px,113px 127px;animation:zejSnow 8s linear infinite;opacity:.8}
-.season-weather[data-effect="leaves"]:before{background-image:radial-gradient(ellipse 5px 10px at 15px 15px,#d77b37 95%,transparent),radial-gradient(ellipse 4px 8px at 45px 35px,#e5b34c 95%,transparent);background-size:118px 96px;animation:zejLeaves 9s linear infinite;opacity:.85}
-@keyframes zejRain{to{background-position:28px 120px}}
+/* Leaves: scattered warm leaf-shaped ellipses, split into near/far layers. */
+.season-weather[data-effect="leaves"]:before{background-image:radial-gradient(ellipse 6px 10px at 18px 22px,#c96b32 0 68%,transparent 76%),radial-gradient(ellipse 5px 9px at 62px 58px,#e3a342 0 68%,transparent 76%),radial-gradient(ellipse 5px 8px at 91px 15px,#a95b32 0 68%,transparent 76%),radial-gradient(ellipse 4px 7px at 42px 91px,#e8bf68 0 68%,transparent 76%);background-size:128px 142px,173px 184px,211px 166px,149px 205px;animation:zejLeaves 7.2s linear infinite;opacity:.86}
+.season-weather[data-effect="leaves"]:after{background-image:radial-gradient(ellipse 4px 7px at 24px 32px,#d98a3b 0 68%,transparent 76%),radial-gradient(ellipse 5px 8px at 76px 78px,#b75e31 0 68%,transparent 76%),radial-gradient(ellipse 4px 7px at 111px 24px,#e9b957 0 68%,transparent 76%);background-size:161px 177px,197px 213px,239px 191px;animation:zejLeavesFar 10.5s linear infinite;opacity:.58}
+@keyframes zejRain{to{background-position:26px 190px,42px 230px,18px 270px}}
+@keyframes zejRainSlow{to{background-position:34px 220px,19px 260px}}
 @keyframes zejSnow{to{background-position:35px 180px,5px 220px}}
-@keyframes zejLeaves{to{background-position:65px 210px}}
+@keyframes zejLeaves{to{background-position:58px 250px,36px 310px,77px 230px,24px 280px}}
+@keyframes zejLeavesFar{to{background-position:-25px 230px,42px 290px,66px 250px}}
 #seasonUserImage{display:none;position:absolute;inset:0;z-index:1;background-position:center;background-size:cover;background-repeat:no-repeat}
 .season-slider.has-user-image .season-slide{display:none}
 .season-slider.has-user-image #seasonUserImage{display:block}
@@ -343,7 +349,7 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .season-custom-tools input,.season-custom-tools select{width:100%;min-width:0;font-size:12px}
 .season-custom-tools .season-tool-note{grid-column:1/-1;color:var(--muted);font-size:11px;line-height:1.8;margin:0}
 .theme-preview-actions{display:flex;gap:8px;margin-top:9px}.theme-preview-actions .btn{flex:1}
-@media(prefers-reduced-motion:reduce){.season-weather:before{animation:none!important}.season-landscape{transition:none}}
+@media(prefers-reduced-motion:reduce){.season-weather:before,.season-weather:after{animation:none!important}.season-landscape{transition:none}}
 
 /* Zej owl mascot: expressive eyes, clearly visible and animated in the header */
 .brand{gap:12px;min-width:0}
@@ -1753,7 +1759,37 @@ function yadakSeasonResolveEffect(){const chosen=settings.seasonEffect||"auto";i
 function yadakSeasonApplyEffect(){const layer=$("seasonWeather");if(!layer)return;const effect=yadakSeasonResolveEffect();layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");}
 function setSeasonEffect(effect){if(!["auto","rain","snow","leaves","none"].includes(effect))effect="auto";settings.seasonEffect=effect;saveData();yadakSeasonApplyEffect();}
 function yadakSeasonApplyUserImage(){const slider=$("seasonSlider"),layer=$("seasonUserImage");if(!slider||!layer)return;const src=settings.seasonImage||"";slider.classList.toggle("has-user-image",!!src);layer.style.backgroundImage=src?'url("'+src+'")':"none";if($("seasonImageInfo"))$("seasonImageInfo").textContent=src?"تصویر شخصی فعال است؛ افکت انتخابی روی تصویر اجرا می‌شود.":"می‌توانی تصویر طبیعت خودت را اضافه کنی؛ افکت انتخابی روی آن اجرا می‌شود و تصویر به‌صورت کم‌حجم روی همین دستگاه می‌ماند.";}
-function loadSeasonImage(input){const file=input?.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){toast("لطفاً یک تصویر انتخاب کن");input.value="";return}if(file.size>8*1024*1024){toast("حجم تصویر باید کمتر از ۸ مگابایت باشد");input.value="";return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{try{const canvas=document.createElement("canvas"),maxW=1280,maxH=720,scale=Math.min(1,maxW/img.width,maxH/img.height);canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL("image/jpeg",.78);if(data.length>1500000){toast("تصویر پس از فشرده‌سازی هنوز بزرگ است؛ تصویر دیگری انتخاب کن");return}settings.seasonImage=data;saveData();yadakSeasonApplyUserImage();toast("تصویر طبیعت ذخیره شد 🌿")}catch(e){toast("ذخیره تصویر ممکن نشد")}};img.onerror=()=>toast("خواندن تصویر ناموفق بود");img.src=reader.result};reader.readAsDataURL(file);}
+async function loadSeasonImage(input){
+ const file=input?.files?.[0];if(!file)return;
+ const ext=(file.name||"").toLowerCase().split(".").pop();
+ const knownImageExt=["jpg","jpeg","png","webp","gif","bmp","heic","heif"];
+ if((file.type&&!file.type.toLowerCase().startsWith("image/"))||(!file.type&&!knownImageExt.includes(ext))){toast("لطفاً یک فایل تصویری معتبر انتخاب کن");input.value="";return}
+ if(file.size>12*1024*1024){toast("حجم عکس باید کمتر از ۱۲ مگابایت باشد");input.value="";return}
+ const previous=settings.seasonImage||null;
+ const drawAndStore=(img,w,h)=>{
+  try{
+   const maxW=960,maxH=540,scale=Math.min(1,maxW/w,maxH/h);let width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+   if(!ctx)throw new Error("canvas unavailable");
+   canvas.width=width;canvas.height=height;ctx.fillStyle="#ffffff";ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);
+   let data=canvas.toDataURL("image/jpeg",.72);
+   while(data.length>620000&&(width>480||height>270)){width=Math.max(1,Math.round(width*.82));height=Math.max(1,Math.round(height*.82));canvas.width=width;canvas.height=height;ctx.fillStyle="#ffffff";ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);data=canvas.toDataURL("image/jpeg",.66)}
+   if(data.length>620000)throw new Error("image too large after compression");
+   settings.seasonImage=data;
+   try{localStorage.setItem(STORAGE_KEY,JSON.stringify({notes,alarms,settings}))}catch(storageError){settings.seasonImage=previous;throw new Error("storage full")}
+   renderAll();yadakSeasonApplyUserImage();toast("تصویر با حجم مناسب ذخیره شد 🌿");input.value="";
+  }catch(e){settings.seasonImage=previous;toast(e.message==="storage full"?"فضای ذخیره‌سازی گوشی کافی نیست؛ یک عکس کوچک‌تر انتخاب کن.":"پردازش این عکس ممکن نشد؛ لطفاً عکس JPG یا PNG دیگری امتحان کن.")}
+ };
+ try{
+  if("createImageBitmap" in window){
+   try{const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});drawAndStore(bitmap,bitmap.width,bitmap.height);bitmap.close?.();return}catch(bitmapError){/* Fall back to the WebView image decoder below. */}
+  }
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{drawAndStore(img,img.naturalWidth||img.width,img.naturalHeight||img.height);URL.revokeObjectURL(url)};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("گوشی نتوانست این قالب عکس را باز کند؛ لطفاً نسخهٔ JPG عکس را انتخاب کن.");input.value=""};
+  img.src=url;
+ }catch(e){toast("بارگذاری عکس ناموفق بود؛ لطفاً دوباره امتحان کن.");input.value=""}
+}
 function clearSeasonImage(){settings.seasonImage=null;saveData();if($("seasonImageFile"))$("seasonImageFile").value="";yadakSeasonApplyUserImage();toast("به اسلایدر چهار فصل برگشتیم")}
 let yadakSeasonIndex=0,yadakSeasonTimer=null;
 function yadakSeasonShow(index){
