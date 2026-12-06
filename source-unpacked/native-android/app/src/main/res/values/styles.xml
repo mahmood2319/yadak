@@ -7,7 +7,7 @@
         <item name="android:windowActionModeOverlay">true</item>
     </style>
     <style name="SplashTheme" parent="AppTheme">
-        <item name="android:windowBackground">@drawable/yadak_splash_screen</item>
+        <item name="android:windowBackground">@drawable/yadak_splash_screen</item>\n        <item name="android:windowSplashScreenBackground">#101C35</item>\n        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_zej_launcher</item>\n        <item name="android:windowSplashScreenIconBackgroundColor">#101C35</item>
         <item name="android:windowFullscreen">true</item>
     </style>
 </resources>
