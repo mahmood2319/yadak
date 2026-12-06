@@ -1,12 +1,6 @@
-name: Build Zej 1.0.33 APK with bundled Adhan audio
+name: Manual legacy build Zej 1.0.33 (disabled)
 
 on:
-  push:
-    branches:
-      - work/yadak-next-update
-    paths:
-      - "source-unpacked/**"
-      - ".github/workflows/build-zej-1.0.33.yml"
   workflow_dispatch:
 
 permissions:
