@@ -47,5 +47,13 @@ public class MainActivity extends Activity {
   if(filePathCallback!=null){filePathCallback.onReceiveValue(null);filePathCallback=null;}
   super.onDestroy();
  }
- @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
+ @Override public void onBackPressed(){
+  new AlertDialog.Builder(this)
+   .setTitle("خروج از زیج")
+   .setMessage("آیا می‌خواهی از برنامه خارج شوی؟")
+   .setPositiveButton("بله، خارج شو",(dialog,which)->finish())
+   .setNegativeButton("خیر، ادامه می‌دهم",(dialog,which)->dialog.dismiss())
+   .setCancelable(true)
+   .show();
+ }
 }
