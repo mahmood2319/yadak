@@ -370,7 +370,7 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .season-weather[data-effect="leaves"] .season-particle:after{content:"";position:absolute;left:48%;top:12%;height:76%;width:1px;background:#fff2b780;transform:rotate(22deg)}
 .season-weather[data-effect="leaves"] .season-particle:nth-child(3n){background:linear-gradient(135deg,#f3d17a,#d78b37 70%,#98512c)}
 .season-weather[data-effect="leaves"] .season-particle:nth-child(3n + 1){background:linear-gradient(135deg,#d9a64d,#b95732 70%,#773d2b)}
-@keyframes zejLeafFall{0%{transform:translate3d(0,-8px,0) rotate(0deg)}50%{transform:translate3d(calc(var(--drift)*.45),135px,0) rotate(260deg)}100%{transform:translate3d(var(--drift),300px,0) rotate(560deg)}}
+@keyframes zejLeafFall{0%{transform:translate3d(0,-8px,0) rotate(0deg)}50%{transform:translate3d(var(--drift-mid),135px,0) rotate(260deg)}100%{transform:translate3d(var(--drift),300px,0) rotate(560deg)}}
 .season-weather[data-effect="snow"] .season-particle{top:-12px;left:var(--x);width:var(--flake);height:var(--flake);border-radius:50%;background:#fff;box-shadow:0 0 5px #fff9;animation:zejSnowFall var(--duration) ease-in-out var(--delay) infinite;opacity:.85}
 @keyframes zejSnowFall{0%{transform:translate3d(0,-10px,0)}50%{transform:translate3d(calc(var(--drift)*.5),145px,0)}100%{transform:translate3d(var(--drift),300px,0)}}
 @media(prefers-reduced-motion:reduce){.season-weather .season-particle{animation:none!important;opacity:.55}}
@@ -1768,7 +1768,7 @@ function yadakSeasonResolveEffect(){const chosen=settings.seasonEffect||"auto";i
 function yadakSeasonBuildParticles(effect){
  const layer=$("seasonWeather");if(!layer)return;
  if(layer.dataset.builtEffect===effect)return;
- layer.replaceChildren();layer.dataset.builtEffect=effect;
+ layer.innerHTML="";layer.dataset.builtEffect=effect;
  if(effect==="none")return;
  const count=effect==="rain"?22:effect==="leaves"?15:effect==="snow"?18:0;
  for(let i=0;i<count;i++){
@@ -1776,7 +1776,7 @@ function yadakSeasonBuildParticles(effect){
   const x=(i*43+11)%100,duration=effect==="rain"?(1.05+(i%6)*.13):(effect==="leaves"?(5.8+(i%7)*.72):(4.8+(i%8)*.65));
   const delay=-(i%count)/count*duration,drift=((i*19)%81)-40;
   p.style.setProperty("--x",x+"%");p.style.setProperty("--duration",duration.toFixed(2)+"s");
-  p.style.setProperty("--delay",delay.toFixed(2)+"s");p.style.setProperty("--drift",drift+"px");
+  p.style.setProperty("--delay",delay.toFixed(2)+"s");p.style.setProperty("--drift",drift+"px");p.style.setProperty("--drift-mid",(drift*.45).toFixed(1)+"px");
   if(effect==="snow")p.style.setProperty("--flake",(4+(i%5)*1.5)+"px");
   layer.appendChild(p);
  }
