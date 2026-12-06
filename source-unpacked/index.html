@@ -314,6 +314,37 @@ body[data-theme="library"] .welcome p{color:#725a45}
 @media(min-width:760px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 40px))}.app{padding-bottom:118px}}
 @media(prefers-reduced-motion:reduce){.season-slide,.season-landscape,.season-dots button{transition:none}}
 
+
+/* Zej 1.0.32 nature themes and animated weather */
+body[data-theme="forest"]{--bg:#e8efe2;--ink:#284536;--muted:#718575;--accent:#36734f;--accent-soft:#d5e5d5;--surface:#f9fbf5;--calendar-line:#d2dfd0;--ornament:#9aaf79}
+body[data-theme="forest-night"]{--bg:#14251e;--ink:#e8f0d9;--muted:#a8b9a4;--accent:#b4c985;--accent-soft:#294537;--surface:#1d3429;--calendar-line:#355344;--ornament:#c1a66b}
+body[data-theme="spring-blossom"]{--bg:#f5eee8;--ink:#4b5140;--muted:#8b897b;--accent:#b56d79;--accent-soft:#f0dce0;--surface:#fffaf5;--calendar-line:#ead8d3;--ornament:#c59b78}
+body[data-theme="moon-garden"]{--bg:#211f35;--ink:#eee9f6;--muted:#b8adc9;--accent:#c5a8df;--accent-soft:#39334e;--surface:#2c2943;--calendar-line:#48405e;--ornament:#c4b2d9}
+body[data-theme="lake"]{--bg:#e8f2f1;--ink:#244b50;--muted:#708e91;--accent:#287f88;--accent-soft:#d4e9e8;--surface:#f8fcfa;--calendar-line:#d1e4e2;--ornament:#82b9b4}
+body[data-theme="lake-night"]{--bg:#142b38;--ink:#e4f1ef;--muted:#a6c0c4;--accent:#83c6c4;--accent-soft:#254652;--surface:#1d3a49;--calendar-line:#365765;--ornament:#9dc8c4}
+body[data-theme="autumn-gold"]{--bg:#f4e7d3;--ink:#62432d;--muted:#98785e;--accent:#ad6234;--accent-soft:#f0d5b2;--surface:#fff9ef;--calendar-line:#e8d0b0;--ornament:#c28a45}
+body[data-theme="autumn-night"]{--bg:#2b211d;--ink:#f2e4cb;--muted:#c2a98c;--accent:#e1a35c;--accent-soft:#49352a;--surface:#382a23;--calendar-line:#594236;--ornament:#d39a55}
+body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
+.season-weather{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .35s}
+.season-weather.active{opacity:1}
+.season-weather:before{content:"";position:absolute;inset:-35% 0 0;pointer-events:none}
+.season-weather[data-effect="rain"]:before{background-image:repeating-linear-gradient(105deg,transparent 0 16px,#e9f6ff9c 17px,#e9f6ff9c 18px,transparent 19px 34px);background-size:80px 120px;animation:zejRain 1.1s linear infinite;opacity:.55}
+.season-weather[data-effect="snow"]:before{background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#fff9 0 1.5px,transparent 2.5px);background-size:73px 91px,113px 127px;animation:zejSnow 8s linear infinite;opacity:.8}
+.season-weather[data-effect="leaves"]:before{background-image:radial-gradient(ellipse 5px 10px at 15px 15px,#d77b37 95%,transparent),radial-gradient(ellipse 4px 8px at 45px 35px,#e5b34c 95%,transparent);background-size:118px 96px;animation:zejLeaves 9s linear infinite;opacity:.85}
+@keyframes zejRain{to{background-position:28px 120px}}
+@keyframes zejSnow{to{background-position:35px 180px,5px 220px}}
+@keyframes zejLeaves{to{background-position:65px 210px}}
+#seasonUserImage{display:none;position:absolute;inset:0;z-index:1;background-position:center;background-size:cover;background-repeat:no-repeat}
+.season-slider.has-user-image .season-slide{display:none}
+.season-slider.has-user-image #seasonUserImage{display:block}
+.season-slider.has-user-image .season-dots{display:none}
+.season-custom-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 18px;padding:12px;border:1px solid var(--calendar-line);border-radius:18px;background:var(--surface)}
+.season-custom-tools .field{margin:0;min-width:0}.season-custom-tools label{font-size:12px;font-weight:700}
+.season-custom-tools input,.season-custom-tools select{width:100%;min-width:0;font-size:12px}
+.season-custom-tools .season-tool-note{grid-column:1/-1;color:var(--muted);font-size:11px;line-height:1.8;margin:0}
+.theme-preview-actions{display:flex;gap:8px;margin-top:9px}.theme-preview-actions .btn{flex:1}
+@media(prefers-reduced-motion:reduce){.season-weather:before{animation:none!important}.season-landscape{transition:none}}
+
 </style>
 </head>
 <body>
@@ -348,6 +379,7 @@ body[data-theme="library"] .welcome p{color:#725a45}
 
 <section id="home" class="view active">
  <section class="season-slider" id="seasonSlider" aria-label="مناظر طبیعت چهار فصل">
+ <div id="seasonUserImage" aria-hidden="true"></div><div class="season-weather" id="seasonWeather" data-effect="none" aria-hidden="true"></div>
  <div class="season-slide" data-season="spring"><div class="season-landscape spring"><span class="season-sun"></span></div><div class="season-caption"><strong>بهار · طراوت دوباره</strong><small>آغاز فصل شکفتن و تازگی</small></div></div>
  <div class="season-slide" data-season="summer"><div class="season-landscape summer"><span class="season-sun"></span></div><div class="season-caption"><strong>تابستان · روشنای روز</strong><small>آسمان باز و دشت‌های سبز</small></div></div>
  <div class="season-slide" data-season="autumn"><div class="season-landscape autumn"><span class="season-sun"></span></div><div class="season-caption"><strong>پاییز · آرامش رنگ‌ها</strong><small>دشت‌های گرم و کوهستان آرام</small></div></div>
@@ -443,10 +475,12 @@ body[data-theme="library"] .welcome p{color:#725a45}
 </section>
 <section id="settings" class="view">
  <div class="panel"><h3>⚙ تنظیمات</h3>
-  <div class="field"><label>تم برنامه</label><select id="themeSelect" onchange="setTheme(this.value)">
+  <div class="field"><label>تم برنامه</label><select id="themeSelect" onchange="previewTheme(this.value)">
    <option value="classic">🍑 کلاسیک کرم و آجری</option><option value="garden">🌿 باغ ایرانی</option><option value="lilac">💜 یاسی و بنفش</option><option value="sky">☁ آبی آسمانی</option><option value="night">🌙 شب و طلایی</option><option value="cafe">☕ قهوه‌ای و کافه‌ای</option><option value="miniature">🪷 نگار ایرانی (تصویرسازی باغ)</option><option value="autumn">🍂 قصهٔ پاییز (تصویرسازی)</option><option value="library">📚 کتاب و کافه (تصویرسازی)</option>
-  </select></div>
-  <div class="switch-row"><span>🔔 اعلان‌ها</span><input type="checkbox" id="notifSwitch" onchange="toggleNotifications(this.checked)"></div>
+   <optgroup label="🌱 طبیعت · روشن"><option value="forest">🌲 جنگل سبز</option><option value="spring-blossom">🌸 بهار شکوفه‌ها</option><option value="lake">💧 دریاچه آرام</option><option value="autumn-gold">🍁 پاییز طلایی</option></optgroup>
+   <optgroup label="🌙 طبیعت · تاریک"><option value="forest-night">🌌 جنگل شب</option><option value="moon-garden">🌙 باغ مهتابی</option><option value="lake-night">🌊 دریاچه شب</option><option value="autumn-night">🔥 پاییز نیمه‌شب</option></optgroup>
+  </select><div class="theme-preview-actions"><button class="btn small" type="button" onclick="applyThemePreview()">اعمال پوسته</button><button class="btn small" type="button" onclick="cancelThemePreview()">بازگشت</button></div><small id="themePreviewInfo" style="display:block;color:var(--muted);font-size:11px;margin-top:7px">پوسته را انتخاب کن تا پیش‌نمایش شود؛ برای ذخیره، «اعمال پوسته» را بزن.</small></div>
+  <div class="field" style="margin-top:18px"><h3 style="font-size:15px;margin-bottom:8px">🌦 اسلایدر طبیعت متحرک</h3><div class="season-custom-tools"><div class="field"><label for="seasonEffectSelect">افکت بارش و حرکت</label><select id="seasonEffectSelect" onchange="setSeasonEffect(this.value)"><option value="auto">هماهنگ با فصل</option><option value="rain">🌧 باران</option><option value="snow">❄ برف</option><option value="leaves">🍂 برگ‌های پاییزی</option><option value="none">بدون افکت</option></select></div><div class="field"><label for="seasonImageFile">تصویر دلخواه</label><input id="seasonImageFile" type="file" accept="image/*" onchange="loadSeasonImage(this)"></div><p class="season-tool-note" id="seasonImageInfo">می‌توانی تصویر طبیعت خودت را اضافه کنی؛ افکت انتخابی روی آن اجرا می‌شود و تصویر به‌صورت کم‌حجم روی همین دستگاه می‌ماند.</p><button class="btn small" type="button" onclick="clearSeasonImage()" style="grid-column:1/-1">حذف تصویر شخصی و بازگشت به چهار فصل</button></div></div><div class="switch-row"><span>🔔 اعلان‌ها</span><input type="checkbox" id="notifSwitch" onchange="toggleNotifications(this.checked)"></div>
   <hr style="border:0;border-top:1px solid #eee;margin:15px 0">
   <div class="switch-row"><span>🔊 صدای یادآور</span><input type="checkbox" id="soundSwitch" checked onchange="saveSettings()"></div>
   <div class="field" style="margin-top:15px"><button class="btn" onclick="testSound()">🔔 آزمایش صدا</button></div>
@@ -1524,8 +1558,20 @@ const THEMES={
  cafe:{bg:"#f3e6d5",ink:"#563522",accent:"#89502e",soft:"#ead3b8"},
  miniature:{bg:"#f5e8cf",ink:"#315b50",accent:"#a95d3b",soft:"#e8d2a6"},
  autumn:{bg:"#f6e6d1",ink:"#673e2c",accent:"#a94f31",soft:"#f0d0ad"},
- library:{bg:"#eee3d5",ink:"#594333",accent:"#8c583b",soft:"#e6d0b8"}
+ library:{bg:"#eee3d5",ink:"#594333",accent:"#8c583b",soft:"#e6d0b8"},
+ forest:{bg:"#e8efe2",ink:"#284536",accent:"#36734f",soft:"#d5e5d5"},
+ "forest-night":{bg:"#14251e",ink:"#e8f0d9",accent:"#b4c985",soft:"#294537"},
+ "spring-blossom":{bg:"#f5eee8",ink:"#4b5140",accent:"#b56d79",soft:"#f0dce0"},
+ "moon-garden":{bg:"#211f35",ink:"#eee9f6",accent:"#c5a8df",soft:"#39334e"},
+ lake:{bg:"#e8f2f1",ink:"#244b50",accent:"#287f88",soft:"#d4e9e8"},
+ "lake-night":{bg:"#142b38",ink:"#e4f1ef",accent:"#83c6c4",soft:"#254652"},
+ "autumn-gold":{bg:"#f4e7d3",ink:"#62432d",accent:"#ad6234",soft:"#f0d5b2"},
+ "autumn-night":{bg:"#2b211d",ink:"#f2e4cb",accent:"#e1a35c",soft:"#49352a"}
 };
+let pendingThemePreview=null;
+function previewTheme(name){if(!THEMES[name])return;pendingThemePreview=name;const t=THEMES[name];document.body.dataset.theme=name;document.documentElement.style.setProperty("--bg",t.bg);document.documentElement.style.setProperty("--ink",t.ink);document.documentElement.style.setProperty("--accent",t.accent);document.documentElement.style.setProperty("--accent-soft",t.soft);if($("themePreviewInfo"))$("themePreviewInfo").textContent="پیش‌نمایش: "+($("themeSelect")?.selectedOptions?.[0]?.textContent||name)+" — برای ذخیره، اعمال پوسته را بزن.";}
+function applyThemePreview(){if(pendingThemePreview){setTheme(pendingThemePreview);pendingThemePreview=null;if($("themePreviewInfo"))$("themePreviewInfo").textContent="پوسته انتخاب‌شده ذخیره شد.";}}
+function cancelThemePreview(){pendingThemePreview=null;setTheme(settings.theme||"classic");if($("themePreviewInfo"))$("themePreviewInfo").textContent="پوسته قبلی حفظ شد.";}
 function setTheme(name){
  if(!THEMES[name])name="classic";
  settings.theme=name;
@@ -1544,6 +1590,8 @@ function loadSettingsUI(){
  $("soundSwitch").checked=settings.sound!==false;
  if($("ringtoneInfo"))$("ringtoneInfo").textContent=settings.customRingtone?"صدای اختصاصی ذخیره‌شده فعال است.":"می‌توانی فایل صوتی کوتاهی انتخاب کنی. فایل حداکثر ۱٫۲ مگابایت باشد تا ذخیره محلی مطمئن‌تر بماند.";
  setTheme(settings.theme||"classic");
+ if($("seasonEffectSelect"))$("seasonEffectSelect").value=settings.seasonEffect||"auto";
+ yadakSeasonApplyUserImage();yadakSeasonApplyEffect();
 }
 
 // Weather module: independent storage; never changes reminders, alarms or prayer settings.
@@ -1654,6 +1702,12 @@ $("globalSearchResults").addEventListener("click",e=>{
  else yadakNavigate("knowledge");
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("globalSearchOverlay").classList.contains("open"))closeGlobalSearch()});
+function yadakSeasonResolveEffect(){const chosen=settings.seasonEffect||"auto";if(chosen!=="auto")return chosen;const active=document.querySelector("#seasonSlider .season-slide.active");const season=active?.dataset.season||"spring";return season==="winter"?"snow":season==="autumn"?"leaves":season==="spring"?"rain":"none";}
+function yadakSeasonApplyEffect(){const layer=$("seasonWeather");if(!layer)return;const effect=yadakSeasonResolveEffect();layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");}
+function setSeasonEffect(effect){if(!["auto","rain","snow","leaves","none"].includes(effect))effect="auto";settings.seasonEffect=effect;saveData();yadakSeasonApplyEffect();}
+function yadakSeasonApplyUserImage(){const slider=$("seasonSlider"),layer=$("seasonUserImage");if(!slider||!layer)return;const src=settings.seasonImage||"";slider.classList.toggle("has-user-image",!!src);layer.style.backgroundImage=src?'url("'+src+'")':"none";if($("seasonImageInfo"))$("seasonImageInfo").textContent=src?"تصویر شخصی فعال است؛ افکت انتخابی روی تصویر اجرا می‌شود.":"می‌توانی تصویر طبیعت خودت را اضافه کنی؛ افکت انتخابی روی آن اجرا می‌شود و تصویر به‌صورت کم‌حجم روی همین دستگاه می‌ماند.";}
+function loadSeasonImage(input){const file=input?.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){toast("لطفاً یک تصویر انتخاب کن");input.value="";return}if(file.size>8*1024*1024){toast("حجم تصویر باید کمتر از ۸ مگابایت باشد");input.value="";return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{try{const canvas=document.createElement("canvas"),maxW=1280,maxH=720,scale=Math.min(1,maxW/img.width,maxH/img.height);canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL("image/jpeg",.78);if(data.length>1500000){toast("تصویر پس از فشرده‌سازی هنوز بزرگ است؛ تصویر دیگری انتخاب کن");return}settings.seasonImage=data;saveData();yadakSeasonApplyUserImage();toast("تصویر طبیعت ذخیره شد 🌿")}catch(e){toast("ذخیره تصویر ممکن نشد")}};img.onerror=()=>toast("خواندن تصویر ناموفق بود");img.src=reader.result};reader.readAsDataURL(file);}
+function clearSeasonImage(){settings.seasonImage=null;saveData();if($("seasonImageFile"))$("seasonImageFile").value="";yadakSeasonApplyUserImage();toast("به اسلایدر چهار فصل برگشتیم")}
 let yadakSeasonIndex=0,yadakSeasonTimer=null;
 function yadakSeasonShow(index){
  const slides=[...document.querySelectorAll("#seasonSlider .season-slide")],dots=[...document.querySelectorAll("#seasonDots button")];
@@ -1661,6 +1715,7 @@ function yadakSeasonShow(index){
  yadakSeasonIndex=(index+slides.length)%slides.length;
  slides.forEach((s,i)=>s.classList.toggle("active",i===yadakSeasonIndex));
  dots.forEach((d,i)=>d.classList.toggle("active",i===yadakSeasonIndex));
+ yadakSeasonApplyEffect();
 }
 function yadakSeasonInit(){
  const p=jParts(new Date()),m=Number(p?.m||1),seasonIndex=m<=3?0:m<=6?1:m<=9?2:3;
