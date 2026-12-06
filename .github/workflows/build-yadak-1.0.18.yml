@@ -60,7 +60,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: source-unpacked/native-android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleRelease
 
       - name: Package complete source
         run: |
@@ -72,7 +72,7 @@ jobs:
         with:
           name: Yadak-1.0.18-Build
           path: |
-            source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
+            source-unpacked/native-android/app/build/outputs/apk/release/app-release.apk
             Yadak_1.0.18_Source.zip
           if-no-files-found: error
           retention-days: 14
