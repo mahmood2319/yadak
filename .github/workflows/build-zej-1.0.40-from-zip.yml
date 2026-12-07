@@ -85,12 +85,15 @@ jobs:
             <path d="M31 78Q37 83 42 79M78 79Q83 83 89 78" fill="none" stroke="#d58b7a" stroke-width="2.3" stroke-linecap="round" opacity=".72"/>
           </g>
           <path d="M47 105L43 111L54 109L60 113L66 109L77 111L73 105" fill="#e5ae55" stroke="#a66c32" stroke-width="1.4" stroke-linejoin="round"/>
-          <g class="owl-magnifier" transform="rotate(-13 99 46)">
-            <path d="M105 54L113 63" stroke="#81552f" stroke-width="5.5" stroke-linecap="round"/>
-            <path d="M105 54L113 63" stroke="#e9b86c" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="97" cy="44" r="11.5" fill="#d9eff0" fill-opacity=".72" stroke="#80512f" stroke-width="3"/>
-            <circle cx="97" cy="44" r="8.5" fill="none" stroke="#fff8d9" stroke-width="1.5" opacity=".9"/>
-            <path d="M91 39Q94 35 99 36" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <g class="owl-alarm-bell" transform="rotate(12 101 44)">
+            <path d="M94 49Q91 45 94 39Q95 31 102 31Q110 31 111 40Q114 46 110 50Z" fill="#f3bd55" stroke="#94602d" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M92 50Q102 54 112 50" fill="none" stroke="#94602d" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M100 29Q102 25 105 29" fill="none" stroke="#94602d" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="102" cy="55" r="2.8" fill="#d88b32"/>
+            <path d="M88 35L83 31M116 35L121 31M87 47L81 48M118 47L124 48" stroke="#e7a83e" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <g class="owl-wake-rays" fill="none" stroke="#e7a83e" stroke-width="2.5" stroke-linecap="round">
+            <path d="M17 31L10 25M18 45L9 45M103 14L106 7M115 20L122 14"/>
           </g>
           <g class="owl-sleep-z" fill="#9b7bb5" font-family="sans-serif" font-weight="700"><text x="91" y="34" font-size="12">z</text><text x="100" y="22" font-size="9">z</text></g>
           </svg>"""
@@ -99,8 +102,17 @@ jobs:
           .owl-mascot .owl-sleep-eyes,.owl-mascot .owl-sleep-z{opacity:0;transition:opacity .2s ease}
           .owl-mascot .owl-wing{transform-box:fill-box;transform-origin:50% 12%;transition:transform .28s ease}
           .owl-mascot .owl-glasses{transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s ease}
-          .owl-mascot .owl-magnifier{opacity:0;transform-box:fill-box;transform-origin:70% 70%;transition:opacity .2s ease,transform .3s ease;pointer-events:none}
-          .owl-mascot[data-pose="4"] .owl-magnifier{opacity:1;transform:rotate(8deg) translate(-2px,-2px)}
+          .owl-mascot .owl-alarm-bell,.owl-mascot .owl-wake-rays{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .2s ease}
+          .owl-mascot[data-pose="5"] .owl-alarm-bell,.owl-mascot[data-pose="5"] .owl-wake-rays{opacity:1}
+          .owl-mascot[data-pose="5"] .owl-alarm-bell{animation:zejRingBell .18s ease-in-out 8}
+          .owl-mascot[data-pose="6"] .owl-wing-left{transform:rotate(-72deg) translateY(-7px)}
+          .owl-mascot[data-pose="6"] .owl-wing-right{transform:rotate(72deg) translateY(-7px)}
+          .owl-mascot[data-pose="6"] .owl-face{animation:zejWakeHead .55s ease-out}
+          .owl-mascot[data-pose="7"] .owl-wing-left{animation:zejWakeLeft .25s ease-in-out 5}
+          .owl-mascot[data-pose="7"] .owl-wing-right{animation:zejWakeRight .25s ease-in-out 5}
+          .owl-mascot[data-pose="7"]{animation:zejAlertBounce .45s ease-in-out 3}
+          @keyframes zejRingBell{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-18deg)}}
+          @keyframes zejAlertBounce{0%,100%{translate:0 0}50%{translate:0 -7px}}
 
           .owl-mascot[data-pose="1"] .owl-open-eyes{opacity:0}
           .owl-mascot[data-pose="1"] .owl-sleep-eyes,.owl-mascot[data-pose="1"] .owl-sleep-z{opacity:1}
@@ -129,9 +141,9 @@ jobs:
             if (!owl || owl.dataset.poseCycleReady) return;
             owl.dataset.poseCycleReady = '1';
             let pose = 0;
-            const names = ['هوشیار','خواب‌آلود','بیدارشو و بال بزن','عینک بالا','بال‌بال‌زن'];
+            const names = ['هوشیار','خواب‌آلود','بیدارشو و بال بزن','عینک بالا','بال‌بال‌زن','زنگ بیدارباش','کش‌وقوس صبحگاهی','کاملاً بیدار و هوشیار'];
             const changePose = () => {
-              pose = (pose + 1) % 5;
+              pose = (pose + 1) % 8;
               owl.dataset.pose = String(pose);
               owl.setAttribute('aria-label', 'جغد زیج؛ حالت ' + names[pose] + '؛ برای تغییر حالت لمس کن');
               if (pose === 0) owl.classList.add('is-hopping');
@@ -153,8 +165,8 @@ jobs:
               h=h.replace('</style>',css+'\n</style>',1)
             if 'poseCycleReady' not in h:
               h=h.replace('</body>',js+'\n</body>',1)
-            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:74px;height:74px;flex:0 0 74px}')
-            h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:66px;height:66px;flex-basis:66px}')
+            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:104px;height:104px;flex:0 0 104px}')
+            h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:90px;height:90px;flex-basis:90px}')
             p.write_text(h,encoding='utf-8')
           print('OWL_POSE_PATCH_OK: alert, sleep, wake, glasses-up, excited wing-flap')
           PY
