@@ -1,0 +1,45 @@
+name: Diagnose Zej lock-screen notification source
+on:
+  push:
+    paths:
+      - 'trigger-lockscreen-diagnostic.txt'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and inspect source
+        run: |
+          unzip -q Zej_1.0.40_Source.zip -d project
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("project/native-android/app/src/main")
+          out = []
+          for p in [root/"AndroidManifest.xml", *sorted((root/"java").rglob("*.java"))]:
+              if not p.exists(): continue
+              s = p.read_text(encoding="utf-8", errors="replace")
+              if p.name == "AndroidManifest.xml" or re.search(r"Notification|notification|startForeground|setShowWhenLocked|setTurnScreenOn|lock.?screen|IMPORTANCE", s, re.I):
+                  out.append("\n\n===== "+str(p)+" =====\n")
+                  if p.name == "AndroidManifest.xml":
+                      out.append(s)
+                  else:
+                      lines=s.splitlines()
+                      hits=[i for i,x in enumerate(lines) if re.search(r"Notification|notification|startForeground|setShowWhenLocked|setTurnScreenOn|lock.?screen|IMPORTANCE",x,re.I)]
+                      keep=set()
+                      for i in hits:
+                          keep.update(range(max(0,i-8),min(len(lines),i+14)))
+                      last=-2
+                      for i in sorted(keep):
+                          if i>last+1: out.append("\n...\n")
+                          out.append(f"{i+1}: {lines[i]}\n"); last=i
+          Path("lockscreen-source-diagnostic.txt").write_text("".join(out),encoding="utf-8")
+          print("Diagnostic bytes:", Path("lockscreen-source-diagnostic.txt").stat().st_size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-lockscreen-source-diagnostic
+          path: lockscreen-source-diagnostic.txt
+          retention-days: 7
