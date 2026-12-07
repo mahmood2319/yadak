@@ -1,1 +1,1 @@
-Run Zej 1.0.43 after removing redundant Java shim edits.
+Run Zej 1.0.43 after JSON declaration fix.
