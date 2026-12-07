@@ -28,10 +28,15 @@ button{cursor:pointer;border:0}
 .app{max-width:1150px;margin:auto;padding:20px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-/* Owl mascot anchored at the upper-left to balance and fill the header */
-.app>header{position:relative;min-height:112px;padding-left:112px}
-.app>header>.owl-mascot{position:absolute;left:0;top:-8px;width:108px;height:108px;z-index:2;flex:none}
-@media(max-width:480px){.app>header{min-height:98px;padding-left:88px}.app>header>.owl-mascot{width:88px;height:88px;top:-5px}}
+.app>header{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:20px}
+.header-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:0 0 auto}
+.brand .logo{order:0}
+.brand .owl-mascot{order:1;width:62px;height:62px;flex:0 0 62px}
+.header-date{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;color:var(--ink);text-align:left}
+.header-date strong{font-size:15px;font-weight:800}
+.header-date span{font-size:13px;color:var(--muted)}
+@media(max-width:480px){.header-identity{min-height:68px}.brand .owl-mascot{width:54px;height:54px;flex-basis:54px}.brand .logo{width:50px;height:50px}.header-date strong{font-size:14px}.header-date span{font-size:12px}}
 .brand-copy{min-width:0}
 .owl-mascot{width:84px;height:84px;flex:0 0 84px;filter:drop-shadow(0 7px 8px #382b3b20);animation:owlFloat 3.8s ease-in-out infinite;transform-origin:50% 70%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}.owl-mascot:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:50%}
 .owl-mascot .owl-pupils{animation:owlLook 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -384,6 +389,9 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 
 <div class="app">
 <header>
+ <div class="header-identity">
+  <div class="brand">
+   <div class="logo">زیج</div>
  <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
    <defs>
     <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main, #b97843)"/><stop offset="1" stop-color="var(--owl-dark, #70452f)"/></linearGradient>
@@ -404,9 +412,11 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
    <path d="M47 108q-3 7-9 5m35-5q3 7 9 5" fill="none" stroke="#e6a13d" stroke-width="4" stroke-linecap="round"/>
    <path d="M29 35q4-8 12-7m50 7q-4-8-12-7" fill="none" stroke="#e6bd86" stroke-width="3" stroke-linecap="round"/>
   </svg>
- <div class="brand">
-  <div class="logo">زیج</div>
-  
+  </div>
+  <div class="header-date" aria-label="روز و تاریخ امروز">
+   <strong id="zejTodayWeekday">امروز</strong>
+   <span id="zejTodayDate">در حال نمایش تاریخ…</span>
+  </div>
  </div>
  <div class="header-actions">
   <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
@@ -2329,26 +2339,6 @@ async function importData(){
    Object.entries(data.localStorage).forEach(([key,value])=>{if(typeof key==="string"&&typeof value==="string")localStorage.setItem(key,value)});
    
 
-const zejOwl=document.querySelector(".owl-mascot");
-if(zejOwl){
- const zejOwlFilters=["none","hue-rotate(35deg) saturate(1.2)","hue-rotate(165deg) saturate(1.25)","hue-rotate(105deg) saturate(1.15)","hue-rotate(245deg) saturate(1.25)","hue-rotate(320deg) saturate(1.3)"];
- let zejOwlColor=0,zejOwlHopTimer,zejOwlLastTap=0;
- const zejOwlChangeColor=()=>{
-  const now=Date.now();if(now-zejOwlLastTap<180)return;zejOwlLastTap=now;
-  zejOwlColor=(zejOwlColor+1)%zejOwlFilters.length;
-  zejOwl.dataset.color=String(zejOwlColor);
-  zejOwl.style.filter="drop-shadow(0 7px 8px #382b3b20) "+zejOwlFilters[zejOwlColor];
-  zejOwl.classList.remove("is-hopping");
-  void zejOwl.getBoundingClientRect();
-  zejOwl.classList.add("is-hopping");
-  clearTimeout(zejOwlHopTimer);
-  zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),700);
- };
- zejOwl.dataset.color="0";
- zejOwl.style.pointerEvents="auto";
- zejOwl.addEventListener("click",zejOwlChangeColor);
- zejOwl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zejOwlChangeColor();}});
-}
 loadData();
 loadSettingsUI();
    if(typeof yadakZikrLoad==="function"){yadakZikrLoad();yadakZikrRender()}
@@ -2582,6 +2572,32 @@ function yadakDuaBack(){$("duaReader").hidden=true;$("duaList").hidden=false;yad
 
 
 
+function zejInitHeader(){
+ const owl=document.querySelector(".owl-mascot");
+ if(owl){
+  let color=0,hopTimer=null,lastTap=0;
+  owl.dataset.color="0";
+  const change=()=>{
+   const now=Date.now();if(now-lastTap<180)return;lastTap=now;
+   color=(color+1)%6;owl.dataset.color=String(color);
+   owl.classList.remove("is-hopping");void owl.getBoundingClientRect();
+   owl.classList.add("is-hopping");clearTimeout(hopTimer);
+   hopTimer=setTimeout(()=>owl.classList.remove("is-hopping"),700);
+  };
+  owl.addEventListener("click",change);
+  owl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();change()}});
+ }
+ const weekday=document.getElementById("zejTodayWeekday");
+ const date=document.getElementById("zejTodayDate");
+ try{
+  const now=new Date();
+  const day=new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);
+  const full=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"}).format(now);
+  if(weekday)weekday.textContent="امروز · "+day;
+  if(date)date.textContent=full;
+ }catch(e){if(weekday)weekday.textContent="امروز";if(date)date.textContent=new Date().toLocaleDateString("fa-IR")}
+}
+zejInitHeader();
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
 notes.forEach(n=>{if(n.alarmEnabled===undefined)n.alarmEnabled=true});
