@@ -186,7 +186,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .toast.show{display:block}
 footer{text-align:center;padding:20px;color:#9a8ca5;font-size:11px}
 
-/* Yadak six calm calendar themes */
+/* Zej six calm calendar themes */
 body{background-color:var(--bg);background-image:var(--page-pattern,radial-gradient(#e7d8eb 1px,transparent 1px));color:var(--ink)}
 .panel,.stat,.archive-item{background:var(--surface);border-color:var(--calendar-line)}
 .calendar-head button,.date-picker-head button{background:var(--accent-soft);color:var(--ink)}
@@ -393,25 +393,34 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
   <div class="brand">
    <div class="logo">زیج</div>
  <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
-   <defs>
-    <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main, #b97843)"/><stop offset="1" stop-color="var(--owl-dark, #70452f)"/></linearGradient>
-    <linearGradient id="owlChest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#efd8b5"/></linearGradient>
-   </defs>
-   <ellipse cx="60" cy="111" rx="27" ry="5" fill="#382b3b20"/>
-   <path d="M37 99q-10 11-18 2 9-1 10-11M83 99q10 11 18 2-9-1-10-11" fill="var(--owl-dark,#70452f)" opacity=".85"/>
-   <path d="M29 43Q19 27 28 7Q43 17 47 35Q40 31 29 43Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.2" stroke-linejoin="round"/><path d="M91 43Q101 27 92 7Q77 17 73 35Q80 31 91 43Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 34Q35 27 41 32M90 34Q85 27 79 32" fill="none" stroke="#f4d8ad" stroke-width="2" stroke-linecap="round"/>
-   <ellipse cx="60" cy="66" rx="43" ry="46" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5"/>
-   <ellipse cx="60" cy="81" rx="29" ry="25" fill="url(#owlChest)"/>
-   <path d="M29 77q-12-8-16 3 4 14 17 16M91 77q12-8 16 3-4 14-17 16" fill="var(--owl-main,#b97843)" stroke="var(--owl-dark,#70452f)" stroke-width="2" stroke-linejoin="round"/>
-   <ellipse cx="43" cy="56" rx="22" ry="24" fill="#f3dfbd"/><ellipse cx="77" cy="56" rx="22" ry="24" fill="#f3dfbd"/>
-   <ellipse cx="43" cy="56" rx="17" ry="19" fill="#fffdf5"/><ellipse cx="77" cy="56" rx="17" ry="19" fill="#fffdf5"/>
-   <g class="owl-pupils"><ellipse cx="47" cy="57" rx="8.2" ry="10" fill="#342b29"/><ellipse cx="73" cy="57" rx="8.2" ry="10" fill="#342b29"/><circle cx="50" cy="52" r="3.6" fill="#fff"/><circle cx="76" cy="52" r="3.6" fill="#fff"/></g>
-   <ellipse cx="29" cy="76" rx="7" ry="4" fill="#e98f82" opacity=".48"/><ellipse cx="91" cy="76" rx="7" ry="4" fill="#e98f82" opacity=".48"/>
-   <path d="M55 70q5-7 10 0l-5 8Z" fill="#e6a13d" stroke="#a96829" stroke-width="1.5" stroke-linejoin="round"/>
-   <path d="M43 91q8 6 17 1m0 0q9 5 17-1" fill="none" stroke="#c49b70" stroke-width="2" stroke-linecap="round"/>
-   <path d="M47 108q-3 7-9 5m35-5q3 7 9 5" fill="none" stroke="#e6a13d" stroke-width="4" stroke-linecap="round"/>
-   <path d="M29 35q4-8 12-7m50 7q-4-8-12-7" fill="none" stroke="#e6bd86" stroke-width="3" stroke-linecap="round"/>
-  </svg>
+ <defs>
+  <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#b97843)"/><stop offset="1" stop-color="var(--owl-dark,#70452f)"/></linearGradient>
+  <linearGradient id="owlFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#e8d4b4"/></linearGradient>
+ </defs>
+ <ellipse cx="60" cy="111" rx="27" ry="5" fill="#382b3b20"/>
+ <!-- unmistakable long feather tufts -->
+ <path d="M31 43Q14 29 22 5Q39 15 45 34L31 43Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.4" stroke-linejoin="round"/>
+ <path d="M89 43Q106 29 98 5Q81 15 75 34L89 43Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.4" stroke-linejoin="round"/>
+ <path d="M27 29Q33 28 39 35M93 29Q87 28 81 35" fill="none" stroke="#f6dfb8" stroke-width="2.4" stroke-linecap="round"/>
+ <!-- compact owl body and wings -->
+ <path d="M27 66Q24 91 39 105Q60 117 81 105Q96 91 93 66Q90 39 60 35Q30 39 27 66Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.6"/>
+ <path d="M31 73Q16 72 16 88Q20 101 39 98Q34 86 31 73ZM89 73Q104 72 104 88Q100 101 81 98Q86 86 89 73Z" fill="var(--owl-dark,#70452f)" opacity=".8"/>
+ <path d="M28 80Q23 88 31 94M92 80Q97 88 89 94" fill="none" stroke="#f2d5a8" stroke-width="2" stroke-linecap="round"/>
+ <!-- broad heart-shaped facial disk -->
+ <path d="M60 39Q83 35 91 57Q97 80 78 91Q60 101 42 91Q23 80 29 57Q37 35 60 39Z" fill="url(#owlFace)" stroke="#d7bd98" stroke-width="1.6"/>
+ <!-- feather brow markings -->
+ <path d="M34 48Q43 40 52 47M86 48Q77 40 68 47" fill="none" stroke="#c49b70" stroke-width="2.2" stroke-linecap="round"/>
+ <!-- enormous forward-facing owl eyes -->
+ <ellipse cx="44" cy="61" rx="16" ry="18" fill="#fff"/><ellipse cx="76" cy="61" rx="16" ry="18" fill="#fff"/>
+ <ellipse cx="46" cy="62" rx="8.5" ry="11" fill="#282421"/><ellipse cx="74" cy="62" rx="8.5" ry="11" fill="#282421"/>
+ <g class="owl-pupils"><circle cx="49" cy="57" r="3.5" fill="#fff"/><circle cx="77" cy="57" r="3.5" fill="#fff"/></g>
+ <!-- sharp little beak, no mammal-like muzzle or smile -->
+ <path d="M54 76L60 68L66 76L60 84Z" fill="#e7a12f" stroke="#9e6424" stroke-width="1.5" stroke-linejoin="round"/>
+ <!-- chest feather marks -->
+ <path d="M49 91L54 96M60 91L60 98M71 91L66 96" stroke="#c49b70" stroke-width="1.8" stroke-linecap="round"/>
+ <!-- tiny owl talons -->
+ <path d="M48 105L45 113L53 110L60 114L67 110L75 113L72 105" fill="none" stroke="#e6a13d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
   </div>
   <div class="header-date" aria-label="روز و تاریخ امروز">
    <strong id="zejTodayWeekday">امروز</strong>
@@ -423,6 +432,7 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
   <button class="btn" onclick="exportData()">⬇ پشتیبان کامل</button>
   <button class="btn" onclick="importData()">⬆ بازیابی کامل</button>
+  <button class="btn danger" type="button" onclick="showExitDialog()">⏻ خروج</button>
  </div>
 </header>
 <nav class="tabs" aria-label="منوی پایین برنامه">
@@ -2597,6 +2607,22 @@ function zejInitHeader(){
   if(date)date.textContent=full;
  }catch(e){if(weekday)weekday.textContent="امروز";if(date)date.textContent=new Date().toLocaleDateString("fa-IR")}
 }
+
+function showExitDialog(){
+ const el=document.getElementById("exitOverlay");
+ if(el)el.classList.add("open");
+}
+function cancelExitApp(){
+ const el=document.getElementById("exitOverlay");
+ if(el)el.classList.remove("open");
+}
+function confirmExitApp(){
+ cancelExitApp();
+ if(window.YadakNative&&typeof window.YadakNative.exitApp==="function")window.YadakNative.exitApp();
+ else if(window.Android&&typeof window.Android.exitApp==="function")window.Android.exitApp();
+ else window.close();
+}
+
 zejInitHeader();
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
@@ -2614,5 +2640,17 @@ yadakQiblaRender();
 yadakMafatihRender();
 scheduleReminders();
 </script>
+
+<div class="overlay" id="exitOverlay" role="dialog" aria-modal="true" aria-labelledby="exitDialogTitle">
+ <div class="modal exit-modal">
+  <div class="modal-top"><h3 id="exitDialogTitle">خروج از زیج</h3></div>
+  <p style="font-size:13px;line-height:2;margin:8px 0 18px">می‌خواهی از برنامه خارج شوی؟</p>
+  <div class="actions exit-actions">
+   <button class="btn danger" type="button" onclick="confirmExitApp()">خروج</button>
+   <button class="btn primary" type="button" onclick="cancelExitApp()">انصراف</button>
+  </div>
+ </div>
+</div>
+
 </body>
 </html>
