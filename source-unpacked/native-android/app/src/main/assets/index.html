@@ -28,6 +28,10 @@ button{cursor:pointer;border:0}
 .app{max-width:1150px;margin:auto;padding:20px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
+/* Owl mascot anchored at the upper-left to balance and fill the header */
+.app>header{position:relative;min-height:112px;padding-left:112px}
+.app>header>.owl-mascot{position:absolute;left:0;top:-8px;width:108px;height:108px;z-index:2;flex:none}
+@media(max-width:480px){.app>header{min-height:98px;padding-left:88px}.app>header>.owl-mascot{width:88px;height:88px;top:-5px}}
 .brand-copy{min-width:0}
 .owl-mascot{width:84px;height:84px;flex:0 0 84px;filter:drop-shadow(0 7px 8px #382b3b20);animation:owlFloat 3.8s ease-in-out infinite;transform-origin:50% 70%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}.owl-mascot:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:50%}
 .owl-mascot .owl-pupils{animation:owlLook 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -380,9 +384,7 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 
 <div class="app">
 <header>
- <div class="brand">
-  <div class="logo">زیج</div>
-  <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
+ <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
    <defs>
     <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main, #b97843)"/><stop offset="1" stop-color="var(--owl-dark, #70452f)"/></linearGradient>
     <linearGradient id="owlChest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#efd8b5"/></linearGradient>
@@ -402,6 +404,9 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
    <path d="M47 108q-3 7-9 5m35-5q3 7 9 5" fill="none" stroke="#e6a13d" stroke-width="4" stroke-linecap="round"/>
    <path d="M29 35q4-8 12-7m50 7q-4-8-12-7" fill="none" stroke="#e6bd86" stroke-width="3" stroke-linecap="round"/>
   </svg>
+ <div class="brand">
+  <div class="logo">زیج</div>
+  
  </div>
  <div class="header-actions">
   <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
