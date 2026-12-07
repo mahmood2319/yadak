@@ -10,17 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect precise settings, owl and prayer code
+      - name: Inspect exact blocks
         run: |
           python3 - <<'PY'
           import zipfile,re
           z=zipfile.ZipFile("Zej_1.0.40_Source.zip")
           p=next(n for n in z.namelist() if n.endswith("native-android/app/src/main/assets/index.html"))
           s=z.read(p).decode("utf-8")
-          terms=["🦉","owl","header-mascot","mascot","function saveSettings","function loadSettings","function yadakPrayerTickCountdown","function renderSettings","id=\"settings\"","id=\"zejTodayWeekday\""]
-          for term in terms:
+          patterns=["<svg","id=\"settings\"","function saveData","function loadData","let settings","const settings","function toggleNotifications","function yadakPrayerTickCountdown"]
+          for term in patterns:
             print("\\n===== "+term+" =====")
             hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
-            print("positions",hits[:15])
-            for i in hits[:4]: print(s[max(0,i-700):i+1400])
+            print("positions",hits[:12])
+            for i in hits[:2]: print(s[i:i+3200])
           PY
