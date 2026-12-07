@@ -362,6 +362,41 @@ jobs:
           html.write_text(h,encoding="utf-8")
           print("Four-argument bridge aligned; independent lock-card toggle added without changing alarm, reminder scheduling or adhan.")
           PY
+      - name: Repair Android 13 notification permission and lock-card channel
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          manifest=base/"AndroidManifest.xml"
+          m=manifest.read_text(encoding="utf-8")
+          if "android.permission.POST_NOTIFICATIONS" not in m:
+           m=m.replace("<manifest ", '<manifest ', 1)
+           pos=m.find(">")
+           m=m[:pos+1]+'\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'+m[pos+1:]
+           manifest.write_text(m,encoding="utf-8")
+
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          s=native.read_text(encoding="utf-8")
+          # A fresh channel ID avoids inheriting a muted/blocked channel created by earlier experimental builds.
+          s=s.replace('zej_prayer_lock_status_v4','zej_prayer_lock_status_v5')
+          anchor='NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);'
+          assert anchor in s, "Native lock-card notification method not found"
+          permission='''NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+              if(Build.VERSION.SDK_INT>=33 && activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+               activity.runOnUiThread(()->activity.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},39045));
+               android.util.Log.w("ZejPrayerStatus","Notification permission requested; card will refresh on the next prayer tick.");
+               return;
+              }'''
+          s=s.replace(anchor,permission,1)
+          s=s.replace('NotificationManager.IMPORTANCE_DEFAULT','NotificationManager.IMPORTANCE_HIGH',1)
+          s=s.replace('.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)',
+                      '.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_HIGH)',1)
+          s=s.replace('.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);',
+                      '.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(true).setWhen(System.currentTimeMillis());',1)
+          native.write_text(s,encoding="utf-8")
+          print("Added Android 13+ runtime notification permission request and a fresh high-importance public lock-screen channel.")
+          PY
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
