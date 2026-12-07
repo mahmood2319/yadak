@@ -191,11 +191,9 @@ jobs:
           old="updatePrayerStatus(String city,String prayer,long targetAt)"
           assert old in s, "1.0.42 notification method signature not found"
           s=s.replace(old,"updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)",1)
-          anchor='''            for(android.widget.RemoteViews rv:views){
-             rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
-          inject='''            org.json.JSONArray reminders;
-            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
-            for(android.widget.RemoteViews rv:views){
+          anchor="for(android.widget.RemoteViews rv:views){"
+          assert anchor in s, "RemoteViews loop insertion point missing"
+          inject="""for(android.widget.RemoteViews rv:views){
              for(int i=0;i<3;i++){
               String line="";
               if(i<reminders.length()){
@@ -206,8 +204,7 @@ jobs:
               rv.setTextViewText(ids[i],line);
               rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
              }
-             rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
-          assert anchor in s, "RemoteViews loop insertion point missing"
+          """
           s=s.replace(anchor,inject,1)
           native.write_text(s,encoding="utf-8")
 
