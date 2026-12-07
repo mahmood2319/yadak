@@ -154,7 +154,466 @@ jobs:
           g=gradle.read_text(encoding="utf-8")
           g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>45',g)
           g2=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.45"',g2)
-          assert re.search(r'(?m)^\s*versionCode\s+45\s*
+          assert re.search(r'(?m)^\s*versionCode\s+45\s*          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0.45["\']\s*$',g2), "versionName 1.0.45 not found"
+          gradle.write_text(g2,encoding="utf-8")
+          print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.45.")
+          PY
+      - name: Add next three reminders to lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          s=native.read_text(encoding="utf-8")
+          old="updatePrayerStatus(String city,String prayer,long targetAt)"
+          assert old in s, "1.0.42 notification method signature not found"
+          s=s.replace(old,"updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)",1)
+          anchor="for(android.widget.RemoteViews rv:views){"
+          assert anchor in s, "RemoteViews loop insertion point missing"
+          declaration="""org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            """
+          inject="""for(android.widget.RemoteViews rv:views){
+             for(int i=0;i<3;i++){
+              String line="";
+              if(i<reminders.length()){
+               org.json.JSONObject item=reminders.optJSONObject(i);
+               if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+              }
+              int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+              rv.setTextViewText(ids[i],line);
+              rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+             }
+          """
+          s=s.replace(anchor,declaration+inject,1)
+          native.write_text(s,encoding="utf-8")
+
+          for name in ["notification_zej_prayer_compact.xml","notification_zej_prayer_expanded.xml"]:
+           p=base/"res/layout"/name
+           x=p.read_text(encoding="utf-8")
+           rows='''  <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۱. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif" android:layout_marginTop="4dp"/>
+              <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>
+              <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۳. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>'''
+           idx=x.rfind("</LinearLayout>")
+           assert idx>=0, "Notification layout root missing"
+           x=x[:idx]+rows+"\n"+x[idx:]
+           p.write_text(x,encoding="utf-8")
+
+          html=base/"assets/index.html"
+          s=html.read_text(encoding="utf-8")
+          call="YadakNative.updatePrayerStatus(cityName,next[0],nextAt)"
+          assert call in s, "Prayer status bridge call not found in source ZIP"
+          code='''const upcoming=notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)}));'''
+          s=s.replace(call,code+"YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))",1)
+          html.write_text(s,encoding="utf-8")
+          print("Lock-screen card now includes up to three upcoming active reminders.")
+          PY
+      - name: Restore exact prayer time, optional reminder display and detailed owl
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          n=native.read_text(encoding="utf-8")
+          old='rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);'
+          new='String prayerTime=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date(targetAt));\n             rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer+" · "+prayerTime);'
+          assert old in n, "Prayer label insertion point missing"
+          n=n.replace(old,new,1)
+          native.write_text(n,encoding="utf-8")
+
+          html=base/"assets/index.html"
+          h=html.read_text(encoding="utf-8")
+          # Make the reminder preference persistent and visible in Settings.
+          marker='  <hr style="border:0;border-top:1px solid #eee;margin:15px 0">'
+          toggle='''  <div class="switch-row"><span>🗓 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" checked onchange="toggleLockReminders(this.checked)"></div>
+          <hr style="border:0;border-top:1px solid #eee;margin:15px 0">'''
+          assert marker in h, "Settings divider not found"
+          h=h.replace(marker,toggle,1)
+          load_end=''' }catch(e){console.warn(e)}
+          }
+          function saveData(){'''
+          load_new=''' }catch(e){console.warn(e)}
+           settings.showRemindersOnLock=settings.showRemindersOnLock!==false;
+           const lockReminderSwitch=$("lockReminderSwitch");
+           if(lockReminderSwitch)lockReminderSwitch.checked=settings.showRemindersOnLock;
+          }
+          function saveData(){'''
+          assert load_end in h, "loadData end not found"
+          h=h.replace(load_end,load_new,1)
+          fn='''function toggleLockReminders(checked){
+           settings.showRemindersOnLock=!!checked;
+           saveData();
+           if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();
+          }
+          function toggleNotifications(checked){'''
+          assert "function toggleNotifications(checked){" in h, "toggleNotifications function not found"
+          h=h.replace("function toggleNotifications(checked){",fn,1)
+          sig="signature=cityName+'|'+next[0]+'|'+nextAt;"
+          sig_new="showReminders=settings.showRemindersOnLock!==false,signature=cityName+'|'+next[0]+'|'+nextAt+'|'+(showReminders?'1':'0');"
+          assert sig in h, "Prayer notification signature not found"
+          h=h.replace(sig,sig_new,1)
+          old_up='''const upcoming=notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)}));'''
+          new_up='''const upcoming=showReminders?notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)})):[];'''
+          assert old_up in h, "Upcoming reminders expression not found"
+          h=h.replace(old_up,new_up,1)
+
+          # Enlarge the in-app mascot modestly on phones and tablets.
+          css_old='.brand .owl-mascot{order:1;width:62px;height:62px;flex:0 0 62px}'
+          css_new='.brand .owl-mascot{order:1;width:74px;height:74px;flex:0 0 74px}'
+          assert css_old in h, "Desktop owl sizing rule not found"
+          h=h.replace(css_old,css_new,1)
+          mobile_old='.brand .owl-mascot{width:52px;height:52px;flex-basis:52px}'
+          mobile_new='.brand .owl-mascot{width:62px;height:62px;flex-basis:62px}'
+          assert mobile_old in h, "Mobile owl sizing rule not found"
+          h=h.replace(mobile_old,mobile_new,1)
+          h=h.replace('.header-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px}',
+                      '.header-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:88px}',1)
+
+          # Refine the owl while preserving its six color variants, pupil animation and tap interaction.
+          owl='''<svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
+           <defs>
+            <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#c1844d)"/><stop offset="1" stop-color="var(--owl-dark,#75462e)"/></linearGradient>
+            <linearGradient id="owlWing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0c995"/><stop offset="1" stop-color="var(--owl-dark,#75462e)"/></linearGradient>
+            <radialGradient id="owlFace" cx=".48" cy=".35" r=".72"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#dfc9a7"/></radialGradient>
+            <radialGradient id="owlEye"><stop stop-color="#604b39"/><stop offset=".72" stop-color="#211a18"/><stop offset="1" stop-color="#090909"/></radialGradient>
+           </defs>
+           <ellipse cx="60" cy="114" rx="34" ry="4.5" fill="#382b3b20"/>
+           <path d="M29 39Q20 25 25 8Q37 15 44 29Q60 21 76 29Q83 15 95 8Q100 25 91 39Q106 52 105 76Q104 103 82 112Q60 120 38 112Q16 103 15 76Q14 52 29 39Z" fill="url(#owlBody)" stroke="var(--owl-dark,#75462e)" stroke-width="2.6" stroke-linejoin="round"/>
+           <path d="M27 19Q32 25 38 34M93 19Q88 25 82 34" fill="none" stroke="#f7dfb9" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+           <path d="M22 57Q13 67 18 88Q22 100 39 103Q32 83 22 57ZM98 57Q107 67 102 88Q98 100 81 103Q88 83 98 57Z" fill="url(#owlWing)" stroke="var(--owl-dark,#75462e)" stroke-width="1.3"/>
+           <path d="M21 81Q25 91 34 96M99 81Q95 91 86 96" fill="none" stroke="#f3d6ac" stroke-width="2.2" stroke-linecap="round"/>
+           <path d="M30 50Q39 37 51 43M90 50Q81 37 69 43" fill="none" stroke="#f5dcb8" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+           <ellipse cx="60" cy="70" rx="39" ry="34" fill="url(#owlFace)" stroke="#c9aa83" stroke-width="1.8"/>
+           <path d="M24 55Q38 38 55 49M96 55Q82 38 65 49" fill="none" stroke="#a77a52" stroke-width="3.2" stroke-linecap="round"/>
+           <ellipse cx="42" cy="67" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
+           <ellipse cx="78" cy="67" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
+           <ellipse cx="45" cy="68" rx="11.5" ry="14" fill="url(#owlEye)"/>
+           <ellipse cx="75" cy="68" rx="11.5" ry="14" fill="url(#owlEye)"/>
+           <g class="owl-pupils"><circle cx="49" cy="61" r="4.6" fill="#fff"/><circle cx="79" cy="61" r="4.6" fill="#fff"/></g>
+           <circle cx="31" cy="84" r="4.2" fill="#e99b89" opacity=".55"/><circle cx="89" cy="84" r="4.2" fill="#e99b89" opacity=".55"/>
+           <path d="M53 80L60 70L67 80L60 89Z" fill="#e9a02c" stroke="#a66b23" stroke-width="1.7" stroke-linejoin="round"/>
+           <path d="M37 94Q60 84 83 94Q79 111 60 113Q41 111 37 94Z" fill="#f5e8d2" stroke="#d7bd98" stroke-width="1"/>
+           <path d="M46 98Q50 103 54 105M60 96L60 108M74 98Q70 103 66 105M53 100L56 104M67 100L64 104" stroke="#c9a77f" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+           <path d="M45 111L42 117L52 114L60 118L68 114L78 117L75 111" fill="none" stroke="#e6a13d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>'''
+          pattern=r'<svg class="owl-mascot"[^>]*>[\s\S]*?</svg>'
+          h2,count=re.subn(pattern,owl,h,count=1)
+          assert count==1, "Original owl SVG not found"
+          html.write_text(h2,encoding="utf-8")
+          print("Added exact prayer time, saved optional reminder toggle and refined larger animated owl.")
+          PY
+      - name: Fix four-argument native bridge and add independent lock-card switch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          main=base/"java/ir/yadak/app/MainActivity.java"
+          m=main.read_text(encoding="utf-8")
+          old='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt,remindersJson){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(remindersJson||"[]"))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          assert m.count(old)==1, "WebView bridge shim insertion point not found exactly once"
+          m=m.replace(old,new,1)
+          main.write_text(m,encoding="utf-8")
+
+          html=base/"assets/index.html"
+          h=html.read_text(encoding="utf-8")
+          # Add an independent master switch immediately before the existing reminder-rows switch.
+          anchor='<div class="switch-row"><span>🗓 نمایش یادآورها روی صفحه قفل</span>'
+          toggle='<div class="switch-row"><span>🔒 نمایش کارت صفحه قفل</span><input type="checkbox" id="lockWidgetSwitch" checked onchange="toggleLockWidget(this.checked)"></div>\n  '+anchor
+          assert h.count(anchor)==1, "Existing reminder-card switch not found"
+          h=h.replace(anchor,toggle,1)
+
+          # Restore the saved state when settings are loaded.
+          load_anchor='''const lockReminderSwitch=$("lockReminderSwitch");
+           if(lockReminderSwitch)lockReminderSwitch.checked=settings.showRemindersOnLock;'''
+          load_new=load_anchor+'''
+           settings.showLockWidget=settings.showLockWidget!==false;
+           const lockWidgetSwitch=$("lockWidgetSwitch");
+           if(lockWidgetSwitch)lockWidgetSwitch.checked=settings.showLockWidget;'''
+          assert h.count(load_anchor)==1, "Reminder switch load hook not found"
+          h=h.replace(load_anchor,load_new,1)
+
+          # The master switch cancels only the status card; it does not touch reminders, alarms or adhan.
+          fn='''function toggleLockWidget(checked){
+           settings.showLockWidget=!!checked;
+           saveData();
+           if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();
+          }
+          '''
+          anchor='function toggleLockReminders(checked){'
+          assert h.count(anchor)==1, "Reminder toggle function not found"
+          h=h.replace(anchor,fn+anchor,1)
+
+          # When disabled, cancel the native card and skip only its refresh.
+          start='function yadakPrayerTickCountdown(){'
+          assert h.count(start)==1, "Prayer countdown function not found exactly once"
+          guard='''function yadakPrayerTickCountdown(){
+           const lockEnabled=settings.showLockWidget!==false,lockBridge=appMintBridge();
+           if(!lockEnabled){
+            if(zejLastLockPrayerSignature&&lockBridge&&typeof lockBridge.cancelPrayerStatus==="function"){
+             try{lockBridge.cancelPrayerStatus()}catch(e){console.warn("Cancel lock card failed",e)}
+            }
+            zejLastLockPrayerSignature="";
+            return;
+           }'''
+          h=h.replace(start,guard,1)
+          # Reset the signature when enabling so the card is posted immediately.
+          html.write_text(h,encoding="utf-8")
+          print("Four-argument bridge aligned; independent lock-card toggle added without changing alarm, reminder scheduling or adhan.")
+          PY
+      - name: Validate JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',html,re.S|re.I)
+          Path('/tmp/zej-inline.js').write_text('\n'.join(scripts),encoding='utf-8')
+          PY
+          node --check /tmp/zej-inline.js
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.45-lockscreen-bridge-toggle-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,g2), "versionCode 45 not found"
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0.45["\']\s*$',g2), "versionName 1.0.45 not found"
+          gradle.write_text(g2,encoding="utf-8")
+          print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.45.")
+          PY
+      - name: Add next three reminders to lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          s=native.read_text(encoding="utf-8")
+          old="updatePrayerStatus(String city,String prayer,long targetAt)"
+          assert old in s, "1.0.42 notification method signature not found"
+          s=s.replace(old,"updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)",1)
+          anchor="for(android.widget.RemoteViews rv:views){"
+          assert anchor in s, "RemoteViews loop insertion point missing"
+          declaration="""org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            """
+          inject="""for(android.widget.RemoteViews rv:views){
+             for(int i=0;i<3;i++){
+              String line="";
+              if(i<reminders.length()){
+               org.json.JSONObject item=reminders.optJSONObject(i);
+               if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+              }
+              int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+              rv.setTextViewText(ids[i],line);
+              rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+             }
+          """
+          s=s.replace(anchor,declaration+inject,1)
+          native.write_text(s,encoding="utf-8")
+
+          for name in ["notification_zej_prayer_compact.xml","notification_zej_prayer_expanded.xml"]:
+           p=base/"res/layout"/name
+           x=p.read_text(encoding="utf-8")
+           rows='''  <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۱. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif" android:layout_marginTop="4dp"/>
+              <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>
+              <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۳. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>'''
+           idx=x.rfind("</LinearLayout>")
+           assert idx>=0, "Notification layout root missing"
+           x=x[:idx]+rows+"\n"+x[idx:]
+           p.write_text(x,encoding="utf-8")
+
+          html=base/"assets/index.html"
+          s=html.read_text(encoding="utf-8")
+          call="YadakNative.updatePrayerStatus(cityName,next[0],nextAt)"
+          assert call in s, "Prayer status bridge call not found in source ZIP"
+          code='''const upcoming=notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)}));'''
+          s=s.replace(call,code+"YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))",1)
+          html.write_text(s,encoding="utf-8")
+          print("Lock-screen card now includes up to three upcoming active reminders.")
+          PY
+      - name: Restore exact prayer time, optional reminder display and detailed owl
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          n=native.read_text(encoding="utf-8")
+          old='rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);'
+          new='String prayerTime=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date(targetAt));\n             rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer+" · "+prayerTime);'
+          assert old in n, "Prayer label insertion point missing"
+          n=n.replace(old,new,1)
+          native.write_text(n,encoding="utf-8")
+
+          html=base/"assets/index.html"
+          h=html.read_text(encoding="utf-8")
+          # Make the reminder preference persistent and visible in Settings.
+          marker='  <hr style="border:0;border-top:1px solid #eee;margin:15px 0">'
+          toggle='''  <div class="switch-row"><span>🗓 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" checked onchange="toggleLockReminders(this.checked)"></div>
+          <hr style="border:0;border-top:1px solid #eee;margin:15px 0">'''
+          assert marker in h, "Settings divider not found"
+          h=h.replace(marker,toggle,1)
+          load_end=''' }catch(e){console.warn(e)}
+          }
+          function saveData(){'''
+          load_new=''' }catch(e){console.warn(e)}
+           settings.showRemindersOnLock=settings.showRemindersOnLock!==false;
+           const lockReminderSwitch=$("lockReminderSwitch");
+           if(lockReminderSwitch)lockReminderSwitch.checked=settings.showRemindersOnLock;
+          }
+          function saveData(){'''
+          assert load_end in h, "loadData end not found"
+          h=h.replace(load_end,load_new,1)
+          fn='''function toggleLockReminders(checked){
+           settings.showRemindersOnLock=!!checked;
+           saveData();
+           if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();
+          }
+          function toggleNotifications(checked){'''
+          assert "function toggleNotifications(checked){" in h, "toggleNotifications function not found"
+          h=h.replace("function toggleNotifications(checked){",fn,1)
+          sig="signature=cityName+'|'+next[0]+'|'+nextAt;"
+          sig_new="showReminders=settings.showRemindersOnLock!==false,signature=cityName+'|'+next[0]+'|'+nextAt+'|'+(showReminders?'1':'0');"
+          assert sig in h, "Prayer notification signature not found"
+          h=h.replace(sig,sig_new,1)
+          old_up='''const upcoming=notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)}));'''
+          new_up='''const upcoming=showReminders?notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)})):[];'''
+          assert old_up in h, "Upcoming reminders expression not found"
+          h=h.replace(old_up,new_up,1)
+
+          # Enlarge the in-app mascot modestly on phones and tablets.
+          css_old='.brand .owl-mascot{order:1;width:62px;height:62px;flex:0 0 62px}'
+          css_new='.brand .owl-mascot{order:1;width:74px;height:74px;flex:0 0 74px}'
+          assert css_old in h, "Desktop owl sizing rule not found"
+          h=h.replace(css_old,css_new,1)
+          mobile_old='.brand .owl-mascot{width:52px;height:52px;flex-basis:52px}'
+          mobile_new='.brand .owl-mascot{width:62px;height:62px;flex-basis:62px}'
+          assert mobile_old in h, "Mobile owl sizing rule not found"
+          h=h.replace(mobile_old,mobile_new,1)
+          h=h.replace('.header-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px}',
+                      '.header-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:88px}',1)
+
+          # Refine the owl while preserving its six color variants, pupil animation and tap interaction.
+          owl='''<svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
+           <defs>
+            <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#c1844d)"/><stop offset="1" stop-color="var(--owl-dark,#75462e)"/></linearGradient>
+            <linearGradient id="owlWing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0c995"/><stop offset="1" stop-color="var(--owl-dark,#75462e)"/></linearGradient>
+            <radialGradient id="owlFace" cx=".48" cy=".35" r=".72"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#dfc9a7"/></radialGradient>
+            <radialGradient id="owlEye"><stop stop-color="#604b39"/><stop offset=".72" stop-color="#211a18"/><stop offset="1" stop-color="#090909"/></radialGradient>
+           </defs>
+           <ellipse cx="60" cy="114" rx="34" ry="4.5" fill="#382b3b20"/>
+           <path d="M29 39Q20 25 25 8Q37 15 44 29Q60 21 76 29Q83 15 95 8Q100 25 91 39Q106 52 105 76Q104 103 82 112Q60 120 38 112Q16 103 15 76Q14 52 29 39Z" fill="url(#owlBody)" stroke="var(--owl-dark,#75462e)" stroke-width="2.6" stroke-linejoin="round"/>
+           <path d="M27 19Q32 25 38 34M93 19Q88 25 82 34" fill="none" stroke="#f7dfb9" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+           <path d="M22 57Q13 67 18 88Q22 100 39 103Q32 83 22 57ZM98 57Q107 67 102 88Q98 100 81 103Q88 83 98 57Z" fill="url(#owlWing)" stroke="var(--owl-dark,#75462e)" stroke-width="1.3"/>
+           <path d="M21 81Q25 91 34 96M99 81Q95 91 86 96" fill="none" stroke="#f3d6ac" stroke-width="2.2" stroke-linecap="round"/>
+           <path d="M30 50Q39 37 51 43M90 50Q81 37 69 43" fill="none" stroke="#f5dcb8" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+           <ellipse cx="60" cy="70" rx="39" ry="34" fill="url(#owlFace)" stroke="#c9aa83" stroke-width="1.8"/>
+           <path d="M24 55Q38 38 55 49M96 55Q82 38 65 49" fill="none" stroke="#a77a52" stroke-width="3.2" stroke-linecap="round"/>
+           <ellipse cx="42" cy="67" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
+           <ellipse cx="78" cy="67" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
+           <ellipse cx="45" cy="68" rx="11.5" ry="14" fill="url(#owlEye)"/>
+           <ellipse cx="75" cy="68" rx="11.5" ry="14" fill="url(#owlEye)"/>
+           <g class="owl-pupils"><circle cx="49" cy="61" r="4.6" fill="#fff"/><circle cx="79" cy="61" r="4.6" fill="#fff"/></g>
+           <circle cx="31" cy="84" r="4.2" fill="#e99b89" opacity=".55"/><circle cx="89" cy="84" r="4.2" fill="#e99b89" opacity=".55"/>
+           <path d="M53 80L60 70L67 80L60 89Z" fill="#e9a02c" stroke="#a66b23" stroke-width="1.7" stroke-linejoin="round"/>
+           <path d="M37 94Q60 84 83 94Q79 111 60 113Q41 111 37 94Z" fill="#f5e8d2" stroke="#d7bd98" stroke-width="1"/>
+           <path d="M46 98Q50 103 54 105M60 96L60 108M74 98Q70 103 66 105M53 100L56 104M67 100L64 104" stroke="#c9a77f" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+           <path d="M45 111L42 117L52 114L60 118L68 114L78 117L75 111" fill="none" stroke="#e6a13d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>'''
+          pattern=r'<svg class="owl-mascot"[^>]*>[\s\S]*?</svg>'
+          h2,count=re.subn(pattern,owl,h,count=1)
+          assert count==1, "Original owl SVG not found"
+          html.write_text(h2,encoding="utf-8")
+          print("Added exact prayer time, saved optional reminder toggle and refined larger animated owl.")
+          PY
+      - name: Fix four-argument native bridge and add independent lock-card switch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          main=base/"java/ir/yadak/app/MainActivity.java"
+          m=main.read_text(encoding="utf-8")
+          old='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt,remindersJson){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(remindersJson||"[]"))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          assert m.count(old)==1, "WebView bridge shim insertion point not found exactly once"
+          m=m.replace(old,new,1)
+          main.write_text(m,encoding="utf-8")
+
+          html=base/"assets/index.html"
+          h=html.read_text(encoding="utf-8")
+          # Add an independent master switch immediately before the existing reminder-rows switch.
+          anchor='<div class="switch-row"><span>🗓 نمایش یادآورها روی صفحه قفل</span>'
+          toggle='<div class="switch-row"><span>🔒 نمایش کارت صفحه قفل</span><input type="checkbox" id="lockWidgetSwitch" checked onchange="toggleLockWidget(this.checked)"></div>\n  '+anchor
+          assert h.count(anchor)==1, "Existing reminder-card switch not found"
+          h=h.replace(anchor,toggle,1)
+
+          # Restore the saved state when settings are loaded.
+          load_anchor='''const lockReminderSwitch=$("lockReminderSwitch");
+           if(lockReminderSwitch)lockReminderSwitch.checked=settings.showRemindersOnLock;'''
+          load_new=load_anchor+'''
+           settings.showLockWidget=settings.showLockWidget!==false;
+           const lockWidgetSwitch=$("lockWidgetSwitch");
+           if(lockWidgetSwitch)lockWidgetSwitch.checked=settings.showLockWidget;'''
+          assert h.count(load_anchor)==1, "Reminder switch load hook not found"
+          h=h.replace(load_anchor,load_new,1)
+
+          # The master switch cancels only the status card; it does not touch reminders, alarms or adhan.
+          fn='''function toggleLockWidget(checked){
+           settings.showLockWidget=!!checked;
+           saveData();
+           if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();
+          }
+          '''
+          anchor='function toggleLockReminders(checked){'
+          assert h.count(anchor)==1, "Reminder toggle function not found"
+          h=h.replace(anchor,fn+anchor,1)
+
+          # When disabled, cancel the native card and skip only its refresh.
+          start='function yadakPrayerTickCountdown(){'
+          assert h.count(start)==1, "Prayer countdown function not found exactly once"
+          guard='''function yadakPrayerTickCountdown(){
+           const lockEnabled=settings.showLockWidget!==false,lockBridge=appMintBridge();
+           if(!lockEnabled){
+            if(zejLastLockPrayerSignature&&lockBridge&&typeof lockBridge.cancelPrayerStatus==="function"){
+             try{lockBridge.cancelPrayerStatus()}catch(e){console.warn("Cancel lock card failed",e)}
+            }
+            zejLastLockPrayerSignature="";
+            return;
+           }'''
+          h=h.replace(start,guard,1)
+          # Reset the signature when enabling so the card is posted immediately.
+          html.write_text(h,encoding="utf-8")
+          print("Four-argument bridge aligned; independent lock-card toggle added without changing alarm, reminder scheduling or adhan.")
+          PY
+      - name: Validate JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',html,re.S|re.I)
+          Path('/tmp/zej-inline.js').write_text('\n'.join(scripts),encoding='utf-8')
+          PY
+          node --check /tmp/zej-inline.js
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.45-lockscreen-bridge-toggle-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,g2), "versionCode 45 not found"
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0.45["\']\s*$',g2), "versionName 1.0.45 not found"
           gradle.write_text(g2,encoding="utf-8")
           print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.45.")
