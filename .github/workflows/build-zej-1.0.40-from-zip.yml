@@ -47,48 +47,101 @@ jobs:
           test -f project/native-android/app/src/main/assets/index.html
 
 
-      - name: Refine Zej owl mascot
+      - name: Create expressive multi-pose Zej owl
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
-          svg = """<svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج با عینک؛ برای بال‌زدن لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
-          <defs><linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#b97843)"/><stop offset="1" stop-color="var(--owl-dark,#70452f)"/></linearGradient><radialGradient id="owlFace"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#ead9bd"/></radialGradient></defs>
-          <ellipse cx="60" cy="108" rx="31" ry="5" fill="#382b3b" opacity=".12"/>
-          <path class="owl-wing owl-wing-left" d="M29 61Q12 62 13 82Q15 98 37 96Q43 82 35 68Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.4"/>
-          <path class="owl-wing owl-wing-right" d="M91 61Q108 62 107 82Q105 98 83 96Q77 82 85 68Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.4"/>
-          <path d="M31 38Q25 25 31 15Q42 22 46 32Q60 25 74 32Q78 22 89 15Q95 25 89 38Q101 48 101 72Q101 101 82 109Q60 118 38 109Q19 101 19 72Q19 49 31 38Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.7" stroke-linejoin="round"/>
-          <ellipse cx="60" cy="68" rx="36" ry="34" fill="url(#owlFace)" stroke="#d7bd98" stroke-width="1.7"/>
-          <ellipse cx="44" cy="59" rx="17" ry="18" fill="#fff8e9" stroke="#d7bd98" stroke-width="1.2"/><ellipse cx="76" cy="59" rx="17" ry="18" fill="#fff8e9" stroke="#d7bd98" stroke-width="1.2"/>
-          <circle cx="45" cy="59" r="8" fill="#382b3b"/><circle cx="45" cy="56" r="2.7" fill="#fff"/>
-          <path d="M68 59Q76 65 84 58" fill="none" stroke="#382b3b" stroke-width="4" stroke-linecap="round"/>
-          <path d="M58 68L62 68L60 74Z" fill="#d98b35" stroke="#a96327" stroke-width="1"/>
-          <g class="owl-glasses" fill="none" stroke="#5b4034" stroke-width="2.8"><circle cx="44" cy="59" r="14"/><circle cx="76" cy="59" r="14"/><path d="M58 57Q60 55 62 57M30 56L25 54M90 56L95 54"/></g>
-          <path d="M54 91Q60 95 66 91" fill="none" stroke="#70452f" stroke-width="2" stroke-linecap="round" opacity=".65"/>
-          <path d="M49 105L45 111L54 109L60 113L66 109L75 111L71 105" fill="#e5ae55" stroke="#a66c32" stroke-width="1.4" stroke-linejoin="round"/>
-          <path d="M35 83Q40 88 45 85M75 85Q80 88 85 83" fill="none" stroke="#d58b7a" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+          svg = """<svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد هوشیار زیج؛ برای تغییر حالت لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0" data-pose="0">
+          <defs>
+            <linearGradient id="zejOwlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#b97843)"/><stop offset="1" stop-color="var(--owl-dark,#70452f)"/></linearGradient>
+            <radialGradient id="zejOwlFace"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#ead9bd"/></radialGradient>
+          </defs>
+          <ellipse cx="60" cy="109" rx="29" ry="4.5" fill="#382b3b" opacity=".13"/>
+          <path class="owl-wing owl-wing-left" d="M34 61Q15 57 13 77Q12 95 35 100Q43 88 40 70Z" fill="url(#zejOwlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path class="owl-wing owl-wing-right" d="M86 61Q105 57 107 77Q108 95 85 100Q77 88 80 70Z" fill="url(#zejOwlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M32 36Q27 27 33 17Q42 22 47 31Q60 26 73 31Q78 22 87 17Q93 27 88 36Q99 47 98 72Q97 96 81 105Q60 114 39 105Q23 96 22 72Q21 48 32 36Z" fill="url(#zejOwlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.7" stroke-linejoin="round"/>
+          <path d="M39 99Q60 108 81 99L77 108Q60 116 43 108Z" fill="#f3dfbd" opacity=".95"/>
+          <g class="owl-face">
+            <ellipse cx="60" cy="64" rx="34" ry="31" fill="url(#zejOwlFace)" stroke="#d7bd98" stroke-width="1.6"/>
+            <ellipse cx="44" cy="57" rx="15.5" ry="17" fill="#fffaf0" stroke="#d7bd98" stroke-width="1.1"/>
+            <ellipse cx="76" cy="57" rx="15.5" ry="17" fill="#fffaf0" stroke="#d7bd98" stroke-width="1.1"/>
+            <g class="owl-open-eyes">
+              <ellipse cx="44" cy="57" rx="6.8" ry="9" fill="#382b3b"/><ellipse cx="76" cy="57" rx="6.8" ry="9" fill="#382b3b"/>
+              <circle cx="46" cy="53.5" r="2.4" fill="#fff"/><circle cx="78" cy="53.5" r="2.4" fill="#fff"/>
+            </g>
+            <g class="owl-sleep-eyes" fill="none" stroke="#49352f" stroke-width="2.8" stroke-linecap="round"><path d="M36 59Q44 66 52 59"/><path d="M68 59Q76 66 84 59"/></g>
+            <path d="M56 68L64 68L60 75Z" fill="#e29a37" stroke="#a96327" stroke-width="1"/>
+            <path d="M49 88Q60 93 71 88" fill="none" stroke="#8a5a43" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+            <g class="owl-glasses" fill="none" stroke="#5b4034" stroke-width="2.6">
+              <circle cx="44" cy="57" r="13"/><circle cx="76" cy="57" r="13"/>
+              <path d="M57 55Q60 53 63 55M31 54L26 52M89 54L94 52"/>
+            </g>
+            <path d="M31 78Q37 83 42 79M78 79Q83 83 89 78" fill="none" stroke="#d58b7a" stroke-width="2.3" stroke-linecap="round" opacity=".72"/>
+          </g>
+          <path d="M47 105L43 111L54 109L60 113L66 109L77 111L73 105" fill="#e5ae55" stroke="#a66c32" stroke-width="1.4" stroke-linejoin="round"/>
+          <g class="owl-sleep-z" fill="#9b7bb5" font-family="sans-serif" font-weight="700"><text x="91" y="34" font-size="12">z</text><text x="100" y="22" font-size="9">z</text></g>
           </svg>"""
           css = """
-          .owl-mascot .owl-wing{transform-box:fill-box;transform-origin:50% 12%;transition:transform .18s ease}
-          .owl-mascot.is-flapping .owl-wing-left{animation:owlWingLeft .42s ease-in-out 2}
-          .owl-mascot.is-flapping .owl-wing-right{animation:owlWingRight .42s ease-in-out 2}
-          .owl-mascot.is-flapping .owl-glasses{animation:owlGlasses .84s ease-in-out}
-          @keyframes owlWingLeft{0%,100%{transform:rotate(0)}50%{transform:rotate(-48deg) translateY(-4px)}}
-          @keyframes owlWingRight{0%,100%{transform:rotate(0)}50%{transform:rotate(48deg) translateY(-4px)}}
-          @keyframes owlGlasses{0%,100%{transform:rotate(0)}35%{transform:rotate(-5deg) translateY(-2px)}70%{transform:rotate(4deg)}}
+          .owl-mascot .owl-face{transform-box:fill-box;transform-origin:50% 50%;transition:transform .32s ease}
+          .owl-mascot .owl-sleep-eyes,.owl-mascot .owl-sleep-z{opacity:0;transition:opacity .2s ease}
+          .owl-mascot .owl-wing{transform-box:fill-box;transform-origin:50% 12%;transition:transform .28s ease}
+          .owl-mascot .owl-glasses{transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s ease}
+          .owl-mascot[data-pose="1"] .owl-open-eyes{opacity:0}
+          .owl-mascot[data-pose="1"] .owl-sleep-eyes,.owl-mascot[data-pose="1"] .owl-sleep-z{opacity:1}
+          .owl-mascot[data-pose="1"] .owl-face{transform:rotate(-13deg) translate(-3px,5px)}
+          .owl-mascot[data-pose="1"] .owl-wing-left{transform:rotate(-48deg) translate(5px,-4px)}
+          .owl-mascot[data-pose="1"] .owl-wing-right{transform:rotate(22deg) translate(-2px,4px)}
+          .owl-mascot[data-pose="1"] .owl-glasses{transform:translateY(3px) rotate(-8deg)}
+          .owl-mascot[data-pose="2"] .owl-wing-left{animation:zejWakeLeft .48s ease-in-out 3}
+          .owl-mascot[data-pose="2"] .owl-wing-right{animation:zejWakeRight .48s ease-in-out 3}
+          .owl-mascot[data-pose="2"] .owl-face{animation:zejWakeHead .65s ease-out}
+          .owl-mascot[data-pose="3"] .owl-glasses{transform:translateY(-17px) rotate(-7deg)}
+          .owl-mascot[data-pose="3"] .owl-open-eyes{transform:translateY(-1px)}
+          .owl-mascot[data-pose="4"] .owl-wing-left{animation:zejWakeLeft .32s ease-in-out 4}
+          .owl-mascot[data-pose="4"] .owl-wing-right{animation:zejWakeRight .32s ease-in-out 4}
+          .owl-mascot[data-pose="4"] .owl-face{animation:zejHappy .55s ease-in-out 2}
+          @keyframes zejWakeLeft{0%,100%{transform:rotate(0)}50%{transform:rotate(-62deg) translateY(-5px)}}
+          @keyframes zejWakeRight{0%,100%{transform:rotate(0)}50%{transform:rotate(62deg) translateY(-5px)}}
+          @keyframes zejWakeHead{0%{transform:rotate(-13deg) translateY(5px)}100%{transform:none}}
+          @keyframes zejHappy{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(3deg)}}
+          @media(prefers-reduced-motion:reduce){.owl-mascot *{animation:none!important;transition:none!important}}
+          """
+          js = """
+          <script>
+          (() => {
+            const owl = document.querySelector('.owl-mascot');
+            if (!owl || owl.dataset.poseCycleReady) return;
+            owl.dataset.poseCycleReady = '1';
+            let pose = 0;
+            const names = ['هوشیار','خواب‌آلود','بیدارشو و بال بزن','عینک بالا','بال‌بال‌زن'];
+            const changePose = () => {
+              pose = (pose + 1) % 5;
+              owl.dataset.pose = String(pose);
+              owl.setAttribute('aria-label', 'جغد زیج؛ حالت ' + names[pose] + '؛ برای تغییر حالت لمس کن');
+              if (pose === 0) owl.classList.add('is-hopping');
+              window.setTimeout(() => owl.classList.remove('is-hopping'), 650);
+            };
+            owl.addEventListener('click', changePose);
+            owl.addEventListener('keydown', e => {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); changePose(); }
+            });
+          })();
+          </script>
           """
           for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
-            if not p.exists(): raise SystemExit(f'Missing {p}')
+            if not p.exists(): raise SystemExit(f'Missing expected HTML: {p}')
             h=p.read_text(encoding='utf-8')
             h,n=re.subn(r'<svg class="owl-mascot"[^>]*>.*?</svg>',svg,h,count=1,flags=re.S)
-            if n!=1: raise SystemExit(f'Owl SVG missing in {p}')
-            h=h.replace('.brand .owl-mascot{order:1;width:62px;height:62px;flex:0 0 62px}', '.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}')
-            h=h.replace('.brand .owl-mascot{width:52px;height:52px;flex-basis:52px}', '.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}')
-            h=h.replace('.owl-mascot{width:84px;height:84px;flex:0 0 84px;', '.owl-mascot{width:92px;height:92px;flex:0 0 92px;')
-            if '.owl-mascot .owl-wing{' not in h: h=h.replace('@media(prefers-reduced-motion:reduce)',css+'\n@media(prefers-reduced-motion:reduce)')
-            h=h.replace('owl.classList.add("is-hopping");clearTimeout(hopTimer);','owl.classList.add("is-hopping");owl.classList.remove("is-flapping");void owl.getBoundingClientRect();owl.classList.add("is-flapping");setTimeout(()=>owl.classList.remove("is-flapping"),900);clearTimeout(hopTimer);')
+            if n!=1: raise SystemExit(f'Could not locate owl SVG in {p}')
+            if '.owl-mascot[data-pose="1"]' not in h:
+              h=h.replace('</style>',css+'\n</style>',1)
+            if 'poseCycleReady' not in h:
+              h=h.replace('</body>',js+'\n</body>',1)
+            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:74px;height:74px;flex:0 0 74px}')
+            h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:66px;height:66px;flex-basis:66px}')
             p.write_text(h,encoding='utf-8')
-          print('OWL_PATCH_OK')
+          print('OWL_POSE_PATCH_OK: alert, sleep, wake, glasses-up, excited wing-flap')
           PY
 
       - name: Validate JavaScript
@@ -109,7 +162,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.40-debug-apk
+          name: Zej-1.0.40-Owl-MultiPose-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
