@@ -31,9 +31,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .brand-copy{min-width:0}
 .owl-mascot{width:76px;height:76px;flex:0 0 76px;filter:drop-shadow(0 7px 8px #382b3b20);animation:owlFloat 3.8s ease-in-out infinite;transform-origin:50% 70%}
 .owl-mascot .owl-pupils{animation:owlLook 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.owl-mascot{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.owl-mascot[data-color="0"]{--owl-main:#b97843;--owl-dark:#70452f}
+.owl-mascot[data-color="1"]{--owl-main:#d66b55;--owl-dark:#873d37}
+.owl-mascot[data-color="2"]{--owl-main:#668fc1;--owl-dark:#354f7d}
+.owl-mascot[data-color="3"]{--owl-main:#6caa7b;--owl-dark:#376b50}
+.owl-mascot[data-color="4"]{--owl-main:#a184c8;--owl-dark:#594477}
+.owl-mascot[data-color="5"]{--owl-main:#d5a83f;--owl-dark:#876222}
+.owl-mascot.is-hopping{animation:owlHop .58s cubic-bezier(.2,.8,.25,1)}
+@keyframes owlHop{0%{transform:translateY(0) scale(1)}36%{transform:translateY(-28px) scale(1.08)}68%{transform:translateY(2px) scale(.97)}100%{transform:translateY(0) scale(1)}}
 @keyframes owlFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes owlLook{0%,18%,100%{transform:translateX(0)}28%,42%{transform:translateX(-4px)}58%,72%{transform:translateX(4px)}84%{transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.owl-mascot,.owl-mascot .owl-pupils{animation:none}}
+@media(prefers-reduced-motion:reduce){.owl-mascot,.owl-mascot .owl-pupils{animation:none}.owl-mascot.is-hopping{animation:none}}
 .logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,#f3c9e3,#d6cafa);display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow)}
 .brand h1{margin:0;font-size:23px}
 .brand small{color:var(--muted)}
@@ -371,18 +380,18 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
   <div class="logo">زیج</div>
   <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج" xmlns="http://www.w3.org/2000/svg">
    <defs>
-    <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b97843"/><stop offset="1" stop-color="#70452f"/></linearGradient>
+    <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main, #b97843)"/><stop offset="1" stop-color="var(--owl-dark, #70452f)"/></linearGradient>
     <linearGradient id="owlChest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#e8c99e"/></linearGradient>
    </defs>
-   <path d="M25 42 17 17 42 29Q60 18 78 29L103 17 95 44Q104 56 99 82 92 108 60 111 28 108 21 82 16 57 25 42Z" fill="url(#owlBody)" stroke="#563725" stroke-width="2.5" stroke-linejoin="round"/>
-   <path d="M28 75Q17 62 12 70L20 89Q26 94 32 86M92 75Q103 62 108 70L100 89Q94 94 88 86" fill="#99603a" stroke="#563725" stroke-width="2"/>
+   <path d="M25 42 17 17 42 29Q60 18 78 29L103 17 95 44Q104 56 99 82 92 108 60 111 28 108 21 82 16 57 25 42Z" fill="url(#owlBody)" stroke="var(--owl-dark, #563725)" stroke-width="2.5" stroke-linejoin="round"/>
+   <path d="M28 75Q17 62 12 70L20 89Q26 94 32 86M92 75Q103 62 108 70L100 89Q94 94 88 86" fill="var(--owl-main, #99603a)" stroke="var(--owl-dark, #563725)" stroke-width="2"/>
    <path d="M34 75Q37 53 60 54 83 53 86 75 84 99 60 101 36 99 34 75Z" fill="url(#owlChest)"/>
    <path d="M39 81q6 5 12 0m18 0q6 5 12 0M44 91q5 4 10 0m12 0q5 4 10 0" fill="none" stroke="#c49b70" stroke-width="2" stroke-linecap="round"/>
    <circle cx="43" cy="52" r="18" fill="#f3dfbd"/><circle cx="77" cy="52" r="18" fill="#f3dfbd"/>
    <circle cx="43" cy="52" r="12" fill="#fffdf5"/><circle cx="77" cy="52" r="12" fill="#fffdf5"/><g class="owl-pupils"><circle cx="47" cy="53" r="6.5" fill="#3c302b"/><circle cx="73" cy="53" r="6.5" fill="#3c302b"/><circle cx="49" cy="50" r="2.2" fill="#fff"/><circle cx="75" cy="50" r="2.2" fill="#fff"/></g>
    <path d="m55 65 5 7 5-7-5-3Z" fill="#d58a32" stroke="#a96829" stroke-width="1.5" stroke-linejoin="round"/>
-   <path d="m42 107-3 6m8-6-1 6m32-6 1 6m5-6 3 6" stroke="#b97843" stroke-width="3" stroke-linecap="round"/>
-   <path d="M33 31 27 23 43 29M87 31 93 23 77 29" fill="#d99a58" stroke="#70452f" stroke-width="2"/>
+   <path d="m42 107-3 6m8-6-1 6m32-6 1 6m5-6 3 6" stroke="var(--owl-main, #b97843)" stroke-width="3" stroke-linecap="round"/>
+   <path d="M33 31 27 23 43 29M87 31 93 23 77 29" fill="#d99a58" stroke="var(--owl-dark, #70452f)" stroke-width="2"/>
    <path d="M22 48q-7 6-4 14m80-14q7 6 4 14" fill="none" stroke="#e4b47d" stroke-width="2" stroke-linecap="round"/>
   </svg>
  </div>
@@ -2289,6 +2298,20 @@ async function importData(){
    Object.entries(data.localStorage).forEach(([key,value])=>{if(typeof key==="string"&&typeof value==="string")localStorage.setItem(key,value)});
    
 
+const zejOwl=document.querySelector(".owl-mascot");
+if(zejOwl){
+ let zejOwlColor=0,zejOwlHopTimer;
+ zejOwl.dataset.color="0";
+ zejOwl.addEventListener("click",()=>{
+  zejOwlColor=(zejOwlColor+1)%6;
+  zejOwl.dataset.color=String(zejOwlColor);
+  zejOwl.classList.remove("is-hopping");
+  void zejOwl.getBoundingClientRect();
+  zejOwl.classList.add("is-hopping");
+  clearTimeout(zejOwlHopTimer);
+  zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),650);
+ });
+}
 loadData();
 loadSettingsUI();
    if(typeof yadakZikrLoad==="function"){yadakZikrLoad();yadakZikrRender()}
