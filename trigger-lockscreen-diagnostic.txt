@@ -1,1 +1,1 @@
-Trigger source inspection for Zej lock-screen notification implementation.
+Second diagnostic pass: inspect web bridge calls for lock-screen status.
