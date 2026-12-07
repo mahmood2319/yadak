@@ -30,10 +30,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand-copy{min-width:0}
 .owl-mascot{width:76px;height:76px;flex:0 0 76px;filter:drop-shadow(0 7px 8px #382b3b20);animation:owlFloat 3.8s ease-in-out infinite;transform-origin:50% 70%}
-.owl-mascot .owl-eye{transform-box:fill-box;transform-origin:center;animation:owlBlink 5.2s infinite}
+.owl-mascot .owl-pupils{animation:owlLook 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes owlFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-@keyframes owlBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
-@media(prefers-reduced-motion:reduce){.owl-mascot,.owl-mascot .owl-eye{animation:none}}
+@keyframes owlLook{0%,18%,100%{transform:translateX(0)}28%,42%{transform:translateX(-4px)}58%,72%{transform:translateX(4px)}84%{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.owl-mascot,.owl-mascot .owl-pupils{animation:none}}
 .logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,#f3c9e3,#d6cafa);display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow)}
 .brand h1{margin:0;font-size:23px}
 .brand small{color:var(--muted)}
@@ -369,7 +369,6 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 <header>
  <div class="brand">
   <div class="logo">زیج</div>
-  <div class="brand-copy"><h1>زیج</h1><small>همراه هوشمند زمان</small></div>
   <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج" xmlns="http://www.w3.org/2000/svg">
    <defs>
     <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b97843"/><stop offset="1" stop-color="#70452f"/></linearGradient>
@@ -380,7 +379,7 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
    <path d="M34 75Q37 53 60 54 83 53 86 75 84 99 60 101 36 99 34 75Z" fill="url(#owlChest)"/>
    <path d="M39 81q6 5 12 0m18 0q6 5 12 0M44 91q5 4 10 0m12 0q5 4 10 0" fill="none" stroke="#c49b70" stroke-width="2" stroke-linecap="round"/>
    <circle cx="43" cy="52" r="18" fill="#f3dfbd"/><circle cx="77" cy="52" r="18" fill="#f3dfbd"/>
-   <g class="owl-eye"><circle cx="45" cy="52" r="10.5" fill="#fffdf5"/><circle cx="75" cy="52" r="10.5" fill="#fffdf5"/><circle cx="47" cy="53" r="6" fill="#3c302b"/><circle cx="73" cy="53" r="6" fill="#3c302b"/><circle cx="49" cy="50" r="2" fill="#fff"/><circle cx="75" cy="50" r="2" fill="#fff"/></g>
+   <circle cx="43" cy="52" r="12" fill="#fffdf5"/><circle cx="77" cy="52" r="12" fill="#fffdf5"/><g class="owl-pupils"><circle cx="47" cy="53" r="6.5" fill="#3c302b"/><circle cx="73" cy="53" r="6.5" fill="#3c302b"/><circle cx="49" cy="50" r="2.2" fill="#fff"/><circle cx="75" cy="50" r="2.2" fill="#fff"/></g>
    <path d="m55 65 5 7 5-7-5-3Z" fill="#d58a32" stroke="#a96829" stroke-width="1.5" stroke-linejoin="round"/>
    <path d="m42 107-3 6m8-6-1 6m32-6 1 6m5-6 3 6" stroke="#b97843" stroke-width="3" stroke-linecap="round"/>
    <path d="M33 31 27 23 43 29M87 31 93 23 77 29" fill="#d99a58" stroke="#70452f" stroke-width="2"/>
