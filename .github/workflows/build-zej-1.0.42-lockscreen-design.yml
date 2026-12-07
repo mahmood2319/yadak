@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'trigger-zej-1.0.42.txt'
+      - 'trigger-zej-1.0.42-debug.txt'
 permissions:
   contents: read
 jobs:
@@ -35,8 +36,10 @@ jobs:
           test -f project/native-android/app/src/main/java/ir/yadak/app/MainActivity.java
           test -f project/native-android/app/src/main/assets/index.html
       - name: Design large Persian lock-screen card with owl
+        continue-on-error: true
         run: |
-          python3 - <<'PY'
+          set -o pipefail
+          python3 -u - <<'PY' 2>&1 | tee patch.log
           from pathlib import Path
           import re
           base=Path("project/native-android/app/src/main")
@@ -165,6 +168,14 @@ jobs:
           gradle.write_text(g2,encoding="utf-8")
           print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.42.")
           PY
+      - name: Upload patch diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.42-patch-diagnostic
+          path: patch.log
+          if-no-files-found: warn
+          retention-days: 3
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
