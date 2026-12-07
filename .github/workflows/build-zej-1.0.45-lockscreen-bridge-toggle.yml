@@ -152,7 +152,7 @@ jobs:
 
           gradle=Path("project/native-android/app/build.gradle")
           g=gradle.read_text(encoding="utf-8")
-          g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>45',g)
+          g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>46',g)
           g2=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.46"',g2)
           assert re.search(r'(?m)^\s*versionCode\s+45\s*$',g2), "versionCode 46 not found"
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.45["\']\s*$',g2), "versionName 1.0.46 not found"
