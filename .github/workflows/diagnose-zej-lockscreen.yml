@@ -4,6 +4,7 @@ on:
     paths:
       - 'trigger-lockscreen-diagnostic.txt'
       - 'trigger-lockscreen-diagnostic2.txt'
+      - 'trigger-lockscreen-diagnostic3.txt'
 permissions:
   contents: read
 jobs:
@@ -37,6 +38,12 @@ jobs:
                       for i in sorted(keep):
                           if i>last+1: out.append("\n...\n")
                           out.append(f"{i+1}: {lines[i]}\n"); last=i
+          main = root/"java/ir/yadak/app/MainActivity.java"
+          if main.exists(): out.append("\\n\\n===== FULL MAINACTIVITY =====\\n"+main.read_text(encoding="utf-8",errors="replace"))
+          html = (root/"assets/index.html").read_text(encoding="utf-8",errors="replace")
+          for term in ["function appMintBridge","function yadakPrayerReadLocation","function yadakPrayerTickCountdown"]:
+              m=re.search(re.escape(term),html)
+              if m: out.append("\\n\\n===== HTML "+term+" =====\\n"+html[max(0,m.start()-500):min(len(html),m.start()+3000)])
           Path("lockscreen-source-diagnostic.txt").write_text("".join(out),encoding="utf-8")
           print("Diagnostic bytes:", Path("lockscreen-source-diagnostic.txt").stat().st_size)
           PY
