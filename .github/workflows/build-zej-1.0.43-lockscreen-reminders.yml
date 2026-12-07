@@ -160,10 +160,10 @@ jobs:
 
           gradle=Path("project/native-android/app/build.gradle")
           g=gradle.read_text(encoding="utf-8")
-          g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>42',g)
+          g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>43',g)
           g2=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.43"',g2)
-          assert re.search(r'(?m)^\s*versionCode\s+42\s*$',g2), "versionCode 42 not found"
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.42["\']\s*$',g2), "versionName 1.0.43 not found"
+          assert re.search(r'(?m)^\s*versionCode\s+43\s*$',g2), "versionCode 43 not found"
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.43["\']\s*$',g2), "versionName 1.0.43 not found"
           gradle.write_text(g2,encoding="utf-8")
           print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.43.")
           PY
