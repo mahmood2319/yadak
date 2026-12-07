@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/build-zej-1.0.43-lockscreen-reminders.yml'
+      - '.github/workflows/zej-1.0.43-trigger.txt'
 permissions:
   contents: read
 jobs:
