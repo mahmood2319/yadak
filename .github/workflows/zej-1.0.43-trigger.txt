@@ -1,1 +1,1 @@
-Run Zej 1.0.43 lock-screen reminders build.
+Run Zej 1.0.43 build after version metadata correction.
