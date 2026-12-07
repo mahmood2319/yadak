@@ -225,8 +225,9 @@ jobs:
            rows='''  <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۱. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif" android:layout_marginTop="4dp"/>
               <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>
               <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۳. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>'''
-           assert x.count("</LinearLayout>")==1, "Unexpected notification layout structure"
-           x=x.replace("</LinearLayout>",rows+"\n</LinearLayout>")
+           idx=x.rfind("</LinearLayout>")
+           assert idx>=0, "Notification layout root missing"
+           x=x[:idx]+rows+"\n"+x[idx:]
            p.write_text(x,encoding="utf-8")
 
           html=base/"assets/index.html"
