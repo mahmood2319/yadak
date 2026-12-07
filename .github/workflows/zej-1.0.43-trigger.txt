@@ -1,1 +1,1 @@
-Capture source diagnostics for Zej 1.0.43.
+Run corrected Zej 1.0.43 lock-screen reminders build.
