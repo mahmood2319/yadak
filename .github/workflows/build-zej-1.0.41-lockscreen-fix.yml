@@ -89,11 +89,11 @@ jobs:
           
           gradle=Path("project/native-android/app/build.gradle")
           g=gradle.read_text(encoding="utf-8")
-          g2=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>41',g)
-          g2=re.sub(r'(?m)^(\\s*versionName\\s+)[\'"][^\'"]+[\'"]',r'\\g<1>"1.0.41"',g2)
+          g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>41',g)
+          g2=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.41"',g2)
           assert g2!=g, "Could not update versionCode/versionName in app/build.gradle"
-          assert re.search(r'(?m)^\\s*versionCode\\s+41\\s*$',g2), "versionCode 41 not found after patch"
-          assert re.search(r'(?m)^\\s*versionName\\s+["\']1\\.0\\.41["\']\\s*$',g2), "versionName 1.0.41 not found after patch"
+          assert re.search(r'(?m)^\s*versionCode\s+41\s*$',g2), "versionCode 41 not found after patch"
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.41["\']\s*$',g2), "versionName 1.0.41 not found after patch"
           gradle.write_text(g2,encoding="utf-8")
           print("Patched: new notification channel, default visibility priority, explicit WebView bridge, reliable prayer status updates; version 1.0.41")
           PY
