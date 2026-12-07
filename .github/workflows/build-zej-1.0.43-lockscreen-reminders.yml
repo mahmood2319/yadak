@@ -1,0 +1,243 @@
+name: Build Zej 1.0.43 beautiful lock-screen card
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK components
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Extract source ZIP
+        run: |
+          test -f Zej_1.0.40_Source.zip
+          mkdir -p project
+          unzip -q Zej_1.0.40_Source.zip -d project
+          test -f project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java
+          test -f project/native-android/app/src/main/java/ir/yadak/app/MainActivity.java
+          test -f project/native-android/app/src/main/assets/index.html
+      - name: Design large Persian lock-screen card with owl
+        run: |
+          set -o pipefail
+          python3 -u - <<'PY' 2>&1 | tee patch.log
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          s=native.read_text(encoding="utf-8")
+          start=s.index("  @JavascriptInterface public void updatePrayerStatus(")
+          end=s.index("  @JavascriptInterface public void cancelPrayerStatus()",start)
+          method="""  @JavascriptInterface public void updatePrayerStatus(String city,String prayer,long targetAt){
+           try{
+            NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return;}
+            final String channelId="zej_prayer_lock_status_v4";
+            if(Build.VERSION.SDK_INT>=26){
+             NotificationChannel channel=nm.getNotificationChannel(channelId);
+             if(channel==null){channel=new NotificationChannel(channelId,"زیج · صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);channel.setDescription("کارت زیبای زیج با جغد، تاریخ و شمارش معکوس اذان");channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setSound(null,null);nm.createNotificationChannel(channel);}
+            }
+            Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            java.util.Locale fa=new java.util.Locale("fa","IR");
+            String date=java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,fa).format(new java.util.Date());
+            String time=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date());
+            android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_compact);
+            android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
+            android.widget.RemoteViews[] views={compact,expanded};
+            for(android.widget.RemoteViews rv:views){
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");
+             rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
+             rv.setTextViewText(R.id.zej_lock_city,city);
+             rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);
+             long base=android.os.SystemClock.elapsedRealtime()+Math.max(0,targetAt-System.currentTimeMillis());
+             rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);
+            }
+            Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+            builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+             .setContentTitle("زیج · تا "+prayer)
+             .setContentText(city+"  ·  شمارش معکوس اذان")
+             .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
+             .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
+             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+            if(Build.VERSION.SDK_INT>=24){
+             builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+            }else{
+             builder.setContent(compact);
+            }
+            nm.notify(39040,builder.build());
+           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update designed lock-screen card",e);}
+          }
+          """
+          s=s[:start]+method+s[end:]
+          native.write_text(s,encoding="utf-8")
+
+          main=base/"java/ir/yadak/app/MainActivity.java"
+          s=main.read_text(encoding="utf-8")
+          old='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          assert s.count(old)==1, "Expected WebView bridge shim insertion point exactly once"
+          s=s.replace(old,new)
+          main.write_text(s,encoding="utf-8")
+
+          layout=base/"res/layout"
+          layout.mkdir(parents=True,exist_ok=True)
+          compact='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="wrap_content"
+              android:orientation="horizontal" android:gravity="center_vertical"
+              android:layoutDirection="rtl" android:padding="12dp"
+              android:background="@drawable/zej_lock_card_bg">
+              <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:gravity="end">
+                  <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="زیج" android:textColor="#713D32" android:textSize="18sp" android:textStyle="bold" android:fontFamily="sans-serif"/>
+                  <TextView android:id="@+id/zej_lock_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="امروز · ساعت" android:textColor="#785D4B" android:textSize="12sp" android:fontFamily="sans-serif"/>
+                  <TextView android:id="@+id/zej_lock_city" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="شهر" android:textColor="#8D5542" android:textSize="12sp" android:fontFamily="sans-serif"/>
+                  <TextView android:id="@+id/zej_lock_prayer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="اذان بعدی" android:textColor="#3D3029" android:textSize="16sp" android:textStyle="bold" android:fontFamily="sans-serif" android:layout_marginTop="3dp"/>
+                  <TextView android:id="@+id/zej_lock_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="00:00:00" android:textColor="#A34F3D" android:textSize="25sp" android:textStyle="bold" android:fontFamily="sans-serif" android:letterSpacing="0.04" android:layout_marginTop="1dp"/>
+              </LinearLayout>
+              <TextView android:id="@+id/zej_lock_owl" android:layout_width="64dp" android:layout_height="64dp"
+                  android:gravity="center" android:text="🦉" android:textSize="48sp" android:includeFontPadding="false"/>
+          </LinearLayout>'''
+          expanded='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="wrap_content"
+              android:orientation="horizontal" android:gravity="center_vertical"
+              android:layoutDirection="rtl" android:padding="16dp"
+              android:background="@drawable/zej_lock_card_bg">
+              <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:gravity="end">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="همراه هوشمند زمان" android:textColor="#9B6A4C" android:textSize="11sp" android:fontFamily="sans-serif"/>
+                  <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="زیج" android:textColor="#713D32" android:textSize="24sp" android:textStyle="bold" android:fontFamily="sans-serif"/>
+                  <TextView android:id="@+id/zej_lock_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="امروز · ساعت" android:textColor="#785D4B" android:textSize="13sp" android:fontFamily="sans-serif"/>
+                  <TextView android:id="@+id/zej_lock_city" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="شهر" android:textColor="#8D5542" android:textSize="13sp" android:fontFamily="sans-serif" android:layout_marginTop="3dp"/>
+                  <TextView android:id="@+id/zej_lock_prayer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="اذان بعدی" android:textColor="#3D3029" android:textSize="18sp" android:textStyle="bold" android:fontFamily="sans-serif" android:layout_marginTop="5dp"/>
+                  <TextView android:id="@+id/zej_lock_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="00:00:00" android:textColor="#A34F3D" android:textSize="34sp" android:textStyle="bold" android:fontFamily="sans-serif" android:letterSpacing="0.04"/>
+              </LinearLayout>
+              <TextView android:id="@+id/zej_lock_owl" android:layout_width="92dp" android:layout_height="104dp"
+                  android:gravity="center" android:text="🦉" android:textSize="68sp" android:includeFontPadding="false"/>
+          </LinearLayout>'''
+          (layout/"notification_zej_prayer_compact.xml").write_text(compact,encoding="utf-8")
+          (layout/"notification_zej_prayer_expanded.xml").write_text(expanded,encoding="utf-8")
+          drawable=base/"res/drawable"
+          drawable.mkdir(parents=True,exist_ok=True)
+          bg='''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:angle="0" android:startColor="#FFF8EC" android:centerColor="#F8E8D1" android:endColor="#EFD2B3"/>
+              <corners android:radius="22dp"/>
+              <stroke android:width="1dp" android:color="#D6AD7C"/>
+          </shape>'''
+          (drawable/"zej_lock_card_bg.xml").write_text(bg,encoding="utf-8")
+
+          gradle=Path("project/native-android/app/build.gradle")
+          g=gradle.read_text(encoding="utf-8")
+          g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>42',g)
+          g2=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.43"',g2)
+          assert re.search(r'(?m)^\s*versionCode\s+42\s*$',g2), "versionCode 42 not found"
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.42["\']\s*$',g2), "versionName 1.0.43 not found"
+          gradle.write_text(g2,encoding="utf-8")
+          print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.43.")
+          PY
+      - name: Add next three reminders to lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          s=native.read_text(encoding="utf-8")
+          old="updatePrayerStatus(String city,String prayer,long targetAt)"
+          assert old in s, "1.0.42 notification method signature not found"
+          s=s.replace(old,"updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)",1)
+          anchor='''            for(android.widget.RemoteViews rv:views){
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
+          inject='''            org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            for(android.widget.RemoteViews rv:views){
+             for(int i=0;i<3;i++){
+              String line="";
+              if(i<reminders.length()){
+               org.json.JSONObject item=reminders.optJSONObject(i);
+               if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+              }
+              int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+              rv.setTextViewText(ids[i],line);
+              rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+             }
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
+          assert anchor in s, "RemoteViews loop insertion point missing"
+          s=s.replace(anchor,inject,1)
+          native.write_text(s,encoding="utf-8")
+
+          main=base/"java/ir/yadak/app/MainActivity.java"
+          s=main.read_text(encoding="utf-8")
+          old='updatePrayerStatus:function(city,prayer,targetAt){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt))}'
+          new='updatePrayerStatus:function(city,prayer,targetAt,reminders){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(reminders||"[]"))}'
+          assert old in s, "WebView bridge method signature not found"
+          s=s.replace(old,new,1)
+          main.write_text(s,encoding="utf-8")
+
+          for name in ["notification_zej_prayer_compact.xml","notification_zej_prayer_expanded.xml"]:
+           p=base/"res/layout"/name
+           x=p.read_text(encoding="utf-8")
+           rows='''  <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۱. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif" android:layout_marginTop="4dp"/>
+              <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>
+              <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۳. یادآور" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif"/>'''
+           assert x.count("</LinearLayout>")==1, "Unexpected notification layout structure"
+           x=x.replace("</LinearLayout>",rows+"\n</LinearLayout>")
+           p.write_text(x,encoding="utf-8")
+
+          html=base/"assets/index.html"
+          s=html.read_text(encoding="utf-8")
+          call="bridge.updatePrayerStatus(cityName,next[0],nextAt)"
+          assert call in s, "Prayer status bridge call not found in source ZIP"
+          code='''const upcoming=notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)}));'''
+          s=s.replace(call,code+"bridge.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))",1)
+          html.write_text(s,encoding="utf-8")
+          print("Lock-screen card now includes up to three upcoming active reminders.")
+          PY
+      - name: Validate JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',html,re.S|re.I)
+          Path('/tmp/zej-inline.js').write_text('\n'.join(scripts),encoding='utf-8')
+          PY
+          node --check /tmp/zej-inline.js
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.43-beautiful-lockscreen-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
