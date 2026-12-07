@@ -2324,25 +2324,6 @@ async function importData(){
    
 
 
-const zejOwl=document.querySelector(".owl-mascot");
-if(zejOwl){
- let zejOwlColor=0,zejOwlHopTimer,zejOwlLastTap=0;
- const zejOwlChangeColor=()=>{
-  const now=Date.now();if(now-zejOwlLastTap<260)return;zejOwlLastTap=now;
-  zejOwlColor=(zejOwlColor+1)%6;zejOwl.dataset.color=String(zejOwlColor);
-  zejOwl.classList.remove("is-hopping");void zejOwl.getBoundingClientRect();zejOwl.classList.add("is-hopping");
-  clearTimeout(zejOwlHopTimer);zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),650);
- };
- zejOwl.dataset.color="0";zejOwl.style.pointerEvents="auto";
- zejOwl.addEventListener("click",e=>{e.preventDefault();zejOwlChangeColor();});
- zejOwl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zejOwlChangeColor();}});
-}
-const zejTodayWeekday=document.getElementById("zejTodayWeekday"),zejTodayDate=document.getElementById("zejTodayDate");
-if(zejTodayWeekday&&zejTodayDate){
- const now=new Date();
- try{zejTodayWeekday.textContent="امروز · "+new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);zejTodayDate.textContent=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"}).format(now);}
- catch(e){zejTodayWeekday.textContent="امروز";zejTodayDate.textContent=now.toLocaleDateString("fa-IR");}
-}
 loadData();
 loadSettingsUI();
    if(typeof yadakZikrLoad==="function"){yadakZikrLoad();yadakZikrRender()}
@@ -2575,6 +2556,26 @@ function yadakDuaBack(){$("duaReader").hidden=true;$("duaList").hidden=false;yad
 
 
 
+
+const zejOwl=document.querySelector(".owl-mascot");
+if(zejOwl){
+ let zejOwlColor=0,zejOwlHopTimer,zejOwlLastTap=0;
+ const zejOwlChangeColor=()=>{
+  const now=Date.now();if(now-zejOwlLastTap<260)return;zejOwlLastTap=now;
+  zejOwlColor=(zejOwlColor+1)%6;zejOwl.dataset.color=String(zejOwlColor);
+  zejOwl.classList.remove("is-hopping");void zejOwl.getBoundingClientRect();zejOwl.classList.add("is-hopping");
+  clearTimeout(zejOwlHopTimer);zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),650);
+ };
+ zejOwl.dataset.color="0";zejOwl.style.pointerEvents="auto";
+ zejOwl.addEventListener("click",e=>{e.preventDefault();zejOwlChangeColor();});
+ zejOwl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zejOwlChangeColor();}});
+}
+const zejTodayWeekday=document.getElementById("zejTodayWeekday"),zejTodayDate=document.getElementById("zejTodayDate");
+if(zejTodayWeekday&&zejTodayDate){
+ const now=new Date();
+ try{zejTodayWeekday.textContent="امروز · "+new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);zejTodayDate.textContent=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"}).format(now);}
+ catch(e){zejTodayWeekday.textContent="امروز";zejTodayDate.textContent=now.toLocaleDateString("fa-IR");}
+}
 
 loadData();
 // Legacy records stay as reminders; wake-up alarms now live in the independent alarms collection.
