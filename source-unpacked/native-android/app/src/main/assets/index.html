@@ -340,21 +340,24 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 .theme-preview-actions{display:flex;gap:8px;margin-top:9px}.theme-preview-actions .btn{flex:1}
 @media(prefers-reduced-motion:reduce){.season-weather:before,.season-weather:after{animation:none!important}.season-landscape{transition:none}}
 
-/* Zej owl mascot: expressive eyes, clearly visible and animated in the header */
-.brand{gap:12px;min-width:0}
-.zej-owl-wrap{--owl-feather-a:#b98a59;--owl-feather-b:#806044;--owl-feather-c:#574333;--owl-wing-a:#d0a16b;--owl-wing-b:#775338;width:132px;cursor:pointer;border:0;padding:0;background:transparent;height:88px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:visible}
-.zej-owl{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 5px #44352235);transform-origin:50% 88%;animation:zejOwlBob 2.7s ease-in-out infinite}
-.zej-owl-head{transform-box:view-box;transform-origin:76px 51px;animation:zejOwlTilt 3.8s ease-in-out infinite}
-.zej-owl-pupils{transform-box:view-box;transform-origin:76px 48px;animation:zejOwlLook 2.6s ease-in-out infinite}
-.zej-owl-lids{transform-box:view-box;transform-origin:76px 48px;animation:zejOwlBlink 4.8s ease-in-out infinite}
-.zej-owl-wing{transform-box:view-box;transform-origin:47px 67px;animation:zejOwlWing 3.4s ease-in-out infinite}
-@keyframes zejOwlBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-@keyframes zejOwlTilt{0%,100%{transform:rotate(0)}24%{transform:rotate(-4deg)}48%{transform:rotate(3deg)}72%{transform:rotate(-1.5deg)}}
-@keyframes zejOwlLook{0%,18%,100%{transform:translateX(-4px)}35%,58%{transform:translateX(4px)}76%{transform:translateX(0)}}
-@keyframes zejOwlBlink{0%,40%,43%,82%,85%,100%{transform:scaleY(1)}41.5%,83.5%{transform:scaleY(.08)}}
-@keyframes zejOwlWing{0%,100%{transform:rotate(0)}45%{transform:rotate(-5deg)}60%{transform:rotate(2deg)}}
-@media(max-width:480px){.zej-owl-wrap{width:106px;height:72px}.brand{gap:8px}}
-@media(prefers-reduced-motion:reduce){.zej-owl,.zej-owl-head,.zej-owl-pupils,.zej-owl-lids,.zej-owl-wing{animation:none!important}}
+/* Zej owl mascot: anchored upper-left, six colors and playful motion */
+.app>header{position:relative;min-height:112px;padding-left:112px}
+.app>header>.owl-mascot{position:absolute;left:0;top:-8px;width:108px;height:108px;z-index:2;flex:none}
+@media(max-width:480px){.app>header{min-height:98px;padding-left:88px}.app>header>.owl-mascot{width:88px;height:88px;top:-5px}}
+.owl-mascot{width:84px;height:84px;flex:0 0 84px;filter:drop-shadow(0 7px 8px #382b3b20);animation:owlFloat 3.8s ease-in-out infinite;transform-origin:50% 70%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.owl-mascot:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:50%}
+.owl-mascot .owl-pupils{animation:owlLook 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.owl-mascot[data-color="0"]{--owl-main:#b97843;--owl-dark:#70452f}
+.owl-mascot[data-color="1"]{--owl-main:#d66b55;--owl-dark:#873d37}
+.owl-mascot[data-color="2"]{--owl-main:#668fc1;--owl-dark:#354f7d}
+.owl-mascot[data-color="3"]{--owl-main:#6caa7b;--owl-dark:#376b50}
+.owl-mascot[data-color="4"]{--owl-main:#a184c8;--owl-dark:#594477}
+.owl-mascot[data-color="5"]{--owl-main:#d5a83f;--owl-dark:#876222}
+.owl-mascot.is-hopping{animation:owlHop .58s cubic-bezier(.2,.8,.25,1)}
+@keyframes owlHop{0%{transform:translateY(0) scale(1)}36%{transform:translateY(-28px) scale(1.08)}68%{transform:translateY(2px) scale(.97)}100%{transform:translateY(0) scale(1)}}
+@keyframes owlFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes owlLook{0%,18%,100%{transform:translateX(0)}28%,42%{transform:translateX(-4px)}58%,72%{transform:translateX(4px)}84%{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.owl-mascot,.owl-mascot .owl-pupils{animation:none}.owl-mascot.is-hopping{animation:none}}
 
 /* Dark theme readability: harmonized text, controls and cards across every dark palette. */
 body[data-theme="night"],body[data-theme="forest-night"],body[data-theme="moon-garden"],body[data-theme="lake-night"],body[data-theme="autumn-night"]{color:var(--ink);color-scheme:dark}
@@ -401,39 +404,27 @@ body[data-theme="night"] .desk-board .note,body[data-theme="forest-night"] .desk
 
 <div class="app">
 <header>
- <div class="brand"><div class="logo">زیج</div><button class="zej-owl-wrap" type="button" onclick="zejCycleOwlColor()" aria-label="تغییر رنگ جغد" title="برای تغییر رنگ جغد کلیک کن"><svg class="zej-owl" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
- <defs>
-  <linearGradient id="zo-feather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-feather-a)"/><stop offset=".55" stop-color="var(--owl-feather-b)"/><stop offset="1" stop-color="var(--owl-feather-c)"/></linearGradient>
-  <linearGradient id="zo-belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#d9bd91"/></linearGradient>
-  <linearGradient id="zo-wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-wing-a)"/><stop offset="1" stop-color="var(--owl-wing-b)"/></linearGradient>
-  <radialGradient id="zo-eye"><stop stop-color="#fff"/><stop offset="1" stop-color="#e8dccb"/></radialGradient>
- </defs>
- <ellipse cx="76" cy="90" rx="39" ry="4.5" fill="#443522" opacity=".14"/>
- <path d="M43 48 34 22Q51 25 61 39M89 39Q101 25 118 22L108 51" fill="url(#zo-feather)" stroke="#624832" stroke-width="2.2" stroke-linejoin="round"/>
- <path d="M44 39 40 29Q50 31 56 41M96 41Q103 31 112 29L106 42" fill="#d9b78c" opacity=".9"/>
- <ellipse cx="76" cy="61" rx="39" ry="31" fill="url(#zo-feather)" stroke="#624832" stroke-width="2"/>
- <path d="M48 61Q47 42 76 41Q105 42 104 61Q103 84 76 86Q49 84 48 61Z" fill="url(#zo-belly)"/>
- <g class="zej-owl-wing"><path d="M43 54Q26 57 31 77Q35 88 51 79Q58 72 54 61Z" fill="url(#zo-wing)" stroke="#624832" stroke-width="1.8"/><path d="M37 68q7 1 11 8m-9-15q8 1 13 8" fill="none" stroke="#e0bd8e" stroke-width="1.5" stroke-linecap="round"/></g>
- <path d="M109 56Q126 58 121 77Q117 87 102 79Q96 71 100 61Z" fill="url(#zo-wing)" stroke="#624832" stroke-width="1.8"/>
- <g class="zej-owl-head">
-  <ellipse cx="76" cy="46" rx="35" ry="29" fill="url(#zo-feather)" stroke="#624832" stroke-width="2"/>
-  <path d="M45 51Q48 27 76 27Q104 27 107 51Q103 68 76 69Q49 68 45 51Z" fill="#a77c50"/>
-  <ellipse cx="62" cy="48" rx="15" ry="17" fill="url(#zo-eye)"/>
-  <ellipse cx="90" cy="48" rx="15" ry="17" fill="url(#zo-eye)"/>
-  <g class="zej-owl-pupils">
-   <ellipse cx="64" cy="49" rx="5.6" ry="8" fill="#34261e"/>
-   <ellipse cx="88" cy="49" rx="5.6" ry="8" fill="#34261e"/>
-   <circle cx="66" cy="46" r="2" fill="#fff"/>
-   <circle cx="90" cy="46" r="2" fill="#fff"/>
-  </g>
-  <g class="zej-owl-lids">
-   <path d="M47 45Q61 25 77 44Q91 25 105 45" fill="none" stroke="#6b4c35" stroke-width="3" stroke-linecap="round"/>
-  </g>
-  <path d="M70 57 76 65 82 57Q76 59 70 57Z" fill="#d58a32" stroke="#a86422" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M56 70q7 4 13 1m10 0q7 3 14-1" fill="none" stroke="#b48b62" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
- </g>
- <path d="M63 86 60 92m29-6 3 6" stroke="#d58a32" stroke-width="3" stroke-linecap="round"/>
-</svg></button></div>
+ <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
+   <defs>
+    <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main, #b97843)"/><stop offset="1" stop-color="var(--owl-dark, #70452f)"/></linearGradient>
+    <linearGradient id="owlChest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#efd8b5"/></linearGradient>
+   </defs>
+   <ellipse cx="60" cy="111" rx="27" ry="5" fill="#382b3b20"/>
+   <path d="M37 99q-10 11-18 2 9-1 10-11M83 99q10 11 18 2-9-1-10-11" fill="var(--owl-dark,#70452f)" opacity=".85"/>
+   <circle cx="34" cy="34" r="15" fill="url(#owlBody)"/><circle cx="86" cy="34" r="15" fill="url(#owlBody)"/>
+   <ellipse cx="60" cy="66" rx="43" ry="46" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5"/>
+   <ellipse cx="60" cy="81" rx="29" ry="25" fill="url(#owlChest)"/>
+   <path d="M29 77q-12-8-16 3 4 14 17 16M91 77q12-8 16 3-4 14-17 16" fill="var(--owl-main,#b97843)" stroke="var(--owl-dark,#70452f)" stroke-width="2" stroke-linejoin="round"/>
+   <ellipse cx="43" cy="55" rx="19" ry="21" fill="#f3dfbd"/><ellipse cx="77" cy="55" rx="19" ry="21" fill="#f3dfbd"/>
+   <ellipse cx="43" cy="55" rx="13" ry="15" fill="#fffdf5"/><ellipse cx="77" cy="55" rx="13" ry="15" fill="#fffdf5"/>
+   <g class="owl-pupils"><ellipse cx="47" cy="56" rx="6.8" ry="8" fill="#342b29"/><ellipse cx="73" cy="56" rx="6.8" ry="8" fill="#342b29"/><circle cx="49" cy="52" r="2.8" fill="#fff"/><circle cx="75" cy="52" r="2.8" fill="#fff"/></g>
+   <ellipse cx="29" cy="76" rx="7" ry="4" fill="#e98f82" opacity=".48"/><ellipse cx="91" cy="76" rx="7" ry="4" fill="#e98f82" opacity=".48"/>
+   <path d="M55 70q5-7 10 0l-5 8Z" fill="#e6a13d" stroke="#a96829" stroke-width="1.5" stroke-linejoin="round"/>
+   <path d="M43 91q8 6 17 1m0 0q9 5 17-1" fill="none" stroke="#c49b70" stroke-width="2" stroke-linecap="round"/>
+   <path d="M47 108q-3 7-9 5m35-5q3 7 9 5" fill="none" stroke="#e6a13d" stroke-width="4" stroke-linecap="round"/>
+   <path d="M29 35q4-8 12-7m50 7q-4-8-12-7" fill="none" stroke="#e6bd86" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+ <div class="brand"><div class="logo">زیج</div></div>
  <div class="header-actions">
   <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
   <button class="btn primary" onclick="openEditor()">＋ یادآور جدید</button>
@@ -2491,7 +2482,7 @@ async function yadakAdhanLoadFile(key){const db=await yadakAdhanDb();const value
 function yadakAdhanSetAudio(blob,name){const audio=$("yadakAdhanAudio");if(!audio)return;if(yadakAdhanObjectUrl)URL.revokeObjectURL(yadakAdhanObjectUrl);yadakAdhanObjectUrl=URL.createObjectURL(blob);audio.src=yadakAdhanObjectUrl;const status=$("adhanFileStatus");if(status)status.textContent="فایل صوتی آماده است: "+(name||"فایل اذان")}
 async function yadakAdhanPickMuezzinFile(id,input){const file=input?.files?.[0];if(!file)return;if(!file.type.startsWith("audio/")&&!/\.(mp3|m4a|aac|ogg|wav|opus)$/i.test(file.name)){toast("لطفاً فایل صوتی انتخاب کن");return}try{await yadakAdhanStoreFile(file,"muezzin_"+id);Object.keys(yadakAdhanSoundDataCache).forEach(k=>{if(k.startsWith(id+"_"))delete yadakAdhanSoundDataCache[k]});const st=$("muezzin_"+id+"_status");if(st)st.textContent="ذخیره شد: "+file.name;yadakAdhanSaveSettings();yadakAdhanNativeSchedule(true);toast("فایل مؤذن ذخیره شد")}catch(e){console.warn(e);toast("ذخیره فایل مؤذن ممکن نشد")}}
 async function yadakAdhanSelectedFiles(){const s=yadakAdhanSettings(),ids=YADAK_MUEZZINS.filter(m=>s.selected?.[m.id]===true).map(m=>m.id),files=[];for(const id of ids){try{const saved=await yadakAdhanLoadFile("muezzin_"+id);if(saved?.blob)files.push({id,name:YADAK_MUEZZINS.find(m=>m.id===id)?.name||id,blob:saved.blob})}catch(e){console.warn(e)}}return files}
-function yadakAdhanPlayNext(){const audio=$("yadakAdhanAudio");if(!audio)return;if(!yadakAdhanQueue.length){yadakAdhanPlaying=false;const s=$("adhanStatus");if(s)s.textContent="پخش نوبتی مؤذن‌ها به پایان رسید.";return}const item=yadakAdhanQueue.shift();if(yadakAdhanCurrentUrl)URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=URL.createObjectURL(item.blob);audio.src=yadakAdhanCurrentUrl;audio.currentTime=0;yadakAdhanPlaying=true;const status=$("adhanStatus");if(status)status.textContent="در حال پخش: "+item.name;audio.play().catch(e=>{console.warn(e);yadakAdhanPlaying=false;yadakAdhanQueue=[];if(status)status.textContent="پخش انجام نشد؛ یک‌بار دکمه پخش آزمایشی را لمس کن."})}
+function yadakAdhanPlayNext(){const audio=$("yadakAdhanAudio");if(!audio)return;if(!yadakAdhanQueue.length){yadakAdhanPlaying=false;const s=$("adhanStatus");if(s)s.textContent="پخش نوبتی مؤذن‌ها به پایان رسید.";return}const item=yadakAdhanQueue.shift();if(yadakAdhanCurrentUrl)URL.revokeObjectURL(yadakAdhanCurrentUrl);yadakAdhanCurrentUrl=URL.createObjectURL(item.blob);audio.src=yadakAdhanCurrentUrl;audio.volume=0.35;audio.currentTime=0;yadakAdhanPlaying=true;const status=$("adhanStatus");if(status)status.textContent="در حال پخش: "+item.name;audio.play().catch(e=>{console.warn(e);yadakAdhanPlaying=false;yadakAdhanQueue=[];if(status)status.textContent="پخش انجام نشد؛ یک‌بار دکمه پخش آزمایشی را لمس کن."})}
 function yadakAdhanOnEnded(){if(yadakAdhanPlaying)yadakAdhanPlayNext()}
 async function yadakAdhanPreview(id){
  yadakAdhanStop(false);
@@ -2624,28 +2615,11 @@ scheduleReminders();
 
 <script>
 (function(){
- const palettes=[
-  ['#b98a59','#806044','#574333','#d0a16b','#775338'],
-  ['#8d9fbd','#536d91','#34465f','#a9bfdc','#607b9e'],
-  ['#c77d91','#99556d','#6d394e','#e5a5b5','#a85f78'],
-  ['#8da98b','#597b60','#38543f','#b7cba8','#6f936f'],
-  ['#b49bcf','#8066a6','#55416f','#d0b8e4','#8d73b4'],
-  ['#d49a62','#a96d37','#75451f','#e9b77d','#b77b42']
- ];
- let current=Number(localStorage.getItem('zejOwlPalette')||0);
- window.zejCycleOwlColor=function(){
-  current=(current+1)%palettes.length;
-  const el=document.querySelector('.zej-owl-wrap');
-  if(!el)return;
-  const p=palettes[current];
-  ['--owl-feather-a','--owl-feather-b','--owl-feather-c','--owl-wing-a','--owl-wing-b'].forEach((k,i)=>el.style.setProperty(k,p[i]));
-  try{localStorage.setItem('zejOwlPalette',String(current));}catch(e){}
- };
- document.addEventListener('DOMContentLoaded',function(){
-  const el=document.querySelector('.zej-owl-wrap');if(!el)return;
-  const p=palettes[current]||palettes[0];
-  ['--owl-feather-a','--owl-feather-b','--owl-feather-c','--owl-wing-a','--owl-wing-b'].forEach((k,i)=>el.style.setProperty(k,p[i]));
- });
+ const owl=document.querySelector(".owl-mascot");if(!owl)return;
+ const filters=["none","hue-rotate(35deg) saturate(1.2)","hue-rotate(165deg) saturate(1.25)","hue-rotate(105deg) saturate(1.15)","hue-rotate(245deg) saturate(1.25)","hue-rotate(320deg) saturate(1.3)"];
+ let color=0,hopTimer,lastTap=0;
+ const change=()=>{const now=Date.now();if(now-lastTap<180)return;lastTap=now;color=(color+1)%filters.length;owl.dataset.color=String(color);owl.style.filter="drop-shadow(0 7px 8px #382b3b20) "+filters[color];owl.classList.remove("is-hopping");void owl.getBoundingClientRect();owl.classList.add("is-hopping");clearTimeout(hopTimer);hopTimer=setTimeout(()=>owl.classList.remove("is-hopping"),700)};
+ owl.dataset.color="0";owl.style.pointerEvents="auto";owl.addEventListener("click",change);owl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();change()}});
 })();
 </script>
 </body>

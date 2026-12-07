@@ -35,20 +35,10 @@ public class AlarmService extends Service {
  }
  private void play(String path,boolean loop,boolean adhan){stopPlayerOnly();restoreAdhanVolume();try{
   if((path==null||path.isEmpty())&&!loop){stopForeground(true);stopSelf();return;}
-  if(adhan){
-   try{
-    audioManager=(AudioManager)getSystemService(AUDIO_SERVICE);
-    if(audioManager!=null){
-     previousAlarmVolume=audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
-     int max=audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-     int medium=Math.max(1,Math.round(max*0.55f));
-     if(previousAlarmVolume<medium){audioManager.setStreamVolume(AudioManager.STREAM_ALARM,medium,0);adhanVolumeChanged=true;AlarmDiagnostics.record(this,"ADHAN_ALARM_VOLUME_RAISED from="+previousAlarmVolume+" to="+medium);}
-    }
-   }catch(Exception e){AlarmDiagnostics.record(this,"ADHAN_VOLUME_SETUP_FAILED "+e.getMessage());}
-  }
+  // Keep the phone's system alarm volume untouched; attenuate only this adhan player.
   player=new MediaPlayer();player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);player.setAudioAttributes(new AudioAttributes.Builder().setUsage((loop||adhan)?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
   if(path!=null&&!path.isEmpty()&&new File(path).exists())player.setDataSource(path);else player.setDataSource(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM));
-  player.setLooping(loop);AlarmDiagnostics.record(this,"PLAYER_PREPARING loop="+loop+" path="+(path==null?"default":path));player.setOnPreparedListener(mp->{try{mp.start();AlarmDiagnostics.record(this,"PLAYER_STARTED loop="+loop+" duration="+mp.getDuration());}catch(Exception e){android.util.Log.e("YadakAlarm","MediaPlayer start failed",e);}});
+  player.setLooping(loop);AlarmDiagnostics.record(this,"PLAYER_PREPARING loop="+loop+" path="+(path==null?"default":path));player.setOnPreparedListener(mp->{try{if(adhan)mp.setVolume(0.35f,0.35f);mp.start();AlarmDiagnostics.record(this,"PLAYER_STARTED loop="+loop+" duration="+mp.getDuration());}catch(Exception e){android.util.Log.e("YadakAlarm","MediaPlayer start failed",e);}});
   player.setOnErrorListener((mp,what,extra)->{AlarmDiagnostics.record(this,"PLAYER_ERROR what="+what+" extra="+extra);android.util.Log.e("YadakAlarm","MediaPlayer error "+what+"/"+extra);stopPlayerOnly();return true;});
   player.setOnCompletionListener(mp->{AlarmDiagnostics.record(this,"PLAYER_COMPLETED loop="+loop);if(!loop){stopPlayback();stopForeground(true);stopSelf();}});player.prepareAsync();
  }catch(Exception e){AlarmDiagnostics.record(this,"PLAYER_SETUP_FAILED "+e.getClass().getSimpleName()+": "+e.getMessage());android.util.Log.e("YadakAlarm","Playback setup failed",e);stopPlayback();stopForeground(true);stopSelf();}}
