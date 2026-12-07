@@ -156,24 +156,6 @@ jobs:
           })();
           </script>
           """
-          for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
-            if not p.exists(): raise SystemExit(f'Missing expected HTML: {p}')
-            h=p.read_text(encoding='utf-8')
-            h,n=re.subn(r'<svg class="owl-mascot"[^>]*>.*?</svg>',svg,h,count=1,flags=re.S)
-            if n!=1: raise SystemExit(f'Could not locate owl SVG in {p}')
-            if '.owl-mascot[data-pose="1"]' not in h:
-              h=h.replace('</style>',css+'\n</style>',1)
-            if 'poseCycleReady' not in h:
-              h=h.replace('</body>',js+'\n</body>',1)
-            if 'zejOwlCalendarHopReady' not in h:
-              h=h.replace('</style>',calendar_css+'\n</style>',1)
-              h=h.replace('</body>',calendar_js+'\n</body>',1)
-            h=h.replace('const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.textContent=faNum(d);', 'const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(d);')
-            h=h.replace('const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.textContent=faNum(item.d);', 'const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(item.d);')
-            h=h.replace('b.onclick=()=>{calendarSelected=key;renderAll()};', 'b.onclick=()=>{window.zejOwlCalendarHop(b,key);calendarSelected=key;renderAll()};')
-            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:150px;height:150px;flex:0 0 150px}')
-            h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:128px;height:128px;flex-basis:128px}')
-            p.write_text(h,encoding='utf-8')
           calendar_css = """
           .zej-owl-calendar-flight{position:fixed;left:0;top:0;width:58px;height:58px;z-index:99999;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 5px 7px #382b3b40)}
           .zej-owl-calendar-flight .owl-wing-left,.zej-owl-calendar-flight .owl-wing-right{animation:zejCalendarFlyWing .22s ease-in-out infinite alternate}
@@ -247,6 +229,24 @@ jobs:
           })();
           </script>
           """
+          for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
+            if not p.exists(): raise SystemExit(f'Missing expected HTML: {p}')
+            h=p.read_text(encoding='utf-8')
+            h,n=re.subn(r'<svg class="owl-mascot"[^>]*>.*?</svg>',svg,h,count=1,flags=re.S)
+            if n!=1: raise SystemExit(f'Could not locate owl SVG in {p}')
+            if '.owl-mascot[data-pose="1"]' not in h:
+              h=h.replace('</style>',css+'\n</style>',1)
+            if 'poseCycleReady' not in h:
+              h=h.replace('</body>',js+'\n</body>',1)
+            if 'zejOwlCalendarHopReady' not in h:
+              h=h.replace('</style>',calendar_css+'\n</style>',1)
+              h=h.replace('</body>',calendar_js+'\n</body>',1)
+            h=h.replace('const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.textContent=faNum(d);', 'const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(d);')
+            h=h.replace('const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.textContent=faNum(item.d);', 'const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(item.d);')
+            h=h.replace('b.onclick=()=>{calendarSelected=key;renderAll()};', 'b.onclick=()=>{window.zejOwlCalendarHop(b,key);calendarSelected=key;renderAll()};')
+            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:150px;height:150px;flex:0 0 150px}')
+            h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:128px;height:128px;flex-basis:128px}')
+            p.write_text(h,encoding='utf-8')
           print('OWL_POSE_PATCH_OK: alert, sleep, wake, glasses-up, excited wing-flap')
           PY
 
