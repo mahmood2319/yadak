@@ -75,9 +75,12 @@ jobs:
              .setContentText(city+"  ·  شمارش معکوس اذان")
              .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
              .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
-             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)
-             .setCustomContentView(compact).setCustomBigContentView(expanded)
-             .setStyle(new Notification.DecoratedCustomViewStyle());
+             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+            if(Build.VERSION.SDK_INT>=24){
+             builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+            }else{
+             builder.setContent(compact);
+            }
             nm.notify(39040,builder.build());
            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update designed lock-screen card",e);}
           }
