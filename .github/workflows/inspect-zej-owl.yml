@@ -1,0 +1,22 @@
+name: Inspect Zej 1.0.40 owl source
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-zej-owl.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect baseline archive
+        run: |
+          unzip -l Zej_1.0.40_Source.zip
+          mkdir -p /tmp/zej40
+          unzip -q Zej_1.0.40_Source.zip -d /tmp/zej40
+          echo '--- OWL REFERENCES ---'
+          grep -RniE 'owl|جغد|mascot' /tmp/zej40 --exclude='*.map' | head -250 || true
+          echo '--- IMAGE ASSETS ---'
+          find /tmp/zej40 -type f | grep -Ei '\.(png|webp|jpg|jpeg|svg|gif)$' | head -200
