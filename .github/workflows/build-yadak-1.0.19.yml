@@ -1,4 +1,4 @@
-name: Build Zej 1.0.36 APK - Header and Owl Fix
+name: Build Zej 1.0.37 APK - Header and Owl Fix
 # Preserves native Android backup/restore and builds the updated recurring calendar.
 
 on:
@@ -69,8 +69,8 @@ jobs:
       - name: Verify Zej release metadata
         run: |
           grep -q "applicationId 'ir.yadak.app'" source-unpacked/native-android/app/build.gradle
-          grep -q "versionCode 136" source-unpacked/native-android/app/build.gradle
-          grep -q "versionName '1.0.36'" source-unpacked/native-android/app/build.gradle
+          grep -q "versionCode 137" source-unpacked/native-android/app/build.gradle
+          grep -q "versionName '1.0.37'" source-unpacked/native-android/app/build.gradle
 
       - name: Validate embedded JavaScript
         run: |
@@ -104,14 +104,14 @@ jobs:
       - name: Package complete source
         run: |
           cd source-unpacked
-          zip -qr ../Zej_1.0.36_Source.zip .
+          zip -qr ../Zej_1.0.37_Source.zip .
 
       - name: Upload APK and source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.36-Build
+          name: Zej-1.0.37-Build
           path: |
             source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
-            Zej_1.0.32_Source.zip
+            Zej_1.0.37_Source.zip
           if-no-files-found: error
           retention-days: 14
