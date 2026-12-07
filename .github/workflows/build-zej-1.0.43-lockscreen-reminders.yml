@@ -57,8 +57,8 @@ jobs:
           base=Path("project/native-android/app/src/main")
           native=base/"java/ir/yadak/app/NativeBridge.java"
           s=native.read_text(encoding="utf-8")
-          start=s.index("  @JavascriptInterface public void updatePrayerStatus(")
-          end=s.index("  @JavascriptInterface public void cancelPrayerStatus()",start)
+          start=s.index("@JavascriptInterface public void updatePrayerStatus(")
+          end=s.index("@JavascriptInterface public void cancelPrayerStatus()",start)
           method="""  @JavascriptInterface public void updatePrayerStatus(String city,String prayer,long targetAt){
            try{
             NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -231,10 +231,10 @@ jobs:
 
           html=base/"assets/index.html"
           s=html.read_text(encoding="utf-8")
-          call="bridge.updatePrayerStatus(cityName,next[0],nextAt)"
+          call="YadakNative.updatePrayerStatus(cityName,next[0],nextAt)"
           assert call in s, "Prayer status bridge call not found in source ZIP"
           code='''const upcoming=notes.filter(n=>!n.done&&n.date&&n.time&&n.alarmEnabled!==false).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)}));'''
-          s=s.replace(call,code+"bridge.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))",1)
+          s=s.replace(call,code+"YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))",1)
           html.write_text(s,encoding="utf-8")
           print("Lock-screen card now includes up to three upcoming active reminders.")
           PY
