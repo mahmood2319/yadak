@@ -169,6 +169,11 @@ jobs:
             window.zejOwlCalendarHopReady = true;
             window.zejOwlCalendarHop = (cell, key) => {
               const source = cell.getBoundingClientRect();
+              const grid = cell.closest('.calendar-grid');
+              const gridRectBefore = grid ? grid.getBoundingClientRect() : source;
+              const gridChildren = grid ? Array.from(grid.children) : [];
+              const currentIndex = gridChildren.indexOf(cell);
+              const gridGap = grid ? (parseFloat(getComputedStyle(grid).columnGap) || 5) : 5;
               const host = cell.closest('#fullCalendar, #miniCalendar');
               const hostId = host ? host.id : 'fullCalendar';
               const owl = document.querySelector('.owl-mascot');
@@ -188,17 +193,14 @@ jobs:
                   endX = r.left + r.width / 2 - size / 2;
                   endY = r.top + r.height / 2 - size / 2;
                 } else {
-                  const grid = cell.closest('.calendar-grid');
-                  const gridRect = grid ? grid.getBoundingClientRect() : source;
-                  const style = grid ? getComputedStyle(grid) : null;
-                  const gap = style ? (parseFloat(style.columnGap) || 5) : 5;
-                  const colWidth = (gridRect.width - gap * 6) / 7;
-                  const children = grid ? Array.from(grid.children) : [];
-                  const index = children.indexOf(cell) + 1;
+                  const gridRect = gridRectBefore;
+                  const colWidth = (gridRect.width - gridGap * 6) / 7;
+                  const index = currentIndex + 1;
                   const col = index % 7;
                   const row = Math.floor(index / 7);
-                  endX = gridRect.left + col * (colWidth + gap) + colWidth / 2 - size / 2;
-                  endY = source.top + (row - Math.floor((index - 1) / 7)) * (source.height + gap) - size / 2 + source.height / 2;
+                  const currentRow = Math.floor(currentIndex / 7);
+                  endX = gridRect.left + col * (colWidth + gridGap) + colWidth / 2 - size / 2;
+                  endY = source.top + source.height / 2 + (row - currentRow) * (source.height + gridGap) - size / 2;
                 }
                 const startX = source.left + source.width / 2 - size / 2;
                 const startY = source.top + source.height / 2 - size / 2;
