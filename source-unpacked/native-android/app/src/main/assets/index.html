@@ -394,32 +394,34 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
    <div class="logo">زیج</div>
  <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
  <defs>
-  <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#b97843)"/><stop offset="1" stop-color="var(--owl-dark,#70452f)"/></linearGradient>
-  <linearGradient id="owlFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#e8d4b4"/></linearGradient>
+  <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#c1844d)"/><stop offset="1" stop-color="var(--owl-dark,#75462e)"/></linearGradient>
+  <radialGradient id="owlFace"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#ead9bd"/></radialGradient>
  </defs>
- <ellipse cx="60" cy="111" rx="27" ry="5" fill="#382b3b20"/>
- <!-- unmistakable long feather tufts -->
- <path d="M31 43Q14 29 22 5Q39 15 45 34L31 43Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.4" stroke-linejoin="round"/>
- <path d="M89 43Q106 29 98 5Q81 15 75 34L89 43Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.4" stroke-linejoin="round"/>
- <path d="M27 29Q33 28 39 35M93 29Q87 28 81 35" fill="none" stroke="#f6dfb8" stroke-width="2.4" stroke-linecap="round"/>
- <!-- compact owl body and wings -->
- <path d="M27 66Q24 91 39 105Q60 117 81 105Q96 91 93 66Q90 39 60 35Q30 39 27 66Z" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.6"/>
- <path d="M31 73Q16 72 16 88Q20 101 39 98Q34 86 31 73ZM89 73Q104 72 104 88Q100 101 81 98Q86 86 89 73Z" fill="var(--owl-dark,#70452f)" opacity=".8"/>
- <path d="M28 80Q23 88 31 94M92 80Q97 88 89 94" fill="none" stroke="#f2d5a8" stroke-width="2" stroke-linecap="round"/>
- <!-- broad heart-shaped facial disk -->
- <path d="M60 39Q83 35 91 57Q97 80 78 91Q60 101 42 91Q23 80 29 57Q37 35 60 39Z" fill="url(#owlFace)" stroke="#d7bd98" stroke-width="1.6"/>
- <!-- feather brow markings -->
- <path d="M34 48Q43 40 52 47M86 48Q77 40 68 47" fill="none" stroke="#c49b70" stroke-width="2.2" stroke-linecap="round"/>
- <!-- enormous forward-facing owl eyes -->
- <ellipse cx="44" cy="61" rx="16" ry="18" fill="#fff"/><ellipse cx="76" cy="61" rx="16" ry="18" fill="#fff"/>
- <ellipse cx="46" cy="62" rx="8.5" ry="11" fill="#282421"/><ellipse cx="74" cy="62" rx="8.5" ry="11" fill="#282421"/>
- <g class="owl-pupils"><circle cx="49" cy="57" r="3.5" fill="#fff"/><circle cx="77" cy="57" r="3.5" fill="#fff"/></g>
- <!-- sharp little beak, no mammal-like muzzle or smile -->
- <path d="M54 76L60 68L66 76L60 84Z" fill="#e7a12f" stroke="#9e6424" stroke-width="1.5" stroke-linejoin="round"/>
- <!-- chest feather marks -->
- <path d="M49 91L54 96M60 91L60 98M71 91L66 96" stroke="#c49b70" stroke-width="1.8" stroke-linecap="round"/>
- <!-- tiny owl talons -->
- <path d="M48 105L45 113L53 110L60 114L67 110L75 113L72 105" fill="none" stroke="#e6a13d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+ <ellipse cx="60" cy="113" rx="34" ry="5" fill="#382b3b20"/>
+ <!-- rounded head with short, subtle owl ear tufts (not rabbit ears) -->
+ <path d="M29 36Q24 27 29 18Q38 22 43 31Q60 23 77 31Q82 22 91 18Q96 27 91 36Q104 49 103 72Q103 101 82 110Q60 119 38 110Q17 101 17 72Q16 49 29 36Z" fill="url(#owlBody)" stroke="var(--owl-dark,#75462e)" stroke-width="2.7" stroke-linejoin="round"/>
+ <path d="M29 24Q33 27 37 34M91 24Q87 27 83 34" fill="none" stroke="#f4d8ad" stroke-width="2.5" stroke-linecap="round"/>
+ <!-- small rounded wings -->
+ <path d="M23 70Q9 72 12 88Q17 102 37 99Q31 86 23 70ZM97 70Q111 72 108 88Q103 102 83 99Q89 86 97 70Z" fill="var(--owl-dark,#75462e)" opacity=".72"/>
+ <path d="M20 83Q23 91 31 94M100 83Q97 91 89 94" fill="none" stroke="#f4d8ad" stroke-width="2.1" stroke-linecap="round"/>
+ <!-- classic round facial disc -->
+ <ellipse cx="60" cy="67" rx="38" ry="34" fill="url(#owlFace)" stroke="#d7bd98" stroke-width="1.7"/>
+ <!-- soft brow arcs emphasize owl expression -->
+ <path d="M27 51Q41 35 55 49M93 51Q79 35 65 49" fill="none" stroke="#bd9369" stroke-width="3" stroke-linecap="round"/>
+ <!-- oversized sparkling eyes -->
+ <ellipse cx="43" cy="65" rx="17.5" ry="20" fill="#fff" stroke="#d8c6a9" stroke-width="1"/>
+ <ellipse cx="77" cy="65" rx="17.5" ry="20" fill="#fff" stroke="#d8c6a9" stroke-width="1"/>
+ <ellipse cx="46" cy="66" rx="10" ry="12.5" fill="#30251f"/>
+ <ellipse cx="74" cy="66" rx="10" ry="12.5" fill="#30251f"/>
+ <g class="owl-pupils"><circle cx="50" cy="59" r="4.3" fill="#fff"/><circle cx="78" cy="59" r="4.3" fill="#fff"/></g>
+ <circle cx="31" cy="80" r="4" fill="#e9a18b" opacity=".58"/><circle cx="89" cy="80" r="4" fill="#e9a18b" opacity=".58"/>
+ <!-- unmistakable tiny triangular beak -->
+ <path d="M53 78L60 69L67 78L60 87Z" fill="#efa92e" stroke="#a66b23" stroke-width="1.6" stroke-linejoin="round"/>
+ <!-- plump feathered belly -->
+ <path d="M39 91Q60 82 81 91Q78 108 60 110Q42 108 39 91Z" fill="#f3e5cb" opacity=".92"/>
+ <path d="M49 97L54 101M60 95L60 104M71 97L66 101" stroke="#c49b70" stroke-width="1.9" stroke-linecap="round"/>
+ <!-- little golden owl toes -->
+ <path d="M46 109L43 116L52 113L60 117L68 113L77 116L74 109" fill="none" stroke="#e6a13d" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
   </div>
   <div class="header-date" aria-label="روز و تاریخ امروز">
