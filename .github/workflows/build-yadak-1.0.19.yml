@@ -1,4 +1,4 @@
-name: Build Zej 1.0.32 APK - Bottom Navigation and Adhan Fix
+name: Build Zej 1.0.33 APK - Bottom Navigation and Adhan Fix
 # Preserves native Android backup/restore and builds the updated recurring calendar.
 
 on:
@@ -20,7 +20,7 @@ jobs:
       ZEJ_KEY_PASSWORD: ${{ secrets.ZEJ_KEY_PASSWORD }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Zej 1.0.32 source
+      - name: Checkout Zej 1.0.33 source
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -52,7 +52,6 @@ jobs:
               for x,y,r in [(0.19,.27,.009),(.79,.25,.008),(.22,.72,.006),(.78,.68,.007),(.5,.14,.006)]: x*=size; y*=size; r*=size; d.ellipse((x-r,y-r,x+r,y+r),fill=(*gold,220))
               f=ImageFont.truetype(bold,int(size*.255)); word="زیج"; b=d.textbbox((0,0),word,font=f,direction="rtl",language="fa"); w=b[2]-b[0]; d.text(((size-w)/2-b[0],size*.34-b[1]),word,font=f,fill=gold,direction="rtl",language="fa")
               y=size*.655; d.line((size*.29,y,size*.71,y),fill=(*gold2,220),width=max(1,int(size*.004))); d.ellipse((size*.485,y-size*.009,size*.515,y+size*.009),fill=gold)
-              tag="همراه هوشمند زمان"; ft=ImageFont.truetype(regular,int(size*.073)); tb=d.textbbox((0,0),tag,font=ft,direction="rtl",language="fa"); tw=tb[2]-tb[0]; d.text(((size-tw)/2-tb[0],size*.705-tb[1]),tag,font=ft,fill=gold,direction="rtl",language="fa")
               return im.convert("RGB")
           base=icon(512)
           for density,px in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
@@ -69,8 +68,8 @@ jobs:
       - name: Verify Zej release metadata
         run: |
           grep -q "applicationId 'ir.yadak.app'" source-unpacked/native-android/app/build.gradle
-          grep -q "versionCode 132" source-unpacked/native-android/app/build.gradle
-          grep -q "versionName '1.0.32'" source-unpacked/native-android/app/build.gradle
+          grep -q "versionCode 133" source-unpacked/native-android/app/build.gradle
+          grep -q "versionName '1.0.33'" source-unpacked/native-android/app/build.gradle
 
       - name: Validate embedded JavaScript
         run: |
@@ -104,12 +103,12 @@ jobs:
       - name: Package complete source
         run: |
           cd source-unpacked
-          zip -qr ../Zej_1.0.32_Source.zip .
+          zip -qr ../Zej_1.0.33_Source.zip .
 
       - name: Upload APK and source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.32-Build
+          name: Zej-1.0.33-Build
           path: |
             source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
             Zej_1.0.32_Source.zip
