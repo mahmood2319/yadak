@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'trigger-lockscreen-diagnostic.txt'
+      - 'trigger-lockscreen-diagnostic2.txt'
 permissions:
   contents: read
 jobs:
