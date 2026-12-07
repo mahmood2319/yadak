@@ -35,6 +35,19 @@ jobs:
           test -f project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java
           test -f project/native-android/app/src/main/java/ir/yadak/app/MainActivity.java
           test -f project/native-android/app/src/main/assets/index.html
+      - name: Capture source diagnostics
+        run: |
+          mkdir -p diagnostics
+          cp project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java diagnostics/
+          cp project/native-android/app/src/main/java/ir/yadak/app/MainActivity.java diagnostics/
+          cp project/native-android/app/src/main/assets/index.html diagnostics/
+          cp project/native-android/app/build.gradle diagnostics/
+          zip -q -r source-diagnostics.zip diagnostics
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.43-source-diagnostics
+          path: source-diagnostics.zip
+          retention-days: 3
       - name: Design large Persian lock-screen card with owl
         run: |
           set -o pipefail
