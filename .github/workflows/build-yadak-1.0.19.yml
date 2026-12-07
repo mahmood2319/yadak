@@ -111,6 +111,6 @@ jobs:
           name: Zej-1.0.34-Build
           path: |
             source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
-            Zej_1.0.32_Source.zip
+            Zej_1.0.34_Source.zip
           if-no-files-found: error
           retention-days: 14
