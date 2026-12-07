@@ -18,19 +18,20 @@ jobs:
           import re
           root = Path("project/native-android/app/src/main")
           out = []
-          for p in [root/"AndroidManifest.xml", *sorted((root/"java").rglob("*.java"))]:
+          targets = [root/"AndroidManifest.xml", *sorted((root/"java").rglob("*.java")), root/"assets/index.html"]
+          pattern = r"Notification|notification|startForeground|setShowWhenLocked|setTurnScreenOn|lock.?screen|IMPORTANCE|updatePrayerStatus|cancelPrayerStatus|nextPrayer|next-prayer|adhanTimes|prayerTimes"
+          for p in targets:
               if not p.exists(): continue
               s = p.read_text(encoding="utf-8", errors="replace")
-              if p.name == "AndroidManifest.xml" or re.search(r"Notification|notification|startForeground|setShowWhenLocked|setTurnScreenOn|lock.?screen|IMPORTANCE", s, re.I):
+              if p.name == "AndroidManifest.xml" or re.search(pattern, s, re.I):
                   out.append("\n\n===== "+str(p)+" =====\n")
-                  if p.name == "AndroidManifest.xml":
-                      out.append(s)
+                  if p.name == "AndroidManifest.xml": out.append(s)
                   else:
                       lines=s.splitlines()
-                      hits=[i for i,x in enumerate(lines) if re.search(r"Notification|notification|startForeground|setShowWhenLocked|setTurnScreenOn|lock.?screen|IMPORTANCE",x,re.I)]
+                      hits=[i for i,x in enumerate(lines) if re.search(pattern,x,re.I)]
                       keep=set()
                       for i in hits:
-                          keep.update(range(max(0,i-8),min(len(lines),i+14)))
+                          keep.update(range(max(0,i-5),min(len(lines),i+9)))
                       last=-2
                       for i in sorted(keep):
                           if i>last+1: out.append("\n...\n")
