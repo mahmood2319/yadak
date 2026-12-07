@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'trigger-zej-1.0.41.txt'
+      - 'trigger-zej-1.0.41b.txt'
 permissions:
   contents: read
 jobs:
