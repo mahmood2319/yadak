@@ -314,7 +314,7 @@ jobs:
           main=base/"java/ir/yadak/app/MainActivity.java"
           m=main.read_text(encoding="utf-8")
           old='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))}'
-          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt,remindersJson){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(remindersJson||"[]"))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt,remindersJson){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(remindersJson||\\\"[]\\\"))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
           assert m.count(old)==1, "WebView bridge shim insertion point not found exactly once"
           m=m.replace(old,new,1)
           main.write_text(m,encoding="utf-8")
