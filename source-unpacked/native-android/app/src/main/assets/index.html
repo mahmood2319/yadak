@@ -2326,17 +2326,23 @@ async function importData(){
 
 const zejOwl=document.querySelector(".owl-mascot");
 if(zejOwl){
- let zejOwlColor=0,zejOwlHopTimer;
- zejOwl.dataset.color="0";
- zejOwl.addEventListener("click",()=>{
-  zejOwlColor=(zejOwlColor+1)%6;
+ const zejOwlFilters=["none","hue-rotate(35deg) saturate(1.2)","hue-rotate(165deg) saturate(1.25)","hue-rotate(105deg) saturate(1.15)","hue-rotate(245deg) saturate(1.25)","hue-rotate(320deg) saturate(1.3)"];
+ let zejOwlColor=0,zejOwlHopTimer,zejOwlLastTap=0;
+ const zejOwlChangeColor=()=>{
+  const now=Date.now();if(now-zejOwlLastTap<180)return;zejOwlLastTap=now;
+  zejOwlColor=(zejOwlColor+1)%zejOwlFilters.length;
   zejOwl.dataset.color=String(zejOwlColor);
+  zejOwl.style.filter="drop-shadow(0 7px 8px #382b3b20) "+zejOwlFilters[zejOwlColor];
   zejOwl.classList.remove("is-hopping");
   void zejOwl.getBoundingClientRect();
   zejOwl.classList.add("is-hopping");
   clearTimeout(zejOwlHopTimer);
-  zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),650);
- });
+  zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),700);
+ };
+ zejOwl.dataset.color="0";
+ zejOwl.style.pointerEvents="auto";
+ zejOwl.addEventListener("click",zejOwlChangeColor);
+ zejOwl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zejOwlChangeColor();}});
 }
 loadData();
 loadSettingsUI();
