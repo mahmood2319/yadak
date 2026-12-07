@@ -1,0 +1,118 @@
+name: Build Zej 1.0.41 lock-screen notification fix
+on:
+  push:
+    paths:
+      - 'trigger-zej-1.0.41.txt'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK components
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Extract source ZIP
+        run: |
+          test -f Zej_1.0.40_Source.zip
+          mkdir -p project
+          unzip -q Zej_1.0.40_Source.zip -d project
+          test -f project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java
+          test -f project/native-android/app/src/main/java/ir/yadak/app/MainActivity.java
+          test -f project/native-android/app/src/main/assets/index.html
+      - name: Patch lock-screen notification bridge and visibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path("project/native-android/app/src/main")
+          native=base/"java/ir/yadak/app/NativeBridge.java"
+          s=native.read_text(encoding="utf-8")
+          old='final String channelId="zej_prayer_lock_status";'
+          assert s.count(old)==1, "Expected prayer notification channel ID exactly once"
+          s=s.replace(old,'final String channelId="zej_prayer_lock_status_v2";')
+          old='.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_LOW)'
+          assert s.count(old)==1, "Expected low-priority prayer notification builder exactly once"
+          s=s.replace(old,'.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT).setOnlyAlertOnce(true)')
+          native.write_text(s,encoding="utf-8")
+          
+          main=base/"java/ir/yadak/app/MainActivity.java"
+          s=main.read_text(encoding="utf-8")
+          old='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          assert s.count(old)==1, "Expected WebView bridge shim insertion point exactly once"
+          s=s.replace(old,new)
+          main.write_text(s,encoding="utf-8")
+          
+          html=base/"assets/index.html"
+          s=html.read_text(encoding="utf-8")
+          start="let zejLastLockPrayerSignature='';"
+          end="setInterval(yadakPrayerTickCountdown,1000);"
+          assert s.count(start)==1 and s.count(end)==1, "Expected prayer countdown block exactly once"
+          a=s.index(start); b=s.index(end,a)+len(end)
+          replacement="""let zejLastLockPrayerSignature='';
+          function yadakPrayerTickCountdown(){
+           const loc=yadakPrayerReadLocation(),bridge=appMintBridge();
+           if(!loc){
+            if(zejLastLockPrayerSignature&&bridge&&typeof bridge.cancelPrayerStatus==='function'){
+             try{bridge.cancelPrayerStatus();zejLastLockPrayerSignature=''}catch(e){console.warn('Cancel lock-screen prayer status failed',e)}
+            }
+            return;
+           }
+           const tz=Number($('prayerTimezone')?.value??loc.tzOffset??(-new Date().getTimezoneOffset()/60)),now=new Date(),localTarget=new Date(now.getTime()+tz*3600000),base=new Date(Date.UTC(localTarget.getUTCFullYear(),localTarget.getUTCMonth(),localTarget.getUTCDate())),today=yadakPrayerComputeForDate(loc,base,tz),tomorrow=yadakPrayerComputeForDate(loc,new Date(base.getTime()+86400000),tz),prayerList=[['اذان صبح',today.fajr],['اذان ظهر',today.noon],['اذان مغرب',today.maghrib]],currentMinutes=localTarget.getUTCHours()*60+localTarget.getUTCMinutes()+localTarget.getUTCSeconds()/60,next=prayerList.find(x=>x[1]>currentMinutes)||['اذان صبح',tomorrow.fajr+1440],remaining=Math.max(0,Math.round((next[1]-currentMinutes)*60)),h=Math.floor(remaining/3600),m=Math.floor(remaining%3600/60),sec=remaining%60;
+           const cd=$('prayerCountdown'),title=$('prayerNextTitle'),detail=$('prayerNextDetail');
+           if(cd)cd.textContent=[h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');
+           if(title)title.textContent='نماز بعدی · '+next[0];
+           if(detail)detail.textContent='تا '+next[0]+' باقی مانده';
+           const nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||'موقعیت انتخاب‌شده',signature=cityName+'|'+next[0]+'|'+nextAt;
+           if(signature!==zejLastLockPrayerSignature&&bridge&&typeof bridge.updatePrayerStatus==='function'){
+            try{bridge.updatePrayerStatus(cityName,next[0],nextAt);zejLastLockPrayerSignature=signature}catch(e){console.warn('Update lock-screen prayer status failed',e)}
+           }
+          }
+          setInterval(yadakPrayerTickCountdown,1000);"""
+          s=s[:a]+replacement+s[b:]
+          html.write_text(s,encoding="utf-8")
+          
+          gradle=Path("project/native-android/app/build.gradle")
+          g=gradle.read_text(encoding="utf-8")
+          g2=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>41',g)
+          g2=re.sub(r'(?m)^(\\s*versionName\\s+)[\'"][^\'"]+[\'"]',r'\\g<1>"1.0.41"',g2)
+          assert g2!=g, "Could not update versionCode/versionName in app/build.gradle"
+          assert re.search(r'(?m)^\\s*versionCode\\s+41\\s*$',g2), "versionCode 41 not found after patch"
+          assert re.search(r'(?m)^\\s*versionName\\s+["\']1\\.0\\.41["\']\\s*$',g2), "versionName 1.0.41 not found after patch"
+          gradle.write_text(g2,encoding="utf-8")
+          print("Patched: new notification channel, default visibility priority, explicit WebView bridge, reliable prayer status updates; version 1.0.41")
+          PY
+      - name: Validate JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',html,re.S|re.I)
+          Path('/tmp/zej-inline.js').write_text('\n'.join(scripts),encoding='utf-8')
+          PY
+          node --check /tmp/zej-inline.js
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.41-lockscreen-fix-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
