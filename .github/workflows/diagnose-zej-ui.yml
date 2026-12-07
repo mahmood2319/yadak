@@ -1,0 +1,33 @@
+name: Diagnose Zej source for next UI fixes
+on:
+  push:
+    paths:
+      - '.github/workflows/diagnose-zej-ui.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect source without changing it
+        run: |
+          python3 - <<'PY'
+          import zipfile,re
+          z=zipfile.ZipFile("Zej_1.0.40_Source.zip")
+          names=z.namelist()
+          print("OWL / MASCOT ASSETS:")
+          for n in names:
+            if any(x in n.lower() for x in ["owl","owlet","mascot","جغد"]): print(n)
+          p=next(n for n in names if n.endswith("native-android/app/src/main/assets/index.html"))
+          s=z.read(p).decode("utf-8")
+          for term in ["updatePrayerStatus","alarmEnabled","یادآور","یادآوری","settings","تنظیمات","theme"]:
+            print("\\n===== TERM",term,"=====")
+            hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
+            print("positions",hits[:30])
+            for i in hits[:3]: print(s[max(0,i-450):i+850].replace("\\n"," ")[:1300])
+          print("\\n===== APP DRAWABLES / ASSETS =====")
+          for n in names:
+            if n.endswith((".png",".webp",".jpg",".svg",".xml")) and ("drawable" in n or "assets/" in n):
+              print(n)
+          PY
