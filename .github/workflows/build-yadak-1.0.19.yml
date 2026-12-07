@@ -1,4 +1,4 @@
-name: Build Zej 1.0.38 APK - Exit Dialog and Owl Redesign
+name: Build Zej 1.0.39 APK - Cute Owl Face Refinement
 # Preserves native Android backup/restore and builds the updated recurring calendar.
 
 on:
@@ -20,7 +20,7 @@ jobs:
       ZEJ_KEY_PASSWORD: ${{ secrets.ZEJ_KEY_PASSWORD }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Zej 1.0.38 source
+      - name: Checkout Zej 1.0.39 source
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -69,8 +69,8 @@ jobs:
       - name: Verify Zej release metadata
         run: |
           grep -q "applicationId 'ir.yadak.app'" source-unpacked/native-android/app/build.gradle
-          grep -q "versionCode 138" source-unpacked/native-android/app/build.gradle
-          grep -q "versionName '1.0.38'" source-unpacked/native-android/app/build.gradle
+          grep -q "versionCode 139" source-unpacked/native-android/app/build.gradle
+          grep -q "versionName '1.0.39'" source-unpacked/native-android/app/build.gradle
 
       - name: Validate embedded JavaScript
         run: |
@@ -104,14 +104,14 @@ jobs:
       - name: Package complete source
         run: |
           cd source-unpacked
-          zip -qr ../Zej_1.0.38_Source.zip .
+          zip -qr ../Zej_1.0.39_Source.zip .
 
       - name: Upload APK and source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.38-Build
+          name: Zej-1.0.39-Build
           path: |
             source-unpacked/native-android/app/build/outputs/apk/debug/app-debug.apk
-            Zej_1.0.38_Source.zip
+            Zej_1.0.39_Source.zip
           if-no-files-found: error
           retention-days: 14
