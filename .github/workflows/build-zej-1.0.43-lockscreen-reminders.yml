@@ -185,6 +185,9 @@ jobs:
           s=s.replace(old,"updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)",1)
           anchor="for(android.widget.RemoteViews rv:views){"
           assert anchor in s, "RemoteViews loop insertion point missing"
+          declaration="""org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            """
           inject="""for(android.widget.RemoteViews rv:views){
              for(int i=0;i<3;i++){
               String line="";
@@ -197,7 +200,7 @@ jobs:
               rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
              }
           """
-          s=s.replace(anchor,inject,1)
+          s=s.replace(anchor,declaration+inject,1)
           native.write_text(s,encoding="utf-8")
 
           for name in ["notification_zej_prayer_compact.xml","notification_zej_prayer_expanded.xml"]:
