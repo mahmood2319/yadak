@@ -1,6 +1,9 @@
 name: Build Zej 1.0.43 beautiful lock-screen card
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-zej-1.0.43-lockscreen-reminders.yml'
 permissions:
   contents: read
 jobs:
