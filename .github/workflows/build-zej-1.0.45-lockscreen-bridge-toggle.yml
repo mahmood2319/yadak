@@ -313,11 +313,10 @@ jobs:
           base=Path("project/native-android/app/src/main")
           main=base/"java/ir/yadak/app/MainActivity.java"
           m=main.read_text(encoding="utf-8")
-          old='updatePrayerStatus:function(city,prayer,targetAt){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt))}'
-          new='updatePrayerStatus:function(city,prayer,targetAt,remindersJson){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(remindersJson||"[]"))}'
-          assert m.count(old)==1, "Three-argument WebView bridge shim not found exactly once"
+          old='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt,remindersJson){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(remindersJson||"[]"))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
+          assert m.count(old)==1, "WebView bridge shim insertion point not found exactly once"
           m=m.replace(old,new,1)
-          assert 'cancelPrayerStatus:function(){return n.cancelPrayerStatus()}' in m, "Cancel bridge missing"
           main.write_text(m,encoding="utf-8")
 
           html=base/"assets/index.html"
