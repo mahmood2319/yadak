@@ -85,6 +85,13 @@ jobs:
             <path d="M31 78Q37 83 42 79M78 79Q83 83 89 78" fill="none" stroke="#d58b7a" stroke-width="2.3" stroke-linecap="round" opacity=".72"/>
           </g>
           <path d="M47 105L43 111L54 109L60 113L66 109L77 111L73 105" fill="#e5ae55" stroke="#a66c32" stroke-width="1.4" stroke-linejoin="round"/>
+          <g class="owl-magnifier" transform="rotate(-13 99 46)">
+            <path d="M105 54L113 63" stroke="#81552f" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M105 54L113 63" stroke="#e9b86c" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="97" cy="44" r="11.5" fill="#d9eff0" fill-opacity=".72" stroke="#80512f" stroke-width="3"/>
+            <circle cx="97" cy="44" r="8.5" fill="none" stroke="#fff8d9" stroke-width="1.5" opacity=".9"/>
+            <path d="M91 39Q94 35 99 36" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </g>
           <g class="owl-sleep-z" fill="#9b7bb5" font-family="sans-serif" font-weight="700"><text x="91" y="34" font-size="12">z</text><text x="100" y="22" font-size="9">z</text></g>
           </svg>"""
           css = """
@@ -92,6 +99,9 @@ jobs:
           .owl-mascot .owl-sleep-eyes,.owl-mascot .owl-sleep-z{opacity:0;transition:opacity .2s ease}
           .owl-mascot .owl-wing{transform-box:fill-box;transform-origin:50% 12%;transition:transform .28s ease}
           .owl-mascot .owl-glasses{transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s ease}
+          .owl-mascot .owl-magnifier{opacity:0;transform-box:fill-box;transform-origin:70% 70%;transition:opacity .2s ease,transform .3s ease;pointer-events:none}
+          .owl-mascot[data-pose="4"] .owl-magnifier{opacity:1;transform:rotate(8deg) translate(-2px,-2px)}
+
           .owl-mascot[data-pose="1"] .owl-open-eyes{opacity:0}
           .owl-mascot[data-pose="1"] .owl-sleep-eyes,.owl-mascot[data-pose="1"] .owl-sleep-z{opacity:1}
           .owl-mascot[data-pose="1"] .owl-face{transform:rotate(-13deg) translate(-3px,5px)}
