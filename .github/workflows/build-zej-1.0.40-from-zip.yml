@@ -165,8 +165,8 @@ jobs:
               h=h.replace('</style>',css+'\n</style>',1)
             if 'poseCycleReady' not in h:
               h=h.replace('</body>',js+'\n</body>',1)
-            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:104px;height:104px;flex:0 0 104px}')
-            h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:90px;height:90px;flex-basis:90px}')
+            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:150px;height:150px;flex:0 0 150px}')
+            h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:128px;height:128px;flex-basis:128px}')
             p.write_text(h,encoding='utf-8')
           print('OWL_POSE_PATCH_OK: alert, sleep, wake, glasses-up, excited wing-flap')
           PY
