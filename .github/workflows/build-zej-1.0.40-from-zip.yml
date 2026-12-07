@@ -165,9 +165,88 @@ jobs:
               h=h.replace('</style>',css+'\n</style>',1)
             if 'poseCycleReady' not in h:
               h=h.replace('</body>',js+'\n</body>',1)
+            if 'zejOwlCalendarHopReady' not in h:
+              h=h.replace('</style>',calendar_css+'\n</style>',1)
+              h=h.replace('</body>',calendar_js+'\n</body>',1)
+            h=h.replace('const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.textContent=faNum(d);', 'const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(d);')
+            h=h.replace('const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.textContent=faNum(item.d);', 'const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(item.d);')
+            h=h.replace('b.onclick=()=>{calendarSelected=key;renderAll()};', 'b.onclick=()=>{window.zejOwlCalendarHop(b,key);calendarSelected=key;renderAll()};')
             h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:150px;height:150px;flex:0 0 150px}')
             h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:128px;height:128px;flex-basis:128px}')
             p.write_text(h,encoding='utf-8')
+          calendar_css = """
+          .zej-owl-calendar-flight{position:fixed;left:0;top:0;width:58px;height:58px;z-index:99999;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 5px 7px #382b3b40)}
+          .zej-owl-calendar-flight .owl-wing-left,.zej-owl-calendar-flight .owl-wing-right{animation:zejCalendarFlyWing .22s ease-in-out infinite alternate}
+          @keyframes zejCalendarFlyWing{from{transform:rotate(-12deg)}to{transform:rotate(38deg)}}
+          @media(prefers-reduced-motion:reduce){.zej-owl-calendar-flight .owl-wing{animation:none!important}}
+          """
+          calendar_js = """
+          <script>
+          (() => {
+            if (window.zejOwlCalendarHopReady) return;
+            window.zejOwlCalendarHopReady = true;
+            window.zejOwlCalendarHop = (cell, key) => {
+              const source = cell.getBoundingClientRect();
+              const host = cell.closest('#fullCalendar, #miniCalendar');
+              const hostId = host ? host.id : 'fullCalendar';
+              const owl = document.querySelector('.owl-mascot');
+              if (!owl) return;
+              const parts = keyParts(key);
+              if (!parts) return;
+              const nextDate = toDate(parts.y, parts.m, parts.d);
+              if (!nextDate) return;
+              nextDate.setDate(nextDate.getDate() + 1);
+              const nextKey = dateKey(nextDate);
+              requestAnimationFrame(() => {
+                let destination = document.querySelector('#' + hostId + ' [data-date-key="' + nextKey + '"]');
+                let endX, endY;
+                const size = 58;
+                if (destination) {
+                  const r = destination.getBoundingClientRect();
+                  endX = r.left + r.width / 2 - size / 2;
+                  endY = r.top + r.height / 2 - size / 2;
+                } else {
+                  const grid = cell.closest('.calendar-grid');
+                  const gridRect = grid ? grid.getBoundingClientRect() : source;
+                  const style = grid ? getComputedStyle(grid) : null;
+                  const gap = style ? (parseFloat(style.columnGap) || 5) : 5;
+                  const colWidth = (gridRect.width - gap * 6) / 7;
+                  const children = grid ? Array.from(grid.children) : [];
+                  const index = children.indexOf(cell) + 1;
+                  const col = index % 7;
+                  const row = Math.floor(index / 7);
+                  endX = gridRect.left + col * (colWidth + gap) + colWidth / 2 - size / 2;
+                  endY = source.top + (row - Math.floor((index - 1) / 7)) * (source.height + gap) - size / 2 + source.height / 2;
+                }
+                const startX = source.left + source.width / 2 - size / 2;
+                const startY = source.top + source.height / 2 - size / 2;
+                const midX = startX + (endX - startX) * .48;
+                const midY = Math.min(startY, endY) - 78;
+                const flyer = owl.cloneNode(true);
+                flyer.classList.remove('is-hopping');
+                flyer.classList.add('zej-owl-calendar-flight');
+                flyer.removeAttribute('tabindex');
+                flyer.dataset.pose = '7';
+                flyer.setAttribute('aria-hidden', 'true');
+                flyer.style.transform = 'translate3d(' + startX + 'px,' + startY + 'px,0) scale(.34)';
+                document.body.appendChild(flyer);
+                const motion = flyer.animate([
+                  {transform:'translate3d(' + startX + 'px,' + startY + 'px,0) scale(.34) rotate(0deg)',offset:0},
+                  {transform:'translate3d(' + midX + 'px,' + midY + 'px,0) scale(.92) rotate(-12deg)',offset:.48},
+                  {transform:'translate3d(' + endX + 'px,' + (endY - 5) + 'px,0) scale(.72) rotate(7deg)',offset:.86},
+                  {transform:'translate3d(' + endX + 'px,' + endY + 'px,0) scale(.62) rotate(0deg)',offset:1}
+                ],{duration:1120,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
+                motion.onfinish = () => {
+                  flyer.animate([{opacity:1},{opacity:1}],{duration:850,fill:'forwards'}).onfinish = () => {
+                    const fade = flyer.animate([{opacity:1,transform:'translate3d(' + endX + 'px,' + endY + 'px,0) scale(.62)'},{opacity:0,transform:'translate3d(' + endX + 'px,' + (endY - 9) + 'px,0) scale(.38)'}],{duration:280,fill:'forwards'});
+                    fade.onfinish = () => flyer.remove();
+                  };
+                };
+              });
+            };
+          })();
+          </script>
+          """
           print('OWL_POSE_PATCH_OK: alert, sleep, wake, glasses-up, excited wing-flap')
           PY
 
