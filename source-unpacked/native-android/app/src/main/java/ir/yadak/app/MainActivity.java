@@ -47,5 +47,5 @@ public class MainActivity extends Activity {
   if(filePathCallback!=null){filePathCallback.onReceiveValue(null);filePathCallback=null;}
   super.onDestroy();
  }
- @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
+ @Override public void onBackPressed(){if(pageReady&&web!=null){web.evaluateJavascript("if(typeof showExitDialog===\u0027function\u0027){showExitDialog();}else{window.close();}",null);}else{super.onBackPressed();}}
 }
