@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101c35">
-<title>زیج | همراه هوشمند زمان</title>
+<title>زیج</title>
 <!-- Zej 1.0.24: complete native Android backup and restore; optional stable APK signing workflow validated -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
@@ -28,24 +28,22 @@ button{cursor:pointer;border:0}
 .app{max-width:1150px;margin:auto;padding:20px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-/* Owl mascot anchored at the upper-left to balance and fill the header */
-.app>header{position:relative;min-height:112px;padding-left:112px}
-.app>header>.owl-mascot{position:absolute;left:0;top:-8px;width:108px;height:108px;z-index:2;flex:none}
-@media(max-width:480px){.app>header{min-height:98px;padding-left:88px}.app>header>.owl-mascot{width:88px;height:88px;top:-5px}}
-.brand-copy{min-width:0}
-.owl-mascot{width:84px;height:84px;flex:0 0 84px;filter:drop-shadow(0 7px 8px #382b3b20);animation:owlFloat 3.8s ease-in-out infinite;transform-origin:50% 70%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}.owl-mascot:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:50%}
+/* Compact owl beside the Zej mark; Persian date and flower garden balance the upper-left */
+.app>header{position:relative;min-height:154px;padding:0 0 52px;align-items:flex-start}
+.brand{gap:9px}
+.owl-mascot{width:62px;height:62px;flex:0 0 62px;filter:drop-shadow(0 5px 6px #382b3b24);animation:owlFloat 3.8s ease-in-out infinite;transform-origin:50% 75%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.owl-mascot:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:50%}
 .owl-mascot .owl-pupils{animation:owlLook 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.owl-mascot{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
-.owl-mascot[data-color="0"]{--owl-main:#b97843;--owl-dark:#70452f}
-.owl-mascot[data-color="1"]{--owl-main:#d66b55;--owl-dark:#873d37}
-.owl-mascot[data-color="2"]{--owl-main:#668fc1;--owl-dark:#354f7d}
-.owl-mascot[data-color="3"]{--owl-main:#6caa7b;--owl-dark:#376b50}
-.owl-mascot[data-color="4"]{--owl-main:#a184c8;--owl-dark:#594477}
-.owl-mascot[data-color="5"]{--owl-main:#d5a83f;--owl-dark:#876222}
+.owl-mascot[data-color="0"]{--owl-main:#b97843;--owl-dark:#70452f}.owl-mascot[data-color="1"]{--owl-main:#d66b55;--owl-dark:#873d37}.owl-mascot[data-color="2"]{--owl-main:#668fc1;--owl-dark:#354f7d}.owl-mascot[data-color="3"]{--owl-main:#6caa7b;--owl-dark:#376b50}.owl-mascot[data-color="4"]{--owl-main:#a184c8;--owl-dark:#594477}.owl-mascot[data-color="5"]{--owl-main:#d5a83f;--owl-dark:#876222}
 .owl-mascot.is-hopping{animation:owlHop .58s cubic-bezier(.2,.8,.25,1)}
-@keyframes owlHop{0%{transform:translateY(0) scale(1)}36%{transform:translateY(-28px) scale(1.08)}68%{transform:translateY(2px) scale(.97)}100%{transform:translateY(0) scale(1)}}
-@keyframes owlFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes owlHop{0%{transform:translateY(0) scale(1)}36%{transform:translateY(-19px) scale(1.07)}68%{transform:translateY(1px) scale(.97)}100%{transform:translateY(0) scale(1)}}
+@keyframes owlFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes owlLook{0%,18%,100%{transform:translateX(0)}28%,42%{transform:translateX(-4px)}58%,72%{transform:translateX(4px)}84%{transform:translateX(0)}}
+.today-garden{position:absolute;left:0;top:0;width:220px;min-height:104px;padding:10px 12px 30px;border-radius:18px;background:linear-gradient(145deg,#f6fff0,#e2f1d9);border:1px solid #c9dfbd;box-shadow:0 6px 18px #496b3b17;color:#315b3c;overflow:hidden;text-align:left}
+.today-garden .today-weekday{display:block;font-size:13px;font-weight:800;line-height:1.6}.today-garden .today-date{display:block;font-size:11px;color:#577b58;margin-top:1px}
+.today-garden svg{position:absolute;left:0;bottom:-2px;width:100%;height:39px}
+.app>header>.header-actions{position:absolute;left:0;bottom:0;justify-content:flex-start}
+@media(max-width:480px){.app>header{min-height:174px;padding-bottom:48px}.owl-mascot{width:54px;height:54px;flex-basis:54px}.today-garden{width:184px;min-height:100px;padding:8px 10px 28px}.app>header>.header-actions{right:0;left:0;gap:6px}.app>header>.header-actions .btn{padding:7px 9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.owl-mascot,.owl-mascot .owl-pupils{animation:none}.owl-mascot.is-hopping{animation:none}}
 .logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,#f3c9e3,#d6cafa);display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow)}
 .brand h1{margin:0;font-size:23px}
@@ -384,29 +382,34 @@ body[data-theme$="-night"] .tabs{background:rgba(10,18,25,.96)}
 
 <div class="app">
 <header>
- <svg class="owl-mascot" viewBox="0 0 120 120" role="img" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
-   <defs>
-    <linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main, #b97843)"/><stop offset="1" stop-color="var(--owl-dark, #70452f)"/></linearGradient>
-    <linearGradient id="owlChest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#efd8b5"/></linearGradient>
-   </defs>
-   <ellipse cx="60" cy="111" rx="27" ry="5" fill="#382b3b20"/>
-   <path d="M37 99q-10 11-18 2 9-1 10-11M83 99q10 11 18 2-9-1-10-11" fill="var(--owl-dark,#70452f)" opacity=".85"/>
-   <circle cx="34" cy="34" r="15" fill="url(#owlBody)"/><circle cx="86" cy="34" r="15" fill="url(#owlBody)"/>
-   <ellipse cx="60" cy="66" rx="43" ry="46" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5"/>
-   <ellipse cx="60" cy="81" rx="29" ry="25" fill="url(#owlChest)"/>
-   <path d="M29 77q-12-8-16 3 4 14 17 16M91 77q12-8 16 3-4 14-17 16" fill="var(--owl-main,#b97843)" stroke="var(--owl-dark,#70452f)" stroke-width="2" stroke-linejoin="round"/>
-   <ellipse cx="43" cy="55" rx="19" ry="21" fill="#f3dfbd"/><ellipse cx="77" cy="55" rx="19" ry="21" fill="#f3dfbd"/>
-   <ellipse cx="43" cy="55" rx="13" ry="15" fill="#fffdf5"/><ellipse cx="77" cy="55" rx="13" ry="15" fill="#fffdf5"/>
-   <g class="owl-pupils"><ellipse cx="47" cy="56" rx="6.8" ry="8" fill="#342b29"/><ellipse cx="73" cy="56" rx="6.8" ry="8" fill="#342b29"/><circle cx="49" cy="52" r="2.8" fill="#fff"/><circle cx="75" cy="52" r="2.8" fill="#fff"/></g>
-   <ellipse cx="29" cy="76" rx="7" ry="4" fill="#e98f82" opacity=".48"/><ellipse cx="91" cy="76" rx="7" ry="4" fill="#e98f82" opacity=".48"/>
-   <path d="M55 70q5-7 10 0l-5 8Z" fill="#e6a13d" stroke="#a96829" stroke-width="1.5" stroke-linejoin="round"/>
-   <path d="M43 91q8 6 17 1m0 0q9 5 17-1" fill="none" stroke="#c49b70" stroke-width="2" stroke-linecap="round"/>
-   <path d="M47 108q-3 7-9 5m35-5q3 7 9 5" fill="none" stroke="#e6a13d" stroke-width="4" stroke-linecap="round"/>
-   <path d="M29 35q4-8 12-7m50 7q-4-8-12-7" fill="none" stroke="#e6bd86" stroke-width="3" stroke-linecap="round"/>
-  </svg>
  <div class="brand">
+  <svg class="owl-mascot" viewBox="0 0 120 120" role="button" aria-label="جغد کوچولوی زیج؛ برای تغییر رنگ لمسش کن" xmlns="http://www.w3.org/2000/svg" tabindex="0">
+   <defs><linearGradient id="owlBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--owl-main,#b97843)"/><stop offset="1" stop-color="var(--owl-dark,#70452f)"/></linearGradient><linearGradient id="owlBelly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#ead9bd"/></linearGradient></defs>
+   <ellipse cx="60" cy="111" rx="25" ry="4" fill="#382b3b20"/>
+   <path d="M29 34 21 15q18 1 25 14M91 34l8-19Q81 16 74 29" fill="var(--owl-dark,#70452f)" stroke="var(--owl-dark,#70452f)" stroke-width="2" stroke-linejoin="round"/>
+   <ellipse cx="60" cy="65" rx="39" ry="43" fill="url(#owlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5"/>
+   <path d="M28 70q-14 3-13 22 13-1 22-13M92 70q14 3 13 22-13-1-22-13" fill="var(--owl-main,#b97843)" stroke="var(--owl-dark,#70452f)" stroke-width="2"/>
+   <ellipse cx="60" cy="83" rx="25" ry="21" fill="url(#owlBelly)"/>
+   <path d="M43 88q4-3 7 0m7 4q4-3 7 0m7-4q4-3 7 0" fill="none" stroke="#c6a77d" stroke-width="1.5" stroke-linecap="round"/>
+   <ellipse cx="43" cy="56" rx="18" ry="20" fill="#f2dfc2"/><ellipse cx="77" cy="56" rx="18" ry="20" fill="#f2dfc2"/>
+   <ellipse cx="43" cy="56" rx="13.5" ry="15.5" fill="#fffdf6"/><ellipse cx="77" cy="56" rx="13.5" ry="15.5" fill="#fffdf6"/>
+   <g class="owl-pupils"><ellipse cx="46" cy="57" rx="6.4" ry="8" fill="#292b32"/><ellipse cx="74" cy="57" rx="6.4" ry="8" fill="#292b32"/><circle cx="48" cy="53" r="2.7" fill="#fff"/><circle cx="76" cy="53" r="2.7" fill="#fff"/></g>
+   <path d="M55 70q5-7 10 0l-5 8Z" fill="#e7a63d" stroke="#a96829" stroke-width="1.3"/>
+   <ellipse cx="29" cy="75" rx="6" ry="3.5" fill="#e98f82" opacity=".48"/><ellipse cx="91" cy="75" rx="6" ry="3.5" fill="#e98f82" opacity=".48"/>
+   <path d="M44 106q-4 7-10 3m42-3q4 7 10 3" fill="none" stroke="#e6a13d" stroke-width="4" stroke-linecap="round"/>
+   <path d="M52 22q8-10 16 0" fill="none" stroke="#f3d9a8" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
   <div class="logo">زیج</div>
-  
+ </div>
+ <div class="today-garden" aria-label="تاریخ امروز">
+  <span class="today-weekday" id="zejTodayWeekday">امروز</span><span class="today-date" id="zejTodayDate"></span>
+  <svg viewBox="0 0 220 42" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M0 39Q45 32 78 39T150 38T220 36" fill="none" stroke="#65945a" stroke-width="2"/>
+   <path d="M16 40q-8-17-1-23q10 10 1 23m5-2q2-18 14-20q1 14-14 20m29 1q-9-18-1-25q11 13 1 25m13-1q2-17 14-18q1 13-14 18m37 2q-9-17-2-24q11 12 2 24m14 0q2-16 14-18q1 13-14 18m35 0q-8-17-1-24q10 12 1 24m14 0q2-15 13-17q1 12-13 17m25 0q-7-15-1-21q9 11 1 21" fill="#6eaa68"/>
+   <g stroke="#4d8956" stroke-width="1.4" fill="none"><path d="M33 39V20m47 19V18m54 21V19m48 20V21"/></g>
+   <g><circle cx="32" cy="17" r="4" fill="#e66f82"/><circle cx="27" cy="20" r="3" fill="#f4b4bf"/><circle cx="37" cy="21" r="3" fill="#f4b4bf"/><circle cx="80" cy="15" r="4" fill="#f0bd4d"/><circle cx="75" cy="19" r="3" fill="#ffe39b"/><circle cx="85" cy="19" r="3" fill="#ffe39b"/><circle cx="134" cy="16" r="4" fill="#9b79c9"/><circle cx="129" cy="20" r="3" fill="#c6b0e8"/><circle cx="139" cy="20" r="3" fill="#c6b0e8"/><circle cx="182" cy="17" r="4" fill="#e78a54"/><circle cx="177" cy="21" r="3" fill="#f3c49f"/><circle cx="187" cy="21" r="3" fill="#f3c49f"/></g>
+   <g fill="#e6b94f"><circle cx="32" cy="19" r="1.8"/><circle cx="80" cy="17" r="1.8"/><circle cx="134" cy="18" r="1.8"/><circle cx="182" cy="19" r="1.8"/></g>
+  </svg>
  </div>
  <div class="header-actions">
   <button class="global-search-btn" type="button" onclick="openGlobalSearch()" aria-label="جست‌وجو" title="جست‌وجو"></button>
@@ -2331,23 +2334,22 @@ async function importData(){
 
 const zejOwl=document.querySelector(".owl-mascot");
 if(zejOwl){
- const zejOwlFilters=["none","hue-rotate(35deg) saturate(1.2)","hue-rotate(165deg) saturate(1.25)","hue-rotate(105deg) saturate(1.15)","hue-rotate(245deg) saturate(1.25)","hue-rotate(320deg) saturate(1.3)"];
  let zejOwlColor=0,zejOwlHopTimer,zejOwlLastTap=0;
  const zejOwlChangeColor=()=>{
-  const now=Date.now();if(now-zejOwlLastTap<180)return;zejOwlLastTap=now;
-  zejOwlColor=(zejOwlColor+1)%zejOwlFilters.length;
-  zejOwl.dataset.color=String(zejOwlColor);
-  zejOwl.style.filter="drop-shadow(0 7px 8px #382b3b20) "+zejOwlFilters[zejOwlColor];
-  zejOwl.classList.remove("is-hopping");
-  void zejOwl.getBoundingClientRect();
-  zejOwl.classList.add("is-hopping");
-  clearTimeout(zejOwlHopTimer);
-  zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),700);
+  const now=Date.now();if(now-zejOwlLastTap<260)return;zejOwlLastTap=now;
+  zejOwlColor=(zejOwlColor+1)%6;zejOwl.dataset.color=String(zejOwlColor);
+  zejOwl.classList.remove("is-hopping");void zejOwl.getBoundingClientRect();zejOwl.classList.add("is-hopping");
+  clearTimeout(zejOwlHopTimer);zejOwlHopTimer=setTimeout(()=>zejOwl.classList.remove("is-hopping"),650);
  };
- zejOwl.dataset.color="0";
- zejOwl.style.pointerEvents="auto";
- zejOwl.addEventListener("click",zejOwlChangeColor);
+ zejOwl.dataset.color="0";zejOwl.style.pointerEvents="auto";
+ zejOwl.addEventListener("click",e=>{e.preventDefault();zejOwlChangeColor();});
  zejOwl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zejOwlChangeColor();}});
+}
+const zejTodayWeekday=document.getElementById("zejTodayWeekday"),zejTodayDate=document.getElementById("zejTodayDate");
+if(zejTodayWeekday&&zejTodayDate){
+ const now=new Date();
+ try{zejTodayWeekday.textContent="امروز · "+new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);zejTodayDate.textContent=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"}).format(now);}
+ catch(e){zejTodayWeekday.textContent="امروز";zejTodayDate.textContent=now.toLocaleDateString("fa-IR");}
 }
 loadData();
 loadSettingsUI();
