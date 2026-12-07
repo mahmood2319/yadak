@@ -103,14 +103,6 @@ jobs:
           s=s[:start]+method+s[end:]
           native.write_text(s,encoding="utf-8")
 
-          main=base/"java/ir/yadak/app/MainActivity.java"
-          s=main.read_text(encoding="utf-8")
-          old='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},stopAlarm:function(id){n.stopAlarm(String(id))}'
-          new='showAlarmDiagnostics:function(){n.showAlarmDiagnostics()},updatePrayerStatus:function(city,prayer,targetAt){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt))},cancelPrayerStatus:function(){return n.cancelPrayerStatus()},stopAlarm:function(id){n.stopAlarm(String(id))}'
-          assert s.count(old)==1, "Expected WebView bridge shim insertion point exactly once"
-          s=s.replace(old,new)
-          main.write_text(s,encoding="utf-8")
-
           layout=base/"res/layout"
           layout.mkdir(parents=True,exist_ok=True)
           compact='''<?xml version="1.0" encoding="utf-8"?>
@@ -207,14 +199,6 @@ jobs:
           """
           s=s.replace(anchor,inject,1)
           native.write_text(s,encoding="utf-8")
-
-          main=base/"java/ir/yadak/app/MainActivity.java"
-          s=main.read_text(encoding="utf-8")
-          old='updatePrayerStatus:function(city,prayer,targetAt){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt))}'
-          new='updatePrayerStatus:function(city,prayer,targetAt,reminders){return n.updatePrayerStatus(String(city),String(prayer),Number(targetAt),String(reminders||"[]"))}'
-          assert old in s, "WebView bridge method signature not found"
-          s=s.replace(old,new,1)
-          main.write_text(s,encoding="utf-8")
 
           for name in ["notification_zej_prayer_compact.xml","notification_zej_prayer_expanded.xml"]:
            p=base/"res/layout"/name
