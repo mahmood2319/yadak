@@ -1,8 +1,8 @@
-name: Build Zej 1.0.45 lock-screen bridge and independent card toggle
+name: Build Zej 1.0.46 lock-screen bridge and independent card toggle
 on:
   push:
     paths:
-      - '.github/workflows/build-zej-1.0.45-lockscreen-bridge-toggle.yml'
+      - '.github/workflows/build-zej-1.0.46-lockscreen-bridge-toggle.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -153,11 +153,11 @@ jobs:
           gradle=Path("project/native-android/app/build.gradle")
           g=gradle.read_text(encoding="utf-8")
           g2=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>45',g)
-          g2=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.45"',g2)
-          assert re.search(r'(?m)^\s*versionCode\s+45\s*$',g2), "versionCode 45 not found"
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.45["\']\s*$',g2), "versionName 1.0.45 not found"
+          g2=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.46"',g2)
+          assert re.search(r'(?m)^\s*versionCode\s+45\s*$',g2), "versionCode 46 not found"
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.45["\']\s*$',g2), "versionName 1.0.46 not found"
           gradle.write_text(g2,encoding="utf-8")
-          print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.45.")
+          print("Added custom compact and expanded lock-screen card with owl, large countdown, Persian date and city. Version 1.0.46.")
           PY
       - name: Add next three reminders to lock-screen card
         run: |
@@ -281,23 +281,22 @@ jobs:
             <radialGradient id="owlEye"><stop stop-color="#604b39"/><stop offset=".72" stop-color="#211a18"/><stop offset="1" stop-color="#090909"/></radialGradient>
            </defs>
            <ellipse cx="60" cy="114" rx="34" ry="4.5" fill="#382b3b20"/>
-           <path d="M29 39Q20 25 25 8Q37 15 44 29Q60 21 76 29Q83 15 95 8Q100 25 91 39Q106 52 105 76Q104 103 82 112Q60 120 38 112Q16 103 15 76Q14 52 29 39Z" fill="url(#owlBody)" stroke="var(--owl-dark,#75462e)" stroke-width="2.6" stroke-linejoin="round"/>
-           <path d="M27 19Q32 25 38 34M93 19Q88 25 82 34" fill="none" stroke="#f7dfb9" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-           <path d="M22 57Q13 67 18 88Q22 100 39 103Q32 83 22 57ZM98 57Q107 67 102 88Q98 100 81 103Q88 83 98 57Z" fill="url(#owlWing)" stroke="var(--owl-dark,#75462e)" stroke-width="1.3"/>
-           <path d="M21 81Q25 91 34 96M99 81Q95 91 86 96" fill="none" stroke="#f3d6ac" stroke-width="2.2" stroke-linecap="round"/>
-           <path d="M30 50Q39 37 51 43M90 50Q81 37 69 43" fill="none" stroke="#f5dcb8" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
-           <ellipse cx="60" cy="70" rx="39" ry="34" fill="url(#owlFace)" stroke="#c9aa83" stroke-width="1.8"/>
-           <path d="M24 55Q38 38 55 49M96 55Q82 38 65 49" fill="none" stroke="#a77a52" stroke-width="3.2" stroke-linecap="round"/>
-           <ellipse cx="42" cy="67" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
-           <ellipse cx="78" cy="67" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
-           <ellipse cx="45" cy="68" rx="11.5" ry="14" fill="url(#owlEye)"/>
-           <ellipse cx="75" cy="68" rx="11.5" ry="14" fill="url(#owlEye)"/>
-           <g class="owl-pupils"><circle cx="49" cy="61" r="4.6" fill="#fff"/><circle cx="79" cy="61" r="4.6" fill="#fff"/></g>
-           <circle cx="31" cy="84" r="4.2" fill="#e99b89" opacity=".55"/><circle cx="89" cy="84" r="4.2" fill="#e99b89" opacity=".55"/>
+           <!-- Round owl silhouette with short feather tufts, not long rabbit ears -->
+           <path d="M23 48Q22 35 32 27L39 19L46 31Q60 24 74 31L81 19L88 27Q98 35 97 48Q108 61 105 82Q101 108 80 114Q60 121 40 114Q19 108 15 82Q12 61 23 48Z" fill="url(#owlBody)" stroke="var(--owl-dark,#75462e)" stroke-width="2.6" stroke-linejoin="round"/>
+           <path d="M31 29L39 24L43 34M89 29L81 24L77 34" fill="none" stroke="#f7dfb9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+           <path d="M22 62Q13 72 18 91Q22 102 38 104Q32 84 22 62ZM98 62Q107 72 102 91Q98 102 82 104Q88 84 98 62Z" fill="url(#owlWing)" stroke="var(--owl-dark,#75462e)" stroke-width="1.3"/>
+           <path d="M22 84Q26 94 35 98M98 84Q94 94 85 98" fill="none" stroke="#f3d6ac" stroke-width="2.2" stroke-linecap="round"/>
+           <ellipse cx="60" cy="72" rx="39" ry="35" fill="url(#owlFace)" stroke="#c9aa83" stroke-width="1.8"/>
+           <ellipse cx="42" cy="68" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
+           <ellipse cx="78" cy="68" rx="19" ry="21" fill="#fffdf7" stroke="#d4bd9b" stroke-width="1.4"/>
+           <ellipse cx="45" cy="69" rx="11.5" ry="14" fill="url(#owlEye)"/>
+           <ellipse cx="75" cy="69" rx="11.5" ry="14" fill="url(#owlEye)"/>
+           <g class="owl-pupils"><circle cx="49" cy="62" r="4.6" fill="#fff"/><circle cx="79" cy="62" r="4.6" fill="#fff"/></g>
+           <circle cx="31" cy="86" r="4.2" fill="#e99b89" opacity=".55"/><circle cx="89" cy="86" r="4.2" fill="#e99b89" opacity=".55"/>
            <path d="M53 80L60 70L67 80L60 89Z" fill="#e9a02c" stroke="#a66b23" stroke-width="1.7" stroke-linejoin="round"/>
-           <path d="M37 94Q60 84 83 94Q79 111 60 113Q41 111 37 94Z" fill="#f5e8d2" stroke="#d7bd98" stroke-width="1"/>
-           <path d="M46 98Q50 103 54 105M60 96L60 108M74 98Q70 103 66 105M53 100L56 104M67 100L64 104" stroke="#c9a77f" stroke-width="1.7" stroke-linecap="round" fill="none"/>
-           <path d="M45 111L42 117L52 114L60 118L68 114L78 117L75 111" fill="none" stroke="#e6a13d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+           <path d="M39 96Q60 87 81 96Q77 111 60 113Q43 111 39 96Z" fill="#f5e8d2" stroke="#d7bd98" stroke-width="1"/>
+           <path d="M46 100Q50 105 54 106M60 98L60 109M74 100Q70 105 66 106" stroke="#c9a77f" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+           <path d="M45 112L42 117L52 114L60 118L68 114L78 117L75 112" fill="none" stroke="#e6a13d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>'''
           pattern=r'<svg class="owl-mascot"[^>]*>[\s\S]*?</svg>'
           h2,count=re.subn(pattern,owl,h,count=1)
@@ -380,7 +379,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.45-lockscreen-bridge-toggle-debug-apk
+          name: Zej-1.0.46-lockscreen-bridge-toggle-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
