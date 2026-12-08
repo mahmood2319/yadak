@@ -1,11 +1,11 @@
-name: Build Zej 1.0.49 with beautiful lock-screen reminder card
+name: Build Zej 1.0.50 with beautiful lock-screen reminder card
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'Zej_1.0.40_Source.zip'
-      - '.github/workflows/build-zej-1.0.49-lockscreen-card.yml'
+      - '.github/workflows/build-zej-1.0.50-lockscreen-card.yml'
 
 permissions:
   contents: read
@@ -821,6 +821,8 @@ jobs:
            try{localStorage.setItem(STORAGE_KEY,JSON.stringify({notes,alarms,settings}))}
            catch(e){toast("فضای ذخیره‌سازی کافی نیست")}
            renderAll();
+           if(typeof zejLastLockPrayerSignature!=="undefined")zejLastLockPrayerSignature="";
+           if(typeof yadakPrayerRecalculate==="function")yadakPrayerRecalculate();
            if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();
           }'''
           assert old in h,"saveData hook not found"
@@ -855,12 +857,12 @@ jobs:
           assert h.count(old)==1,"Prayer status bridge call not found exactly once"
           h=h.replace(old,new,1)
           html.write_text(h,encoding="utf-8")
-          print("LOCK_CARD_REMINDERS_PATCH_OK_VERSION_1_0_49")
+          print("LOCK_CARD_REMINDERS_PATCH_OK_VERSION_1_0_50")
           PY
       - name: Upload extracted Zej source for widget inspection
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.49-source-inspection
+          name: Zej-1.0.50-source-inspection
           path: |
             project/native-android/app/src/main
             project/index.html
@@ -878,7 +880,7 @@ jobs:
           PY
           node --check /tmp/zej-inline.js
 
-      - name: Set version 1.0.49
+      - name: Set version 1.0.50
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -886,8 +888,8 @@ jobs:
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>49',s)
-          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.49"',s)
-          assert re.search(r'(?m)^\s*versionCode\s+49\s*$',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.50"',s)
+          assert re.search(r'(?m)^\s*versionCode\s+50\s*$',s)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.49["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
@@ -902,7 +904,9 @@ jobs:
           assert 'JSON.stringify(upcoming)' in h
           assert 'String remindersJson' in n
           assert 'notification_zej_prayer_expanded' in n
-          print('LOCK_SCREEN_CARD_DATA_WIRING_OK')
+          assert 'zejLastLockPrayerSignature=""' in h
+          assert 'yadakPrayerRecalculate()' in h
+          print('LOCK_SCREEN_CARD_REFRESH_WIRING_OK')
           PY
 
       - name: Build debug APK
@@ -912,7 +916,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.49-LockScreen-Card-debug-apk
+          name: Zej-1.0.50-LockScreen-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
