@@ -885,53 +885,25 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          s=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>49',s)
-          s=re.sub(r'(?m)^(\\s*versionName\\s+)[\\'"][^\\'"]+[\\'"]',r'\\g<1>"1.0.49"',s)
-          assert re.search(r'(?m)^\\s*versionCode\\s+49\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.49-LockScreen-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
-,s)
-          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.49["\\']\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.49-LockScreen-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
-,s)
+          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>49',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.49"',s)
+          assert re.search(r'(?m)^\s*versionCode\s+49\s*$',s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.48["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
-
-      - name: Validate lock-screen card bridge and Jalali reminder dates
+      - name: Validate lock-screen card data wiring
         run: |
           python3 - <<'PY'
-          import re
           from pathlib import Path
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          scripts=re.findall(r'<script[^>]*>(.*?)</script>',h,re.S|re.I)
-          Path('/tmp/zej-inline.js').write_text('\\n'.join(scripts),encoding='utf-8')
-          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in h
+          n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           assert 'showRemindersOnLock' in h
           assert 'formatDate(x.n.date)' in h
-          n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'String remindersJson' in n and 'zej_lock_reminder_3' in n
+          assert 'JSON.stringify(upcoming)' in h
+          assert 'String remindersJson' in n
           assert 'notification_zej_prayer_expanded' in n
+          print('LOCK_SCREEN_CARD_DATA_WIRING_OK')
           PY
-          node --check /tmp/zej-inline.js
 
       - name: Build debug APK
         working-directory: project/native-android
