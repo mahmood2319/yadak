@@ -1,0 +1,37 @@
+name: Inspect Zej stray n
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-zej-n-only.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect baseline source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail -o /tmp/zej.zip https://raw.githubusercontent.com/mahmood2319/yadak/main/Zej_1.0.40_Source.zip
+          mkdir /tmp/zej && unzip -q /tmp/zej.zip -d /tmp/zej
+          echo '--- files around native app ---'
+          find /tmp/zej -type f | grep -E '\.(html|css|js|xml|svg|kt|java|json)$' | head -250
+          echo '--- exact standalone n text candidates ---'
+          python3 - <<'PY'
+          import pathlib,re
+          exts={'.html','.css','.js','.xml','.svg','.kt','.java','.json'}
+          for p in pathlib.Path('/tmp/zej').rglob('*'):
+              if p.is_file() and p.suffix.lower() in exts:
+                  try: s=p.read_text(errors='ignore')
+                  except: continue
+                  for i,line in enumerate(s.splitlines(),1):
+                      if re.search(r'>\s*n\s*<|>\s*&#110;\s*<|>\s*&#x6e;\s*<',line,re.I):
+                          print(f'{p}:{i}:{line[:500]}')
+          PY
+          echo '--- native layout labels / content descriptions ---'
+          grep -RniE 'text=|contentDescription|setText\(|TextView|logo|brand|owl|splash' /tmp/zej --include='*.xml' --include='*.kt' --include='*.java' | head -250 || true
+          echo '--- svg n-like text / use elements ---'
+          grep -RniE '<text|>n<|aria-label|font-family|glyph|symbol' /tmp/zej --include='*.svg' --include='*.html' --include='*.css' | head -250 || true
