@@ -1,0 +1,30 @@
+name: Inspect Zej 1.0.40 logo text
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-zej-logo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect baseline HTML
+        run: |
+          mkdir -p project
+          unzip -q Zej_1.0.40_Source.zip -d project
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          h=p.read_text(encoding='utf-8')
+          print('HTML length:',len(h))
+          for m in re.finditer(r'(?is)(?:class|id)=["\'][^"\']*(?:brand|logo|header)[^"\']*["\']',h):
+            print('--- BRAND/LOGO CONTEXT ---')
+            print(h[max(0,m.start()-250):min(len(h),m.end()+900)])
+          for m in re.finditer(r'(?is)>\s*n\s*<',h):
+            print('--- STANDALONE n NODE ---')
+            print(h[max(0,m.start()-180):min(len(h),m.end()+180)])
+          PY
