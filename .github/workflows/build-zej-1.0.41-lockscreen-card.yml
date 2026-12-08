@@ -170,8 +170,12 @@ jobs:
            catch(e){toast("فضای ذخیره‌سازی کافی نیست")}
            renderAll();
           }'''
-          new=old+'''
-          if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();'''
+          new="""function saveData(){
+           try{localStorage.setItem(STORAGE_KEY,JSON.stringify({notes,alarms,settings}))}
+           catch(e){toast("فضای ذخیره‌سازی کافی نیست")}
+           renderAll();
+           if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();
+          }"""
           assert h.count(old)==1,"saveData anchor mismatch; stop without changing source"
           h=h.replace(old,new,1)
           switch='''  <div class="switch-row"><span>🔊 صدای یادآور</span><input type="checkbox" id="soundSwitch" checked onchange="saveSettings()"></div>'''
