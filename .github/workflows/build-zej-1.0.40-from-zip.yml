@@ -466,7 +466,7 @@ jobs:
           from pathlib import Path
           css = r"""
           <style id="zej-reminder-owl-flight">
-          .zej-reminder-owl-flight{position:fixed;z-index:2147483000;width:92px;height:92px;pointer-events:none;filter:drop-shadow(0 7px 8px #382b3b55);transform-origin:center}
+          .zej-reminder-owl-flight{position:fixed;z-index:2147483000;width:92px;height:92px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 8px #382b3b55);transform-origin:center}.zej-reminder-owl-flight:active{cursor:grabbing}.zej-reminder-owl-flight *{pointer-events:none}
           .zej-reminder-owl-flight .owl-wing-left{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingL .19s ease-in-out infinite alternate}
           .zej-reminder-owl-flight .owl-wing-right{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingR .19s ease-in-out infinite alternate}
           @keyframes zejReminderWingL{from{transform:rotate(-8deg)}to{transform:rotate(-68deg) translateY(-5px)}}
@@ -480,7 +480,8 @@ jobs:
             if (window.zejReminderOwlFlightReady) return;
             window.zejReminderOwlFlightReady = true;
             const seen = new WeakSet();
-            let activeFlyer = null;
+            let activeFlyer = null, dismissTimer = null, drag = null;
+            const clearDismiss = () => { if (dismissTimer) { clearTimeout(dismissTimer); dismissTimer = null; } };
             const visible = el => {
               const r = el.getBoundingClientRect(), s = getComputedStyle(el);
               return r.width > 80 && r.height > 45 && s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity || 1) > 0;
@@ -493,6 +494,50 @@ jobs:
                 return t.includes('یادآور') && !t.includes('ثبت یادآور') && t.length < 1400;
               });
             };
+            const flyAway = () => {
+              const owl = activeFlyer;
+              if (!owl || !owl.isConnected) return;
+              clearDismiss();
+              const r = owl.getBoundingClientRect();
+              owl.style.pointerEvents = 'none';
+              owl.animate([
+                {transform:'translate3d('+r.left+'px,'+r.top+'px,0) scale(.76)',opacity:1},
+                {transform:'translate3d('+(window.innerWidth+40)+'px,'+(r.top-110)+'px,0) scale(.34) rotate(28deg)',opacity:0}
+              ],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish = () => {
+                owl.remove();
+                if(activeFlyer===owl) activeFlyer=null;
+              };
+            };
+            const makeDraggable = owl => {
+              owl.addEventListener('pointerdown', e => {
+                if (e.button !== undefined && e.button !== 0) return;
+                clearDismiss();
+                const r = owl.getBoundingClientRect();
+                drag = {id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};
+                owl.setPointerCapture?.(e.pointerId);
+                e.preventDefault();
+              });
+              owl.addEventListener('pointermove', e => {
+                if (!drag || drag.id !== e.pointerId) return;
+                const x=Math.max(0,Math.min(window.innerWidth-owl.offsetWidth,e.clientX-drag.dx));
+                const y=Math.max(0,Math.min(window.innerHeight-owl.offsetHeight,e.clientY-drag.dy));
+                if(Math.abs(e.movementX)+Math.abs(e.movementY)>2) drag.moved=true;
+                owl.getAnimations().forEach(a=>a.cancel());
+                owl.style.left=x+'px'; owl.style.top=y+'px'; owl.style.transform='none';
+              });
+              const finish = e => {
+                if (!drag || drag.id !== e.pointerId) return;
+                const moved=drag.moved; drag=null;
+                if(!moved) flyAway();
+                else scheduleDismiss();
+              };
+              owl.addEventListener('pointerup',finish);
+              owl.addEventListener('pointercancel',finish);
+            };
+            const scheduleDismiss = () => {
+              clearDismiss();
+              dismissTimer=setTimeout(flyAway,7000);
+            };
             const flyIn = card => {
               const source = document.querySelector('.owl-mascot');
               if (!source) return;
@@ -502,7 +547,8 @@ jobs:
               owl.classList.remove('is-hopping');
               owl.classList.add('zej-reminder-owl-flight');
               owl.removeAttribute('tabindex');
-              owl.setAttribute('aria-hidden','true');
+              owl.setAttribute('aria-label','جغد زیج؛ برای جابه‌جایی بکشید و برای بستن لمس کنید');
+              owl.setAttribute('role','button');
               owl.dataset.pose = '7';
               const endX = Math.min(window.innerWidth - 98, Math.max(8, rect.right - 104));
               const endY = Math.min(window.innerHeight - 98, Math.max(8, rect.top + 8));
@@ -510,20 +556,18 @@ jobs:
               owl.style.left = '0'; owl.style.top = '0';
               document.body.appendChild(owl);
               activeFlyer = owl;
-              owl.animate([
+              makeDraggable(owl);
+              const anim=owl.animate([
                 {transform:'translate3d('+startX+'px,'+startY+'px,0) scale(.42) rotate(-18deg)',opacity:0},
                 {transform:'translate3d('+Math.round((startX+endX)/2)+'px,'+(Math.min(startY,endY)-78)+'px,0) scale(.9) rotate(12deg)',opacity:1,offset:.55},
                 {transform:'translate3d('+endX+'px,'+endY+'px,0) scale(.76) rotate(0deg)',opacity:1}
               ],{duration:1250,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
-            };
-            const flyAway = () => {
-              const owl = activeFlyer;
-              if (!owl || !owl.isConnected) return;
-              const r = owl.getBoundingClientRect();
-              owl.animate([
-                {transform:'translate3d('+r.left+'px,'+r.top+'px,0) scale(.76)',opacity:1},
-                {transform:'translate3d('+(window.innerWidth+40)+'px,'+(r.top-110)+'px,0) scale(.34) rotate(28deg)',opacity:0}
-              ],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish = () => {owl.remove(); if(activeFlyer===owl)activeFlyer=null;};
+              anim.onfinish=()=>{
+                if(!owl.isConnected || activeFlyer!==owl) return;
+                owl.style.left=endX+'px'; owl.style.top=endY+'px'; owl.style.transform='none';
+                owl.getAnimations().forEach(a=>a.cancel());
+                scheduleDismiss();
+              };
             };
             document.addEventListener('click', e => {
               const button = e.target.closest('button,[role="button"]');
@@ -531,12 +575,20 @@ jobs:
               const label = (button.innerText || button.textContent || '').trim();
               if (/انجام\s*شد|اتمام|متوجه\s*شدم|بستن|تمام\s*شد/.test(label)) flyAway();
             }, true);
-            const scan = () => { if (!activeFlyer || !activeFlyer.isConnected) {const card=findReminder();if(card)flyIn(card);} };
+            const scan = () => {
+              if(activeFlyer && activeFlyer.isConnected) {
+                const card=findReminder();
+                if(card && !visible(card)) flyAway();
+                return;
+              }
+              const card=findReminder(); if(card) flyIn(card);
+            };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',scan,{once:true}); else scan();
             new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden','open']});
+            window.addEventListener('resize',()=>{if(activeFlyer && !drag){const r=activeFlyer.getBoundingClientRect();activeFlyer.style.left=Math.max(0,Math.min(window.innerWidth-92,r.left))+'px';activeFlyer.style.top=Math.max(0,Math.min(window.innerHeight-92,r.top))+'px';}});
           })();
           </script>
-          """
+          """""
           for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
             h=p.read_text(encoding='utf-8')
             if 'zej-reminder-owl-flight' not in h:
