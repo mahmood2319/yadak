@@ -641,50 +641,64 @@ jobs:
           print('REMINDER_OWL_FLIGHT_ANIMATION_PATCH_OK')
           PY
 
-      - name: Remove stray English N and refine Zej logo header
+      - name: Rebuild Zej wordmark and black-orange header
         run: |
           python3 - <<'PY'
           from pathlib import Path
           patch = r"""
           <style id="zej-brand-header-refinement">
-          .brand{border:1px solid rgba(177,126,82,.24);border-radius:22px;background:linear-gradient(135deg,rgba(255,250,241,.98),rgba(246,231,214,.96));box-shadow:0 8px 24px rgba(87,57,42,.09);padding:10px 14px}
-          .brand .logo{color:#70452f!important;font-weight:900!important;letter-spacing:0!important;text-shadow:0 2px 0 rgba(255,255,255,.8);line-height:1.25}
-          .brand .owl-mascot{filter:drop-shadow(0 5px 7px rgba(91,57,39,.18))}
-          @media(max-width:520px){.brand{border-radius:17px;padding:8px 10px}}
+          .brand{
+            position:relative!important;display:flex!important;align-items:center!important;
+            justify-content:space-between!important;gap:14px!important;
+            min-height:104px;padding:12px 18px!important;box-sizing:border-box;
+            overflow:hidden;border:1px solid rgba(255,145,48,.42)!important;
+            border-radius:20px!important;
+            background:linear-gradient(115deg,#080808 0%,#17110d 58%,#090909 100%)!important;
+            box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,173,91,.10)!important;
+          }
+          .brand:before{
+            content:"";position:absolute;inset:0 auto 0 0;width:4px;
+            background:linear-gradient(180deg,#ffbd70,#f07820,#a9430b);
+            border-radius:20px 0 0 20px;pointer-events:none
+          }
+          .brand .logo{
+            position:relative;z-index:1;display:inline-flex!important;align-items:center;
+            color:#ff8a2b!important;font-size:clamp(30px,5vw,42px)!important;
+            font-weight:950!important;letter-spacing:0!important;line-height:1.2!important;
+            text-shadow:0 0 18px rgba(255,125,34,.18)!important;
+            font-family:inherit!important;padding:2px 0!important;
+          }
+          .brand .logo:before,.brand .logo:after{content:none!important;display:none!important}
+          .brand .owl-mascot{position:relative;z-index:1;filter:drop-shadow(0 4px 9px rgba(255,130,42,.22))}
+          @media(max-width:520px){
+            .brand{min-height:84px;padding:8px 12px!important;gap:9px!important;border-radius:16px!important}
+            .brand .owl-mascot{width:76px!important;height:76px!important;flex-basis:76px!important}
+            .brand .logo{font-size:32px!important}
+          }
           </style>
-          <script id="zej-remove-stray-logo-n-script">
+          <script id="zej-rebuild-wordmark-clean">
           (() => {
-            if (window.zejRemoveStrayLogoNReady) return;
-            window.zejRemoveStrayLogoNReady = true;
-            const style = document.getElementById('zej-brand-header-refinement');
+            if (window.zejRebuildWordmarkClean) return;
+            window.zejRebuildWordmarkClean = true;
             const clean = () => {
-              const logos = [...document.querySelectorAll('.logo,[class~="logo"],[id*="logo"]')];
-              for (const logo of logos) {
-                if (!logo.getClientRects().length) continue;
-                const box = logo.getBoundingClientRect();
-                let scope = logo;
-                for (let i=0;i<3 && scope.parentElement;i++) scope=scope.parentElement;
-                for (const host of [logo,scope]) {
-                  for (const pseudo of ['::before','::after']) {
-                    const value = getComputedStyle(host,pseudo).content;
-                    if (value === '"n"' || value === '"N"' || value === "'n'" || value === "'N'") {
-                      const selector = host.id ? '#' + CSS.escape(host.id) : '.' + [...host.classList].map(CSS.escape).join('.');
-                      if (selector !== '.') style.textContent += selector + pseudo + '{content:none!important;display:none!important}';
-                    }
-                  }
+              document.querySelectorAll('.brand .logo').forEach(logo => {
+                if (logo.textContent.trim() !== 'زیج' || logo.children.length) logo.textContent = 'زیج';
+                logo.setAttribute('dir','rtl');
+                logo.setAttribute('lang','fa');
+                logo.setAttribute('aria-label','زیج');
+              });
+              document.querySelectorAll('.brand *').forEach(el => {
+                if (el.closest('.logo') || el.closest('svg') || el.children.length) return;
+                if (/^\\s*[Nn]\\s*$/.test(el.textContent || '')) {
+                  const r=el.getBoundingClientRect();
+                  if (r.width<42 && r.height<42) el.remove();
                 }
-                for (const el of scope.querySelectorAll('*')) {
-                  if (el === logo || logo.contains(el)) continue;
-                  if (!/^[Nn]$/.test((el.textContent || '').trim())) continue;
-                  const r=el.getBoundingClientRect(), s=getComputedStyle(el);
-                  if (r.width<=36 && r.height<=36 && r.bottom<=box.top+5 &&
-                      r.bottom>=box.top-65 && Math.abs((r.left+r.right)/2-(box.left+box.right)/2)<100 &&
-                      parseFloat(s.fontSize)<=22) el.remove();
+              });
+              document.querySelectorAll('.brand').forEach(brand => {
+                for (const node of [...brand.childNodes]) {
+                  if (node.nodeType===Node.TEXT_NODE && /^\\s*[Nn]\\s*$/.test(node.nodeValue || '')) node.remove();
                 }
-                for (const node of [...scope.childNodes]) {
-                  if (node.nodeType===Node.TEXT_NODE && /^[\\s]*[Nn][\\s]*$/.test(node.nodeValue||'')) node.remove();
-                }
-              }
+              });
             };
             clean();
             new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
@@ -693,11 +707,13 @@ jobs:
           """
           for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
             h=p.read_text(encoding='utf-8')
-            if 'zej-remove-stray-logo-n-script' not in h:
-              if '</body>' not in h: raise SystemExit('HTML body marker missing: '+str(p))
-              h=h.replace('</body>',patch+'\\n</body>',1)
+            if 'zej-brand-header-refinement' not in h:
+              h=h.replace('</head>',patch+'\\n</head>',1) if '</head>' in h else h.replace('</body>',patch+'\\n</body>',1)
+            else:
+              import re
+              h=re.sub(r'<style id="zej-brand-header-refinement">.*?</style>\\s*<script id="zej-rebuild-wordmark-clean">.*?</script>',patch,h,flags=re.S)
             p.write_text(h,encoding='utf-8')
-          print('ZEJ_LOGO_HEADER_REFINED_AND_STRAY_N_REMOVAL_INSTALLED')
+          print('ZEJ_BLACK_ORANGE_WORDMARK_HEADER_REBUILT')
           PY
 
       - name: Validate JavaScript
