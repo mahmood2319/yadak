@@ -641,6 +641,58 @@ jobs:
           print('REMINDER_OWL_FLIGHT_ANIMATION_PATCH_OK')
           PY
 
+      - name: Remove stray English N near Zej logo
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          patch = r"""
+          <style id="zej-remove-stray-logo-n"></style>
+          <script id="zej-remove-stray-logo-n-script">
+          (() => {
+            if (window.zejRemoveStrayLogoNReady) return;
+            window.zejRemoveStrayLogoNReady = true;
+            const style = document.getElementById('zej-remove-stray-logo-n');
+            const clean = () => {
+              const logos = [...document.querySelectorAll('.logo,[class*="logo"],[id*="logo"]')];
+              for (const logo of logos) {
+                if (!logo.getClientRects().length) continue;
+                for (const pseudo of ['::before','::after']) {
+                  const value = getComputedStyle(logo, pseudo).content;
+                  if (value === '"n"' || value === '"N"' || value === "'n'" || value === "'N'") {
+                    const selector = logo.id ? '#' + CSS.escape(logo.id) : '.' + [...logo.classList].map(CSS.escape).join('.');
+                    if (selector !== '.') style.textContent += selector + pseudo + '{content:none!important;display:none!important}';
+                  }
+                }
+                const box = logo.getBoundingClientRect();
+                const scope = logo.parentElement || logo;
+                for (const el of scope.querySelectorAll('*')) {
+                  if (el === logo || logo.contains(el)) continue;
+                  if ((el.textContent || '').trim() !== 'N' && (el.textContent || '').trim() !== 'n') continue;
+                  const r = el.getBoundingClientRect();
+                  const s = getComputedStyle(el);
+                  if (r.width <= 32 && r.height <= 32 && r.bottom <= box.top + 5 &&
+                      r.bottom >= box.top - 55 && Math.abs((r.left+r.right)/2-(box.left+box.right)/2) < 90 &&
+                      parseFloat(s.fontSize) <= 20) el.remove();
+                }
+                for (const node of [...scope.childNodes]) {
+                  if (node.nodeType === Node.TEXT_NODE && /^[\\s]*[Nn][\\s]*$/.test(node.nodeValue || '')) node.remove();
+                }
+              }
+            };
+            clean();
+            new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+          })();
+          </script>
+          """
+          for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
+            h=p.read_text(encoding='utf-8')
+            if 'zej-remove-stray-logo-n-script' not in h:
+              if '</body>' not in h: raise SystemExit('HTML body marker missing: '+str(p))
+              h=h.replace('</body>',patch+'\\n</body>',1)
+            p.write_text(h,encoding='utf-8')
+          print('STRAY_LOGO_N_CLEANUP_PATCH_OK')
+          PY
+
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
