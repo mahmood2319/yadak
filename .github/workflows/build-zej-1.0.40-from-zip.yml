@@ -641,41 +641,48 @@ jobs:
           print('REMINDER_OWL_FLIGHT_ANIMATION_PATCH_OK')
           PY
 
-      - name: Remove stray English N near Zej logo
+      - name: Remove stray English N and refine Zej logo header
         run: |
           python3 - <<'PY'
           from pathlib import Path
           patch = r"""
-          <style id="zej-remove-stray-logo-n"></style>
+          <style id="zej-brand-header-refinement">
+          .brand{border:1px solid rgba(177,126,82,.24);border-radius:22px;background:linear-gradient(135deg,rgba(255,250,241,.98),rgba(246,231,214,.96));box-shadow:0 8px 24px rgba(87,57,42,.09);padding:10px 14px}
+          .brand .logo{color:#70452f!important;font-weight:900!important;letter-spacing:0!important;text-shadow:0 2px 0 rgba(255,255,255,.8);line-height:1.25}
+          .brand .owl-mascot{filter:drop-shadow(0 5px 7px rgba(91,57,39,.18))}
+          @media(max-width:520px){.brand{border-radius:17px;padding:8px 10px}}
+          </style>
           <script id="zej-remove-stray-logo-n-script">
           (() => {
             if (window.zejRemoveStrayLogoNReady) return;
             window.zejRemoveStrayLogoNReady = true;
-            const style = document.getElementById('zej-remove-stray-logo-n');
+            const style = document.getElementById('zej-brand-header-refinement');
             const clean = () => {
-              const logos = [...document.querySelectorAll('.logo,[class*="logo"],[id*="logo"]')];
+              const logos = [...document.querySelectorAll('.logo,[class~="logo"],[id*="logo"]')];
               for (const logo of logos) {
                 if (!logo.getClientRects().length) continue;
-                for (const pseudo of ['::before','::after']) {
-                  const value = getComputedStyle(logo, pseudo).content;
-                  if (value === '"n"' || value === '"N"' || value === "'n'" || value === "'N'") {
-                    const selector = logo.id ? '#' + CSS.escape(logo.id) : '.' + [...logo.classList].map(CSS.escape).join('.');
-                    if (selector !== '.') style.textContent += selector + pseudo + '{content:none!important;display:none!important}';
+                const box = logo.getBoundingClientRect();
+                let scope = logo;
+                for (let i=0;i<3 && scope.parentElement;i++) scope=scope.parentElement;
+                for (const host of [logo,scope]) {
+                  for (const pseudo of ['::before','::after']) {
+                    const value = getComputedStyle(host,pseudo).content;
+                    if (value === '"n"' || value === '"N"' || value === "'n'" || value === "'N'") {
+                      const selector = host.id ? '#' + CSS.escape(host.id) : '.' + [...host.classList].map(CSS.escape).join('.');
+                      if (selector !== '.') style.textContent += selector + pseudo + '{content:none!important;display:none!important}';
+                    }
                   }
                 }
-                const box = logo.getBoundingClientRect();
-                const scope = logo.parentElement || logo;
                 for (const el of scope.querySelectorAll('*')) {
                   if (el === logo || logo.contains(el)) continue;
-                  if ((el.textContent || '').trim() !== 'N' && (el.textContent || '').trim() !== 'n') continue;
-                  const r = el.getBoundingClientRect();
-                  const s = getComputedStyle(el);
-                  if (r.width <= 32 && r.height <= 32 && r.bottom <= box.top + 5 &&
-                      r.bottom >= box.top - 55 && Math.abs((r.left+r.right)/2-(box.left+box.right)/2) < 90 &&
-                      parseFloat(s.fontSize) <= 20) el.remove();
+                  if (!/^[Nn]$/.test((el.textContent || '').trim())) continue;
+                  const r=el.getBoundingClientRect(), s=getComputedStyle(el);
+                  if (r.width<=36 && r.height<=36 && r.bottom<=box.top+5 &&
+                      r.bottom>=box.top-65 && Math.abs((r.left+r.right)/2-(box.left+box.right)/2)<100 &&
+                      parseFloat(s.fontSize)<=22) el.remove();
                 }
                 for (const node of [...scope.childNodes]) {
-                  if (node.nodeType === Node.TEXT_NODE && /^[\\s]*[Nn][\\s]*$/.test(node.nodeValue || '')) node.remove();
+                  if (node.nodeType===Node.TEXT_NODE && /^[\\s]*[Nn][\\s]*$/.test(node.nodeValue||'')) node.remove();
                 }
               }
             };
@@ -690,7 +697,7 @@ jobs:
               if '</body>' not in h: raise SystemExit('HTML body marker missing: '+str(p))
               h=h.replace('</body>',patch+'\\n</body>',1)
             p.write_text(h,encoding='utf-8')
-          print('STRAY_LOGO_N_CLEANUP_PATCH_OK')
+          print('ZEJ_LOGO_HEADER_REFINED_AND_STRAY_N_REMOVAL_INSTALLED')
           PY
 
       - name: Validate JavaScript
