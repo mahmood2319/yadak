@@ -32,3 +32,5 @@ jobs:
           path: /tmp/zej-source/
           if-no-files-found: error
           retention-days: 2
+
+# Trigger extraction after the workflow has been registered.
