@@ -682,6 +682,16 @@ jobs:
           print('STRAY_N_ONLY_REMOVAL_INSTALLED; HEADER_AND_OWL_UNCHANGED')
           PY
 
+      - name: Upload extracted Zej source for widget inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.40-source-inspection
+          path: |
+            project/native-android/app/src/main
+            project/index.html
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
