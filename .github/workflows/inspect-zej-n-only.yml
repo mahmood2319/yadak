@@ -17,21 +17,13 @@ jobs:
           set -euo pipefail
           curl -L --fail -o /tmp/zej.zip https://raw.githubusercontent.com/mahmood2319/yadak/main/Zej_1.0.40_Source.zip
           mkdir /tmp/zej && unzip -q /tmp/zej.zip -d /tmp/zej
-          echo '--- files around native app ---'
-          find /tmp/zej -type f | grep -E '\.(html|css|js|xml|svg|kt|java|json)$' | head -250
-          echo '--- exact standalone n text candidates ---'
-          python3 - <<'PY'
-          import pathlib,re
-          exts={'.html','.css','.js','.xml','.svg','.kt','.java','.json'}
-          for p in pathlib.Path('/tmp/zej').rglob('*'):
-              if p.is_file() and p.suffix.lower() in exts:
-                  try: s=p.read_text(errors='ignore')
-                  except: continue
-                  for i,line in enumerate(s.splitlines(),1):
-                      if re.search(r'>\s*n\s*<|>\s*&#110;\s*<|>\s*&#x6e;\s*<',line,re.I):
-                          print(f'{p}:{i}:{line[:500]}')
-          PY
-          echo '--- native layout labels / content descriptions ---'
-          grep -RniE 'text=|contentDescription|setText\(|TextView|logo|brand|owl|splash' /tmp/zej --include='*.xml' --include='*.kt' --include='*.java' | head -250 || true
-          echo '--- header markup ---'\n          grep -n -A18 -B8 'class="logo"' /tmp/zej/native-android/app/src/main/assets/index.html || true\n          echo '--- owl selectors and pseudo elements ---'\n          grep -n -A12 -B5 -E 'owl-mascot|\.brand|\.logo|::before|:before|::after|:after' /tmp/zej/native-android/app/src/main/assets/index.html | head -350 || true\n          echo '--- svg n-like text / use elements ---'
-          grep -RniE '<text|>n<|aria-label|font-family|glyph|symbol' /tmp/zej --include='*.svg' --include='*.html' --include='*.css' | head -250 || true
+          for f in /tmp/zej/index.html /tmp/zej/native-android/app/src/main/assets/index.html; do
+            echo "--- HEADER: $f ---"
+            grep -n -A16 -B8 'class="logo"' "$f" || true
+            echo "--- OWL SVG CONTEXT: $f ---"
+            grep -n -A65 -B5 'class="owl-mascot"' "$f" | head -100 || true
+            echo "--- LOGO/OWL CSS: $f ---"
+            grep -n -A12 -B4 -E 'owl-mascot|\.brand|\.logo|::before|:before|::after|:after' "$f" | head -250 || true
+          done
+          echo "--- IMAGE FILES ---"
+          find /tmp/zej/native-android/app/src/main -type f | grep -E '\.(png|webp|jpg|jpeg|ttf|otf)$' | sort
