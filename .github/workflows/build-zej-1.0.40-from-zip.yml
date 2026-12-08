@@ -641,70 +641,45 @@ jobs:
           print('REMINDER_OWL_FLIGHT_ANIMATION_PATCH_OK')
           PY
 
-      - name: Rebuild Zej wordmark and remove every stray N near logo
+      - name: Remove only stray N above Zej logo (preserve original header)
         run: |
           python3 - <<'PY'
           from pathlib import Path
           patch = r"""
-          <style id="zej-brand-header-refinement">
-          .brand{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-height:104px;padding:12px 18px!important;box-sizing:border-box;overflow:hidden;border:1px solid rgba(255,145,48,.42)!important;border-radius:20px!important;background:linear-gradient(115deg,#080808 0%,#17110d 58%,#090909 100%)!important;box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,173,91,.10)!important}
-          .brand:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#ffbd70,#f07820,#a9430b);border-radius:20px 0 0 20px;pointer-events:none}
-          .brand .logo{position:relative;z-index:1;display:inline-flex!important;align-items:center;color:#ff8a2b!important;font-size:clamp(30px,5vw,42px)!important;font-weight:950!important;letter-spacing:0!important;line-height:1.2!important;text-shadow:0 0 18px rgba(255,125,34,.18)!important;font-family:inherit!important;padding:2px 0!important}
-          .brand .logo:before,.brand .logo:after{content:none!important;display:none!important}
-          .brand .owl-mascot{position:relative;z-index:1;filter:drop-shadow(0 4px 9px rgba(255,130,42,.22))}
-          @media(max-width:520px){.brand{min-height:84px;padding:8px 12px!important;gap:9px!important;border-radius:16px!important}.brand .owl-mascot{width:76px!important;height:76px!important;flex-basis:76px!important}.brand .logo{font-size:32px!important}}
-          </style>
-          <script id="zej-rebuild-wordmark-clean">
+          <style id="zej-remove-stray-n">.zej-hide-generated-n:before,.zej-hide-generated-n:after{content:none!important;display:none!important}</style>
+          <script id="zej-remove-stray-n-script">
           (() => {
-            if (window.zejRebuildWordmarkClean) return;
-            window.zejRebuildWordmarkClean = true;
-            const isN = el => /^[\\s]*[Nn][\\s]*$/.test((el.textContent || '').replace(/\\u200b/g,''));
+            if (window.zejRemoveStrayNOnly) return;
+            window.zejRemoveStrayNOnly = true;
+            const isN = value => /^[\\s]*[Nn][\\s]*$/.test(String(value || '').replace(/\\u200b/g,''));
             const clean = () => {
-              const logos=[...document.querySelectorAll('.brand .logo,.logo,[id*="logo"]')];
-              for(const logo of logos){
-                const brand=logo.closest('.brand') || logo.parentElement;
-                if(!brand) continue;
-                if(logo.textContent.trim()!=='زیج' || logo.children.length) logo.textContent='زیج';
-                logo.setAttribute('dir','rtl');logo.setAttribute('lang','fa');logo.setAttribute('aria-label','زیج');
-                const lr=logo.getBoundingClientRect();
-                for(const el of [...brand.querySelectorAll('*')]){
-                  if(el===logo || logo.contains(el) || el.closest('svg')) continue;
-                  const r=el.getBoundingClientRect();
-                  const nearLogo=Math.abs((r.left+r.right)/2-(lr.left+lr.right)/2)<145 && r.bottom>lr.top-90 && r.top<lr.bottom+24;
-                  if(isN(el) && nearLogo && r.width<48 && r.height<48) el.remove();
-                  for(const pseudo of ['::before','::after']){
+              document.querySelectorAll('.brand').forEach(brand => {
+                const logo = brand.querySelector('.logo');
+                const rect = logo ? logo.getBoundingClientRect() : brand.getBoundingClientRect();
+                const near = el => { const r=el.getBoundingClientRect(); return Math.abs((r.left+r.right)/2-(rect.left+rect.right)/2)<150 && r.bottom>rect.top-95 && r.top<rect.bottom+28 && r.width<52 && r.height<52; };
+                const walker=document.createTreeWalker(brand,NodeFilter.SHOW_TEXT);
+                const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+                nodes.forEach(node => { if(isN(node.nodeValue) && (!logo || !logo.contains(node.parentElement)) && near(node.parentElement)) node.remove(); });
+                [...brand.querySelectorAll('*')].forEach(el => {
+                  if(el===logo || (logo && logo.contains(el)) || el.closest('svg') || !near(el)) return;
+                  for(const pseudo of ['::before','::after']) {
                     const c=getComputedStyle(el,pseudo).content;
-                    if((c==='"n"'||c==='"N"'||c==="'n'"||c==="'N'") && nearLogo){
-                      el.classList.add('zej-hide-generated-n');
-                    }
+                    if(c==='"N"'||c==='"n"'||c==="'N'"||c==="'n'") el.classList.add('zej-hide-generated-n');
                   }
-                }
-                for(const pseudo of ['::before','::after']){
-                  const c=getComputedStyle(logo,pseudo).content;
-                  if(c==='"n"'||c==='"N"'||c==="'n'"||c==="'N'") logo.classList.add('zej-hide-generated-n');
-                }
-                for(const node of [...brand.childNodes]){
-                  if(node.nodeType===Node.TEXT_NODE && isN({textContent:node.nodeValue}) ) node.remove();
-                }
-              }
+                });
+              });
             };
-            const style=document.createElement('style');
-            style.textContent='.zej-hide-generated-n:before,.zej-hide-generated-n:after{content:none!important;display:none!important}';
-            document.head.appendChild(style);
             clean();
             new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
           })();
           </script>
           """
-          for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
+          for p in [Path('project/index.html'), Path('project/native-android/app/src/main/assets/index.html')]:
             h=p.read_text(encoding='utf-8')
-            import re
-            if 'zej-rebuild-wordmark-clean' in h:
-              h=re.sub(r'<style id="zej-brand-header-refinement">.*?</script>',patch,h,flags=re.S)
-            else:
+            if 'zej-remove-stray-n-script' not in h:
               h=h.replace('</head>',patch+'\\n</head>',1) if '</head>' in h else h.replace('</body>',patch+'\\n</body>',1)
             p.write_text(h,encoding='utf-8')
-          print('ZEJ_WORDMARK_ONLY_PERSIAN_AND_STRAY_N_REMOVAL_INSTALLED')
+          print('STRAY_N_ONLY_REMOVAL_INSTALLED; HEADER_AND_OWL_UNCHANGED')
           PY
 
       - name: Validate JavaScript
