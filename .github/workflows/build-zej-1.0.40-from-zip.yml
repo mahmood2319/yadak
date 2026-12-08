@@ -651,7 +651,7 @@ jobs:
           (() => {
             if (window.zejRemoveStrayNOnly) return;
             window.zejRemoveStrayNOnly = true;
-            const isN = value => /^[\\s]*[Nn][\\s]*$/.test(String(value || '').replace(/\\u200b/g,''));
+            const isN = value => /^[\s]*[Nn][\s]*$/.test(String(value || '').replace(/\u200b/g,''));
             const clean = () => {
               document.querySelectorAll('.brand').forEach(brand => {
                 const logo = brand.querySelector('.logo');
