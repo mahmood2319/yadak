@@ -645,66 +645,88 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           patch = r"""
           <style id="zej-brand-header-refinement">
-          .brand{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-height:104px;padding:12px 18px!important;box-sizing:border-box;overflow:hidden;border:1px solid rgba(255,145,48,.42)!important;border-radius:20px!important;background:linear-gradient(115deg,#080808 0%,#17110d 58%,#090909 100%)!important;box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,173,91,.10)!important}
-          .brand:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#ffbd70,#f07820,#a9430b);border-radius:20px 0 0 20px;pointer-events:none}
-          .brand .logo{position:relative;z-index:1;display:inline-flex!important;align-items:center;color:#ff8a2b!important;font-size:clamp(30px,5vw,42px)!important;font-weight:950!important;letter-spacing:0!important;line-height:1.2!important;text-shadow:0 0 18px rgba(255,125,34,.18)!important;font-family:inherit!important;padding:2px 0!important}
+          /* Full-bleed, lighter premium header: graphite, warm bronze and Zej orange */
+          .brand{
+            position:relative!important;isolation:isolate;display:flex!important;
+            align-items:center!important;justify-content:space-between!important;
+            gap:18px!important;width:100vw!important;max-width:100vw!important;
+            min-height:112px!important;box-sizing:border-box!important;
+            margin-inline:calc(50% - 50vw)!important;padding:14px clamp(18px,4vw,34px)!important;
+            overflow:hidden;border:0!important;border-bottom:1px solid rgba(255,171,99,.35)!important;
+            border-radius:0 0 24px 24px!important;
+            background:linear-gradient(108deg,#302a25 0%,#40352c 48%,#302722 100%)!important;
+            box-shadow:0 8px 26px rgba(18,13,10,.22),inset 0 1px 0 rgba(255,226,197,.12)!important
+          }
+          .brand:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#e87527,#ffb05e 48%,#e87527);pointer-events:none}
+          .brand:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 82% 15%,rgba(255,169,93,.12),transparent 42%);pointer-events:none;z-index:-1}
+          .brand .logo{
+            position:relative;z-index:2;display:inline-flex!important;align-items:center;
+            color:#ff9a45!important;font-size:clamp(34px,5vw,44px)!important;
+            font-weight:950!important;letter-spacing:0!important;line-height:1.2!important;
+            text-shadow:0 2px 14px rgba(255,130,49,.2)!important;
+            font-family:inherit!important;padding:3px 0!important
+          }
           .brand .logo:before,.brand .logo:after{content:none!important;display:none!important}
-          .brand .owl-mascot{position:relative;z-index:1;filter:drop-shadow(0 4px 9px rgba(255,130,42,.22))}
-          @media(max-width:520px){.brand{min-height:84px;padding:8px 12px!important;gap:9px!important;border-radius:16px!important}.brand .owl-mascot{width:76px!important;height:76px!important;flex-basis:76px!important}.brand .logo{font-size:32px!important}}
+          .brand .owl-mascot{position:relative;z-index:2;width:104px!important;height:104px!important;flex:0 0 104px!important;filter:drop-shadow(0 5px 10px rgba(12,8,5,.3))}
+          .brand>*{min-width:0}
+          @media(max-width:520px){
+            .brand{min-height:92px!important;padding:10px 17px!important;gap:10px!important;border-radius:0 0 19px 19px!important}
+            .brand .owl-mascot{width:82px!important;height:82px!important;flex-basis:82px!important}
+            .brand .logo{font-size:34px!important}
+          }
           </style>
           <script id="zej-rebuild-wordmark-clean">
           (() => {
-            if (window.zejRebuildWordmarkClean) return;
-            window.zejRebuildWordmarkClean = true;
-            const isN = el => /^[\\s]*[Nn][\\s]*$/.test((el.textContent || '').replace(/\\u200b/g,''));
+            if (window.zejRebuildWordmarkCleanV2) return;
+            window.zejRebuildWordmarkCleanV2 = true;
+            const stray = s => /^[\s\u200b\uFEFF]*[Nn][\\\/]*[\s\u200b\uFEFF]*$/.test(String(s || ''));
             const clean = () => {
-              const logos=[...document.querySelectorAll('.brand .logo,.logo,[id*="logo"]')];
-              for(const logo of logos){
-                const brand=logo.closest('.brand') || logo.parentElement;
-                if(!brand) continue;
-                if(logo.textContent.trim()!=='زیج' || logo.children.length) logo.textContent='زیج';
-                logo.setAttribute('dir','rtl');logo.setAttribute('lang','fa');logo.setAttribute('aria-label','زیج');
-                const lr=logo.getBoundingClientRect();
-                for(const el of [...brand.querySelectorAll('*')]){
-                  if(el===logo || logo.contains(el) || el.closest('svg')) continue;
-                  const r=el.getBoundingClientRect();
-                  const nearLogo=Math.abs((r.left+r.right)/2-(lr.left+lr.right)/2)<145 && r.bottom>lr.top-90 && r.top<lr.bottom+24;
-                  if(isN(el) && nearLogo && r.width<48 && r.height<48) el.remove();
-                  for(const pseudo of ['::before','::after']){
-                    const c=getComputedStyle(el,pseudo).content;
-                    if((c==='"n"'||c==='"N"'||c==="'n'"||c==="'N'") && nearLogo){
-                      el.classList.add('zej-hide-generated-n');
+              const logos = [...document.querySelectorAll('.brand .logo,.brand [id*="logo"],.logo')];
+              for (const logo of logos) {
+                const brand = logo.closest('.brand') || logo.parentElement;
+                if (!brand) continue;
+                if (logo.textContent.trim() !== 'زیج') logo.textContent = 'زیج';
+                logo.setAttribute('dir','rtl'); logo.setAttribute('lang','fa'); logo.setAttribute('aria-label','زیج');
+                const region = brand.parentElement || brand;
+                const br = brand.getBoundingClientRect();
+                for (const el of [...region.querySelectorAll('*')]) {
+                  if (el === logo || logo.contains(el) || el.closest('svg') || el.closest('.owl-mascot')) continue;
+                  const r = el.getBoundingClientRect();
+                  const inHeader = r.width < 90 && r.height < 70 &&
+                    r.top < br.bottom + 24 && r.bottom > br.top - 24 &&
+                    r.left < br.right + 24 && r.right > br.left - 24;
+                  if (inHeader && stray(el.textContent) && el.children.length === 0) el.remove();
+                  if (inHeader) {
+                    for (const pseudo of ['::before','::after']) {
+                      const c = getComputedStyle(el,pseudo).content;
+                      if (c && c !== 'none' && /^(["'])?N[\\\/]*\1?$/i.test(c.replace(/^["']|["']$/g,''))) el.classList.add('zej-hide-generated-n-v2');
                     }
                   }
                 }
-                for(const pseudo of ['::before','::after']){
-                  const c=getComputedStyle(logo,pseudo).content;
-                  if(c==='"n"'||c==='"N"'||c==="'n'"||c==="'N'") logo.classList.add('zej-hide-generated-n');
-                }
-                for(const node of [...brand.childNodes]){
-                  if(node.nodeType===Node.TEXT_NODE && isN({textContent:node.nodeValue}) ) node.remove();
-                }
+                const walker = document.createTreeWalker(brand,NodeFilter.SHOW_TEXT);
+                const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+                for (const node of nodes) if (stray(node.nodeValue) && !node.parentElement?.closest('.owl-mascot')) node.remove();
               }
             };
             const style=document.createElement('style');
-            style.textContent='.zej-hide-generated-n:before,.zej-hide-generated-n:after{content:none!important;display:none!important}';
+            style.textContent='.zej-hide-generated-n-v2:before,.zej-hide-generated-n-v2:after{content:none!important;display:none!important}';
             document.head.appendChild(style);
             clean();
-            new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+            new MutationObserver(() => requestAnimationFrame(clean)).observe(document.documentElement,{childList:true,subtree:true,attributes:true,characterData:true,attributeFilter:['class','style']});
           })();
           </script>
           """
           for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
             h=p.read_text(encoding='utf-8')
-            import re
             if 'zej-rebuild-wordmark-clean' in h:
               h=re.sub(r'<style id="zej-brand-header-refinement">.*?</script>',patch,h,flags=re.S)
             else:
               h=h.replace('</head>',patch+'\\n</head>',1) if '</head>' in h else h.replace('</body>',patch+'\\n</body>',1)
             p.write_text(h,encoding='utf-8')
-          print('ZEJ_WORDMARK_ONLY_PERSIAN_AND_STRAY_N_REMOVAL_INSTALLED')
+          print('ZEJ_FULL_WIDTH_LIGHTER_HEADER_AND_N_CLEANUP_V2_OK')
           PY
 
       - name: Validate JavaScript
