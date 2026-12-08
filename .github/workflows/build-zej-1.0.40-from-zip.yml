@@ -480,7 +480,7 @@ jobs:
             if (window.zejReminderOwlFlightReady) return;
             window.zejReminderOwlFlightReady = true;
             const seen = new WeakSet();
-            let activeFlyer = null, dismissTimer = null, drag = null;
+            let activeFlyer = null, activeCard = null, dismissTimer = null, drag = null;
             const clearDismiss = () => { if (dismissTimer) { clearTimeout(dismissTimer); dismissTimer = null; } };
             const visible = el => {
               const r = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -505,7 +505,7 @@ jobs:
                 {transform:'translate3d('+(window.innerWidth+40)+'px,'+(r.top-110)+'px,0) scale(.34) rotate(28deg)',opacity:0}
               ],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish = () => {
                 owl.remove();
-                if(activeFlyer===owl) activeFlyer=null;
+                if(activeFlyer===owl) { activeFlyer=null; activeCard=null; }
               };
             };
             const makeDraggable = owl => {
@@ -542,6 +542,7 @@ jobs:
               const source = document.querySelector('.owl-mascot');
               if (!source) return;
               seen.add(card);
+              activeCard = card;
               const rect = card.getBoundingClientRect();
               const owl = source.cloneNode(true);
               owl.classList.remove('is-hopping');
@@ -577,8 +578,7 @@ jobs:
             }, true);
             const scan = () => {
               if(activeFlyer && activeFlyer.isConnected) {
-                const card=findReminder();
-                if(card && !visible(card)) flyAway();
+                if(!activeCard || !activeCard.isConnected || !visible(activeCard)) flyAway();
                 return;
               }
               const card=findReminder(); if(card) flyIn(card);
