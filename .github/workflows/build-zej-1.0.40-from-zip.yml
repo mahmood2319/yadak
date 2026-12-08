@@ -262,7 +262,7 @@ jobs:
             if '$("noteVoiceText").value=note?.voiceText||"";' not in h:
               anchor=' $("noteText").value=note?.text||"";'
               if anchor not in h: raise SystemExit("openEditor noteText assignment not found in "+str(p))
-              h=h.replace(anchor,anchor+'\\n $("noteVoiceText").value=note?.voiceText||"";',1)
+              h=h.replace(anchor,anchor+'\n $("noteVoiceText").value=note?.voiceText||"";',1)
             if 'voiceText:$("noteVoiceText").value.trim()' not in h:
               anchor='id,title,text:$("noteText").value.trim(),date,'
               if anchor not in h: raise SystemExit("saveNote object anchor not found in "+str(p))
