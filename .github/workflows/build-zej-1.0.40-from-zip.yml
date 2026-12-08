@@ -47,6 +47,164 @@ jobs:
           test -f project/native-android/app/src/main/assets/index.html
 
 
+
+      - name: Add independent Fajr iqama reminder and real app exit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('project')
+          native = root / 'native-android/app/src/main'
+          java = native / 'java/ir/yadak/app'
+          manifest = native / 'AndroidManifest.xml'
+          main = java / 'MainActivity.java'
+          bridge = java / 'NativeBridge.java'
+          boot = java / 'BootReceiver.java'
+
+          s = main.read_text(encoding='utf-8')
+          old = 'window.WebToApk={scheduleNotificationEx:function(id,json)'
+          new = 'window.WebToApk={scheduleFajrReminder:function(at){return n.scheduleFajrReminder(Number(at))===true},cancelFajrReminder:function(){n.cancelFajrReminder()},scheduleNotificationEx:function(id,json)'
+          if old in s: s = s.replace(old, new, 1)
+          elif 'scheduleFajrReminder:function(at)' not in s: raise SystemExit('MainActivity bridge shim insertion point missing')
+          main.write_text(s, encoding='utf-8')
+
+          s = bridge.read_text(encoding='utf-8')
+          s = s.replace('@JavascriptInterface public void exitApp(){activity.runOnUiThread(()->activity.finish());}',
+            '@JavascriptInterface public void exitApp(){activity.runOnUiThread(()->{if(Build.VERSION.SDK_INT>=21)activity.finishAndRemoveTask();else activity.finish();});}\n @JavascriptInterface public boolean scheduleFajrReminder(long at){try{scheduleFajrReminder((Context)activity,at);return true;}catch(Exception e){android.util.Log.e("ZejFajrReminder","Could not schedule Fajr reminder",e);return false;}}\n @JavascriptInterface public void cancelFajrReminder(){cancelFajrReminder((Context)activity);}')
+          marker = ' private String saveDataSound(String id,String data)throws Exception{'
+          helpers = ''' static void scheduleFajrReminder(Context c,long at)throws Exception{
+            if(at<=System.currentTimeMillis())return;
+            Intent intent=new Intent(c,FajrReminderReceiver.class);
+            PendingIntent pi=PendingIntent.getBroadcast(c,FajrReminderReceiver.NOTIFICATION_ID,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+            if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms())throw new SecurityException("Exact alarm permission missing");
+            if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);else am.setExact(AlarmManager.RTC_WAKEUP,at,pi);
+            c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putLong("zej_fajr_at",at).apply();
+          }
+          static void cancelFajrReminder(Context c){
+            Intent intent=new Intent(c,FajrReminderReceiver.class);
+            PendingIntent pi=PendingIntent.getBroadcast(c,FajrReminderReceiver.NOTIFICATION_ID,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            ((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(pi);pi.cancel();
+            c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().remove("zej_fajr_at").apply();
+          }
+          '''
+          if 'static void scheduleFajrReminder(Context c,long at)' not in s:
+            if marker not in s: raise SystemExit('NativeBridge helper insertion point missing')
+            s = s.replace(marker, helpers + marker, 1)
+          bridge.write_text(s, encoding='utf-8')
+
+          receiver = r'''package ir.yadak.app;
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.Build;
+          public class FajrReminderReceiver extends BroadcastReceiver {
+            public static final String CHANNEL_ID="zej_fajr_iqama_reminder";
+            public static final int NOTIFICATION_ID=39041;
+            @Override public void onReceive(Context c,Intent in){
+              NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+              if(Build.VERSION.SDK_INT>=26){
+                NotificationChannel ch=nm.getNotificationChannel(CHANNEL_ID);
+                if(ch==null){ch=new NotificationChannel(CHANNEL_ID,"زیج · یادآور اقامه نماز صبح",NotificationManager.IMPORTANCE_HIGH);ch.setDescription("یادآور تمام‌صفحه، هشت دقیقه پس از اذان صبح؛ بدون زنگ و لرزش");ch.setSound(null,null);ch.enableVibration(false);ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);nm.createNotificationChannel(ch);}
+              }
+              Intent show=new Intent(c,FajrReminderActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+              PendingIntent full=PendingIntent.getActivity(c,NOTIFICATION_ID,show,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+              Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,CHANNEL_ID):new Notification.Builder(c);
+              b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("زیج · یادآور نماز صبح").setContentText("زمان اقامهٔ نماز صبح فرا رسیده است").setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(false).setOngoing(true).setFullScreenIntent(full,true).setContentIntent(full).setSound(null).setVibrate(new long[0]);
+              nm.notify(NOTIFICATION_ID,b.build());
+              long next=System.currentTimeMillis()+24L*60L*60L*1000L;
+              try{NativeBridge.scheduleFajrReminder(c,next);}catch(Exception e){android.util.Log.e("ZejFajrReminder","Tomorrow reminder scheduling failed",e);}
+            }
+          }
+          '''
+          activity = r'''package ir.yadak.app;
+          import android.app.Activity;
+          import android.app.NotificationManager;
+          import android.content.Context;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.media.AudioManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.speech.tts.TextToSpeech;
+          import android.view.Gravity;
+          import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import java.util.Locale;
+          public class FajrReminderActivity extends Activity {
+            private TextToSpeech tts; private boolean spoken=false;
+            @Override protected void onCreate(Bundle b){super.onCreate(b);
+              if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+              getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);buildScreen();if(b==null)speakGently();
+            }
+            private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
+            private GradientDrawable shape(int color,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(26));d.setStroke(dp(1),stroke);return d;}
+            private TextView label(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.CENTER);t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));t.setTextDirection(TextView.TEXT_DIRECTION_RTL);return t;}
+            private void buildScreen(){
+              int cream=Color.rgb(255,247,230),gold=Color.rgb(236,190,112),ink=Color.rgb(71,48,43);
+              LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setGravity(Gravity.CENTER);root.setPadding(dp(25),dp(28),dp(25),dp(28));
+              root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(37,58,65),Color.rgb(54,72,67),Color.rgb(91,61,48)}));
+              root.addView(label("زیج  ✦  یادآور مهربان",17,gold,true),new LinearLayout.LayoutParams(-1,dp(42)));
+              root.addView(label("🦉",82,cream,false),new LinearLayout.LayoutParams(-1,dp(132)));
+              LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,dp(66));tp.topMargin=dp(8);root.addView(label("زمان اقامهٔ نماز صبح",27,cream,true),tp);
+              LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(18),dp(20),dp(18),dp(20));card.setBackground(shape(Color.argb(35,255,255,255),Color.argb(150,236,190,112)));
+              TextView msg=label("دوست خوبم، هشت دقیقه از اذان صبح گذشته است. وقت اقامهٔ نماز است.",18,cream,false);msg.setLineSpacing(dp(5),1f);card.addView(msg,new LinearLayout.LayoutParams(-1,dp(100)));
+              LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,dp(142));cp.topMargin=dp(18);cp.bottomMargin=dp(26);root.addView(card,cp);
+              Button ok=new Button(this);ok.setText("متوجه شدم");ok.setTextSize(19);ok.setAllCaps(false);ok.setTypeface(Typeface.DEFAULT,Typeface.BOLD);ok.setTextColor(ink);ok.setBackground(shape(Color.rgb(244,211,151),Color.rgb(255,238,199)));root.addView(ok,new LinearLayout.LayoutParams(-1,dp(68)));
+              LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,dp(42));fp.topMargin=dp(14);root.addView(label("نماز و عبادتتان قبول",14,Color.rgb(228,218,196),false),fp);setContentView(root);ok.setOnClickListener(v->dismissReminder());
+            }
+            private void speakGently(){
+              AudioManager audio=(AudioManager)getSystemService(Context.AUDIO_SERVICE);if(audio!=null&&audio.getRingerMode()!=AudioManager.RINGER_MODE_NORMAL)return;
+              final String phrase="دوست خوبم، زمان اقامهٔ نماز صبح فرا رسیده است. نماز و عبادتتان قبول.";
+              try{tts=new TextToSpeech(this,status->{if(status!=TextToSpeech.SUCCESS||tts==null||spoken)return;int r=tts.setLanguage(new Locale("fa","IR"));if(r==TextToSpeech.LANG_MISSING_DATA||r==TextToSpeech.LANG_NOT_SUPPORTED)r=tts.setLanguage(new Locale("fa"));if(r!=TextToSpeech.LANG_MISSING_DATA&&r!=TextToSpeech.LANG_NOT_SUPPORTED){tts.setSpeechRate(.88f);tts.setPitch(1f);tts.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"zej-fajr-iqama");spoken=true;}});}catch(Exception ignored){}
+            }
+            private void dismissReminder(){((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(FajrReminderReceiver.NOTIFICATION_ID);if(tts!=null){try{tts.stop();tts.shutdown();}catch(Exception ignored){}tts=null;}finish();}
+            @Override public void onBackPressed(){dismissReminder();}
+            @Override protected void onDestroy(){if(tts!=null){try{tts.stop();tts.shutdown();}catch(Exception ignored){}tts=null;}super.onDestroy();}
+          }
+          '''
+          (java/'FajrReminderReceiver.java').write_text(receiver,encoding='utf-8')
+          (java/'FajrReminderActivity.java').write_text(activity,encoding='utf-8')
+
+          s=manifest.read_text(encoding='utf-8')
+          if '.FajrReminderActivity' not in s:
+            s=s.replace('<activity android:name=".AlarmActivity"', '<activity android:name=".FajrReminderActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:screenOrientation="portrait"/>\n        <activity android:name=".AlarmActivity"',1)
+          if '.FajrReminderReceiver' not in s:
+            s=s.replace('<receiver android:name=".AlarmReceiver" android:exported="false"/>','<receiver android:name=".AlarmReceiver" android:exported="false"/>\n        <receiver android:name=".FajrReminderReceiver" android:exported="false"/>',1)
+          manifest.write_text(s,encoding='utf-8')
+
+          s=boot.read_text(encoding='utf-8')
+          marker='Map<String,?> all=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).getAll();'
+          add=marker+'Object fajr=all.get("zej_fajr_at");if(fajr instanceof Long){long at=(Long)fajr;if(at<=System.currentTimeMillis())at=System.currentTimeMillis()+24L*60L*60L*1000L;try{NativeBridge.scheduleFajrReminder(c,at);}catch(Exception ignored){}}'
+          if 'zej_fajr_at' not in s:
+            if marker not in s: raise SystemExit('BootReceiver insertion point missing')
+            s=s.replace(marker,add,1)
+          boot.write_text(s,encoding='utf-8')
+
+          for p in [root/'index.html',native/'assets/index.html']:
+            h=p.read_text(encoding='utf-8')
+            h=h.replace("function yadakPrayerRecalculate(){const loc=yadakPrayerReadLocation();if(!loc||$('prayerTimesGrid'))return;",
+                        "function yadakPrayerRecalculate(){const loc=yadakPrayerReadLocation();if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();return;}if(!$('prayerTimesGrid'))return;")
+            h=h.replace("function yadakPrayerRecalculate(){const loc=yadakPrayerReadLocation();if(!loc||!$('prayerTimesGrid'))return;",
+                        "function yadakPrayerRecalculate(){const loc=yadakPrayerReadLocation();if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();return;}if(!$('prayerTimesGrid'))return;")
+            tail="[['اذان صبح',times.fajr],['طلوع',times.sunrise],['اذان ظهر',times.noon],['غروب',times.sunset],['اذان مغرب',times.maghrib],['نیمه‌شب شرعی',midnight]];const grid="
+            repl="[['اذان صبح',times.fajr],['طلوع',times.sunrise],['اذان ظهر',times.noon],['غروب',times.sunset],['اذان مغرب',times.maghrib],['نیمه‌شب شرعی',midnight]];if(window.YadakNative&&typeof YadakNative.scheduleFajrReminder==='function'){let fajrAt=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate())+(times.fajr+8-tz*60)*60000;if(fajrAt<=Date.now())fajrAt=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate())+(nextFajr+8-tz*60)*60000;YadakNative.scheduleFajrReminder(fajrAt);}const grid="
+            if 'YadakNative.scheduleFajrReminder(fajrAt)' not in h:
+              if tail not in h: raise SystemExit('Prayer calculation insertion point missing in '+str(p))
+              h=h.replace(tail,repl,1)
+            p.write_text(h,encoding='utf-8')
+          print('FAJR_IQAMA_AND_EXIT_PATCH_OK')
+          PY
+
       - name: Create expressive multi-pose Zej owl
         run: |
           python3 - <<'PY'
