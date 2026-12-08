@@ -198,10 +198,10 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>41',s)
-          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.41"',s)
-          assert re.search(r'(?m)^\s*versionCode\s+41\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.41["\']\s*$',s)
+          s=re.sub(r'(?m)^(\s*versionCode\s*=?\s*)\d+',r'\g<1>41',s)
+          s=re.sub(r'(?m)^(\s*versionName\s*=?\s*)[\'\"][^\'\"]+[\'\"]',r'\g<1>"1.0.41"',s)
+          assert re.search(r'(?m)^\s*versionCode\s*=?\s*41\s*$',s), 'versionCode 41 not set'
+          assert re.search(r'(?m)^\s*versionName\s*=?\s*["\']1\.0\.41["\']\s*$',s), 'versionName 1.0.41 not set'
           p.write_text(s,encoding='utf-8')
           PY
       - name: Build APK
