@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/build-zej-1.0.48-lockscreen-reminders.yml'
+      - '.github/workflows/build-zej-1.0.48-lockscreen-design.yml'
       - 'Zej_1.0.40_Source.zip'
 permissions:
   contents: read
@@ -235,7 +235,7 @@ jobs:
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>48',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.48"',s)
           assert re.search(r'(?m)^\s*versionCode\s+48\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.47["\']\s*$',s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.48["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
       - name: Build APK
@@ -243,7 +243,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.48-lockscreen-reminders-debug-apk
+          name: Zej-1.0.48-lockscreen-design-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
