@@ -492,7 +492,7 @@ jobs:
               return candidates.find(el => {
                 if (!visible(el) || seen.has(el)) return false;
                 const t = (el.innerText || el.textContent || '').trim();
-                return t.includes('یادآور') && !t.includes('ثبت یادآور') && t.length < 1400;
+                return t.includes('یادآور') && t.length < 1800 && (!t.includes('ثبت یادآور') || !!el.querySelector('input,textarea,select,[contenteditable="true"]'));
               });
             };
             const flyAway = () => {
