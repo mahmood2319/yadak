@@ -460,6 +460,94 @@ jobs:
           print('OWL_POSE_PATCH_OK: alert, sleep, wake, glasses-up, excited wing-flap')
           PY
 
+      - name: Animate owl flying into reminder cards
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          css = r"""
+          <style id="zej-reminder-owl-flight">
+          .zej-reminder-owl-flight{position:fixed;z-index:2147483000;width:92px;height:92px;pointer-events:none;filter:drop-shadow(0 7px 8px #382b3b55);transform-origin:center}
+          .zej-reminder-owl-flight .owl-wing-left{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingL .19s ease-in-out infinite alternate}
+          .zej-reminder-owl-flight .owl-wing-right{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingR .19s ease-in-out infinite alternate}
+          @keyframes zejReminderWingL{from{transform:rotate(-8deg)}to{transform:rotate(-68deg) translateY(-5px)}}
+          @keyframes zejReminderWingR{from{transform:rotate(8deg)}to{transform:rotate(68deg) translateY(-5px)}}
+          @media(prefers-reduced-motion:reduce){.zej-reminder-owl-flight .owl-wing{animation:none!important}}
+          </style>
+          """
+          js = r"""
+          <script id="zej-reminder-owl-flight-script">
+          (() => {
+            if (window.zejReminderOwlFlightReady) return;
+            window.zejReminderOwlFlightReady = true;
+            const seen = new WeakSet();
+            let activeFlyer = null;
+            const visible = el => {
+              const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+              return r.width > 80 && r.height > 45 && s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity || 1) > 0;
+            };
+            const findReminder = () => {
+              const candidates = [...document.querySelectorAll('dialog[open],[role="dialog"],.modal.show,.modal[aria-modal="true"],[class*="reminder-modal"],[id*="reminderModal"],[class*="notification-modal"]')];
+              return candidates.find(el => {
+                if (!visible(el) || seen.has(el)) return false;
+                const t = (el.innerText || el.textContent || '').trim();
+                return t.includes('یادآور') && !t.includes('ثبت یادآور') && t.length < 1400;
+              });
+            };
+            const flyIn = card => {
+              const source = document.querySelector('.owl-mascot');
+              if (!source) return;
+              seen.add(card);
+              const rect = card.getBoundingClientRect();
+              const owl = source.cloneNode(true);
+              owl.classList.remove('is-hopping');
+              owl.classList.add('zej-reminder-owl-flight');
+              owl.removeAttribute('tabindex');
+              owl.setAttribute('aria-hidden','true');
+              owl.dataset.pose = '7';
+              const endX = Math.min(window.innerWidth - 98, Math.max(8, rect.right - 104));
+              const endY = Math.min(window.innerHeight - 98, Math.max(8, rect.top + 8));
+              const startX = -110, startY = Math.max(8, Math.min(window.innerHeight - 98, endY + 30));
+              owl.style.left = '0'; owl.style.top = '0';
+              document.body.appendChild(owl);
+              activeFlyer = owl;
+              owl.animate([
+                {transform:'translate3d('+startX+'px,'+startY+'px,0) scale(.42) rotate(-18deg)',opacity:0},
+                {transform:'translate3d('+Math.round((startX+endX)/2)+'px,'+(Math.min(startY,endY)-78)+'px,0) scale(.9) rotate(12deg)',opacity:1,offset:.55},
+                {transform:'translate3d('+endX+'px,'+endY+'px,0) scale(.76) rotate(0deg)',opacity:1}
+              ],{duration:1250,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+            };
+            const flyAway = () => {
+              const owl = activeFlyer;
+              if (!owl || !owl.isConnected) return;
+              const r = owl.getBoundingClientRect();
+              owl.animate([
+                {transform:'translate3d('+r.left+'px,'+r.top+'px,0) scale(.76)',opacity:1},
+                {transform:'translate3d('+(window.innerWidth+40)+'px,'+(r.top-110)+'px,0) scale(.34) rotate(28deg)',opacity:0}
+              ],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish = () => {owl.remove(); if(activeFlyer===owl)activeFlyer=null;};
+            };
+            document.addEventListener('click', e => {
+              const button = e.target.closest('button,[role="button"]');
+              if (!button) return;
+              const label = (button.innerText || button.textContent || '').trim();
+              if (/انجام\s*شد|اتمام|متوجه\s*شدم|بستن|تمام\s*شد/.test(label)) flyAway();
+            }, true);
+            const scan = () => { if (!activeFlyer || !activeFlyer.isConnected) {const card=findReminder();if(card)flyIn(card);} };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',scan,{once:true}); else scan();
+            new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden','open']});
+          })();
+          </script>
+          """
+          for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
+            h=p.read_text(encoding='utf-8')
+            if 'zej-reminder-owl-flight' not in h:
+              if '</head>' in h: h=h.replace('</head>',css+'\\n</head>',1)
+              else: h=h.replace('</body>',css+'\\n</body>',1)
+            if 'zejReminderOwlFlightReady' not in h:
+              h=h.replace('</body>',js+'\\n</body>',1)
+            p.write_text(h,encoding='utf-8')
+          print('REMINDER_OWL_FLIGHT_ANIMATION_PATCH_OK')
+          PY
+
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
