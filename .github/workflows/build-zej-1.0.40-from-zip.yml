@@ -467,6 +467,7 @@ jobs:
           css = r"""
           <style id="zej-reminder-owl-flight">
           .zej-reminder-owl-flight{position:fixed;z-index:2147483000;width:92px;height:92px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 8px #382b3b55);transform-origin:center}.zej-reminder-owl-flight:active{cursor:grabbing}.zej-reminder-owl-flight *{pointer-events:none}
+          .zej-reminder-owl-flight{translate:var(--owl-look-x,0px) 0;transition:translate .22s ease,filter .22s ease}.zej-reminder-owl-flight.zej-owl-watching{filter:drop-shadow(0 8px 12px #b8793b88);animation:zejOwlListen 1.8s ease-in-out infinite}.zej-reminder-owl-flight.zej-owl-pleased{animation:zejOwlPleased .55s ease-in-out 2}.zej-reminder-owl-flight.zej-owl-surprised{animation:zejOwlSurprised .42s ease-in-out 2}@keyframes zejOwlListen{0%,100%{margin-top:0}50%{margin-top:-4px}}@keyframes zejOwlPleased{0%,100%{scale:1}45%{scale:1.1;rotate:-5deg}75%{rotate:5deg}}@keyframes zejOwlSurprised{0%,100%{rotate:0}35%{rotate:-9deg;scale:1.08}70%{rotate:8deg}}
           .zej-reminder-owl-flight .owl-wing-left{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingL .19s ease-in-out infinite alternate}
           .zej-reminder-owl-flight .owl-wing-right{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingR .19s ease-in-out infinite alternate}
           @keyframes zejReminderWingL{from{transform:rotate(-8deg)}to{transform:rotate(-68deg) translateY(-5px)}}
@@ -536,7 +537,15 @@ jobs:
             };
             const scheduleDismiss = () => {
               clearDismiss();
-              dismissTimer=setTimeout(flyAway,7000);
+              dismissTimer=setTimeout(flyAway,15000);
+            };
+            const isReminderField = el => !!(activeCard && el && activeCard.contains(el) && el.matches('input,textarea,select,[contenteditable="true"]'));
+            const lookAt = el => {
+              if(!activeFlyer || !el) return;
+              const a=activeFlyer.getBoundingClientRect(), b=el.getBoundingClientRect();
+              const dx=(b.left+b.width/2)-(a.left+a.width/2);
+              activeFlyer.style.setProperty('--owl-look-x',Math.max(-9,Math.min(9,dx*.035))+'px');
+              activeFlyer.classList.add('zej-owl-watching');
             };
             const flyIn = card => {
               const source = document.querySelector('.owl-mascot');
@@ -570,10 +579,24 @@ jobs:
                 scheduleDismiss();
               };
             };
+            document.addEventListener('focusin', e => {
+              if(isReminderField(e.target)){clearDismiss();lookAt(e.target);}
+            }, true);
+            document.addEventListener('input', e => {
+              if(!isReminderField(e.target) || !activeFlyer) return;
+              clearDismiss();lookAt(e.target);
+              activeFlyer.classList.remove('zej-owl-surprised');
+              if(String(e.target.value||'').trim().length>0){activeFlyer.classList.add('zej-owl-pleased');setTimeout(()=>activeFlyer?.classList.remove('zej-owl-pleased'),950);}
+              else activeFlyer.classList.add('zej-owl-surprised');
+            }, true);
+            document.addEventListener('focusout', e => {
+              if(isReminderField(e.target)){activeFlyer?.classList.remove('zej-owl-watching');activeFlyer?.style.setProperty('--owl-look-x','0px');scheduleDismiss();}
+            }, true);
             document.addEventListener('click', e => {
               const button = e.target.closest('button,[role="button"]');
               if (!button) return;
               const label = (button.innerText || button.textContent || '').trim();
+              if(activeCard && activeCard.contains(button) && /ثبت|ذخیره|افزودن|ایجاد/.test(label)){activeFlyer?.classList.add('zej-owl-pleased');clearDismiss();}
               if (/انجام\s*شد|اتمام|متوجه\s*شدم|بستن|تمام\s*شد/.test(label)) flyAway();
             }, true);
             const scan = () => {
