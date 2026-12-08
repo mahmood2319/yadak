@@ -285,7 +285,7 @@ jobs:
           print("OWL_SPEECH_FIELD_AND_PREVIEW_PATCH_OK")
           PY
 
-      - name: Make owl speech preview button explicitly callable and report status
+      - name: Wire owl speech preview button without replacing existing functions
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -298,34 +298,41 @@ jobs:
               if old not in h: raise SystemExit('Owl speech helper text not found in '+str(p))
               h=h.replace(old,new,1)
 
-            start=h.find('function testOwlSpeech(){')
-            if start < 0: raise SystemExit('testOwlSpeech function not found in '+str(p))
-            end=h.find('\\n          function saveNote(){',start)
-            if end < 0: end=h.find('\n          function saveNote(){',start)
-            if end < 0: raise SystemExit('saveNote boundary not found in '+str(p))
-            replacement='''window.zejTestOwlSpeech=function(){
-             const phrase=$("noteVoiceText").value.trim();
-             const status=document.getElementById("owlSpeechStatus");
-             const report=(message)=>{if(status)status.textContent=message;};
-             if(!phrase){report("اول متن گفتاری جغد را بنویس 🦉");return;}
-             try{
-              const native=window.YadakNative&&typeof window.YadakNative.speakText==="function"
-                ?window.YadakNative
-                :(window.WebToApk&&typeof window.WebToApk.speakText==="function"?window.WebToApk:null);
-              if(native){native.speakText(phrase);report("درخواست گفتار به گوشی فرستاده شد؛ اگر صدا نیامد موتور گفتار فارسی را بررسی می‌کنیم.");return;}
-              if(window.speechSynthesis&&typeof SpeechSynthesisUtterance!=="undefined"){
-               const utterance=new SpeechSynthesisUtterance(phrase);utterance.lang="fa-IR";utterance.rate=.9;
-               utterance.onstart=()=>report("جغد شروع به خواندن کرد 🦉");
-               utterance.onerror=(e)=>report("خطای گفتار: "+(e.error||"نامشخص"));
-               window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);report("درخواست پخش گفتار ارسال شد…");return;
-              }
-              report("پل گفتار و موتور گفتار مرورگر در دسترس نیستند.");
-             }catch(e){report("خطا در پخش گفتار: "+(e&&e.message?e.message:"نامشخص"));}
-            };'''
-            h=h[:start]+replacement+h[end:]
             h=h.replace('onclick="testOwlSpeech()"','onclick="window.zejTestOwlSpeech()"')
+            if 'window.zejTestOwlSpeech=function()' not in h:
+              script='''<script>
+          window.zejTestOwlSpeech=function(){
+            var field=document.getElementById("noteVoiceText");
+            var status=document.getElementById("owlSpeechStatus");
+            var report=function(message){if(status)status.textContent=message;};
+            var phrase=field?field.value.trim():"";
+            if(!phrase){report("اول متن گفتاری جغد را بنویس 🦉");return;}
+            try{
+              var bridge=window.WebToApk;
+              if(bridge&&typeof bridge.speakText==="function"){
+                bridge.speakText(phrase);
+                report("درخواست خواندن متن به گوشی فرستاده شد 🦉");
+                return;
+              }
+              if(window.speechSynthesis&&typeof window.SpeechSynthesisUtterance!=="undefined"){
+                var utterance=new SpeechSynthesisUtterance(phrase);
+                utterance.lang="fa-IR";utterance.rate=0.9;
+                utterance.onstart=function(){report("جغد شروع به خواندن کرد 🦉");};
+                utterance.onerror=function(event){report("خطای گفتار: "+(event.error||"نامشخص"));};
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utterance);
+                report("درخواست پخش گفتار ارسال شد…");
+                return;
+              }
+              report("پل گفتار گوشی و موتور گفتار مرورگر در دسترس نیستند.");
+            }catch(error){report("خطا در پخش گفتار: "+(error&&error.message?error.message:"نامشخص"));}
+          };
+          </script>
+          '''
+              if '</body>' not in h: raise SystemExit('HTML body closing tag not found in '+str(p))
+              h=h.replace('</body>',script+'</body>',1)
             p.write_text(h,encoding='utf-8')
-          print('OWL_SPEECH_PREVIEW_BUTTON_EXPLICIT_GLOBAL_OK')
+          print('OWL_SPEECH_BUTTON_WIRED_WITHOUT_FUNCTION_REPLACEMENT')
           PY
 
       - name: Create expressive multi-pose Zej owl
