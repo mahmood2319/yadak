@@ -216,9 +216,9 @@ jobs:
           java=native/"java/ir/yadak/app/NativeBridge.java"
           s=java.read_text(encoding="utf-8")
           if "void speakText(String value)" not in s:
-            class_match=re.search(r"(public\\s+class\\s+NativeBridge[^\\{]*\\{)",s)
+            class_match=re.search(r"(public\s+class\s+NativeBridge[^\{]*\{)",s)
             if not class_match: raise SystemExit("NativeBridge class declaration not found")
-            s=s[:class_match.end()]+"\\n private android.speech.tts.TextToSpeech zejOwlTts;"+s[class_match.end():]
+            s=s[:class_match.end()]+"\n private android.speech.tts.TextToSpeech zejOwlTts;"+s[class_match.end():]
             marker=" private String saveDataSound(String id,String data)throws Exception{"
             method=""" @android.webkit.JavascriptInterface public void speakText(String value){
               final String phrase=value==null?"":value.trim();
