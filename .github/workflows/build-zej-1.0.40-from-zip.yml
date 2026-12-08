@@ -64,7 +64,7 @@ jobs:
 
           s = main.read_text(encoding='utf-8')
           old = 'window.WebToApk={scheduleNotificationEx:function(id,json)'
-          new = 'window.WebToApk={speakText:function(text){n.speakText(String(text||\'\'))},scheduleFajrReminder:function(at){return n.scheduleFajrReminder(Number(at))===true},cancelFajrReminder:function(){n.cancelFajrReminder()},scheduleNotificationEx:function(id,json)'
+          new = 'window.WebToApk={scheduleFajrReminder:function(at){return n.scheduleFajrReminder(Number(at))===true},cancelFajrReminder:function(){n.cancelFajrReminder()},scheduleNotificationEx:function(id,json)'
           if old in s: s = s.replace(old, new, 1)
           elif 'scheduleFajrReminder:function(at)' not in s: raise SystemExit('MainActivity bridge shim insertion point missing')
           main.write_text(s, encoding='utf-8')
@@ -205,134 +205,54 @@ jobs:
           print('FAJR_IQAMA_AND_EXIT_PATCH_OK')
           PY
 
-      - name: Add optional owl speech text and safe voice preview
+      - name: Remove owl speech field and compact reminder form
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          root=Path("project")
-          native=root/"native-android/app/src/main"
-          java=native/"java/ir/yadak/app/NativeBridge.java"
-          s=java.read_text(encoding="utf-8")
-          if "void speakText(String value)" not in s:
-            class_match=re.search(r"(public\s+class\s+NativeBridge[^\{]*\{)",s)
-            if not class_match: raise SystemExit("NativeBridge class declaration not found")
-            s=s[:class_match.end()]+"\n private android.speech.tts.TextToSpeech zejOwlTts;"+s[class_match.end():]
-            marker=" private String saveDataSound(String id,String data)throws Exception{"
-            method=""" @android.webkit.JavascriptInterface public void speakText(String value){
-              final String phrase=value==null?"":value.trim();
-              if(phrase.isEmpty())return;
-              activity.runOnUiThread(()->{
-                try{
-                  if(zejOwlTts!=null){try{zejOwlTts.stop();zejOwlTts.shutdown();}catch(Exception ignored){}zejOwlTts=null;}
-                  zejOwlTts=new android.speech.tts.TextToSpeech(activity,status->{
-                    if(status!=android.speech.tts.TextToSpeech.SUCCESS||zejOwlTts==null)return;
-                    int language=zejOwlTts.setLanguage(new java.util.Locale("fa","IR"));
-                    if(language==android.speech.tts.TextToSpeech.LANG_MISSING_DATA||language==android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED)
-                      language=zejOwlTts.setLanguage(new java.util.Locale("fa"));
-                    if(language!=android.speech.tts.TextToSpeech.LANG_MISSING_DATA&&language!=android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED){
-                      zejOwlTts.setSpeechRate(.9f);
-                      zejOwlTts.speak(phrase,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"zej-owl-preview");
-                    }
-                  });
-                }catch(Exception e){android.util.Log.e("ZejOwlTTS","Speech preview failed",e);}
-              });
-            }
-          """
-            if marker not in s: raise SystemExit("NativeBridge insertion marker not found")
-            s=s.replace(marker,method+marker,1)
-            java.write_text(s,encoding="utf-8")
-
-          field=''' <div class="field"><label>توضیحات</label><textarea id="noteText" placeholder="جزئیات یادآورت را بنویس..."></textarea></div>'''
-          addition=''' <div class="field"><label>توضیحات</label><textarea id="noteText" placeholder="جزئیات یادآورت را بنویس..."></textarea></div>
-          <div class="field" id="owlSpeechField">
-           <label>🦉 متن گفتاری جغد (اختیاری و مستقل)</label>
-           <textarea id="noteVoiceText" placeholder="مثلاً: دوست خوبم، وقت انجام این کار رسیده..."></textarea>
-           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <button class="btn small" type="button" onclick="testOwlSpeech()">▶ آزمایش صدای جغد</button>
-            <small style="color:var(--muted);font-size:11px">متن را با صدای فارسی گوشی می‌شنوی.</small>
-           </div>
-          </div>'''
-          for p in [root/"index.html",native/"assets/index.html"]:
-            h=p.read_text(encoding="utf-8")
-            if 'id="noteVoiceText"' not in h:
-              if field not in h: raise SystemExit("Reminder form description field not found in "+str(p))
-              h=h.replace(field,addition,1)
-            if '$("noteVoiceText").value=note?.voiceText||"";' not in h:
-              anchor=' $("noteText").value=note?.text||"";'
-              if anchor not in h: raise SystemExit("openEditor noteText assignment not found in "+str(p))
-              h=h.replace(anchor,anchor+'\n $("noteVoiceText").value=note?.voiceText||"";',1)
-            if 'voiceText:$("noteVoiceText").value.trim()' not in h:
-              anchor='id,title,text:$("noteText").value.trim(),date,'
-              if anchor not in h: raise SystemExit("saveNote object anchor not found in "+str(p))
-              h=h.replace(anchor,'id,title,text:$("noteText").value.trim(),voiceText:$("noteVoiceText").value.trim(),date,',1)
-            if 'function testOwlSpeech()' not in h:
-              anchor='function saveNote(){'
-              fn='''function testOwlSpeech(){
-           const phrase=$("noteVoiceText").value.trim();
-           if(!phrase){toast("اول متن گفتاری جغد را بنویس 🦉");return}
-           const bridge=window.YadakNative||window.WebToApk;
-           if(bridge&&typeof bridge.speakText==="function"){bridge.speakText(phrase);toast("جغد دارد متن را می‌خواند 🦉");return}
-           if("speechSynthesis" in window){
-            const utterance=new SpeechSynthesisUtterance(phrase);utterance.lang="fa-IR";utterance.rate=.9;window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);
-           }else toast("موتور گفتار فارسی روی این دستگاه در دسترس نیست.");
-          }
-          function saveNote(){'''
-              if anchor not in h: raise SystemExit("saveNote function anchor not found in "+str(p))
-              h=h.replace(anchor,fn,1)
-            p.write_text(h,encoding="utf-8")
-          print("OWL_SPEECH_FIELD_AND_PREVIEW_PATCH_OK")
-          PY
-
-      - name: Wire owl speech preview button without replacing existing functions
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
           for p in [Path('project/index.html'), Path('project/native-android/app/src/main/assets/index.html')]:
-            h=p.read_text(encoding='utf-8')
-            old='<small style="color:var(--muted);font-size:11px">متن را با صدای فارسی گوشی می‌شنوی.</small>'
-            new=old+'<small id="owlSpeechStatus" style="display:block;width:100%;color:var(--muted);font-size:11px" aria-live="polite"></small>'
-            if 'id="owlSpeechStatus"' not in h:
-              if old not in h: raise SystemExit('Owl speech helper text not found in '+str(p))
-              h=h.replace(old,new,1)
+            h = p.read_text(encoding='utf-8')
+            h = re.sub(r'<div[^>]*id=["\']owlSpeechField["\'][^>]*>.*?</div>\s*</div>', '', h, flags=re.S)
+            h = h.replace(' $("noteVoiceText").value=note?.voiceText||"";', '')
+            h = h.replace('voiceText:$("noteVoiceText").value.trim(),', '')
+            h = re.sub(r'<script>\s*window\.zejTestOwlSpeech=function\(\).*?</script>', '', h, flags=re.S)
 
-            h=h.replace('onclick="testOwlSpeech()"','onclick="window.zejTestOwlSpeech()"')
-            if 'window.zejTestOwlSpeech=function()' not in h:
-              script='''<script>
-          window.zejTestOwlSpeech=function(){
-            var field=document.getElementById("noteVoiceText");
-            var status=document.getElementById("owlSpeechStatus");
-            var report=function(message){if(status)status.textContent=message;};
-            var phrase=field?field.value.trim():"";
-            if(!phrase){report("اول متن گفتاری جغد را بنویس 🦉");return;}
-            try{
-              var bridge=window.WebToApk;
-              if(bridge&&typeof bridge.speakText==="function"){
-                bridge.speakText(phrase);
-                report("درخواست خواندن متن به گوشی فرستاده شد 🦉");
-                return;
-              }
-              if(window.speechSynthesis&&typeof window.SpeechSynthesisUtterance!=="undefined"){
-                var utterance=new SpeechSynthesisUtterance(phrase);
-                utterance.lang="fa-IR";utterance.rate=0.9;
-                utterance.onstart=function(){report("جغد شروع به خواندن کرد 🦉");};
-                utterance.onerror=function(event){report("خطای گفتار: "+(event.error||"نامشخص"));};
-                window.speechSynthesis.cancel();
-                window.speechSynthesis.speak(utterance);
-                report("درخواست پخش گفتار ارسال شد…");
-                return;
-              }
-              report("پل گفتار گوشی و موتور گفتار مرورگر در دسترس نیستند.");
-            }catch(error){report("خطا در پخش گفتار: "+(error&&error.message?error.message:"نامشخص"));}
-          };
+            cleanup = r"""
+          <style id="zej-compact-reminder-form">
+          [class*="sticker"], [id*="sticker"], [class*="emoji-picker"], [id*="emoji-picker"] { display:none !important; }
+          </style>
+          <script>
+          (() => {
+            const clean = () => {
+              const buttons = [...document.querySelectorAll('button')];
+              const save = buttons.find(b => /ثبت\s*یادآور/.test((b.innerText || b.textContent || '').trim()));
+              if (!save) return;
+              const form = save.closest('form') || save.parentElement?.parentElement?.parentElement;
+              if (!form) return;
+              form.querySelectorAll('[class*="sticker"],[id*="sticker"],[class*="emoji-picker"],[id*="emoji-picker"]').forEach(el => el.remove());
+              const emojiOnly = el => {
+                const t = (el.innerText || el.textContent || '').trim();
+                return t.length > 0 && /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(t);
+              };
+              [...form.querySelectorAll('*')].forEach(parent => {
+                const kids = [...parent.children];
+                if (kids.length >= 3 && kids.filter(emojiOnly).length >= 3 &&
+                    kids.every(k => emojiOnly(k) || !((k.innerText || k.textContent || '').trim()))) parent.remove();
+              });
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean, {once:true});
+            else clean();
+            document.addEventListener('click', () => setTimeout(clean, 80), true);
+          })();
           </script>
-          '''
-              if '</body>' not in h: raise SystemExit('HTML body closing tag not found in '+str(p))
-              h=h.replace('</body>',script+'</body>',1)
-            p.write_text(h,encoding='utf-8')
-          print('OWL_SPEECH_BUTTON_WIRED_WITHOUT_FUNCTION_REPLACEMENT')
+          """
+            if 'id="zej-compact-reminder-form"' not in h:
+              if '</head>' in h: h = h.replace('</head>', cleanup + '\n</head>', 1)
+              elif '</body>' in h: h = h.replace('</body>', cleanup + '\n</body>', 1)
+              else: raise SystemExit('HTML insertion point missing in ' + str(p))
+            p.write_text(h, encoding='utf-8')
+          print('REMINDER_FORM_COMPACTED_NO_OWL_SPEECH')
           PY
 
       - name: Create expressive multi-pose Zej owl
