@@ -633,10 +633,10 @@ jobs:
           for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
             h=p.read_text(encoding='utf-8')
             if 'zej-reminder-owl-flight' not in h:
-              if '</head>' in h: h=h.replace('</head>',css+'\\n</head>',1)
-              else: h=h.replace('</body>',css+'\\n</body>',1)
+              if '</head>' in h: h=h.replace('</head>',css+'\n</head>',1)
+              else: h=h.replace('</body>',css+'\n</body>',1)
             if 'zejReminderOwlFlightReady' not in h:
-              h=h.replace('</body>',js+'\\n</body>',1)
+              h=h.replace('</body>',js+'\n</body>',1)
             p.write_text(h,encoding='utf-8')
           print('REMINDER_OWL_FLIGHT_ANIMATION_PATCH_OK')
           PY
@@ -677,7 +677,7 @@ jobs:
           for p in [Path('project/index.html'), Path('project/native-android/app/src/main/assets/index.html')]:
             h=p.read_text(encoding='utf-8')
             if 'zej-remove-stray-n-script' not in h:
-              h=h.replace('</head>',patch+'\\n</head>',1) if '</head>' in h else h.replace('</body>',patch+'\\n</body>',1)
+              h=h.replace('</head>',patch+'\n</head>',1) if '</head>' in h else h.replace('</body>',patch+'\n</body>',1)
             p.write_text(h,encoding='utf-8')
           print('STRAY_N_ONLY_REMOVAL_INSTALLED; HEADER_AND_OWL_UNCHANGED')
           PY
