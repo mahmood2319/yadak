@@ -1,0 +1,36 @@
+name: Inspect Zej 1.0.40 source archive
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/inspect-zej-source-archive.yml'
+      - 'Zej_1.0.40_Source.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Inspect archive structure without modifying source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s Zej_1.0.40_Source.zip
+          echo "=== ZIP integrity ==="
+          unzip -t Zej_1.0.40_Source.zip | tail -n 2
+          echo "=== Android manifests ==="
+          unzip -Z1 Zej_1.0.40_Source.zip | grep -E '(^|/)AndroidManifest.xml$' || true
+          echo "=== AlarmActivity candidates ==="
+          unzip -Z1 Zej_1.0.40_Source.zip | grep -E '(^|/)AlarmActivity\.java$' || true
+          echo "=== MainActivity / NativeBridge candidates ==="
+          unzip -Z1 Zej_1.0.40_Source.zip | grep -E '(^|/)(MainActivity|NativeBridge)\.java$' || true
+          echo "=== Gradle build files ==="
+          unzip -Z1 Zej_1.0.40_Source.zip | grep -E '(^|/)(settings\.gradle(\.kts)?|build\.gradle(\.kts)?|gradlew)$' | head -n 80 || true
+          echo "=== Web assets ==="
+          unzip -Z1 Zej_1.0.40_Source.zip | grep -E '(^|/)(index\.html|assets/)' | head -n 80 || true
+          echo "ARCHIVE_INSPECTION_COMPLETE"
