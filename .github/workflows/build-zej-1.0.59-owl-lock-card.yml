@@ -1354,7 +1354,7 @@ jobs:
           </vector>''',encoding='utf-8')
           marker='builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
           if marker not in s: raise SystemExit('Notification builder icon insertion point missing')
-          s=s.replace(marker,'if(Build.VERSION.SDK_INT>=23)builder.setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl));\\n            '+marker,1)
+          s=s.replace(marker,'if(Build.VERSION.SDK_INT>=23)builder.setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl));\n            '+marker,1)
           java.write_text(s,encoding='utf-8')
 
           html=base/'assets/index.html'
