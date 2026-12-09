@@ -1323,11 +1323,6 @@ jobs:
           </LinearLayout>'''
           for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
               (base/'res/layout'/name).write_text(layout,encoding='utf-8')
-          native=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          if 'builder.setCustomContentView(compact)' not in native:
-              raise SystemExit('Existing RemoteViews compact binding is missing')
-          if 'builder.setCustomBigContentView(expanded)' not in native:
-              raise SystemExit('Existing RemoteViews expanded binding is missing')
           gradle=base.parents[1]/'build.gradle'
           g=gradle.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>57',g)
@@ -1342,11 +1337,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           b=Path('project/native-android/app/src/main')
-          j=(b/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           x=(b/'res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
           g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'builder.setCustomContentView(compact)' in j
-          assert 'builder.setCustomBigContentView(expanded)' in j
           assert 'builder.setCustomContentView(compact)' in j
           assert 'builder.setCustomBigContentView(expanded)' in j
           assert 'DecoratedCustomViewStyle' in j
