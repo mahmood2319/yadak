@@ -1384,7 +1384,7 @@ jobs:
           s=s.replace('.setContentTitle("زیج · اذان بعدی "+prayer)', '.setContentTitle("زیج · "+prayer)', 1)
           s=s.replace('.setContentText(city+" · "+prayer+" · "+remaining)', '.setContentText(city+" · "+remaining)', 1)
           s=s.replace('builder.setSmallIcon(R.drawable.zej_lock_owl_small)',
-            'android.graphics.drawable.Drawable owl=activity.getResources().getDrawable(R.drawable.zej_lock_owl);\\n          android.graphics.Bitmap owlBitmap=android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888);\\n          android.graphics.Canvas owlCanvas=new android.graphics.Canvas(owlBitmap);\\n          owl.setBounds(0,0,96,96);owl.draw(owlCanvas);\\n          builder.setLargeIcon(owlBitmap).setSmallIcon(R.drawable.zej_lock_owl_small)',1)
+            'android.graphics.drawable.Drawable owl=activity.getResources().getDrawable(R.drawable.zej_lock_owl); android.graphics.Bitmap owlBitmap=android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas owlCanvas=new android.graphics.Canvas(owlBitmap); owl.setBounds(0,0,96,96);owl.draw(owlCanvas); builder.setLargeIcon(owlBitmap).setSmallIcon(R.drawable.zej_lock_owl_small)',1)
           if 'builder.setLargeIcon(owlBitmap)' not in s: raise SystemExit('Could not install full owl bitmap as notification large icon')
           java.write_text(s,encoding='utf-8')
 
