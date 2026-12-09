@@ -1303,17 +1303,20 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
           s=p.read_text(encoding='utf-8')
-          old='''            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
-            else builder.setContent(compact);'''
-          if old not in s:
-            raise SystemExit('Expected custom RemoteViews notification block not found')
-          s=s.replace(old, '''            builder.setStyle(null);
+          pattern=r'(?ms)^\s*if\s*\(Build\.VERSION\.SDK_INT\s*>=\s*24\)\s*builder\.setCustomContentView\(compact\).*?^\s*else\s+builder\.setContent\(compact\);'
+          m=re.search(pattern,s)
+          if not m:
+              lines=[x for x in s.splitlines() if 'setCustomContentView' in x or 'setContent(compact)' in x]
+              raise SystemExit('Custom notification block not found. Relevant lines: '+repr(lines))
+          block='''            builder.setStyle(null);
             builder.setContentTitle("زیج · کارت آزمایشی تا "+prayer);
             builder.setContentText(city+"  ·  اگر این اعلان را می‌بینید، ارسال اعلان اندروید فعال است.");
             builder.setSubText("آزمایش تشخیصی نسخهٔ ۱.۰.۵۶");
-            builder.setVisibility(Notification.VISIBILITY_PUBLIC);''', 1)
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          s=s[:m.start()]+block+s[m.end():]
           p.write_text(s,encoding='utf-8')
           print('STANDARD_NOTIFICATION_DIAGNOSTIC_ENABLED')
           PY
