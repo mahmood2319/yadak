@@ -1190,7 +1190,7 @@ jobs:
           for name in ('notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml'):
               p=base/'res/layout'/name
               x=p.read_text(encoding='utf-8')
-              x=re.sub(r'<TextView android:layout_width="(48dp|64dp)" android:layout_height="\\1" android:gravity="center" android:text="🦉" android:textSize="[^"]+" android:background="@drawable/zej_lock_owl_bg"/>',
+              x=re.sub(r'<TextView android:layout_width="(48dp|64dp)" android:layout_height="\1" android:gravity="center" android:text="🦉" android:textSize="[^"]+" android:background="@drawable/zej_lock_owl_bg"/>',
                        lambda m: '<ImageView android:id="@+id/zej_lock_owl_image" android:layout_width="'+m.group(1)+'" android:layout_height="'+m.group(1)+'" android:padding="3dp" android:scaleType="fitCenter" android:background="@drawable/zej_lock_owl_bg" android:contentDescription="جغد زیج"/>', x, count=1)
               if 'zej_lock_owl_image' not in x: raise SystemExit('Full owl ImageView was not installed in '+name)
               p.write_text(x,encoding='utf-8')
@@ -1422,7 +1422,7 @@ jobs:
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>63',g)
           g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.65"',g)
           assert 'versionCode 63' in g
-          assert 'versionName "1.0.64"' in g
+          assert 'versionName "1.0.65"' in g
           gradle.write_text(g,encoding='utf-8')
           print('FRAMED_FULL_OWL_SINGLE_PRAYER_NAME_V1_0_62')
           PY
