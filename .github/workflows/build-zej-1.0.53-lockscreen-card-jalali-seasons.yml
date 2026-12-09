@@ -1106,7 +1106,7 @@ jobs:
 
           old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
           new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
-          for p in [Path('project/index.html'),base/'assets/index.html']:
+          for p in [base/'assets/index.html']:
             h=p.read_text(encoding='utf-8')
             if old_sig in h: h=h.replace(old_sig,new_sig,1)
             elif new_sig not in h: raise SystemExit('Lock-card refresh signature missing in '+str(p))
