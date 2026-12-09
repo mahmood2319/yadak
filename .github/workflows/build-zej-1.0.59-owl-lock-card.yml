@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/build-zej-1.0.59-standard-lock-card.yml'
+      - '.github/workflows/build-zej-1.0.59-owl-lock-card.yml'
       - 'Zej_1.0.40_Source.zip'
       - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
 
