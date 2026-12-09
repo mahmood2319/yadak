@@ -1309,7 +1309,7 @@ jobs:
           base=Path('project/native-android/app/src/main')
           java=base/'java/ir/yadak/app/NativeBridge.java'
           s=java.read_text(encoding='utf-8')
-          old='builder.setStyle(new Notification.BigTextStyle().bigText("شهر: "+city+"  ·  اذان بعدی: "+prayer+"  ·  تاریخ: "+date+"  ·  "+time));'
+          old='if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());'
           new='''long left=Math.max(0L,targetAt-System.currentTimeMillis());
           long totalMinutes=left/60000L;
           long hours=totalMinutes/60L, minutes=totalMinutes%60L;
@@ -1340,6 +1340,9 @@ jobs:
           if old not in s:
               raise SystemExit('Known-good standard notification style was not found')
           s=s.replace(old,new,1)
+          old2='else builder.setContent(compact);'
+          if old2 not in s: raise SystemExit('Legacy custom notification fallback was not found')
+          s=s.replace(old2,'else builder.setTicker("زیج · اذان بعدی: "+prayer);',1)
           p=base/'res/drawable/zej_lock_owl.xml'
           p.parent.mkdir(parents=True,exist_ok=True)
           p.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
