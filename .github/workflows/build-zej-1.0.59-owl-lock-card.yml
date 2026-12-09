@@ -1367,10 +1367,10 @@ jobs:
 
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>60',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+)[\\'"][^\\'"]+[\\'"]',r'\\g<1>"1.0.60"',g)
-          assert re.search(r'(?m)^\\s*versionCode\\s+60\\s*$',g)
-          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.60["\\']\\s*$',g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>60',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.60"',g)
+          assert 'versionCode 60' in g
+          assert 'versionName "1.0.60"' in g
           gradle.write_text(g,encoding='utf-8')
           print('STANDARD_LOCK_CARD_ENRICHED_OWL_COUNTDOWN_REMINDERS_V1_0_60')
           PY
@@ -1411,35 +1411,6 @@ jobs:
           assert 'setCustomContentView(compact)' not in j
           assert 'setCustomBigContentView(expanded)' not in j
           print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
-          PY
-      - name: Confirm Zej 1.0.60 package version
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p=Path('project/native-android/app/build.gradle')
-          s=p.read_text(encoding='utf-8')
-          assert re.search(r'(?m)^\\s*versionCode\\s+60\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.60-Enriched-Standard-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,s)
-          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.60["\\']\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.59-Standard-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,s)
-          print('ZEJ_1_0_60_PACKAGE_VERSION_CONFIRMED')
           PY
       - name: Build debug APK
         working-directory: project/native-android
