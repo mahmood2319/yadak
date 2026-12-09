@@ -1371,7 +1371,7 @@ jobs:
             raise SystemExit('Standard diagnostic notification block not found')
           s=s.replace(old,new,1)
           java.write_text(s,encoding='utf-8')
-          gradle=base.parents[2]/'build.gradle'
+          gradle=base.parents[1]/'build.gradle'
           g=gradle.read_text(encoding='utf-8')
           g=g.replace('versionCode 56','versionCode 57').replace('"1.0.56"','"1.0.57"')
           if 'versionCode 57' not in g or '"1.0.57"' not in g:
