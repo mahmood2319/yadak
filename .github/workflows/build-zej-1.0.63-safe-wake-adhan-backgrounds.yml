@@ -1,4 +1,4 @@
-name: Build Zej 1.0.63 wake and adhan backgrounds (safe baseline)
+name: Build Zej 1.0.63 wake and adhan backgrounds (clean 1.0.62 baseline)
 
 on:
   workflow_dispatch:
@@ -1431,67 +1431,6 @@ jobs:
           g=gradle.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>63',g)
           g=re.sub(r'(?m)^(\s*versionName\s+).*
-          assert 'versionCode 63' in g
-          assert 'versionName "1.0.63"' in g
-          gradle.write_text(g,encoding='utf-8')
-          print('FRAMED_FULL_OWL_SINGLE_PRAYER_NAME_V1_0_63_WITH_PHOTO_BACKGROUNDS')
-          PY
-      - name: Validate enriched standard lock-screen card
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          base=Path('project/native-android/app/src/main')
-          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          h=(base/'assets/index.html').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
-          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
-          assert 'builder.setLargeIcon(owlBitmap)' in j
-          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j and 'builder.setLargeIcon(owlBitmap)' in j
-          assert 'setWhen(targetAt)' in j and 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
-          assert (base/'res/drawable/zej_lock_owl.xml').exists()
-          assert 'Math.floor((nextAt-Date.now())/60000)' in h
-          assert 'nm.notify(39040,builder.build())' in j
-          assert 'versionCode 63' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
-          PY
-      - name: Validate standard Android notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          assert 'nm.notify(39040,builder.build())' in j
-          print('STANDARD_NOTIFICATION_VALIDATED')
-          PY
-      - name: Validate reliable standard lock-screen notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'nm.notify(39040,builder.build())' in j
-          assert 'updatePrayerStatus' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
-          PY
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.63-Wake-Adhan-Backgrounds-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,r'\g<1>"1.0.63"',g)
-          assert 'versionCode 64' in g
-          assert 'versionName "1.0.62"' in g
-          gradle.write_text(g,encoding='utf-8')
-          print('FRAMED_FULL_OWL_SINGLE_PRAYER_NAME_V1_0_62')
           PY
       - name: Validate enriched standard lock-screen card
         run: |
@@ -1540,7 +1479,64 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.64-Wake-Adhan-Backgrounds-debug-apk
+          name: Zej-1.0.63-Wake-Adhan-Backgrounds-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,r'\g<1>"1.0.63"',g)
+          assert 'versionCode 63' in g
+          assert 'versionName "1.0.63"' in g
+          gradle.write_text(g,encoding='utf-8')
+          print('FRAMED_FULL_OWL_SINGLE_PRAYER_NAME_V1_0_63_WITH_PHOTO_BACKGROUNDS')
+          PY
+      - name: Validate enriched standard lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
+          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
+          assert 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j and 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setWhen(targetAt)' in j and 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
+          assert (base/'res/drawable/zej_lock_owl.xml').exists()
+          assert 'Math.floor((nextAt-Date.now())/60000)' in h
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'versionCode 62' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
+          PY
+      - name: Validate standard Android notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.BigTextStyle()' in j
+          assert 'setCustomContentView(compact)' not in j
+          assert 'setCustomBigContentView(expanded)' not in j
+          assert 'nm.notify(39040,builder.build())' in j
+          print('STANDARD_NOTIFICATION_VALIDATED')
+          PY
+      - name: Validate reliable standard lock-screen notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.BigTextStyle()' in j
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'updatePrayerStatus' in j
+          assert 'setCustomContentView(compact)' not in j
+          assert 'setCustomBigContentView(expanded)' not in j
+          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
+          PY
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.62-Framed-Owl-Single-Prayer-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
