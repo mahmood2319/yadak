@@ -1122,10 +1122,10 @@ jobs:
             if start<0 or end<0: raise SystemExit('Theme palette object not found in '+str(p))
             if '"season-spring"' not in h[start:end]:
               add=''',
- "season-spring":{bg:"#edf5eb",ink:"#315a46",accent:"#b75c7d",soft:"#dcebdc"},
- "season-summer":{bg:"#eaf5fb",ink:"#234c67",accent:"#d58a2e",soft:"#d9eaf1"},
- "season-autumn":{bg:"#f5e6d4",ink:"#68432d",accent:"#b45d32",soft:"#edd0ad"},
- "season-winter":{bg:"#edf2f5",ink:"#344e62",accent:"#648ba5",soft:"#dce7ed"}'''
+           "season-spring":{bg:"#edf5eb",ink:"#315a46",accent:"#b75c7d",soft:"#dcebdc"},
+           "season-summer":{bg:"#eaf5fb",ink:"#234c67",accent:"#d58a2e",soft:"#d9eaf1"},
+           "season-autumn":{bg:"#f5e6d4",ink:"#68432d",accent:"#b45d32",soft:"#edd0ad"},
+           "season-winter":{bg:"#edf2f5",ink:"#344e62",accent:"#648ba5",soft:"#dce7ed"}'''
               h=h[:end]+add+h[end:]
 
             css='''
