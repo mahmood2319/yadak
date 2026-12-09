@@ -1349,7 +1349,7 @@ jobs:
           p.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="96dp" android:height="96dp"
               android:viewportWidth="96" android:viewportHeight="96">
-            <path android:fillColor="#F5E6D4" android:pathData="M48,3A45,45 0,1 0,48 93A45,45 0,1 0,48 3"/>
+            <path android:fillColor="#F5E6D4" android:strokeColor="#B15D36" android:strokeWidth="4" android:pathData="M48,3A45,45 0,1 0,48 93A45,45 0,1 0,48 3"/>
             <path android:fillColor="#9A5B38" android:pathData="M21,39L17,17L37,29Q48,23 59,29L79,17L75,39Q82,50 75,69Q67,86 48,86Q29,86 21,69Q14,50 21,39Z"/>
             <path android:fillColor="#FFF9EE" android:pathData="M29,44A12,12 0,1 0,29 68A12,12 0,1 0,29 44M67,44A12,12 0,1 0,67 68A12,12 0,1 0,67 44"/>
             <path android:fillColor="#49352D" android:pathData="M29,51A5,5 0,1 0,29 61A5,5 0,1 0,29 51M67,51A5,5 0,1 0,67 61A5,5 0,1 0,67 51"/>
@@ -1384,7 +1384,7 @@ jobs:
           s=s.replace('.setContentTitle("زیج · اذان بعدی "+prayer)', '.setContentTitle("زیج · "+prayer)', 1)
           s=s.replace('.setContentText(city+" · "+prayer+" · "+remaining)', '.setContentText(city+" · "+remaining)', 1)
           s=s.replace('builder.setSmallIcon(R.drawable.zej_lock_owl_small)',
-            'android.graphics.drawable.Drawable owl=getResources().getDrawable(R.drawable.zej_lock_owl);\\n          android.graphics.Bitmap owlBitmap=android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888);\\n          android.graphics.Canvas owlCanvas=new android.graphics.Canvas(owlBitmap);\\n          owl.setBounds(0,0,96,96);owl.draw(owlCanvas);\\n          builder.setLargeIcon(owlBitmap).setSmallIcon(R.drawable.zej_lock_owl_small)',1)
+            'android.graphics.drawable.Drawable owl=activity.getResources().getDrawable(R.drawable.zej_lock_owl);\\n          android.graphics.Bitmap owlBitmap=android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888);\\n          android.graphics.Canvas owlCanvas=new android.graphics.Canvas(owlBitmap);\\n          owl.setBounds(0,0,96,96);owl.draw(owlCanvas);\\n          builder.setLargeIcon(owlBitmap).setSmallIcon(R.drawable.zej_lock_owl_small)',1)
           if 'builder.setLargeIcon(owlBitmap)' not in s: raise SystemExit('Could not install full owl bitmap as notification large icon')
           java.write_text(s,encoding='utf-8')
 
