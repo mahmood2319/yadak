@@ -904,10 +904,12 @@ jobs:
           assert 'String remindersJson' in n
           assert 'notification_zej_prayer_expanded' in n
           assert 'zejLastLockPrayerSignature=""' in h
-          save_data=re.search(r'function saveData\(\)\{.*?\n\s*\}',h,re.S)
-          assert save_data, 'saveData function not found'
-          assert 'yadakPrayerTickCountdown' in save_data.group(0)
-          assert 'yadakPrayerRecalculate' not in save_data.group(0), 'saveData must not reschedule prayer/adhan calculations'
+          start=h.find('function saveData(){')
+          end=h.find('\n}',start)
+          assert start>=0 and end>start, 'saveData function not found'
+          save_data=h[start:end]
+          assert 'yadakPrayerTickCountdown' in save_data
+          assert 'yadakPrayerRecalculate' not in save_data, 'saveData must not reschedule prayer/adhan calculations'
           print('LOCK_SCREEN_CARD_REFRESH_WIRING_OK')
           PY
 
