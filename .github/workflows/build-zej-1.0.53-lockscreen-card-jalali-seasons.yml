@@ -907,7 +907,7 @@ jobs:
           elif 'String date=zejPersianDate(new java.util.Date());' not in java: raise SystemExit('Widget date formatter not found')
           bridge.write_text(java,encoding='utf-8')
 
-          for p in [Path('project/index.html'),base/'assets/index.html']:
+          for p in [base/'assets/index.html']:
             h=p.read_text(encoding='utf-8')
             old='function yadakPrayerComputeForDate(loc,date,tz){const lat=Number(loc.lat),lon=Number(loc.lon),jd=ypJulian(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate()),solar=ypSolar(jd+0.5-tz/24),noon=720-solar.eq-4*lon+tz*60,sunHA=ypHourAngle(-.833,lat,solar.decl),sunrise=noon-4*sunHA,sunset=noon+4*sunHA,fajrHA=ypHourAngle(-YADAK_TEHRAN_PRAYER_METHOD.fajr,lat,solar.decl),magHA=ypHourAngle(-YADAK_TEHRAN_PRAYER_METHOD.maghrib,lat,solar.decl);return{fajr:noon-4*fajrHA,sunrise,noon,sunset,maghrib:noon+4*magHA}}'
             new='''const YADAK_PRAYER_DAY_CACHE=new Map();
