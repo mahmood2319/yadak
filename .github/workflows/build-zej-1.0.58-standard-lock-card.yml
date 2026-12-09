@@ -1261,8 +1261,10 @@ jobs:
           j=java.read_text(encoding='utf-8')
           old='builder.setStyle(new Notification.BigTextStyle().bigText("شهر: "+city+"  ·  اذان بعدی: "+prayer+"  ·  تاریخ: "+date+"  ·  "+time));'
           new='if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());else builder.setContent(compact);'
-          if old not in j: raise SystemExit('Standard notification style marker missing')
-          j=j.replace(old,new,1)
+          if old in j:
+           j=j.replace(old,new,1)
+          elif 'setCustomContentView(compact)' not in j or 'setCustomBigContentView(expanded)' not in j:
+           raise SystemExit('Neither standard nor custom notification style found')
           j=j.replace('.setContentText(city+"  ·  یادآورهای فعال")','.setContentText(city+"  ·  "+(reminders.length()>0?("یادآور: "+reminders.optJSONObject(0).optString("title","یادآور")):"بدون یادآور"))',1)
           java.write_text(j,encoding='utf-8')
           assert 'setCustomContentView(compact)' in j and 'setCustomBigContentView(expanded)' in j
