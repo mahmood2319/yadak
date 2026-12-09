@@ -5009,11 +5009,15 @@ jobs:
           from pathlib import Path
           import re
           p=Path('project/native-android/app/build.gradle')
-          g=p.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>57',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+)[\\'\"][^\\'\"]+[\\'\"]',r'\\g<1>"1.0.57"',g)
-          assert re.search(r'(?m)^\\s*versionCode\\s+57\\s*$',g)
-          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.57["\\']\\s*$',g)
+          lines=p.read_text(encoding='utf-8').splitlines()
+          for i,line in enumerate(lines):
+              if re.match(r'^\s*versionCode\s+',line):
+                  lines[i]=re.sub(r'\d+\s*$','57',line)
+              elif re.match(r'^\s*versionName\s+',line):
+                  lines[i]='    versionName "1.0.57"'
+          g='\n'.join(lines)+'\n'
+          assert re.search(r'(?m)^\s*versionCode\s+57\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.57["\']\s*$',g)
           p.write_text(g,encoding='utf-8')
           print('FINAL_VERSION_1_0_57_OK')
           PY
