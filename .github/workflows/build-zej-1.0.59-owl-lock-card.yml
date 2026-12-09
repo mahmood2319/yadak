@@ -1329,13 +1329,14 @@ jobs:
             if(!when.isEmpty())detail.append(" · ").append(when);
            }
           }
-          builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-           .setContentTitle("🦉 زیج · اذان بعدی "+prayer)
+          if(Build.VERSION.SDK_INT>=24)builder.setChronometerCountDown(true);
+          builder.setSmallIcon(R.drawable.zej_lock_owl_small)
+           .setContentTitle("زیج · اذان بعدی "+prayer)
            .setContentText(city+" · "+prayer+" · "+remaining)
            .setColor(0xFFB15D36)
            .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
            .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
-           .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)
+           .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setWhen(targetAt).setUsesChronometer(true).setShowWhen(true)
            .setStyle(new Notification.BigTextStyle().bigText(detail.toString()));'''
           if old not in s:
               raise SystemExit('Known-good standard notification style was not found')
@@ -1358,6 +1359,14 @@ jobs:
           marker='builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
           if marker not in s: raise SystemExit('Notification builder icon insertion point missing')
           s=s.replace(marker,'if(Build.VERSION.SDK_INT>=23)builder.setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl));'+chr(10)+'            '+marker,1)
+          small=base/'res/drawable/zej_lock_owl_small.xml'
+          small.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M5,8L3,2L9,5Q12,3 15,5L21,2L19,8Q22,11 20,17Q18,22 12,22Q6,22 4,17Q2,11 5,8Z"/>
+            <path android:fillColor="#FF000000" android:pathData="M8,10A2,2 0,1 0,8 14A2,2 0,1 0,8 10M16,10A2,2 0,1 0,16 14A2,2 0,1 0,16 10"/>
+            <path android:fillColor="#FFFFFFFF" android:pathData="M12,14L10,17L14,17Z"/>
+          </vector>''',encoding='utf-8')
           java.write_text(s,encoding='utf-8')
 
           html=base/'assets/index.html'
@@ -1370,58 +1379,15 @@ jobs:
 
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>60',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.60"',g)
-          assert 'versionCode 60' in g
-          assert 'versionName "1.0.60"' in g
-          gradle.write_text(g,encoding='utf-8')
-          print('STANDARD_LOCK_CARD_ENRICHED_OWL_COUNTDOWN_REMINDERS_V1_0_60')
-          PY
-      - name: Improve full owl artwork and native live countdown for 1.0.61
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          base=Path('project/native-android/app/src/main')
-          java=base/'java/ir/yadak/app/NativeBridge.java'
-          s=java.read_text(encoding='utf-8')
-          old='builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
-          if old not in s: raise SystemExit('Notification small-icon point missing')
-          s=s.replace(old,'builder.setSmallIcon(R.drawable.zej_lock_owl_small)',1)
-          old_title='.setContentTitle("🦉 زیج · اذان بعدی "+prayer)'
-          if old_title not in s: raise SystemExit('Notification title pattern missing')
-          s=s.replace(old_title,'.setContentTitle("زیج · اذان بعدی "+prayer)',1)
-          old_show='.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)'
-          new_show='.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setWhen(targetAt).setUsesChronometer(true).setShowWhen(true)'
-          if old_show not in s: raise SystemExit('Notification timing chain missing')
-          s=s.replace(old_show,new_show,1)
-          marker='builder.setSmallIcon(R.drawable.zej_lock_owl_small)'
-          s=s.replace(marker,'if(Build.VERSION.SDK_INT>=24)builder.setChronometerCountDown(true);'+chr(10)+'            '+marker,1)
-          large=base/'res/drawable/zej_lock_owl.xml'
-          large.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="96dp" android:height="96dp"
-              android:viewportWidth="96" android:viewportHeight="96">
-            <path android:fillColor="#F6E9D7" android:pathData="M48,2A46,46 0,1 0,48 94A46,46 0,1 0,48 2"/>
-            <path android:fillColor="#75442F" android:pathData="M21,29L14,10L36,22Q48,17 60,22L82,10L75,31Q85,43 80,65Q76,83 61,88L35,88Q20,82 16,64Q11,43 21,29Z"/>
-            <path android:fillColor="#A9663F" android:pathData="M22,49Q9,55 18,75Q25,83 36,78L34,48Z M74,49Q87,55 78,75Q71,83 60,78L62,48Z"/>
-            <path android:fillColor="#F4D9B4" android:pathData="M48,49Q27,43 26,65Q27,83 48,85Q69,83 70,65Q69,43 48,49Z"/>
-            <path android:fillColor="#FFF8EC" android:pathData="M29,35A13,13 0,1 0,29 61A13,13 0,1 0,29 35M67,35A13,13 0,1 0,67 61A13,13 0,1 0,67 35"/>
-            <path android:fillColor="#49352D" android:pathData="M29,42A6,6 0,1 0,29 54A6,6 0,1 0,29 42M67,42A6,6 0,1 0,67 54A6,6 0,1 0,67 42"/>
-            <path android:fillColor="#E6A33D" android:pathData="M48,56L40,66L56,66Z"/>
-            <path android:fillColor="#C88A51" android:pathData="M38,84L35,90L45,90L47,85Z M58,84L61,90L51,90L49,85Z"/>
-          </vector>''',encoding='utf-8')
-          small=base/'res/drawable/zej_lock_owl_small.xml'
-          small.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="24" android:viewportHeight="24">
-            <path android:fillColor="#FFFFFFFF" android:pathData="M5,8L3,2L9,5Q12,3 15,5L21,2L19,8Q22,11 20,17Q18,22 12,22Q6,22 4,17Q2,11 5,8Z"/>
-            <path android:fillColor="#FF000000" android:pathData="M8,10A2,2 0,1 0,8 14A2,2 0,1 0,8 10M16,10A2,2 0,1 0,16 14A2,2 0,1 0,16 10"/>
-            <path android:fillColor="#FFFFFFFF" android:pathData="M12,14L10,17L14,17Z"/>
-          </vector>''',encoding='utf-8')
-          gpath=Path('project/native-android/app/build.gradle')
-          g=gpath.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>61',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*        run: |
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.61"',g)
+          assert 'versionCode 61' in g
+          assert 'versionName "1.0.61"' in g
+          gradle.write_text(g,encoding='utf-8')
+          print('FULL_OWL_LIVE_COUNTDOWN_V1_0_61')
+          PY
+      - name: Validate enriched standard lock-screen card
+        run: |
           python3 - <<'PY'
           from pathlib import Path
           base=Path('project/native-android/app/src/main')
@@ -1430,9 +1396,12 @@ jobs:
           assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
           assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
           assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
+          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j
+          assert 'setWhen(targetAt)' in j and 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
           assert (base/'res/drawable/zej_lock_owl.xml').exists()
           assert 'Math.floor((nextAt-Date.now())/60000)' in h
           assert 'nm.notify(39040,builder.build())' in j
+          assert 'versionCode 61' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
           print('ENRICHED_STANDARD_LOCK_CARD_VALIDATED')
           PY
       - name: Validate standard Android notification
@@ -1465,269 +1434,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Zej-1.0.61-Full-Owl-Live-Countdown-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,r'\g<1>"1.0.61"',g)
-          assert re.search(r'(?m)^\s*versionCode\s+61\s*        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          base=Path('project/native-android/app/src/main')
-          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          h=(base/'assets/index.html').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
-          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
-          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
-          assert (base/'res/drawable/zej_lock_owl.xml').exists()
-          assert 'Math.floor((nextAt-Date.now())/60000)' in h
-          assert 'nm.notify(39040,builder.build())' in j
-          print('ENRICHED_STANDARD_LOCK_CARD_VALIDATED')
-          PY
-      - name: Validate standard Android notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          assert 'nm.notify(39040,builder.build())' in j
-          print('STANDARD_NOTIFICATION_VALIDATED')
-          PY
-      - name: Validate reliable standard lock-screen notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'nm.notify(39040,builder.build())' in j
-          assert 'updatePrayerStatus' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
-          PY
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.59-Standard-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,g)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.61["\']\s*        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          base=Path('project/native-android/app/src/main')
-          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          h=(base/'assets/index.html').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
-          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
-          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
-          assert (base/'res/drawable/zej_lock_owl.xml').exists()
-          assert 'Math.floor((nextAt-Date.now())/60000)' in h
-          assert 'nm.notify(39040,builder.build())' in j
-          print('ENRICHED_STANDARD_LOCK_CARD_VALIDATED')
-          PY
-      - name: Validate standard Android notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          assert 'nm.notify(39040,builder.build())' in j
-          print('STANDARD_NOTIFICATION_VALIDATED')
-          PY
-      - name: Validate reliable standard lock-screen notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'nm.notify(39040,builder.build())' in j
-          assert 'updatePrayerStatus' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
-          PY
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.59-Standard-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,g)
-          gpath.write_text(g,encoding='utf-8')
-          assert 'setChronometerCountDown(true)' in s and 'setUsesChronometer(true)' in s
-          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in s
-          java.write_text(s,encoding='utf-8')
-          print('FULL_OWL_ARTWORK_AND_NATIVE_COUNTDOWN_V1_0_61_OK')
-          PY
-      - name: Validate full owl and native countdown
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          base=Path('project/native-android/app/src/main')
-          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j
-          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
-          assert 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
-          assert 'setWhen(targetAt)' in j and 'setShowWhen(true)' in j
-          assert '🦉' not in j
-          assert (base/'res/drawable/zej_lock_owl_small.xml').exists()
-          assert re.search(r'(?m)^\s*versionCode\s+61\s*        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          base=Path('project/native-android/app/src/main')
-          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          h=(base/'assets/index.html').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
-          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
-          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
-          assert (base/'res/drawable/zej_lock_owl.xml').exists()
-          assert 'Math.floor((nextAt-Date.now())/60000)' in h
-          assert 'nm.notify(39040,builder.build())' in j
-          print('ENRICHED_STANDARD_LOCK_CARD_VALIDATED')
-          PY
-      - name: Validate standard Android notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          assert 'nm.notify(39040,builder.build())' in j
-          print('STANDARD_NOTIFICATION_VALIDATED')
-          PY
-      - name: Validate reliable standard lock-screen notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'nm.notify(39040,builder.build())' in j
-          assert 'updatePrayerStatus' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
-          PY
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.59-Standard-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,g)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.61["\']\s*        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          base=Path('project/native-android/app/src/main')
-          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          h=(base/'assets/index.html').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
-          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
-          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
-          assert (base/'res/drawable/zej_lock_owl.xml').exists()
-          assert 'Math.floor((nextAt-Date.now())/60000)' in h
-          assert 'nm.notify(39040,builder.build())' in j
-          print('ENRICHED_STANDARD_LOCK_CARD_VALIDATED')
-          PY
-      - name: Validate standard Android notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          assert 'nm.notify(39040,builder.build())' in j
-          print('STANDARD_NOTIFICATION_VALIDATED')
-          PY
-      - name: Validate reliable standard lock-screen notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'nm.notify(39040,builder.build())' in j
-          assert 'updatePrayerStatus' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
-          PY
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.59-Standard-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,g)
-          print('FULL_OWL_AND_LIVE_COUNTDOWN_VALIDATED')
-          PY
-      - name: Validate enriched standard lock-screen card
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          base=Path('project/native-android/app/src/main')
-          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          h=(base/'assets/index.html').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
-          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
-          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
-          assert (base/'res/drawable/zej_lock_owl.xml').exists()
-          assert 'Math.floor((nextAt-Date.now())/60000)' in h
-          assert 'nm.notify(39040,builder.build())' in j
-          print('ENRICHED_STANDARD_LOCK_CARD_VALIDATED')
-          PY
-      - name: Validate standard Android notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          assert 'nm.notify(39040,builder.build())' in j
-          print('STANDARD_NOTIFICATION_VALIDATED')
-          PY
-      - name: Validate reliable standard lock-screen notification
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'nm.notify(39040,builder.build())' in j
-          assert 'updatePrayerStatus' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
-          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
-          PY
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.59-Standard-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
