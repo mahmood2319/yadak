@@ -1,4 +1,4 @@
-name: Build Zej 1.0.59 restored owl lock-screen card
+name: Build Zej 1.0.60 enriched standard lock-screen card
 
 on:
   workflow_dispatch:
@@ -1300,22 +1300,94 @@ jobs:
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in h
           print('LOCK_CARD_DELIVERY_PATCH_VALIDATED')
           PY
-      - name: Use proven standard Android notification instead of custom RemoteViews
+      - name: Enrich the proven standard lock-screen card with owl, countdown and reminders
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
-          s=p.read_text(encoding='utf-8')
-          old='if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());'
+          import re
+
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          old='builder.setStyle(new Notification.BigTextStyle().bigText("شهر: "+city+"  ·  اذان بعدی: "+prayer+"  ·  تاریخ: "+date+"  ·  "+time));'
+          new='''long left=Math.max(0L,targetAt-System.currentTimeMillis());
+          long totalMinutes=left/60000L;
+          long hours=totalMinutes/60L, minutes=totalMinutes%60L;
+          String remaining=hours>0?hours+" ساعت و "+minutes+" دقیقه":minutes+" دقیقه";
+          StringBuilder detail=new StringBuilder();
+          detail.append("شهر: ").append(city)
+           .append("\\nاذان بعدی: ").append(prayer)
+           .append("\\nزمان باقی‌مانده: ").append(remaining)
+           .append("\\nتاریخ: ").append(date).append(" · ").append(time);
+          for(int i=0;i<Math.min(reminders.length(),3);i++){
+           org.json.JSONObject item=reminders.optJSONObject(i);
+           if(item==null)continue;
+           String title=item.optString("title","یادآور").trim();
+           String when=item.optString("when","").trim();
+           if(!title.isEmpty()){
+            detail.append("\\nیادآور ").append(i+1).append(": ").append(title);
+            if(!when.isEmpty())detail.append(" · ").append(when);
+           }
+          }
+          builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+           .setContentTitle("🦉 زیج · اذان بعدی "+prayer)
+           .setContentText(city+" · "+prayer+" · "+remaining)
+           .setColor(0xFFB15D36)
+           .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
+           .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
+           .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)
+           .setStyle(new Notification.BigTextStyle().bigText(detail.toString()));'''
           if old not in s:
-              raise SystemExit('Custom RemoteViews attachment was not found in NativeBridge')
-          s=s.replace(old,'builder.setStyle(new Notification.BigTextStyle().bigText("شهر: "+city+"  ·  اذان بعدی: "+prayer+"  ·  تاریخ: "+date+"  ·  "+time));',1)
-          old2='else builder.setContent(compact);'
-          if old2 not in s:
-              raise SystemExit('Legacy custom notification fallback was not found')
-          s=s.replace(old2,'builder.setTicker("زیج · اذان بعدی: "+prayer);',1)
-          p.write_text(s,encoding='utf-8')
-          print('STANDARD_ANDROID_NOTIFICATION_ENABLED')
+              raise SystemExit('Known-good standard notification style was not found')
+          s=s.replace(old,new,1)
+          p=base/'res/drawable/zej_lock_owl.xml'
+          p.parent.mkdir(parents=True,exist_ok=True)
+          p.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="96dp" android:height="96dp"
+              android:viewportWidth="96" android:viewportHeight="96">
+            <path android:fillColor="#F5E6D4" android:pathData="M48,3A45,45 0,1 0,48 93A45,45 0,1 0,48 3"/>
+            <path android:fillColor="#9A5B38" android:pathData="M21,39L17,17L37,29Q48,23 59,29L79,17L75,39Q82,50 75,69Q67,86 48,86Q29,86 21,69Q14,50 21,39Z"/>
+            <path android:fillColor="#FFF9EE" android:pathData="M29,44A12,12 0,1 0,29 68A12,12 0,1 0,29 44M67,44A12,12 0,1 0,67 68A12,12 0,1 0,67 44"/>
+            <path android:fillColor="#49352D" android:pathData="M29,51A5,5 0,1 0,29 61A5,5 0,1 0,29 51M67,51A5,5 0,1 0,67 61A5,5 0,1 0,67 51"/>
+            <path android:fillColor="#E6A33D" android:pathData="M48,61L40,70L56,70Z"/>
+            <path android:fillColor="#D9A66C" android:pathData="M30,75Q48,65 66,75Q60,86 48,86Q36,86 30,75Z"/>
+          </vector>''',encoding='utf-8')
+          marker='builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
+          if marker not in s: raise SystemExit('Notification builder icon insertion point missing')
+          s=s.replace(marker,'if(Build.VERSION.SDK_INT>=23)builder.setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl));\\n            '+marker,1)
+          java.write_text(s,encoding='utf-8')
+
+          html=base/'assets/index.html'
+          h=html.read_text(encoding='utf-8')
+          old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
+          new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date())+'|'+Math.floor((nextAt-Date.now())/60000);"
+          if old_sig in h:h=h.replace(old_sig,new_sig,1)
+          elif new_sig not in h:raise SystemExit('Lock-card signature not found for minute countdown refresh')
+          html.write_text(h,encoding='utf-8')
+
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>60',g)
+          g=re.sub(r'(?m)^(\\s*versionName\\s+)[\\'"][^\\'"]+[\\'"]',r'\\g<1>"1.0.60"',g)
+          assert re.search(r'(?m)^\\s*versionCode\\s+60\\s*$',g)
+          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.60["\\']\\s*$',g)
+          gradle.write_text(g,encoding='utf-8')
+          print('STANDARD_LOCK_CARD_ENRICHED_OWL_COUNTDOWN_REMINDERS_V1_0_60')
+          PY
+      - name: Validate enriched standard lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
+          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
+          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
+          assert (base/'res/drawable/zej_lock_owl.xml').exists()
+          assert 'Math.floor((nextAt-Date.now())/60000)' in h
+          assert 'nm.notify(39040,builder.build())' in j
+          print('ENRICHED_STANDARD_LOCK_CARD_VALIDATED')
           PY
       - name: Validate standard Android notification
         run: |
@@ -1339,6 +1411,35 @@ jobs:
           assert 'setCustomContentView(compact)' not in j
           assert 'setCustomBigContentView(expanded)' not in j
           print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
+          PY
+      - name: Confirm Zej 1.0.60 package version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          assert re.search(r'(?m)^\\s*versionCode\\s+60\\s*        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.60-Enriched-Standard-Lock-Card-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,s)
+          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.60["\\']\\s*        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.59-Standard-Lock-Card-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,s)
+          print('ZEJ_1_0_60_PACKAGE_VERSION_CONFIRMED')
           PY
       - name: Build debug APK
         working-directory: project/native-android
