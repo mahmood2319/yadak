@@ -1073,9 +1073,995 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',s)
+          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>57',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.57"',s)
-          assert re.search(r'(?m)^\s*versionCode\s+56\s*$',s)
+          assert re.search(r'(?m)^\s*versionCode\s+57\s*
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.57["\']\s*
+          p.write_text(s,encoding='utf-8')
+          PY
+      - name: Validate lock-screen card data wiring
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'showRemindersOnLock' in h
+          assert 'formatDate(x.n.date)' in h
+          assert 'JSON.stringify(upcoming)' in h
+          assert 'String remindersJson' in n
+          assert 'notification_zej_prayer_expanded' in n
+          assert 'zejLastLockPrayerSignature=""' in h
+          start=h.find('function saveData(){')
+          end=h.find('\n}',start)
+          assert start>=0 and end>start, 'saveData function not found'
+          save_data=h[start:end]
+          assert 'yadakPrayerTickCountdown' in save_data
+          assert 'yadakPrayerRecalculate' not in save_data, 'saveData must not reschedule prayer/adhan calculations'
+          print('LOCK_SCREEN_CARD_REFRESH_WIRING_OK')
+          PY
+
+
+      - name: Fix lock-card channel, Jalali date refresh, larger layout and four illustrated themes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          base=Path('project/native-android/app/src/main')
+          bridge=base/'java/ir/yadak/app/NativeBridge.java'
+          java=bridge.read_text(encoding='utf-8')
+          old='final String channelId="zej_prayer_lock_status_v2";'
+          new='final String channelId="zej_prayer_lock_status_v3";'
+          if old in java: java=java.replace(old,new,1)
+          elif new not in java: raise SystemExit('Lock-screen channel declaration missing')
+          java=java.replace('new NotificationChannel(channelId,"زیج · صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',
+                            'new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',1)
+          java=java.replace('channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);',
+                            'channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setShowBadge(false);',1)
+          bridge.write_text(java,encoding='utf-8')
+
+          old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
+          new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
+          for p in [base/'assets/index.html']:
+            h=p.read_text(encoding='utf-8')
+            if old_sig in h: h=h.replace(old_sig,new_sig,1)
+            elif new_sig not in h: raise SystemExit('Lock-card refresh signature missing in '+str(p))
+
+            if 'value="season-spring"' not in h:
+              marker='<optgroup label="🌱 طبیعت · روشن">'
+              options='<optgroup label="🌸 چهار فصل تصویری"><option value="season-spring">🌷 بهار تصویری</option><option value="season-summer">☀️ تابستان تصویری</option><option value="season-autumn">🍁 پاییز تصویری</option><option value="season-winter">❄️ زمستان تصویری</option></optgroup>\n   '
+              if marker not in h: raise SystemExit('Theme selector insertion point missing in '+str(p))
+              h=h.replace(marker,options+marker,1)
+
+            start=h.find('const THEMES={')
+            end=h.find('\n};',start)
+            if start<0 or end<0: raise SystemExit('Theme palette object not found in '+str(p))
+            if '"season-spring"' not in h[start:end]:
+              add=''',
+           "season-spring":{bg:"#edf5eb",ink:"#315a46",accent:"#b75c7d",soft:"#dcebdc"},
+           "season-summer":{bg:"#eaf5fb",ink:"#234c67",accent:"#d58a2e",soft:"#d9eaf1"},
+           "season-autumn":{bg:"#f5e6d4",ink:"#68432d",accent:"#b45d32",soft:"#edd0ad"},
+           "season-winter":{bg:"#edf2f5",ink:"#344e62",accent:"#648ba5",soft:"#dce7ed"}'''
+              h=h[:end]+add+h[end:]
+
+            css='''
+          body[data-theme="season-spring"]{--bg:#edf5eb;--ink:#315a46;--muted:#728a76;--accent:#b75c7d;--accent-soft:#dcebdc;--surface:#fbfff8;--calendar-line:#d5e5d3;--ornament:#b7a16b}
+          body[data-theme="season-spring"] .welcome{background-image:linear-gradient(90deg,#edf5eb 0%,#edf5ebdf 38%,#edf5eb55 78%,transparent 100%),url('illustrations/season-spring.svg');background-size:cover;background-position:center;color:#315a46;border:1px solid #d5e5d3}
+          body[data-theme="season-summer"]{--bg:#eaf5fb;--ink:#234c67;--muted:#6f8da0;--accent:#d58a2e;--accent-soft:#d9eaf1;--surface:#fbfeff;--calendar-line:#d4e5ee;--ornament:#d4a35c}
+          body[data-theme="season-summer"] .welcome{background-image:linear-gradient(90deg,#eaf5fb 0%,#eaf5fbdf 38%,#eaf5fb55 78%,transparent 100%),url('illustrations/season-summer.svg');background-size:cover;background-position:center;color:#234c67;border:1px solid #d4e5ee}
+          body[data-theme="season-autumn"]{--bg:#f5e6d4;--ink:#68432d;--muted:#96765d;--accent:#b45d32;--accent-soft:#edd0ad;--surface:#fffaf2;--calendar-line:#e8d2b7;--ornament:#c18a4d}
+          body[data-theme="season-autumn"] .welcome{background-image:linear-gradient(90deg,#f5e6d4 0%,#f5e6d4df 38%,#f5e6d455 78%,transparent 100%),url('illustrations/season-autumn.svg');background-size:cover;background-position:center;color:#68432d;border:1px solid #e8d2b7}
+          body[data-theme="season-winter"]{--bg:#edf2f5;--ink:#344e62;--muted:#7c929e;--accent:#648ba5;--accent-soft:#dce7ed;--surface:#fbfdff;--calendar-line:#d6e2e9;--ornament:#9bb6c2}
+          body[data-theme="season-winter"] .welcome{background-image:linear-gradient(90deg,#edf2f5 0%,#edf2f5df 38%,#edf2f555 78%,transparent 100%),url('illustrations/season-winter.svg');background-size:cover;background-position:center;color:#344e62;border:1px solid #d6e2e9}
+          '''
+            if 'body[data-theme="season-spring"] .welcome' not in h:
+              if '</style>' not in h: raise SystemExit('Stylesheet closing tag missing in '+str(p))
+              h=h.replace('</style>',css+'\n</style>',1)
+            p.write_text(h,encoding='utf-8')
+
+          svg={
+          'season-spring.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9d6df"/><stop offset="1" stop-color="#f5e9cf"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="690" cy="100" r="48" fill="#ffe6a2"/><path d="M0 300Q170 150 340 280T700 260T900 300V420H0" fill="#8eaf86"/><path d="M0 350Q210 230 420 345T900 320V420H0" fill="#557e61"/><g fill="#e7a8bd"><circle cx="150" cy="235" r="12"/><circle cx="185" cy="205" r="10"/><circle cx="225" cy="250" r="13"/><circle cx="770" cy="250" r="12"/></g><g stroke="#426d51" stroke-width="8" fill="none"><path d="M185 205v105M225 250v75M150 235v95"/></g></svg>''',
+          'season-summer.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#73b9e0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="58" fill="#ffe18a"/><path d="M0 280Q170 170 350 280T700 250T900 280V420H0" fill="#86aa69"/><path d="M0 345Q220 250 450 340T900 330V420H0" fill="#4d8055"/><path d="M0 380Q250 320 470 375T900 370V420H0" fill="#3d7180" opacity=".8"/></svg>''',
+          'season-autumn.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#9cb6c2"/><stop offset=".6" stop-color="#f0c18c"/><stop offset="1" stop-color="#d58b5b"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="680" cy="100" r="46" fill="#ffe1a5"/><path d="M0 305Q170 180 350 285T700 270T900 300V420H0" fill="#a96c45"/><path d="M0 355Q220 270 440 350T900 340V420H0" fill="#754d3a"/><g fill="#c96e36"><path d="M160 180q30-40 60 0q-30 30-60 0"/><path d="M235 235q30-40 60 0q-30 30-60 0"/><path d="M780 190q30-40 60 0q-30 30-60 0"/></g></svg>''',
+          'season-winter.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9c5d7"/><stop offset="1" stop-color="#f4f7f6"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="42" fill="#fff8df"/><path d="M0 300L160 140 300 300 450 115 640 300 760 155 900 300V420H0" fill="#9fb8c4"/><path d="M0 340Q200 280 390 340T900 330V420H0" fill="#edf3f3"/><path d="M160 140l-35 42 38-12 30 15zM450 115l-45 55 45-20 42 18zM760 155l-32 40 34-12 31 14z" fill="#fff"/></svg>'''
+          }
+          for name,content in svg.items():
+            for folder in [base/'assets/illustrations',Path('project/illustrations')]:
+              folder.mkdir(parents=True,exist_ok=True)
+              (folder/name).write_text(content,encoding='utf-8')
+
+          compact=base/'res/layout/notification_zej_prayer_compact.xml'
+          expanded=base/'res/layout/notification_zej_prayer_expanded.xml'
+          c=compact.read_text(encoding='utf-8')
+          for old,new in [('android:padding="16dp"','android:padding="18dp"'),('android:textSize="22sp"','android:textSize="24sp"'),('android:textSize="12sp"','android:textSize="13sp"'),('android:textSize="15sp"','android:textSize="17sp"'),('android:textSize="29sp"','android:textSize="32sp"')]: c=c.replace(old,new)
+          compact.write_text(c,encoding='utf-8')
+          e=expanded.read_text(encoding='utf-8')
+          for old,new in [('android:padding="18dp"','android:padding="20dp"'),('android:textSize="26sp"','android:textSize="28sp"'),('android:layout_width="68dp" android:layout_height="68dp"','android:layout_width="72dp" android:layout_height="72dp"'),('android:textSize="50sp"','android:textSize="54sp"'),('android:textSize="13sp"','android:textSize="14sp"'),('android:textSize="16sp"','android:textSize="18sp"'),('android:textSize="34sp"','android:textSize="38sp"')]: e=e.replace(old,new)
+          expanded.write_text(e,encoding='utf-8')
+
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.57"',g)
+          assert re.search(r'(?m)^\s*versionCode\s+56\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',g)
+          gradle.write_text(g,encoding='utf-8')
+
+          html=(base/'assets/index.html').read_text(encoding='utf-8')
+          native=bridge.read_text(encoding='utf-8')
+          assert 'zej_prayer_lock_status_v3' in native
+          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
+          assert "dateKey(new Date())" in html[html.find('function yadakPrayerTickCountdown'):html.find('setInterval(yadakPrayerTickCountdown')]
+          assert all('season-'+s in html for s in ['spring','summer','autumn','winter'])
+          assert all((base/'assets/illustrations'/f'season-{s}.svg').exists() for s in ['spring','summer','autumn','winter'])
+          assert 'String date=zejPersianDate(new java.util.Date());' in native
+          assert 'zej_prayer_lock_status_v3' in native
+          print('ZEJ_1_0_55_CARD_CHANNEL_JALALI_AND_FOUR_SEASONS_OK')
+          PY
+
+      - name: Fix lock-card notification delivery and retry diagnostics
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          start=s.index('@JavascriptInterface public void updatePrayerStatus(')
+          end=s.index('@JavascriptInterface public void cancelPrayerStatus()',start)
+          method=r"""@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+           try{
+            NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+            if(nm==null||!nm.areNotificationsEnabled())return false;
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){if(nm!=null)nm.cancel(39040);return false;}
+            final String channelId="zej_prayer_lock_status_v3";
+            if(Build.VERSION.SDK_INT>=26){
+             NotificationChannel channel=nm.getNotificationChannel(channelId);
+             if(channel==null){channel=new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);channel.setDescription("کارت زیج با تاریخ شمسی، اذان بعدی و یادآورها");channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setSound(null,null);nm.createNotificationChannel(channel);}
+             channel=nm.getNotificationChannel(channelId);
+             if(channel==null||channel.getImportance()==NotificationManager.IMPORTANCE_NONE)return false;
+            }
+            org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            java.util.Date now=new java.util.Date();
+            String date=zejPersianDate(now);
+            String time=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,new java.util.Locale("fa","IR")).format(now);
+            android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_compact);
+            android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
+            android.widget.RemoteViews[] views={compact,expanded};
+            for(android.widget.RemoteViews rv:views){
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");
+             rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
+             rv.setTextViewText(R.id.zej_lock_city,city);
+             rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);
+             long base=android.os.SystemClock.elapsedRealtime()+Math.max(0,targetAt-System.currentTimeMillis());
+             rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);
+             int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+             for(int i=0;i<3;i++){
+              String line="";
+              if(i<reminders.length()){
+               org.json.JSONObject item=reminders.optJSONObject(i);
+               if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+              }
+              rv.setTextViewText(ids[i],line);
+              rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+             }
+            }
+            Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+            builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+             .setContentTitle("زیج · تا "+prayer)
+             .setContentText(city+"  ·  یادآورهای فعال")
+             .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
+             .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
+             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+            else builder.setContent(compact);
+            nm.notify(39040,builder.build());
+            android.util.Log.i("ZejPrayerStatus","LOCK_CARD_POSTED channel="+channelId+" targetAt="+targetAt);
+            activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","posted:"+System.currentTimeMillis()).apply();
+            return true;
+           }catch(Exception e){
+            android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);
+            try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
+            return false;
+           }
+          }
+          """
+          s=s[:start]+method+s[end:]
+          java.write_text(s,encoding='utf-8')
+          html=base/'assets/index.html'
+          h=html.read_text(encoding='utf-8')
+          old="let zejLastLockPrayerSignature='';"
+          if old not in h: raise SystemExit('Lock-card signature declaration missing')
+          h=h.replace(old,"let zejLastLockPrayerSignature='';let zejLastLockCardAttemptAt=0;",1)
+          old_call="if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
+          new_call="if(signature!==zejLastLockPrayerSignature&&Date.now()-zejLastLockCardAttemptAt>=15000&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockCardAttemptAt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
+          if old_call not in h: raise SystemExit('Lock-card bridge call pattern missing')
+          h=h.replace(old_call,new_call,1)
+          html.write_text(h,encoding='utf-8')
+          print('LOCK_CARD_BOOLEAN_RESULT_RETRY_AND_DIAGNOSTICS_PATCH_OK')
+          PY
+      - name: Validate lock-card delivery patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert '@JavascriptInterface public boolean updatePrayerStatus(' in j
+          assert 'LOCK_CARD_POSTED' in j and 'getImportance()==NotificationManager.IMPORTANCE_NONE' in j
+          assert 'zejLastLockCardAttemptAt' in h and '===true)zejLastLockPrayerSignature=signature' in h
+          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in h
+          print('LOCK_CARD_DELIVERY_PATCH_VALIDATED')
+          PY
+      - name: Isolate Android notification delivery from custom RemoteViews
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
+          s=p.read_text(encoding='utf-8')
+          pattern=r'(?ms)^\s*if\s*\(Build\.VERSION\.SDK_INT\s*>=\s*24\)\s*builder\.setCustomContentView\(compact\).*?^\s*else\s+builder\.setContent\(compact\);'
+          m=re.search(pattern,s)
+          if not m:
+              lines=[x for x in s.splitlines() if 'setCustomContentView' in x or 'setContent(compact)' in x]
+              raise SystemExit('Custom notification block not found. Relevant lines: '+repr(lines))
+          block='''            builder.setStyle(null);
+            builder.setContentTitle("زیج · کارت آزمایشی تا "+prayer);
+            builder.setContentText(city+"  ·  اگر این اعلان را می‌بینید، ارسال اعلان اندروید فعال است.");
+            builder.setSubText("آزمایش تشخیصی نسخهٔ ۱.۰.۵۶");
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          s=s[:m.start()]+block+s[m.end():]
+          p.write_text(s,encoding='utf-8')
+          print('STANDARD_NOTIFICATION_DIAGNOSTIC_ENABLED')
+          PY
+      - name: Validate standard notification diagnostic
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
+          s=p.read_text(encoding='utf-8')
+          assert 'کارت آزمایشی تا ' in s
+          assert 'اگر این اعلان را می‌بینید' in s
+          assert 'LOCK_CARD_POSTED' in s
+          assert 'builder.setCustomContentView(compact)' not in s
+          print('STANDARD_NOTIFICATION_DIAGNOSTIC_VALIDATED')
+          PY
+
+      - name: Restore a simplified RemoteViews lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          layout='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+           android:layout_width="match_parent" android:layout_height="wrap_content"
+           android:orientation="vertical" android:padding="14dp" android:background="#FFF7E8">
+           <TextView android:id="@+id/zej_lock_brand" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32" android:textSize="20sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تاریخ و ساعت" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="شهر" android:textColor="#A05B45" android:textSize="12sp" android:gravity="end"/>
+           <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:layout_marginBottom="7dp" android:background="#D9B995"/>
+           <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اذان بعدی" android:textColor="#51372E" android:textSize="16sp" android:textStyle="bold" android:gravity="end"/>
+           <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:countDown="true" android:textColor="#A64F3D" android:textSize="30sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+          </LinearLayout>'''
+          (base/'res/layout/notification_zej_prayer_compact.xml').write_text(layout,encoding='utf-8')
+          (base/'res/layout/notification_zej_prayer_expanded.xml').write_text(layout,encoding='utf-8')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          old='''            builder.setStyle(null);
+            builder.setContentTitle("زیج · کارت آزمایشی تا "+prayer);
+            builder.setContentText(city+"  ·  اگر این اعلان را می‌بینید، ارسال اعلان اندروید فعال است.");
+            builder.setSubText("آزمایش تشخیصی نسخهٔ ۱.۰.57");
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          new='''            builder.setContentTitle("زیج · تا "+prayer);
+            builder.setContentText(city+"  ·  همراهِ لحظه‌های مهم");
+            builder.setCustomContentView(compact);
+            builder.setCustomBigContentView(expanded);
+            builder.setStyle(new Notification.DecoratedCustomViewStyle());
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          if old not in s:
+            raise SystemExit('Standard diagnostic notification block not found')
+          s=s.replace(old,new,1)
+          java.write_text(s,encoding='utf-8')
+          gradle=base.parents[1]/'build.gradle'
+          g=gradle.read_text(encoding='utf-8')
+          g=g.replace('versionCode 56','versionCode 57').replace('"1.0.56"','"1.0.57"')
+          if 'versionCode 57' not in g or '"1.0.57"' not in g:
+            raise SystemExit('Could not set app version 1.0.57')
+          gradle.write_text(g,encoding='utf-8')
+          print('SIMPLIFIED_REMOTE_VIEWS_CARD_RESTORED')
+          PY
+      - name: Validate custom card compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          b=Path('project/native-android/app/src/main')
+          j=(b/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          x=(b/'res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
+          assert 'کارت آزمایشی تا ' not in j
+          assert 'builder.setCustomContentView(compact)' in j
+          assert 'builder.setCustomBigContentView(expanded)' in j
+          assert 'DecoratedCustomViewStyle' in j
+          for view_id in ['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1']:
+            assert '@+id/'+view_id in x
+          print('CUSTOM_CARD_COMPATIBILITY_VALIDATED')
+          PY
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.57-Custom-Card-Compatibility-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
+,s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',s)
+          p.write_text(s,encoding='utf-8')
+          PY
+      - name: Validate lock-screen card data wiring
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'showRemindersOnLock' in h
+          assert 'formatDate(x.n.date)' in h
+          assert 'JSON.stringify(upcoming)' in h
+          assert 'String remindersJson' in n
+          assert 'notification_zej_prayer_expanded' in n
+          assert 'zejLastLockPrayerSignature=""' in h
+          start=h.find('function saveData(){')
+          end=h.find('\n}',start)
+          assert start>=0 and end>start, 'saveData function not found'
+          save_data=h[start:end]
+          assert 'yadakPrayerTickCountdown' in save_data
+          assert 'yadakPrayerRecalculate' not in save_data, 'saveData must not reschedule prayer/adhan calculations'
+          print('LOCK_SCREEN_CARD_REFRESH_WIRING_OK')
+          PY
+
+
+      - name: Fix lock-card channel, Jalali date refresh, larger layout and four illustrated themes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          base=Path('project/native-android/app/src/main')
+          bridge=base/'java/ir/yadak/app/NativeBridge.java'
+          java=bridge.read_text(encoding='utf-8')
+          old='final String channelId="zej_prayer_lock_status_v2";'
+          new='final String channelId="zej_prayer_lock_status_v3";'
+          if old in java: java=java.replace(old,new,1)
+          elif new not in java: raise SystemExit('Lock-screen channel declaration missing')
+          java=java.replace('new NotificationChannel(channelId,"زیج · صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',
+                            'new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',1)
+          java=java.replace('channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);',
+                            'channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setShowBadge(false);',1)
+          bridge.write_text(java,encoding='utf-8')
+
+          old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
+          new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
+          for p in [base/'assets/index.html']:
+            h=p.read_text(encoding='utf-8')
+            if old_sig in h: h=h.replace(old_sig,new_sig,1)
+            elif new_sig not in h: raise SystemExit('Lock-card refresh signature missing in '+str(p))
+
+            if 'value="season-spring"' not in h:
+              marker='<optgroup label="🌱 طبیعت · روشن">'
+              options='<optgroup label="🌸 چهار فصل تصویری"><option value="season-spring">🌷 بهار تصویری</option><option value="season-summer">☀️ تابستان تصویری</option><option value="season-autumn">🍁 پاییز تصویری</option><option value="season-winter">❄️ زمستان تصویری</option></optgroup>\n   '
+              if marker not in h: raise SystemExit('Theme selector insertion point missing in '+str(p))
+              h=h.replace(marker,options+marker,1)
+
+            start=h.find('const THEMES={')
+            end=h.find('\n};',start)
+            if start<0 or end<0: raise SystemExit('Theme palette object not found in '+str(p))
+            if '"season-spring"' not in h[start:end]:
+              add=''',
+           "season-spring":{bg:"#edf5eb",ink:"#315a46",accent:"#b75c7d",soft:"#dcebdc"},
+           "season-summer":{bg:"#eaf5fb",ink:"#234c67",accent:"#d58a2e",soft:"#d9eaf1"},
+           "season-autumn":{bg:"#f5e6d4",ink:"#68432d",accent:"#b45d32",soft:"#edd0ad"},
+           "season-winter":{bg:"#edf2f5",ink:"#344e62",accent:"#648ba5",soft:"#dce7ed"}'''
+              h=h[:end]+add+h[end:]
+
+            css='''
+          body[data-theme="season-spring"]{--bg:#edf5eb;--ink:#315a46;--muted:#728a76;--accent:#b75c7d;--accent-soft:#dcebdc;--surface:#fbfff8;--calendar-line:#d5e5d3;--ornament:#b7a16b}
+          body[data-theme="season-spring"] .welcome{background-image:linear-gradient(90deg,#edf5eb 0%,#edf5ebdf 38%,#edf5eb55 78%,transparent 100%),url('illustrations/season-spring.svg');background-size:cover;background-position:center;color:#315a46;border:1px solid #d5e5d3}
+          body[data-theme="season-summer"]{--bg:#eaf5fb;--ink:#234c67;--muted:#6f8da0;--accent:#d58a2e;--accent-soft:#d9eaf1;--surface:#fbfeff;--calendar-line:#d4e5ee;--ornament:#d4a35c}
+          body[data-theme="season-summer"] .welcome{background-image:linear-gradient(90deg,#eaf5fb 0%,#eaf5fbdf 38%,#eaf5fb55 78%,transparent 100%),url('illustrations/season-summer.svg');background-size:cover;background-position:center;color:#234c67;border:1px solid #d4e5ee}
+          body[data-theme="season-autumn"]{--bg:#f5e6d4;--ink:#68432d;--muted:#96765d;--accent:#b45d32;--accent-soft:#edd0ad;--surface:#fffaf2;--calendar-line:#e8d2b7;--ornament:#c18a4d}
+          body[data-theme="season-autumn"] .welcome{background-image:linear-gradient(90deg,#f5e6d4 0%,#f5e6d4df 38%,#f5e6d455 78%,transparent 100%),url('illustrations/season-autumn.svg');background-size:cover;background-position:center;color:#68432d;border:1px solid #e8d2b7}
+          body[data-theme="season-winter"]{--bg:#edf2f5;--ink:#344e62;--muted:#7c929e;--accent:#648ba5;--accent-soft:#dce7ed;--surface:#fbfdff;--calendar-line:#d6e2e9;--ornament:#9bb6c2}
+          body[data-theme="season-winter"] .welcome{background-image:linear-gradient(90deg,#edf2f5 0%,#edf2f5df 38%,#edf2f555 78%,transparent 100%),url('illustrations/season-winter.svg');background-size:cover;background-position:center;color:#344e62;border:1px solid #d6e2e9}
+          '''
+            if 'body[data-theme="season-spring"] .welcome' not in h:
+              if '</style>' not in h: raise SystemExit('Stylesheet closing tag missing in '+str(p))
+              h=h.replace('</style>',css+'\n</style>',1)
+            p.write_text(h,encoding='utf-8')
+
+          svg={
+          'season-spring.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9d6df"/><stop offset="1" stop-color="#f5e9cf"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="690" cy="100" r="48" fill="#ffe6a2"/><path d="M0 300Q170 150 340 280T700 260T900 300V420H0" fill="#8eaf86"/><path d="M0 350Q210 230 420 345T900 320V420H0" fill="#557e61"/><g fill="#e7a8bd"><circle cx="150" cy="235" r="12"/><circle cx="185" cy="205" r="10"/><circle cx="225" cy="250" r="13"/><circle cx="770" cy="250" r="12"/></g><g stroke="#426d51" stroke-width="8" fill="none"><path d="M185 205v105M225 250v75M150 235v95"/></g></svg>''',
+          'season-summer.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#73b9e0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="58" fill="#ffe18a"/><path d="M0 280Q170 170 350 280T700 250T900 280V420H0" fill="#86aa69"/><path d="M0 345Q220 250 450 340T900 330V420H0" fill="#4d8055"/><path d="M0 380Q250 320 470 375T900 370V420H0" fill="#3d7180" opacity=".8"/></svg>''',
+          'season-autumn.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#9cb6c2"/><stop offset=".6" stop-color="#f0c18c"/><stop offset="1" stop-color="#d58b5b"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="680" cy="100" r="46" fill="#ffe1a5"/><path d="M0 305Q170 180 350 285T700 270T900 300V420H0" fill="#a96c45"/><path d="M0 355Q220 270 440 350T900 340V420H0" fill="#754d3a"/><g fill="#c96e36"><path d="M160 180q30-40 60 0q-30 30-60 0"/><path d="M235 235q30-40 60 0q-30 30-60 0"/><path d="M780 190q30-40 60 0q-30 30-60 0"/></g></svg>''',
+          'season-winter.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9c5d7"/><stop offset="1" stop-color="#f4f7f6"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="42" fill="#fff8df"/><path d="M0 300L160 140 300 300 450 115 640 300 760 155 900 300V420H0" fill="#9fb8c4"/><path d="M0 340Q200 280 390 340T900 330V420H0" fill="#edf3f3"/><path d="M160 140l-35 42 38-12 30 15zM450 115l-45 55 45-20 42 18zM760 155l-32 40 34-12 31 14z" fill="#fff"/></svg>'''
+          }
+          for name,content in svg.items():
+            for folder in [base/'assets/illustrations',Path('project/illustrations')]:
+              folder.mkdir(parents=True,exist_ok=True)
+              (folder/name).write_text(content,encoding='utf-8')
+
+          compact=base/'res/layout/notification_zej_prayer_compact.xml'
+          expanded=base/'res/layout/notification_zej_prayer_expanded.xml'
+          c=compact.read_text(encoding='utf-8')
+          for old,new in [('android:padding="16dp"','android:padding="18dp"'),('android:textSize="22sp"','android:textSize="24sp"'),('android:textSize="12sp"','android:textSize="13sp"'),('android:textSize="15sp"','android:textSize="17sp"'),('android:textSize="29sp"','android:textSize="32sp"')]: c=c.replace(old,new)
+          compact.write_text(c,encoding='utf-8')
+          e=expanded.read_text(encoding='utf-8')
+          for old,new in [('android:padding="18dp"','android:padding="20dp"'),('android:textSize="26sp"','android:textSize="28sp"'),('android:layout_width="68dp" android:layout_height="68dp"','android:layout_width="72dp" android:layout_height="72dp"'),('android:textSize="50sp"','android:textSize="54sp"'),('android:textSize="13sp"','android:textSize="14sp"'),('android:textSize="16sp"','android:textSize="18sp"'),('android:textSize="34sp"','android:textSize="38sp"')]: e=e.replace(old,new)
+          expanded.write_text(e,encoding='utf-8')
+
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.57"',g)
+          assert re.search(r'(?m)^\s*versionCode\s+56\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',g)
+          gradle.write_text(g,encoding='utf-8')
+
+          html=(base/'assets/index.html').read_text(encoding='utf-8')
+          native=bridge.read_text(encoding='utf-8')
+          assert 'zej_prayer_lock_status_v3' in native
+          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
+          assert "dateKey(new Date())" in html[html.find('function yadakPrayerTickCountdown'):html.find('setInterval(yadakPrayerTickCountdown')]
+          assert all('season-'+s in html for s in ['spring','summer','autumn','winter'])
+          assert all((base/'assets/illustrations'/f'season-{s}.svg').exists() for s in ['spring','summer','autumn','winter'])
+          assert 'String date=zejPersianDate(new java.util.Date());' in native
+          assert 'zej_prayer_lock_status_v3' in native
+          print('ZEJ_1_0_55_CARD_CHANNEL_JALALI_AND_FOUR_SEASONS_OK')
+          PY
+
+      - name: Fix lock-card notification delivery and retry diagnostics
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          start=s.index('@JavascriptInterface public void updatePrayerStatus(')
+          end=s.index('@JavascriptInterface public void cancelPrayerStatus()',start)
+          method=r"""@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+           try{
+            NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+            if(nm==null||!nm.areNotificationsEnabled())return false;
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){if(nm!=null)nm.cancel(39040);return false;}
+            final String channelId="zej_prayer_lock_status_v3";
+            if(Build.VERSION.SDK_INT>=26){
+             NotificationChannel channel=nm.getNotificationChannel(channelId);
+             if(channel==null){channel=new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);channel.setDescription("کارت زیج با تاریخ شمسی، اذان بعدی و یادآورها");channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setSound(null,null);nm.createNotificationChannel(channel);}
+             channel=nm.getNotificationChannel(channelId);
+             if(channel==null||channel.getImportance()==NotificationManager.IMPORTANCE_NONE)return false;
+            }
+            org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            java.util.Date now=new java.util.Date();
+            String date=zejPersianDate(now);
+            String time=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,new java.util.Locale("fa","IR")).format(now);
+            android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_compact);
+            android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
+            android.widget.RemoteViews[] views={compact,expanded};
+            for(android.widget.RemoteViews rv:views){
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");
+             rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
+             rv.setTextViewText(R.id.zej_lock_city,city);
+             rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);
+             long base=android.os.SystemClock.elapsedRealtime()+Math.max(0,targetAt-System.currentTimeMillis());
+             rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);
+             int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+             for(int i=0;i<3;i++){
+              String line="";
+              if(i<reminders.length()){
+               org.json.JSONObject item=reminders.optJSONObject(i);
+               if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+              }
+              rv.setTextViewText(ids[i],line);
+              rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+             }
+            }
+            Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+            builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+             .setContentTitle("زیج · تا "+prayer)
+             .setContentText(city+"  ·  یادآورهای فعال")
+             .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
+             .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
+             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+            else builder.setContent(compact);
+            nm.notify(39040,builder.build());
+            android.util.Log.i("ZejPrayerStatus","LOCK_CARD_POSTED channel="+channelId+" targetAt="+targetAt);
+            activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","posted:"+System.currentTimeMillis()).apply();
+            return true;
+           }catch(Exception e){
+            android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);
+            try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
+            return false;
+           }
+          }
+          """
+          s=s[:start]+method+s[end:]
+          java.write_text(s,encoding='utf-8')
+          html=base/'assets/index.html'
+          h=html.read_text(encoding='utf-8')
+          old="let zejLastLockPrayerSignature='';"
+          if old not in h: raise SystemExit('Lock-card signature declaration missing')
+          h=h.replace(old,"let zejLastLockPrayerSignature='';let zejLastLockCardAttemptAt=0;",1)
+          old_call="if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
+          new_call="if(signature!==zejLastLockPrayerSignature&&Date.now()-zejLastLockCardAttemptAt>=15000&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockCardAttemptAt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
+          if old_call not in h: raise SystemExit('Lock-card bridge call pattern missing')
+          h=h.replace(old_call,new_call,1)
+          html.write_text(h,encoding='utf-8')
+          print('LOCK_CARD_BOOLEAN_RESULT_RETRY_AND_DIAGNOSTICS_PATCH_OK')
+          PY
+      - name: Validate lock-card delivery patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert '@JavascriptInterface public boolean updatePrayerStatus(' in j
+          assert 'LOCK_CARD_POSTED' in j and 'getImportance()==NotificationManager.IMPORTANCE_NONE' in j
+          assert 'zejLastLockCardAttemptAt' in h and '===true)zejLastLockPrayerSignature=signature' in h
+          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in h
+          print('LOCK_CARD_DELIVERY_PATCH_VALIDATED')
+          PY
+      - name: Isolate Android notification delivery from custom RemoteViews
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
+          s=p.read_text(encoding='utf-8')
+          pattern=r'(?ms)^\s*if\s*\(Build\.VERSION\.SDK_INT\s*>=\s*24\)\s*builder\.setCustomContentView\(compact\).*?^\s*else\s+builder\.setContent\(compact\);'
+          m=re.search(pattern,s)
+          if not m:
+              lines=[x for x in s.splitlines() if 'setCustomContentView' in x or 'setContent(compact)' in x]
+              raise SystemExit('Custom notification block not found. Relevant lines: '+repr(lines))
+          block='''            builder.setStyle(null);
+            builder.setContentTitle("زیج · کارت آزمایشی تا "+prayer);
+            builder.setContentText(city+"  ·  اگر این اعلان را می‌بینید، ارسال اعلان اندروید فعال است.");
+            builder.setSubText("آزمایش تشخیصی نسخهٔ ۱.۰.۵۶");
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          s=s[:m.start()]+block+s[m.end():]
+          p.write_text(s,encoding='utf-8')
+          print('STANDARD_NOTIFICATION_DIAGNOSTIC_ENABLED')
+          PY
+      - name: Validate standard notification diagnostic
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
+          s=p.read_text(encoding='utf-8')
+          assert 'کارت آزمایشی تا ' in s
+          assert 'اگر این اعلان را می‌بینید' in s
+          assert 'LOCK_CARD_POSTED' in s
+          assert 'builder.setCustomContentView(compact)' not in s
+          print('STANDARD_NOTIFICATION_DIAGNOSTIC_VALIDATED')
+          PY
+
+      - name: Restore a simplified RemoteViews lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          layout='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+           android:layout_width="match_parent" android:layout_height="wrap_content"
+           android:orientation="vertical" android:padding="14dp" android:background="#FFF7E8">
+           <TextView android:id="@+id/zej_lock_brand" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32" android:textSize="20sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تاریخ و ساعت" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="شهر" android:textColor="#A05B45" android:textSize="12sp" android:gravity="end"/>
+           <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:layout_marginBottom="7dp" android:background="#D9B995"/>
+           <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اذان بعدی" android:textColor="#51372E" android:textSize="16sp" android:textStyle="bold" android:gravity="end"/>
+           <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:countDown="true" android:textColor="#A64F3D" android:textSize="30sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+          </LinearLayout>'''
+          (base/'res/layout/notification_zej_prayer_compact.xml').write_text(layout,encoding='utf-8')
+          (base/'res/layout/notification_zej_prayer_expanded.xml').write_text(layout,encoding='utf-8')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          old='''            builder.setStyle(null);
+            builder.setContentTitle("زیج · کارت آزمایشی تا "+prayer);
+            builder.setContentText(city+"  ·  اگر این اعلان را می‌بینید، ارسال اعلان اندروید فعال است.");
+            builder.setSubText("آزمایش تشخیصی نسخهٔ ۱.۰.57");
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          new='''            builder.setContentTitle("زیج · تا "+prayer);
+            builder.setContentText(city+"  ·  همراهِ لحظه‌های مهم");
+            builder.setCustomContentView(compact);
+            builder.setCustomBigContentView(expanded);
+            builder.setStyle(new Notification.DecoratedCustomViewStyle());
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          if old not in s:
+            raise SystemExit('Standard diagnostic notification block not found')
+          s=s.replace(old,new,1)
+          java.write_text(s,encoding='utf-8')
+          gradle=base.parents[1]/'build.gradle'
+          g=gradle.read_text(encoding='utf-8')
+          g=g.replace('versionCode 56','versionCode 57').replace('"1.0.56"','"1.0.57"')
+          if 'versionCode 57' not in g or '"1.0.57"' not in g:
+            raise SystemExit('Could not set app version 1.0.57')
+          gradle.write_text(g,encoding='utf-8')
+          print('SIMPLIFIED_REMOTE_VIEWS_CARD_RESTORED')
+          PY
+      - name: Validate custom card compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          b=Path('project/native-android/app/src/main')
+          j=(b/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          x=(b/'res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
+          assert 'کارت آزمایشی تا ' not in j
+          assert 'builder.setCustomContentView(compact)' in j
+          assert 'builder.setCustomBigContentView(expanded)' in j
+          assert 'DecoratedCustomViewStyle' in j
+          for view_id in ['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1']:
+            assert '@+id/'+view_id in x
+          print('CUSTOM_CARD_COMPATIBILITY_VALIDATED')
+          PY
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.57-Custom-Card-Compatibility-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
+,s)
+          p.write_text(s,encoding='utf-8')
+          PY
+      - name: Validate lock-screen card data wiring
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'showRemindersOnLock' in h
+          assert 'formatDate(x.n.date)' in h
+          assert 'JSON.stringify(upcoming)' in h
+          assert 'String remindersJson' in n
+          assert 'notification_zej_prayer_expanded' in n
+          assert 'zejLastLockPrayerSignature=""' in h
+          start=h.find('function saveData(){')
+          end=h.find('\n}',start)
+          assert start>=0 and end>start, 'saveData function not found'
+          save_data=h[start:end]
+          assert 'yadakPrayerTickCountdown' in save_data
+          assert 'yadakPrayerRecalculate' not in save_data, 'saveData must not reschedule prayer/adhan calculations'
+          print('LOCK_SCREEN_CARD_REFRESH_WIRING_OK')
+          PY
+
+
+      - name: Fix lock-card channel, Jalali date refresh, larger layout and four illustrated themes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          base=Path('project/native-android/app/src/main')
+          bridge=base/'java/ir/yadak/app/NativeBridge.java'
+          java=bridge.read_text(encoding='utf-8')
+          old='final String channelId="zej_prayer_lock_status_v2";'
+          new='final String channelId="zej_prayer_lock_status_v3";'
+          if old in java: java=java.replace(old,new,1)
+          elif new not in java: raise SystemExit('Lock-screen channel declaration missing')
+          java=java.replace('new NotificationChannel(channelId,"زیج · صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',
+                            'new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',1)
+          java=java.replace('channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);',
+                            'channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setShowBadge(false);',1)
+          bridge.write_text(java,encoding='utf-8')
+
+          old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
+          new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
+          for p in [base/'assets/index.html']:
+            h=p.read_text(encoding='utf-8')
+            if old_sig in h: h=h.replace(old_sig,new_sig,1)
+            elif new_sig not in h: raise SystemExit('Lock-card refresh signature missing in '+str(p))
+
+            if 'value="season-spring"' not in h:
+              marker='<optgroup label="🌱 طبیعت · روشن">'
+              options='<optgroup label="🌸 چهار فصل تصویری"><option value="season-spring">🌷 بهار تصویری</option><option value="season-summer">☀️ تابستان تصویری</option><option value="season-autumn">🍁 پاییز تصویری</option><option value="season-winter">❄️ زمستان تصویری</option></optgroup>\n   '
+              if marker not in h: raise SystemExit('Theme selector insertion point missing in '+str(p))
+              h=h.replace(marker,options+marker,1)
+
+            start=h.find('const THEMES={')
+            end=h.find('\n};',start)
+            if start<0 or end<0: raise SystemExit('Theme palette object not found in '+str(p))
+            if '"season-spring"' not in h[start:end]:
+              add=''',
+           "season-spring":{bg:"#edf5eb",ink:"#315a46",accent:"#b75c7d",soft:"#dcebdc"},
+           "season-summer":{bg:"#eaf5fb",ink:"#234c67",accent:"#d58a2e",soft:"#d9eaf1"},
+           "season-autumn":{bg:"#f5e6d4",ink:"#68432d",accent:"#b45d32",soft:"#edd0ad"},
+           "season-winter":{bg:"#edf2f5",ink:"#344e62",accent:"#648ba5",soft:"#dce7ed"}'''
+              h=h[:end]+add+h[end:]
+
+            css='''
+          body[data-theme="season-spring"]{--bg:#edf5eb;--ink:#315a46;--muted:#728a76;--accent:#b75c7d;--accent-soft:#dcebdc;--surface:#fbfff8;--calendar-line:#d5e5d3;--ornament:#b7a16b}
+          body[data-theme="season-spring"] .welcome{background-image:linear-gradient(90deg,#edf5eb 0%,#edf5ebdf 38%,#edf5eb55 78%,transparent 100%),url('illustrations/season-spring.svg');background-size:cover;background-position:center;color:#315a46;border:1px solid #d5e5d3}
+          body[data-theme="season-summer"]{--bg:#eaf5fb;--ink:#234c67;--muted:#6f8da0;--accent:#d58a2e;--accent-soft:#d9eaf1;--surface:#fbfeff;--calendar-line:#d4e5ee;--ornament:#d4a35c}
+          body[data-theme="season-summer"] .welcome{background-image:linear-gradient(90deg,#eaf5fb 0%,#eaf5fbdf 38%,#eaf5fb55 78%,transparent 100%),url('illustrations/season-summer.svg');background-size:cover;background-position:center;color:#234c67;border:1px solid #d4e5ee}
+          body[data-theme="season-autumn"]{--bg:#f5e6d4;--ink:#68432d;--muted:#96765d;--accent:#b45d32;--accent-soft:#edd0ad;--surface:#fffaf2;--calendar-line:#e8d2b7;--ornament:#c18a4d}
+          body[data-theme="season-autumn"] .welcome{background-image:linear-gradient(90deg,#f5e6d4 0%,#f5e6d4df 38%,#f5e6d455 78%,transparent 100%),url('illustrations/season-autumn.svg');background-size:cover;background-position:center;color:#68432d;border:1px solid #e8d2b7}
+          body[data-theme="season-winter"]{--bg:#edf2f5;--ink:#344e62;--muted:#7c929e;--accent:#648ba5;--accent-soft:#dce7ed;--surface:#fbfdff;--calendar-line:#d6e2e9;--ornament:#9bb6c2}
+          body[data-theme="season-winter"] .welcome{background-image:linear-gradient(90deg,#edf2f5 0%,#edf2f5df 38%,#edf2f555 78%,transparent 100%),url('illustrations/season-winter.svg');background-size:cover;background-position:center;color:#344e62;border:1px solid #d6e2e9}
+          '''
+            if 'body[data-theme="season-spring"] .welcome' not in h:
+              if '</style>' not in h: raise SystemExit('Stylesheet closing tag missing in '+str(p))
+              h=h.replace('</style>',css+'\n</style>',1)
+            p.write_text(h,encoding='utf-8')
+
+          svg={
+          'season-spring.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9d6df"/><stop offset="1" stop-color="#f5e9cf"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="690" cy="100" r="48" fill="#ffe6a2"/><path d="M0 300Q170 150 340 280T700 260T900 300V420H0" fill="#8eaf86"/><path d="M0 350Q210 230 420 345T900 320V420H0" fill="#557e61"/><g fill="#e7a8bd"><circle cx="150" cy="235" r="12"/><circle cx="185" cy="205" r="10"/><circle cx="225" cy="250" r="13"/><circle cx="770" cy="250" r="12"/></g><g stroke="#426d51" stroke-width="8" fill="none"><path d="M185 205v105M225 250v75M150 235v95"/></g></svg>''',
+          'season-summer.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#73b9e0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="58" fill="#ffe18a"/><path d="M0 280Q170 170 350 280T700 250T900 280V420H0" fill="#86aa69"/><path d="M0 345Q220 250 450 340T900 330V420H0" fill="#4d8055"/><path d="M0 380Q250 320 470 375T900 370V420H0" fill="#3d7180" opacity=".8"/></svg>''',
+          'season-autumn.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#9cb6c2"/><stop offset=".6" stop-color="#f0c18c"/><stop offset="1" stop-color="#d58b5b"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="680" cy="100" r="46" fill="#ffe1a5"/><path d="M0 305Q170 180 350 285T700 270T900 300V420H0" fill="#a96c45"/><path d="M0 355Q220 270 440 350T900 340V420H0" fill="#754d3a"/><g fill="#c96e36"><path d="M160 180q30-40 60 0q-30 30-60 0"/><path d="M235 235q30-40 60 0q-30 30-60 0"/><path d="M780 190q30-40 60 0q-30 30-60 0"/></g></svg>''',
+          'season-winter.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9c5d7"/><stop offset="1" stop-color="#f4f7f6"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="42" fill="#fff8df"/><path d="M0 300L160 140 300 300 450 115 640 300 760 155 900 300V420H0" fill="#9fb8c4"/><path d="M0 340Q200 280 390 340T900 330V420H0" fill="#edf3f3"/><path d="M160 140l-35 42 38-12 30 15zM450 115l-45 55 45-20 42 18zM760 155l-32 40 34-12 31 14z" fill="#fff"/></svg>'''
+          }
+          for name,content in svg.items():
+            for folder in [base/'assets/illustrations',Path('project/illustrations')]:
+              folder.mkdir(parents=True,exist_ok=True)
+              (folder/name).write_text(content,encoding='utf-8')
+
+          compact=base/'res/layout/notification_zej_prayer_compact.xml'
+          expanded=base/'res/layout/notification_zej_prayer_expanded.xml'
+          c=compact.read_text(encoding='utf-8')
+          for old,new in [('android:padding="16dp"','android:padding="18dp"'),('android:textSize="22sp"','android:textSize="24sp"'),('android:textSize="12sp"','android:textSize="13sp"'),('android:textSize="15sp"','android:textSize="17sp"'),('android:textSize="29sp"','android:textSize="32sp"')]: c=c.replace(old,new)
+          compact.write_text(c,encoding='utf-8')
+          e=expanded.read_text(encoding='utf-8')
+          for old,new in [('android:padding="18dp"','android:padding="20dp"'),('android:textSize="26sp"','android:textSize="28sp"'),('android:layout_width="68dp" android:layout_height="68dp"','android:layout_width="72dp" android:layout_height="72dp"'),('android:textSize="50sp"','android:textSize="54sp"'),('android:textSize="13sp"','android:textSize="14sp"'),('android:textSize="16sp"','android:textSize="18sp"'),('android:textSize="34sp"','android:textSize="38sp"')]: e=e.replace(old,new)
+          expanded.write_text(e,encoding='utf-8')
+
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.57"',g)
+          assert re.search(r'(?m)^\s*versionCode\s+56\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',g)
+          gradle.write_text(g,encoding='utf-8')
+
+          html=(base/'assets/index.html').read_text(encoding='utf-8')
+          native=bridge.read_text(encoding='utf-8')
+          assert 'zej_prayer_lock_status_v3' in native
+          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
+          assert "dateKey(new Date())" in html[html.find('function yadakPrayerTickCountdown'):html.find('setInterval(yadakPrayerTickCountdown')]
+          assert all('season-'+s in html for s in ['spring','summer','autumn','winter'])
+          assert all((base/'assets/illustrations'/f'season-{s}.svg').exists() for s in ['spring','summer','autumn','winter'])
+          assert 'String date=zejPersianDate(new java.util.Date());' in native
+          assert 'zej_prayer_lock_status_v3' in native
+          print('ZEJ_1_0_55_CARD_CHANNEL_JALALI_AND_FOUR_SEASONS_OK')
+          PY
+
+      - name: Fix lock-card notification delivery and retry diagnostics
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          start=s.index('@JavascriptInterface public void updatePrayerStatus(')
+          end=s.index('@JavascriptInterface public void cancelPrayerStatus()',start)
+          method=r"""@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+           try{
+            NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+            if(nm==null||!nm.areNotificationsEnabled())return false;
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){if(nm!=null)nm.cancel(39040);return false;}
+            final String channelId="zej_prayer_lock_status_v3";
+            if(Build.VERSION.SDK_INT>=26){
+             NotificationChannel channel=nm.getNotificationChannel(channelId);
+             if(channel==null){channel=new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);channel.setDescription("کارت زیج با تاریخ شمسی، اذان بعدی و یادآورها");channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setSound(null,null);nm.createNotificationChannel(channel);}
+             channel=nm.getNotificationChannel(channelId);
+             if(channel==null||channel.getImportance()==NotificationManager.IMPORTANCE_NONE)return false;
+            }
+            org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            java.util.Date now=new java.util.Date();
+            String date=zejPersianDate(now);
+            String time=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,new java.util.Locale("fa","IR")).format(now);
+            android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_compact);
+            android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
+            android.widget.RemoteViews[] views={compact,expanded};
+            for(android.widget.RemoteViews rv:views){
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");
+             rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
+             rv.setTextViewText(R.id.zej_lock_city,city);
+             rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);
+             long base=android.os.SystemClock.elapsedRealtime()+Math.max(0,targetAt-System.currentTimeMillis());
+             rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);
+             int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+             for(int i=0;i<3;i++){
+              String line="";
+              if(i<reminders.length()){
+               org.json.JSONObject item=reminders.optJSONObject(i);
+               if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+              }
+              rv.setTextViewText(ids[i],line);
+              rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+             }
+            }
+            Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+            builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+             .setContentTitle("زیج · تا "+prayer)
+             .setContentText(city+"  ·  یادآورهای فعال")
+             .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
+             .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
+             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+            else builder.setContent(compact);
+            nm.notify(39040,builder.build());
+            android.util.Log.i("ZejPrayerStatus","LOCK_CARD_POSTED channel="+channelId+" targetAt="+targetAt);
+            activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","posted:"+System.currentTimeMillis()).apply();
+            return true;
+           }catch(Exception e){
+            android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);
+            try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
+            return false;
+           }
+          }
+          """
+          s=s[:start]+method+s[end:]
+          java.write_text(s,encoding='utf-8')
+          html=base/'assets/index.html'
+          h=html.read_text(encoding='utf-8')
+          old="let zejLastLockPrayerSignature='';"
+          if old not in h: raise SystemExit('Lock-card signature declaration missing')
+          h=h.replace(old,"let zejLastLockPrayerSignature='';let zejLastLockCardAttemptAt=0;",1)
+          old_call="if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
+          new_call="if(signature!==zejLastLockPrayerSignature&&Date.now()-zejLastLockCardAttemptAt>=15000&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockCardAttemptAt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
+          if old_call not in h: raise SystemExit('Lock-card bridge call pattern missing')
+          h=h.replace(old_call,new_call,1)
+          html.write_text(h,encoding='utf-8')
+          print('LOCK_CARD_BOOLEAN_RESULT_RETRY_AND_DIAGNOSTICS_PATCH_OK')
+          PY
+      - name: Validate lock-card delivery patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert '@JavascriptInterface public boolean updatePrayerStatus(' in j
+          assert 'LOCK_CARD_POSTED' in j and 'getImportance()==NotificationManager.IMPORTANCE_NONE' in j
+          assert 'zejLastLockCardAttemptAt' in h and '===true)zejLastLockPrayerSignature=signature' in h
+          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in h
+          print('LOCK_CARD_DELIVERY_PATCH_VALIDATED')
+          PY
+      - name: Isolate Android notification delivery from custom RemoteViews
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
+          s=p.read_text(encoding='utf-8')
+          pattern=r'(?ms)^\s*if\s*\(Build\.VERSION\.SDK_INT\s*>=\s*24\)\s*builder\.setCustomContentView\(compact\).*?^\s*else\s+builder\.setContent\(compact\);'
+          m=re.search(pattern,s)
+          if not m:
+              lines=[x for x in s.splitlines() if 'setCustomContentView' in x or 'setContent(compact)' in x]
+              raise SystemExit('Custom notification block not found. Relevant lines: '+repr(lines))
+          block='''            builder.setStyle(null);
+            builder.setContentTitle("زیج · کارت آزمایشی تا "+prayer);
+            builder.setContentText(city+"  ·  اگر این اعلان را می‌بینید، ارسال اعلان اندروید فعال است.");
+            builder.setSubText("آزمایش تشخیصی نسخهٔ ۱.۰.۵۶");
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          s=s[:m.start()]+block+s[m.end():]
+          p.write_text(s,encoding='utf-8')
+          print('STANDARD_NOTIFICATION_DIAGNOSTIC_ENABLED')
+          PY
+      - name: Validate standard notification diagnostic
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
+          s=p.read_text(encoding='utf-8')
+          assert 'کارت آزمایشی تا ' in s
+          assert 'اگر این اعلان را می‌بینید' in s
+          assert 'LOCK_CARD_POSTED' in s
+          assert 'builder.setCustomContentView(compact)' not in s
+          print('STANDARD_NOTIFICATION_DIAGNOSTIC_VALIDATED')
+          PY
+
+      - name: Restore a simplified RemoteViews lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          layout='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+           android:layout_width="match_parent" android:layout_height="wrap_content"
+           android:orientation="vertical" android:padding="14dp" android:background="#FFF7E8">
+           <TextView android:id="@+id/zej_lock_brand" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32" android:textSize="20sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تاریخ و ساعت" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="شهر" android:textColor="#A05B45" android:textSize="12sp" android:gravity="end"/>
+           <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:layout_marginBottom="7dp" android:background="#D9B995"/>
+           <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اذان بعدی" android:textColor="#51372E" android:textSize="16sp" android:textStyle="bold" android:gravity="end"/>
+           <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:countDown="true" android:textColor="#A64F3D" android:textSize="30sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+          </LinearLayout>'''
+          (base/'res/layout/notification_zej_prayer_compact.xml').write_text(layout,encoding='utf-8')
+          (base/'res/layout/notification_zej_prayer_expanded.xml').write_text(layout,encoding='utf-8')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          old='''            builder.setStyle(null);
+            builder.setContentTitle("زیج · کارت آزمایشی تا "+prayer);
+            builder.setContentText(city+"  ·  اگر این اعلان را می‌بینید، ارسال اعلان اندروید فعال است.");
+            builder.setSubText("آزمایش تشخیصی نسخهٔ ۱.۰.57");
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          new='''            builder.setContentTitle("زیج · تا "+prayer);
+            builder.setContentText(city+"  ·  همراهِ لحظه‌های مهم");
+            builder.setCustomContentView(compact);
+            builder.setCustomBigContentView(expanded);
+            builder.setStyle(new Notification.DecoratedCustomViewStyle());
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
+          if old not in s:
+            raise SystemExit('Standard diagnostic notification block not found')
+          s=s.replace(old,new,1)
+          java.write_text(s,encoding='utf-8')
+          gradle=base.parents[1]/'build.gradle'
+          g=gradle.read_text(encoding='utf-8')
+          g=g.replace('versionCode 56','versionCode 57').replace('"1.0.56"','"1.0.57"')
+          if 'versionCode 57' not in g or '"1.0.57"' not in g:
+            raise SystemExit('Could not set app version 1.0.57')
+          gradle.write_text(g,encoding='utf-8')
+          print('SIMPLIFIED_REMOTE_VIEWS_CARD_RESTORED')
+          PY
+      - name: Validate custom card compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          b=Path('project/native-android/app/src/main')
+          j=(b/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          x=(b/'res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
+          assert 'کارت آزمایشی تا ' not in j
+          assert 'builder.setCustomContentView(compact)' in j
+          assert 'builder.setCustomBigContentView(expanded)' in j
+          assert 'DecoratedCustomViewStyle' in j
+          for view_id in ['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1']:
+            assert '@+id/'+view_id in x
+          print('CUSTOM_CARD_COMPATIBILITY_VALIDATED')
+          PY
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.57-Custom-Card-Compatibility-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
+,s)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
