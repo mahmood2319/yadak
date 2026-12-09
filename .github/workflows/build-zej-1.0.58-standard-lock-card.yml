@@ -1306,13 +1306,14 @@ jobs:
           from pathlib import Path
           p=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
           s=p.read_text(encoding='utf-8')
-          pattern=r'(?m)^\s*if\(Build\.VERSION\.SDK_INT>=24\)builder\.setCustomContentView\(compact\).*?\n\s*else builder\.setContent\(compact\);'
-          new='''            builder.setStyle(new Notification.BigTextStyle()
-             .bigText("شهر: "+city+"  ·  اذان بعدی: "+prayer+"  ·  تاریخ: "+date+"  ·  "+time));
-            builder.setTicker("زیج · اذان بعدی: "+prayer);'''
-          s,n=re.subn(pattern,lambda m:new,s,count=1)
-          if n!=1:
-              raise SystemExit('Could not locate custom notification attachment using safe pattern')
+          old='if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());'
+          if old not in s:
+              raise SystemExit('Custom RemoteViews attachment was not found in NativeBridge')
+          s=s.replace(old,'builder.setStyle(new Notification.BigTextStyle().bigText("شهر: "+city+"  ·  اذان بعدی: "+prayer+"  ·  تاریخ: "+date+"  ·  "+time));',1)
+          old2='else builder.setContent(compact);'
+          if old2 not in s:
+              raise SystemExit('Legacy custom notification fallback was not found')
+          s=s.replace(old2,'builder.setTicker("زیج · اذان بعدی: "+prayer);',1)
           p.write_text(s,encoding='utf-8')
           print('STANDARD_ANDROID_NOTIFICATION_ENABLED')
           PY
