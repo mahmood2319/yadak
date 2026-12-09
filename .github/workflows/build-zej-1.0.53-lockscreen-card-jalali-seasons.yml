@@ -1060,7 +1060,7 @@ jobs:
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>53',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.53"',s)
           assert re.search(r'(?m)^\s*versionCode\s+53\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.52["\']\s*$',s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.53["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
       - name: Validate lock-screen card data wiring
@@ -1189,7 +1189,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.53-LockScreen-Card-debug-apk
+          name: Zej-1.0.53-LockScreen-Card-Jalali-Seasons-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
