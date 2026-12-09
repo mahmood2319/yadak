@@ -822,7 +822,6 @@ jobs:
            catch(e){toast("فضای ذخیره‌سازی کافی نیست")}
            renderAll();
            if(typeof zejLastLockPrayerSignature!=="undefined")zejLastLockPrayerSignature="";
-           if(typeof yadakPrayerRecalculate==="function")yadakPrayerRecalculate();
            if(typeof yadakPrayerTickCountdown==="function")yadakPrayerTickCountdown();
           }'''
           assert old in h,"saveData hook not found"
@@ -890,7 +889,7 @@ jobs:
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>50',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.50"',s)
           assert re.search(r'(?m)^\s*versionCode\s+50\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.50["\']\s*
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.50["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
       - name: Validate lock-screen card data wiring
@@ -905,39 +904,10 @@ jobs:
           assert 'String remindersJson' in n
           assert 'notification_zej_prayer_expanded' in n
           assert 'zejLastLockPrayerSignature=""' in h
-          assert 'yadakPrayerRecalculate()' in h
-          print('LOCK_SCREEN_CARD_REFRESH_WIRING_OK')
-          PY
-
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.50-LockScreen-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
-,s)
-          p.write_text(s,encoding='utf-8')
-          PY
-      - name: Validate lock-screen card data wiring
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'showRemindersOnLock' in h
-          assert 'formatDate(x.n.date)' in h
-          assert 'JSON.stringify(upcoming)' in h
-          assert 'String remindersJson' in n
-          assert 'notification_zej_prayer_expanded' in n
-          assert 'zejLastLockPrayerSignature=""' in h
-          assert 'yadakPrayerRecalculate()' in h
+          save_data=re.search(r'function saveData\(\)\{.*?\n\s*\}',h,re.S)
+          assert save_data, 'saveData function not found'
+          assert 'yadakPrayerTickCountdown' in save_data.group(0)
+          assert 'yadakPrayerRecalculate' not in save_data.group(0), 'saveData must not reschedule prayer/adhan calculations'
           print('LOCK_SCREEN_CARD_REFRESH_WIRING_OK')
           PY
 
