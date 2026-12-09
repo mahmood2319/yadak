@@ -1432,8 +1432,37 @@ jobs:
 
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>61',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+).*        run: |
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>61',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.61"',g)
+          assert re.search(r'(?m)^\s*versionCode\s+61\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.61["\']\s*$',g)
+          gradle.write_text(g,encoding='utf-8')
+          assert 'setChronometerCountDown(true)' in s
+          assert 'setUsesChronometer(true)' in s
+          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in s
+          java.write_text(s,encoding='utf-8')
+          print('FULL_OWL_ARTWORK_AND_NATIVE_COUNTDOWN_V1_0_61_OK')
+          PY
+      - name: Validate full owl and native countdown
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j
+          assert 'setLargeIcon(android.graphics.drawable.Icon.createWithResource(activity,R.drawable.zej_lock_owl))' in j
+          assert 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
+          assert 'setWhen(targetAt)' in j and 'setShowWhen(true)' in j
+          assert '🦉' not in j
+          assert (base/'res/drawable/zej_lock_owl_small.xml').exists()
+          assert re.search(r'(?m)^\s*versionCode\s+61\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.61["\']\s*$',g)
+          print('FULL_OWL_AND_LIVE_COUNTDOWN_VALIDATED')
+          PY
+      - name: Validate enriched standard lock-screen card
+        run: |
           python3 - <<'PY'
           from pathlib import Path
           base=Path('project/native-android/app/src/main')
