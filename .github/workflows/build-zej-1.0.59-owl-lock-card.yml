@@ -1328,38 +1328,6 @@ jobs:
           assert 'nm.notify(39040,builder.build())' in j
           print('STANDARD_NOTIFICATION_VALIDATED')
           PY
-      - name: Simplify RemoteViews layout for Xiaomi compatibility
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          base=Path('project/native-android/app/src/main')
-          layout='''<?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-           android:layout_width="match_parent" android:layout_height="wrap_content"
-           android:orientation="vertical" android:layoutDirection="rtl"
-           android:padding="12dp" android:background="#FFF7E8">
-           <TextView android:id="@+id/zej_lock_brand" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32" android:textSize="18sp" android:textStyle="bold" android:gravity="end"/>
-           <TextView android:id="@+id/zej_lock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تاریخ شمسی · ساعت" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>
-           <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="شهر" android:textColor="#A05B45" android:textSize="12sp" android:gravity="end"/>
-           <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:background="#D9B995"/>
-           <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اذان بعدی" android:textColor="#51372E" android:textSize="15sp" android:textStyle="bold" android:gravity="end"/>
-           <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:countDown="true" android:textColor="#A64F3D" android:textSize="26sp" android:textStyle="bold" android:gravity="end"/>
-           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
-           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
-           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
-          </LinearLayout>'''
-          for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
-              (base/'res/layout'/name).write_text(layout,encoding='utf-8')
-          gradle=base.parents[1]/'build.gradle'
-          g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>59',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.59"',g)
-          assert re.search(r'(?m)^\s*versionCode\s+59\s*
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.59["\']\s*
-          gradle.write_text(g,encoding='utf-8')
-          print('SIMPLE_REMOTE_VIEWS_LAYOUT_AND_VERSION_1_0_59_OK')
-          PY
       - name: Validate reliable standard lock-screen notification
         run: |
           python3 - <<'PY'
