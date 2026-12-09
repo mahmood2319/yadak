@@ -1346,3 +1346,4 @@ jobs:
           retention-days: 14
 
 # Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
+# Trigger the current validated 1.0.60 lock-card workflow.
