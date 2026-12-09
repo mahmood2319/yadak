@@ -868,7 +868,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-      - name: Optimize Zej 1.0.54 date, widget and runtime performance
+      - name: Optimize Zej 1.0.55 date, widget and runtime performance
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1033,7 +1033,7 @@ jobs:
           print('ZEJ_1_0_55_LOCK_CARD_JALALI_DATE_OK')
           PY
 
-      - name: Validate Zej 1.0.54 safeguards
+      - name: Validate Zej 1.0.55 safeguards
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1077,7 +1077,7 @@ jobs:
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>54',s)
-          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.54"',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.55"',s)
           assert re.search(r'(?m)^\s*versionCode\s+54\s*$',s)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.54["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
@@ -1185,7 +1185,7 @@ jobs:
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>54',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.54"',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.55"',g)
           assert re.search(r'(?m)^\s*versionCode\s+54\s*$',g)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.54["\']\s*$',g)
           gradle.write_text(g,encoding='utf-8')
@@ -1199,7 +1199,7 @@ jobs:
           assert all((base/'assets/illustrations'/f'season-{s}.svg').exists() for s in ['spring','summer','autumn','winter'])
           assert 'String date=zejPersianDate(new java.util.Date());' in native
           assert 'zej_prayer_lock_status_v3' in native
-          print('ZEJ_1_0_54_CARD_CHANNEL_JALALI_AND_FOUR_SEASONS_OK')
+          print('ZEJ_1_0_55_CARD_CHANNEL_JALALI_AND_FOUR_SEASONS_OK')
           PY
 
       - name: Fix lock-card notification delivery and retry diagnostics
@@ -1306,7 +1306,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.54-LockScreen-Card-Jalali-Seasons-debug-apk
+          name: Zej-1.0.55-LockScreen-Card-Jalali-Seasons-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
