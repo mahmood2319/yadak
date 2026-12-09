@@ -1060,7 +1060,7 @@ jobs:
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>52',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.52"',s)
           assert re.search(r'(?m)^\s*versionCode\s+52\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.51["\']\s*$',s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.52["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
       - name: Validate lock-screen card data wiring
