@@ -1102,10 +1102,6 @@ jobs:
                             'new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',1)
           java=java.replace('channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);',
                             'channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setShowBadge(false);',1)
-          old_date='String date=java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,fa).format(new java.util.Date());'
-          new_date='String date;if(Build.VERSION.SDK_INT>=24){android.icu.util.PersianCalendar pc=new android.icu.util.PersianCalendar(fa);pc.setTime(new java.util.Date());android.icu.text.SimpleDateFormat df=new android.icu.text.SimpleDateFormat("EEEE d MMMM yyyy",fa);df.setCalendar(pc);date=df.format(new java.util.Date());}else{date=java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,fa).format(new java.util.Date());}'
-          if old_date in java: java=java.replace(old_date,new_date,1)
-          elif 'android.icu.util.PersianCalendar' not in java: raise SystemExit('Jalali date formatter insertion point missing')
           bridge.write_text(java,encoding='utf-8')
 
           old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
@@ -1182,7 +1178,7 @@ jobs:
           assert "dateKey(new Date())" in html[html.find('function yadakPrayerTickCountdown'):html.find('setInterval(yadakPrayerTickCountdown')]
           assert all('season-'+s in html for s in ['spring','summer','autumn','winter'])
           assert all((base/'assets/illustrations'/f'season-{s}.svg').exists() for s in ['spring','summer','autumn','winter'])
-          assert 'android.icu.util.PersianCalendar' in native
+          assert 'String date=zejPersianDate(new java.util.Date());' in native
           print('ZEJ_1_0_53_CARD_CHANNEL_JALALI_AND_FOUR_SEASONS_OK')
           PY
 
