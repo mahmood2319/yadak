@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - 'Zej_1.0.40_Source.zip'
-      - '.github/workflows/build-zej-1.0.52-performance-jalali-themes.yml'
+      - '.github/workflows/build-zej-1.0.52-lockscreen-card-restored.yml'
 
 permissions:
   contents: read
