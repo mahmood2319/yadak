@@ -919,6 +919,10 @@ jobs:
           }'''
             if old in h: h=h.replace(old,new,1)
             elif 'YADAK_PRAYER_DAY_CACHE' not in h: raise SystemExit('Prayer calculation function not found in '+str(p))
+            old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
+            new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
+            if old_sig in h: h=h.replace(old_sig,new_sig,1)
+            elif "dateKey(new Date())" not in h: raise SystemExit('Lock-card daily refresh signature not found in '+str(p))
 
             old=''' const effect=yadakSeasonResolveEffect();layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");
            layer.replaceChildren();'''
@@ -987,7 +991,7 @@ jobs:
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
           n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           c=Path('project/native-android/app/src/main/res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
-          assert 'YADAK_PRAYER_DAY_CACHE' in h
+          assert 'dateKey(new Date())' in h\n          assert 'YADAK_PRAYER_DAY_CACHE' in h
           assert 'layer.dataset.renderedEffect===effect' in h
           assert 'new MutationObserver(scheduleClean)' in h and 'new MutationObserver(scheduleScan)' in h
           assert 'yadakSeasonStop()' in h and 'yadakSeasonStart()' in h
@@ -1023,7 +1027,7 @@ jobs:
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>51',s)
-          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.50"',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.51"',s)
           assert re.search(r'(?m)^\s*versionCode\s+51\s*$',s)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.51["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
