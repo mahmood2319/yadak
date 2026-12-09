@@ -1,11 +1,11 @@
-name: Build Zej 1.0.53 with Jalali widget and performance improvements
+name: Build Zej 1.0.53 with Jalali lock card and four illustrated seasons
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'Zej_1.0.40_Source.zip'
-      - '.github/workflows/build-zej-1.0.53-lockscreen-card-restored-v2.yml'
+      - '.github/workflows/build-zej-1.0.53-lockscreen-card-jalali-seasons.yml'
 
 permissions:
   contents: read
@@ -1085,7 +1085,7 @@ jobs:
           PY
 
 
-      - name: Fix lock-card channel, refresh Jalali date, enlarge card and add four illustrated themes
+      - name: Fix lock-card channel, Jalali date refresh, larger layout and four illustrated themes
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1097,32 +1097,28 @@ jobs:
           old='final String channelId="zej_prayer_lock_status_v2";'
           new='final String channelId="zej_prayer_lock_status_v3";'
           if old in java: java=java.replace(old,new,1)
-          elif new not in java: raise SystemExit('Lock-screen notification channel declaration missing')
+          elif new not in java: raise SystemExit('Lock-screen channel declaration missing')
           java=java.replace('new NotificationChannel(channelId,"زیج · صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',
                             'new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT)',1)
           java=java.replace('channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);',
                             'channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);channel.setShowBadge(false);',1)
           bridge.write_text(java,encoding='utf-8')
 
-          # A new channel ID gives Android a clean channel instead of inheriting a
-          # previously muted/hidden v2 channel. App-wide notification/lock-screen
-          # restrictions remain controlled by Android and the user.
+          old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
+          new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
           for p in [Path('project/index.html'),base/'assets/index.html']:
             h=p.read_text(encoding='utf-8')
-            h,n=re.subn(r"signature=cityName\+'\\|'\+next\[0\]\+'\\|'\+nextAt\+'\\|'\+JSON\\.stringify\(upcoming\)",
-                        "signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date())",h,count=1)
-            if n!=1:
-              if "signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date())" not in h:
-                raise SystemExit('Could not add Jalali date to lock-card refresh signature in '+str(p))
+            if old_sig in h: h=h.replace(old_sig,new_sig,1)
+            elif new_sig not in h: raise SystemExit('Lock-card refresh signature missing in '+str(p))
 
             if 'value="season-spring"' not in h:
               marker='<optgroup label="🌱 طبیعت · روشن">'
-              options='<optgroup label="🌸 چهار فصل تصویری"><option value="season-spring">🌷 بهار تصویری</option><option value="season-summer">☀️ تابستان تصویری</option><option value="season-autumn">🍁 پاییز تصویری</option><option value="season-winter">❄️ زمستان تصویری</option></optgroup>\\n   '
+              options='<optgroup label="🌸 چهار فصل تصویری"><option value="season-spring">🌷 بهار تصویری</option><option value="season-summer">☀️ تابستان تصویری</option><option value="season-autumn">🍁 پاییز تصویری</option><option value="season-winter">❄️ زمستان تصویری</option></optgroup>\n   '
               if marker not in h: raise SystemExit('Theme selector insertion point missing in '+str(p))
               h=h.replace(marker,options+marker,1)
 
             start=h.find('const THEMES={')
-            end=h.find('\\n};',start)
+            end=h.find('\n};',start)
             if start<0 or end<0: raise SystemExit('Theme palette object not found in '+str(p))
             if '"season-spring"' not in h[start:end]:
               add=''',
@@ -1144,68 +1140,37 @@ jobs:
           '''
             if 'body[data-theme="season-spring"] .welcome' not in h:
               if '</style>' not in h: raise SystemExit('Stylesheet closing tag missing in '+str(p))
-              h=h.replace('</style>',css+'\\n</style>',1)
-
+              h=h.replace('</style>',css+'\n</style>',1)
             p.write_text(h,encoding='utf-8')
 
-          # Four compact local SVG illustrations; no remote image downloads at runtime.
           svg={
           'season-spring.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9d6df"/><stop offset="1" stop-color="#f5e9cf"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="690" cy="100" r="48" fill="#ffe6a2"/><path d="M0 300Q170 150 340 280T700 260T900 300V420H0" fill="#8eaf86"/><path d="M0 350Q210 230 420 345T900 320V420H0" fill="#557e61"/><g fill="#e7a8bd"><circle cx="150" cy="235" r="12"/><circle cx="185" cy="205" r="10"/><circle cx="225" cy="250" r="13"/><circle cx="770" cy="250" r="12"/></g><g stroke="#426d51" stroke-width="8" fill="none"><path d="M185 205v105M225 250v75M150 235v95"/></g></svg>''',
-          'season-summer.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#73b9e0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="58" fill="#ffe18a"/><path d="M0 280Q170 170 350 280T700 250T900 280V420H0" fill="#86aa69"/><path d="M0 345Q220 250 450 340T900 330V420H0" fill="#4d8055"/><path d="M0 380Q250 320 470 375T900 370V420H0" fill="#3d7180" opacity=".8"/><g fill="#fff4d1" opacity=".8"><path d="M120 95q30-35 60 0q-30-15-60 0"/><path d="M320 135q25-30 50 0q-25-12-50 0"/></g></svg>''',
-          'season-autumn.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#9cb6c2"/><stop offset=".6" stop-color="#f0c18c"/><stop offset="1" stop-color="#d58b5b"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="680" cy="100" r="46" fill="#ffe1a5"/><path d="M0 305Q170 180 350 285T700 270T900 300V420H0" fill="#a96c45"/><path d="M0 355Q220 270 440 350T900 340V420H0" fill="#754d3a"/><g fill="#c96e36"><path d="M160 180q30-40 60 0q-30 30-60 0"/><path d="M235 235q30-40 60 0q-30 30-60 0"/><path d="M780 190q30-40 60 0q-30 30-60 0"/></g><g stroke="#624b36" stroke-width="8"><path d="M190 180l25 115M265 235l-5 70"/></g></svg>''',
-          'season-winter.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9c5d7"/><stop offset="1" stop-color="#f4f7f6"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="42" fill="#fff8df"/><path d="M0 300L160 140 300 300 450 115 640 300 760 155 900 300V420H0" fill="#9fb8c4"/><path d="M0 340Q200 280 390 340T900 330V420H0" fill="#edf3f3"/><path d="M160 140l-35 42 38-12 30 15zM450 115l-45 55 45-20 42 18zM760 155l-32 40 34-12 31 14z" fill="#fff"/><g fill="#fff" opacity=".8"><circle cx="130" cy="80" r="5"/><circle cx="300" cy="120" r="4"/><circle cx="540" cy="70" r="5"/><circle cx="820" cy="120" r="4"/></g></svg>'''
+          'season-summer.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#73b9e0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="58" fill="#ffe18a"/><path d="M0 280Q170 170 350 280T700 250T900 280V420H0" fill="#86aa69"/><path d="M0 345Q220 250 450 340T900 330V420H0" fill="#4d8055"/><path d="M0 380Q250 320 470 375T900 370V420H0" fill="#3d7180" opacity=".8"/></svg>''',
+          'season-autumn.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#9cb6c2"/><stop offset=".6" stop-color="#f0c18c"/><stop offset="1" stop-color="#d58b5b"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="680" cy="100" r="46" fill="#ffe1a5"/><path d="M0 305Q170 180 350 285T700 270T900 300V420H0" fill="#a96c45"/><path d="M0 355Q220 270 440 350T900 340V420H0" fill="#754d3a"/><g fill="#c96e36"><path d="M160 180q30-40 60 0q-30 30-60 0"/><path d="M235 235q30-40 60 0q-30 30-60 0"/><path d="M780 190q30-40 60 0q-30 30-60 0"/></g></svg>''',
+          'season-winter.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9c5d7"/><stop offset="1" stop-color="#f4f7f6"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="42" fill="#fff8df"/><path d="M0 300L160 140 300 300 450 115 640 300 760 155 900 300V420H0" fill="#9fb8c4"/><path d="M0 340Q200 280 390 340T900 330V420H0" fill="#edf3f3"/><path d="M160 140l-35 42 38-12 30 15zM450 115l-45 55 45-20 42 18zM760 155l-32 40 34-12 31 14z" fill="#fff"/></svg>'''
           }
           for name,content in svg.items():
             for folder in [base/'assets/illustrations',Path('project/illustrations')]:
               folder.mkdir(parents=True,exist_ok=True)
               (folder/name).write_text(content,encoding='utf-8')
 
-          # Make the compact and expanded lock cards genuinely larger than 1.0.52.
           compact=base/'res/layout/notification_zej_prayer_compact.xml'
           expanded=base/'res/layout/notification_zej_prayer_expanded.xml'
           c=compact.read_text(encoding='utf-8')
-          for old,new in [('android:padding="16dp"','android:padding="18dp"'),('android:textSize="22sp"','android:textSize="24sp"'),('android:textSize="12sp"','android:textSize="13sp"'),('android:textSize="15sp"','android:textSize="17sp"'),('android:textSize="29sp"','android:textSize="32sp"')]:
-            c=c.replace(old,new)
+          for old,new in [('android:padding="16dp"','android:padding="18dp"'),('android:textSize="22sp"','android:textSize="24sp"'),('android:textSize="12sp"','android:textSize="13sp"'),('android:textSize="15sp"','android:textSize="17sp"'),('android:textSize="29sp"','android:textSize="32sp"')]: c=c.replace(old,new)
           compact.write_text(c,encoding='utf-8')
           e=expanded.read_text(encoding='utf-8')
-          for old,new in [('android:padding="18dp"','android:padding="20dp"'),('android:textSize="26sp"','android:textSize="28sp"'),('android:layout_width="68dp" android:layout_height="68dp"','android:layout_width="72dp" android:layout_height="72dp"'),('android:textSize="50sp"','android:textSize="54sp"'),('android:textSize="13sp"','android:textSize="14sp"'),('android:textSize="16sp"','android:textSize="18sp"'),('android:textSize="34sp"','android:textSize="38sp"')]:
-            e=e.replace(old,new)
+          for old,new in [('android:padding="18dp"','android:padding="20dp"'),('android:textSize="26sp"','android:textSize="28sp"'),('android:layout_width="68dp" android:layout_height="68dp"','android:layout_width="72dp" android:layout_height="72dp"'),('android:textSize="50sp"','android:textSize="54sp"'),('android:textSize="13sp"','android:textSize="14sp"'),('android:textSize="16sp"','android:textSize="18sp"'),('android:textSize="34sp"','android:textSize="38sp"')]: e=e.replace(old,new)
           expanded.write_text(e,encoding='utf-8')
 
-          # Version 1.0.53; keep the existing package ID and all alarm/adhan logic.
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>53',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+)[\\'"][^\\'"]+[\\'"]',r'\\g<1>"1.0.53"',g)
-          assert re.search(r'(?m)^\\s*versionCode\\s+53\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.53-LockScreen-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
-,g)
-          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.53["\\']\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.53-LockScreen-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-# Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
-,g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>53',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.53"',g)
+          assert re.search(r'(?m)^\s*versionCode\s+53\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.53["\']\s*$',g)
           gradle.write_text(g,encoding='utf-8')
 
-          # Final structural checks before Gradle.
           html=(base/'assets/index.html').read_text(encoding='utf-8')
           native=bridge.read_text(encoding='utf-8')
           assert 'zej_prayer_lock_status_v3' in native
