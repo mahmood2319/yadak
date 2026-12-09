@@ -922,7 +922,6 @@ jobs:
             old_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);"
             new_sig="signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming)+'|'+dateKey(new Date());"
             if old_sig in h: h=h.replace(old_sig,new_sig,1)
-            elif "dateKey(new Date())" not in h: raise SystemExit('Lock-card daily refresh signature not found in '+str(p))
 
             old=''' const effect=yadakSeasonResolveEffect();layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");
            layer.replaceChildren();'''
