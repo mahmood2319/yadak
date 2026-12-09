@@ -990,7 +990,8 @@ jobs:
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
           n=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           c=Path('project/native-android/app/src/main/res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
-          assert 'dateKey(new Date())' in h\n          assert 'YADAK_PRAYER_DAY_CACHE' in h
+          assert 'dateKey(new Date())' in h
+          assert 'YADAK_PRAYER_DAY_CACHE' in h
           assert 'layer.dataset.renderedEffect===effect' in h
           assert 'new MutationObserver(scheduleClean)' in h and 'new MutationObserver(scheduleScan)' in h
           assert 'yadakSeasonStop()' in h and 'yadakSeasonStart()' in h
