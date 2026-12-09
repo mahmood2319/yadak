@@ -1079,7 +1079,7 @@ jobs:
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.56"',s)
           assert re.search(r'(?m)^\s*versionCode\s+56\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.55["\']\s*$',s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
       - name: Validate lock-screen card data wiring
@@ -1187,7 +1187,7 @@ jobs:
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',g)
           g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.56"',g)
           assert re.search(r'(?m)^\s*versionCode\s+56\s*$',g)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.55["\']\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',g)
           gradle.write_text(g,encoding='utf-8')
 
           html=(base/'assets/index.html').read_text(encoding='utf-8')
