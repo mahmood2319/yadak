@@ -1076,10 +1076,10 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>53',s)
+          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>54',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.54"',s)
-          assert re.search(r'(?m)^\s*versionCode\s+53\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.53["\']\s*$',s)
+          assert re.search(r'(?m)^\s*versionCode\s+54\s*$',s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.54["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
       - name: Validate lock-screen card data wiring
@@ -1184,10 +1184,10 @@ jobs:
 
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>53',g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>54',g)
           g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.54"',g)
-          assert re.search(r'(?m)^\s*versionCode\s+53\s*$',g)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.53["\']\s*$',g)
+          assert re.search(r'(?m)^\s*versionCode\s+54\s*$',g)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.54["\']\s*$',g)
           gradle.write_text(g,encoding='utf-8')
 
           html=(base/'assets/index.html').read_text(encoding='utf-8')
