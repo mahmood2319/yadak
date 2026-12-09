@@ -59,7 +59,7 @@ jobs:
           p=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmActivity.java')
           s=p.read_text(encoding='utf-8')
           for imp in ['import android.graphics.BitmapFactory;','import android.graphics.PorterDuff;','import android.graphics.drawable.BitmapDrawable;','import android.graphics.drawable.Drawable;']:
-            if imp not in s:s=s.replace('import android.graphics.Color;','import android.graphics.Color;\\n'+imp,1)
+            if imp not in s:s=s.replace('import android.graphics.Color;','import android.graphics.Color;\n'+imp,1)
           marker='    private GradientDrawable gradient(int a, int b, int c) {'
           helper='''    private Drawable photoBackground(int resource) {
         BitmapDrawable image = new BitmapDrawable(getResources(), BitmapFactory.decodeResource(getResources(), resource));
