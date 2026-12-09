@@ -2393,3 +2393,5 @@ jobs:
           retention-days: 14
 
 # Multi-pose owl build: sleeping, waking, glasses-up and playful wing-flap.
+
+# Trigger rebuild after workflow registration.
