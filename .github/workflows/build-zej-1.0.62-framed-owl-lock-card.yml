@@ -1,4 +1,4 @@
-name: Build Zej 1.0.62 framed owl lock-screen card
+name: Build Zej 1.0.65 vivid owl lock-screen card
 
 on:
   workflow_dispatch:
@@ -715,6 +715,7 @@ jobs:
             android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
             android.widget.RemoteViews[] views={compact,expanded};
             for(android.widget.RemoteViews rv:views){
+             rv.setImageViewResource(R.id.zej_lock_owl_image,R.drawable.zej_lock_owl);
              rv.setTextViewText(R.id.zej_lock_brand,"زیج");
              rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
              rv.setTextViewText(R.id.zej_lock_city,city);
@@ -1185,6 +1186,31 @@ jobs:
           for old,new in [('android:padding="18dp"','android:padding="20dp"'),('android:textSize="26sp"','android:textSize="28sp"'),('android:layout_width="68dp" android:layout_height="68dp"','android:layout_width="72dp" android:layout_height="72dp"'),('android:textSize="50sp"','android:textSize="54sp"'),('android:textSize="13sp"','android:textSize="14sp"'),('android:textSize="16sp"','android:textSize="18sp"'),('android:textSize="34sp"','android:textSize="38sp"')]: e=e.replace(old,new)
           expanded.write_text(e,encoding='utf-8')
 
+          # Replace the emoji placeholder with the complete owl artwork and vivid warm colors.
+          for name in ('notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml'):
+              p=base/'res/layout'/name
+              x=p.read_text(encoding='utf-8')
+              x=re.sub(r'<TextView android:layout_width="(48dp|64dp)" android:layout_height="\\1" android:gravity="center" android:text="🦉" android:textSize="[^"]+" android:background="@drawable/zej_lock_owl_bg"/>',
+                       lambda m: '<ImageView android:id="@+id/zej_lock_owl_image" android:layout_width="'+m.group(1)+'" android:layout_height="'+m.group(1)+'" android:padding="3dp" android:scaleType="fitCenter" android:background="@drawable/zej_lock_owl_bg" android:contentDescription="جغد زیج"/>', x, count=1)
+              if 'zej_lock_owl_image' not in x: raise SystemExit('Full owl ImageView was not installed in '+name)
+              p.write_text(x,encoding='utf-8')
+          drawable=base/'res/drawable'
+          (drawable/'zej_lock_card_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#FFF4DC" android:centerColor="#F5D6AE" android:endColor="#E9B58D"/>
+           <corners android:radius="24dp"/><stroke android:width="2dp" android:color="#B96A45"/>
+          </shape>''',encoding='utf-8')
+          (drawable/'zej_lock_owl_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+           <gradient android:angle="45" android:startColor="#F4C77D" android:endColor="#E9A56E"/>
+           <stroke android:width="2dp" android:color="#A85B3D"/>
+          </shape>''',encoding='utf-8')
+          (drawable/'zej_lock_prayer_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#F2C18D" android:endColor="#E9A477"/>
+           <corners android:radius="18dp"/><stroke android:width="1dp" android:color="#A95D42"/>
+          </shape>''',encoding='utf-8')
+
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',g)
@@ -1339,7 +1365,8 @@ jobs:
            .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
            .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
            .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setWhen(targetAt).setUsesChronometer(true).setShowWhen(true)
-           .setStyle(new Notification.BigTextStyle().bigText(detail.toString()));'''
+           .setCustomContentView(compact).setCustomBigContentView(expanded)
+           .setStyle(new Notification.DecoratedCustomViewStyle());'''
           if old not in s:
               raise SystemExit('Known-good standard notification style was not found')
           s=s.replace(old,new,1)
@@ -1392,9 +1419,9 @@ jobs:
 
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>62',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.64"',g)
-          assert 'versionCode 62' in g
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>63',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.65"',g)
+          assert 'versionCode 63' in g
           assert 'versionName "1.0.64"' in g
           gradle.write_text(g,encoding='utf-8')
           print('FRAMED_FULL_OWL_SINGLE_PRAYER_NAME_V1_0_62')
@@ -1406,7 +1433,9 @@ jobs:
           base=Path('project/native-android/app/src/main')
           j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           h=(base/'assets/index.html').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle().bigText(detail.toString())' in j
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j and 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
           assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
           assert 'builder.setLargeIcon(owlBitmap)' in j
           assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j and 'builder.setLargeIcon(owlBitmap)' in j
@@ -1414,7 +1443,7 @@ jobs:
           assert (base/'res/drawable/zej_lock_owl.xml').exists()
           assert 'Math.floor((nextAt-Date.now())/60000)' in h
           assert 'nm.notify(39040,builder.build())' in j
-          assert 'versionCode 62' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'versionCode 63' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
           print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
           PY
       - name: Validate standard Android notification
@@ -1422,9 +1451,10 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
           assert 'nm.notify(39040,builder.build())' in j
           print('STANDARD_NOTIFICATION_VALIDATED')
           PY
@@ -1433,11 +1463,12 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
-          assert 'new Notification.BigTextStyle()' in j
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
           assert 'nm.notify(39040,builder.build())' in j
           assert 'updatePrayerStatus' in j
-          assert 'setCustomContentView(compact)' not in j
-          assert 'setCustomBigContentView(expanded)' not in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
           print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
           PY
       - name: Build debug APK
@@ -1446,7 +1477,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.64-Wake-Adhan-Backgrounds-debug-apk
+          name: Zej-1.0.65-Colorful-Owl-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
