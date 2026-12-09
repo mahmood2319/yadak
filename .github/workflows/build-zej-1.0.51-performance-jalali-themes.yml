@@ -1,11 +1,11 @@
-name: Build Zej 1.0.51 with beautiful lock-screen reminder card
+name: Build Zej 1.0.51 with Jalali widget and performance improvements
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'Zej_1.0.40_Source.zip'
-      - '.github/workflows/build-zej-1.0.51-lockscreen-card-refresh.yml'
+      - '.github/workflows/build-zej-1.0.51-performance-jalali-themes.yml'
 
 permissions:
   contents: read
@@ -156,7 +156,7 @@ jobs:
               root.addView(label("زیج  ✦  یادآور مهربان",17,gold,true),new LinearLayout.LayoutParams(-1,dp(42)));
               root.addView(label("🦉",82,cream,false),new LinearLayout.LayoutParams(-1,dp(132)));
               LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,dp(66));tp.topMargin=dp(8);root.addView(label("زمان اقامهٔ نماز صبح",27,cream,true),tp);
-              LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(18),dp(20),dp(18),dp(20));card.setBackground(shape(Color.argb(35,255,255,255),Color.argb(151,236,190,112)));
+              LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(18),dp(20),dp(18),dp(20));card.setBackground(shape(Color.argb(35,255,255,255),Color.argb(150,236,190,112)));
               TextView msg=label("دوست خوبم، هشت دقیقه از اذان صبح گذشته است. وقت اقامهٔ نماز است.",18,cream,false);msg.setLineSpacing(dp(5),1f);card.addView(msg,new LinearLayout.LayoutParams(-1,dp(100)));
               LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,dp(142));cp.topMargin=dp(18);cp.bottomMargin=dp(26);root.addView(card,cp);
               Button ok=new Button(this);ok.setText("متوجه شدم");ok.setTextSize(19);ok.setAllCaps(false);ok.setTypeface(Typeface.DEFAULT,Typeface.BOLD);ok.setTextColor(ink);ok.setBackground(shape(Color.rgb(244,211,151),Color.rgb(255,238,199)));root.addView(ok,new LinearLayout.LayoutParams(-1,dp(68)));
@@ -294,8 +294,8 @@ jobs:
           </g>
           <path d="M47 105L43 111L54 109L60 113L66 109L77 111L73 105" fill="#e5ae55" stroke="#a66c32" stroke-width="1.4" stroke-linejoin="round"/>
           <g class="owl-alarm-bell" transform="rotate(12 101 44)">
-            <path d="M94 49Q91 45 94 39Q95 31 102 31Q110 31 111 40Q114 46 110 51Z" fill="#f3bd55" stroke="#94602d" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M92 51Q102 54 112 51" fill="none" stroke="#94602d" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M94 49Q91 45 94 39Q95 31 102 31Q110 31 111 40Q114 46 110 50Z" fill="#f3bd55" stroke="#94602d" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M92 50Q102 54 112 50" fill="none" stroke="#94602d" stroke-width="2.4" stroke-linecap="round"/>
             <path d="M100 29Q102 25 105 29" fill="none" stroke="#94602d" stroke-width="2" stroke-linecap="round"/>
             <circle cx="102" cy="55" r="2.8" fill="#d88b32"/>
             <path d="M88 35L83 31M116 35L121 31M87 47L81 48M118 47L124 48" stroke="#e7a83e" stroke-width="2.5" stroke-linecap="round"/>
@@ -306,10 +306,10 @@ jobs:
           <g class="owl-sleep-z" fill="#9b7bb5" font-family="sans-serif" font-weight="700"><text x="91" y="34" font-size="12">z</text><text x="100" y="22" font-size="9">z</text></g>
           </svg>"""
           css = """
-          .owl-mascot .owl-face{transform-box:fill-box;transform-origin:51% 51%;transition:transform .32s ease}
+          .owl-mascot .owl-face{transform-box:fill-box;transform-origin:50% 50%;transition:transform .32s ease}
           .owl-mascot .owl-sleep-eyes,.owl-mascot .owl-sleep-z{opacity:0;transition:opacity .2s ease}
-          .owl-mascot .owl-wing{transform-box:fill-box;transform-origin:51% 12%;transition:transform .28s ease}
-          .owl-mascot .owl-glasses{transform-box:fill-box;transform-origin:51% 51%;transition:transform .3s ease}
+          .owl-mascot .owl-wing{transform-box:fill-box;transform-origin:50% 12%;transition:transform .28s ease}
+          .owl-mascot .owl-glasses{transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s ease}
           .owl-mascot .owl-alarm-bell,.owl-mascot .owl-wake-rays{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .2s ease}
           .owl-mascot[data-pose="5"] .owl-alarm-bell,.owl-mascot[data-pose="5"] .owl-wake-rays{opacity:1}
           .owl-mascot[data-pose="5"] .owl-alarm-bell{animation:zejRingBell .18s ease-in-out 8}
@@ -319,8 +319,8 @@ jobs:
           .owl-mascot[data-pose="7"] .owl-wing-left{animation:zejWakeLeft .25s ease-in-out 5}
           .owl-mascot[data-pose="7"] .owl-wing-right{animation:zejWakeRight .25s ease-in-out 5}
           .owl-mascot[data-pose="7"]{animation:zejAlertBounce .45s ease-in-out 3}
-          @keyframes zejRingBell{0%,100%{transform:rotate(12deg)}51%{transform:rotate(-18deg)}}
-          @keyframes zejAlertBounce{0%,100%{translate:0 0}51%{translate:0 -7px}}
+          @keyframes zejRingBell{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-18deg)}}
+          @keyframes zejAlertBounce{0%,100%{translate:0 0}50%{translate:0 -7px}}
 
           .owl-mascot[data-pose="1"] .owl-open-eyes{opacity:0}
           .owl-mascot[data-pose="1"] .owl-sleep-eyes,.owl-mascot[data-pose="1"] .owl-sleep-z{opacity:1}
@@ -336,10 +336,10 @@ jobs:
           .owl-mascot[data-pose="4"] .owl-wing-left{animation:zejWakeLeft .32s ease-in-out 4}
           .owl-mascot[data-pose="4"] .owl-wing-right{animation:zejWakeRight .32s ease-in-out 4}
           .owl-mascot[data-pose="4"] .owl-face{animation:zejHappy .55s ease-in-out 2}
-          @keyframes zejWakeLeft{0%,100%{transform:rotate(0)}51%{transform:rotate(-62deg) translateY(-5px)}}
-          @keyframes zejWakeRight{0%,100%{transform:rotate(0)}51%{transform:rotate(62deg) translateY(-5px)}}
+          @keyframes zejWakeLeft{0%,100%{transform:rotate(0)}50%{transform:rotate(-62deg) translateY(-5px)}}
+          @keyframes zejWakeRight{0%,100%{transform:rotate(0)}50%{transform:rotate(62deg) translateY(-5px)}}
           @keyframes zejWakeHead{0%{transform:rotate(-13deg) translateY(5px)}100%{transform:none}}
-          @keyframes zejHappy{0%,100%{transform:translateY(0)}51%{transform:translateY(-3px) rotate(3deg)}}
+          @keyframes zejHappy{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(3deg)}}
           @media(prefers-reduced-motion:reduce){.owl-mascot *{animation:none!important;transition:none!important}}
           """
           js = """
@@ -355,7 +355,7 @@ jobs:
               owl.dataset.pose = String(pose);
               owl.setAttribute('aria-label', 'جغد زیج؛ حالت ' + names[pose] + '؛ برای تغییر حالت لمس کن');
               if (pose === 0) owl.classList.add('is-hopping');
-              window.setTimeout(() => owl.classList.remove('is-hopping'), 651);
+              window.setTimeout(() => owl.classList.remove('is-hopping'), 650);
             };
             owl.addEventListener('click', changePose);
             owl.addEventListener('keydown', e => {
@@ -365,7 +365,7 @@ jobs:
           </script>
           """
           calendar_css = """
-          .zej-owl-calendar-flight{position:fixed;left:0;top:0;width:58px;height:58px;z-index:99999;pointer-events:none;transform-origin:51% 51%;filter:drop-shadow(0 5px 7px #382b3b40)}
+          .zej-owl-calendar-flight{position:fixed;left:0;top:0;width:58px;height:58px;z-index:99999;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 5px 7px #382b3b40)}
           .zej-owl-calendar-flight .owl-wing-left,.zej-owl-calendar-flight .owl-wing-right{animation:zejCalendarFlyWing .22s ease-in-out infinite alternate}
           @keyframes zejCalendarFlyWing{from{transform:rotate(-12deg)}to{transform:rotate(38deg)}}
           @media(prefers-reduced-motion:reduce){.zej-owl-calendar-flight .owl-wing{animation:none!important}}
@@ -429,7 +429,7 @@ jobs:
                   {transform:'translate3d(' + endX + 'px,' + endY + 'px,0) scale(.62) rotate(0deg)',offset:1}
                 ],{duration:1120,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
                 motion.onfinish = () => {
-                  flyer.animate([{opacity:1},{opacity:1}],{duration:851,fill:'forwards'}).onfinish = () => {
+                  flyer.animate([{opacity:1},{opacity:1}],{duration:850,fill:'forwards'}).onfinish = () => {
                     const fade = flyer.animate([{opacity:1,transform:'translate3d(' + endX + 'px,' + endY + 'px,0) scale(.62)'},{opacity:0,transform:'translate3d(' + endX + 'px,' + (endY - 9) + 'px,0) scale(.38)'}],{duration:280,fill:'forwards'});
                     fade.onfinish = () => flyer.remove();
                   };
@@ -454,7 +454,7 @@ jobs:
             h=h.replace('const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.textContent=faNum(d);', 'const key=keyOf(y,m,d),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(d);')
             h=h.replace('const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.textContent=faNum(item.d);', 'const key=dateKey(item.date),b=document.createElement("button");b.className="day";b.dataset.dateKey=key;b.textContent=faNum(item.d);')
             h=h.replace('b.onclick=()=>{calendarSelected=key;renderAll()};', 'b.onclick=()=>{window.zejOwlCalendarHop(b,key);calendarSelected=key;renderAll()};')
-            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:151px;height:151px;flex:0 0 151px}')
+            h=h.replace('.brand .owl-mascot{order:1;width:70px;height:70px;flex:0 0 70px}', '.brand .owl-mascot{order:1;width:150px;height:150px;flex:0 0 150px}')
             h=h.replace('.brand .owl-mascot{width:64px;height:64px;flex-basis:64px}', '.brand .owl-mascot{width:128px;height:128px;flex-basis:128px}')
             p.write_text(h,encoding='utf-8')
           print('OWL_POSE_PATCH_OK: alert, sleep, wake, glasses-up, excited wing-flap')
@@ -467,9 +467,9 @@ jobs:
           css = r"""
           <style id="zej-reminder-owl-flight">
           .zej-reminder-owl-flight{position:fixed;z-index:2147483000;width:92px;height:92px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 8px #382b3b55);transform-origin:center}.zej-reminder-owl-flight:active{cursor:grabbing}.zej-reminder-owl-flight *{pointer-events:none}
-          .zej-reminder-owl-flight{translate:var(--owl-look-x,0px) 0;transition:translate .22s ease,filter .22s ease}.zej-reminder-owl-flight.zej-owl-watching{filter:drop-shadow(0 8px 12px #b8793b88);animation:zejOwlListen 1.8s ease-in-out infinite}.zej-reminder-owl-flight.zej-owl-pleased{animation:zejOwlPleased .55s ease-in-out 2}.zej-reminder-owl-flight.zej-owl-surprised{animation:zejOwlSurprised .42s ease-in-out 2}@keyframes zejOwlListen{0%,100%{margin-top:0}51%{margin-top:-4px}}@keyframes zejOwlPleased{0%,100%{scale:1}45%{scale:1.1;rotate:-5deg}75%{rotate:5deg}}@keyframes zejOwlSurprised{0%,100%{rotate:0}35%{rotate:-9deg;scale:1.08}70%{rotate:8deg}}
-          .zej-reminder-owl-flight .owl-wing-left{transform-box:fill-box;transform-origin:51% 12%;animation:zejReminderWingL .19s ease-in-out infinite alternate}
-          .zej-reminder-owl-flight .owl-wing-right{transform-box:fill-box;transform-origin:51% 12%;animation:zejReminderWingR .19s ease-in-out infinite alternate}
+          .zej-reminder-owl-flight{translate:var(--owl-look-x,0px) 0;transition:translate .22s ease,filter .22s ease}.zej-reminder-owl-flight.zej-owl-watching{filter:drop-shadow(0 8px 12px #b8793b88);animation:zejOwlListen 1.8s ease-in-out infinite}.zej-reminder-owl-flight.zej-owl-pleased{animation:zejOwlPleased .55s ease-in-out 2}.zej-reminder-owl-flight.zej-owl-surprised{animation:zejOwlSurprised .42s ease-in-out 2}@keyframes zejOwlListen{0%,100%{margin-top:0}50%{margin-top:-4px}}@keyframes zejOwlPleased{0%,100%{scale:1}45%{scale:1.1;rotate:-5deg}75%{rotate:5deg}}@keyframes zejOwlSurprised{0%,100%{rotate:0}35%{rotate:-9deg;scale:1.08}70%{rotate:8deg}}
+          .zej-reminder-owl-flight .owl-wing-left{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingL .19s ease-in-out infinite alternate}
+          .zej-reminder-owl-flight .owl-wing-right{transform-box:fill-box;transform-origin:50% 12%;animation:zejReminderWingR .19s ease-in-out infinite alternate}
           @keyframes zejReminderWingL{from{transform:rotate(-8deg)}to{transform:rotate(-68deg) translateY(-5px)}}
           @keyframes zejReminderWingR{from{transform:rotate(8deg)}to{transform:rotate(68deg) translateY(-5px)}}
           @media(prefers-reduced-motion:reduce){.zej-reminder-owl-flight .owl-wing{animation:none!important}}
@@ -495,7 +495,7 @@ jobs:
                 if (!fields.length) return false;
                 const t = ((el.innerText || el.textContent || '') + ' ' +
                   [...fields].map(x => [x.placeholder,x.getAttribute('aria-label'),x.name,x.id].join(' ')).join(' ')).trim();
-                return /یادآور|یادآوری|ثبت یاد|عنوان یاد|متن یاد/i.test(t) && t.length < 5100;
+                return /یادآور|یادآوری|ثبت یاد|عنوان یاد|متن یاد/i.test(t) && t.length < 5000;
               };
               for (const el of candidates) {
                 if (!matches(el)) continue;
@@ -517,7 +517,7 @@ jobs:
               owl.animate([
                 {transform:'translate3d('+r.left+'px,'+r.top+'px,0) scale(.76)',opacity:1},
                 {transform:'translate3d('+(window.innerWidth+40)+'px,'+(r.top-110)+'px,0) scale(.34) rotate(28deg)',opacity:0}
-              ],{duration:651,easing:'ease-in',fill:'forwards'}).onfinish = () => {
+              ],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish = () => {
                 owl.remove();
                 if(activeFlyer===owl) { activeFlyer=null; activeCard=null; }
               };
@@ -550,7 +550,7 @@ jobs:
             };
             const scheduleDismiss = () => {
               clearDismiss();
-              dismissTimer=setTimeout(flyAway,15100);
+              dismissTimer=setTimeout(flyAway,15000);
             };
             const isReminderField = el => !!(activeCard && el && activeCard.contains(el) && el.matches('input,textarea,select,[contenteditable="true"]'));
             const lookAt = el => {
@@ -583,7 +583,7 @@ jobs:
                 {transform:'translate3d('+startX+'px,'+startY+'px,0) scale(.42) rotate(-18deg)',opacity:0},
                 {transform:'translate3d('+Math.round((startX+endX)/2)+'px,'+(Math.min(startY,endY)-78)+'px,0) scale(.9) rotate(12deg)',opacity:1,offset:.55},
                 {transform:'translate3d('+endX+'px,'+endY+'px,0) scale(.76) rotate(0deg)',opacity:1}
-              ],{duration:1251,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+              ],{duration:1250,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
               anim.onfinish=()=>{
                 if(!owl.isConnected || activeFlyer!==owl) return;
                 owl.style.left=endX+'px'; owl.style.top=endY+'px'; owl.style.transform='none';
@@ -598,7 +598,7 @@ jobs:
               if(!isReminderField(e.target) || !activeFlyer) return;
               clearDismiss();lookAt(e.target);
               activeFlyer.classList.remove('zej-owl-surprised');
-              if(String(e.target.value||'').trim().length>0){activeFlyer.classList.add('zej-owl-pleased');setTimeout(()=>activeFlyer?.classList.remove('zej-owl-pleased'),951);}
+              if(String(e.target.value||'').trim().length>0){activeFlyer.classList.add('zej-owl-pleased');setTimeout(()=>activeFlyer?.classList.remove('zej-owl-pleased'),950);}
               else activeFlyer.classList.add('zej-owl-surprised');
             }, true);
             document.addEventListener('focusout', e => {
@@ -656,7 +656,7 @@ jobs:
               document.querySelectorAll('.brand').forEach(brand => {
                 const logo = brand.querySelector('.logo');
                 const rect = logo ? logo.getBoundingClientRect() : brand.getBoundingClientRect();
-                const near = el => { const r=el.getBoundingClientRect(); return Math.abs((r.left+r.right)/2-(rect.left+rect.right)/2)<151 && r.bottom>rect.top-95 && r.top<rect.bottom+28 && r.width<52 && r.height<52; };
+                const near = el => { const r=el.getBoundingClientRect(); return Math.abs((r.left+r.right)/2-(rect.left+rect.right)/2)<150 && r.bottom>rect.top-95 && r.top<rect.bottom+28 && r.width<52 && r.height<52; };
                 const walker=document.createTreeWalker(brand,NodeFilter.SHOW_TEXT);
                 const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
                 nodes.forEach(node => { if(isN(node.nodeValue) && (!logo || !logo.contains(node.parentElement)) && near(node.parentElement)) node.remove(); });
@@ -974,7 +974,7 @@ jobs:
           for a,b in [('android:padding="13dp"','android:padding="16dp"'),('android:textSize="20sp"','android:textSize="22sp"'),('android:textSize="11sp"','android:textSize="12sp"'),('android:textSize="14sp"','android:textSize="15sp"'),('android:textSize="27sp"','android:textSize="29sp"')]: c=c.replace(a,b)
           compact.write_text(c,encoding='utf-8')
           e=expanded.read_text(encoding='utf-8')
-          for a,b in [('android:padding="16dp"','android:padding="18dp"'),('android:textSize="24sp"','android:textSize="26sp"'),('android:layout_width="64dp" android:layout_height="64dp"','android:layout_width="68dp" android:layout_height="68dp"'),('android:textSize="47sp"','android:textSize="51sp"')]: e=e.replace(a,b)
+          for a,b in [('android:padding="16dp"','android:padding="18dp"'),('android:textSize="24sp"','android:textSize="26sp"'),('android:layout_width="64dp" android:layout_height="64dp"','android:layout_width="68dp" android:layout_height="68dp"'),('android:textSize="47sp"','android:textSize="50sp"')]: e=e.replace(a,b)
           expanded.write_text(e,encoding='utf-8')
 
           print('ZEJ_1_0_51_OPTIMIZATION_PATCH_OK')
@@ -1003,6 +1003,7 @@ jobs:
           print('ZEJ_1_0_51_SAFEGUARDS_OK')
           PY
 
+
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
@@ -1022,7 +1023,7 @@ jobs:
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>51',s)
-          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.51"',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.50"',s)
           assert re.search(r'(?m)^\s*versionCode\s+51\s*$',s)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.51["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
