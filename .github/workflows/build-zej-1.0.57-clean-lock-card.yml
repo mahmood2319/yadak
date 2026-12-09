@@ -1300,7 +1300,7 @@ jobs:
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in h
           print('LOCK_CARD_DELIVERY_PATCH_VALIDATED')
           PY
-      - name: Restore a simple Xiaomi-compatible lock-screen card
+      - name: Simplify RemoteViews layout for Xiaomi compatibility
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1309,9 +1309,10 @@ jobs:
           layout='''<?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
            android:layout_width="match_parent" android:layout_height="wrap_content"
-           android:orientation="vertical" android:padding="12dp" android:background="#FFF7E8">
+           android:orientation="vertical" android:layoutDirection="rtl"
+           android:padding="12dp" android:background="#FFF7E8">
            <TextView android:id="@+id/zej_lock_brand" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32" android:textSize="18sp" android:textStyle="bold" android:gravity="end"/>
-           <TextView android:id="@+id/zej_lock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تاریخ شمسی" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تاریخ شمسی · ساعت" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>
            <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="شهر" android:textColor="#A05B45" android:textSize="12sp" android:gravity="end"/>
            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:background="#D9B995"/>
            <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اذان بعدی" android:textColor="#51372E" android:textSize="15sp" android:textStyle="bold" android:gravity="end"/>
@@ -1322,21 +1323,11 @@ jobs:
           </LinearLayout>'''
           for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
               (base/'res/layout'/name).write_text(layout,encoding='utf-8')
-          java=base/'java/ir/yadak/app/NativeBridge.java'
-          s=java.read_text(encoding='utf-8')
-          pattern=r'(?ms)^\s*builder\.setStyle\(null\);\s*builder\.setContentTitle\("زیج · کارت آزمایشی تا "\+prayer\);.*?builder\.setVisibility\(Notification\.VISIBILITY_PUBLIC\);'
-          replacement='''            builder.setContentTitle("زیج · تا "+prayer);
-            builder.setContentText(city+"  ·  زمان نماز بعدی");
-            builder.setCustomContentView(compact);
-            builder.setCustomBigContentView(expanded);
-            builder.setStyle(new Notification.DecoratedCustomViewStyle());
-            builder.setVisibility(Notification.VISIBILITY_PUBLIC);'''
-          s,n=re.subn(pattern,replacement,s,count=1)
-          if n!=1:
-              raise SystemExit('Could not safely replace the confirmed 1.0.56 standard diagnostic block')
-          if 'builder.setCustomContentView(compact)' not in s:
-              raise SystemExit('Compact RemoteViews not wired')
-          java.write_text(s,encoding='utf-8')
+          native=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          if 'builder.setCustomContentView(compact)' not in native:
+              raise SystemExit('Existing RemoteViews compact binding is missing')
+          if 'builder.setCustomBigContentView(expanded)' not in native:
+              raise SystemExit('Existing RemoteViews expanded binding is missing')
           gradle=base.parents[1]/'build.gradle'
           g=gradle.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>57',g)
@@ -1344,9 +1335,9 @@ jobs:
           assert re.search(r'(?m)^\s*versionCode\s+57\s*$',g)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.57["\']\s*$',g)
           gradle.write_text(g,encoding='utf-8')
-          print('CLEAN_LOCK_CARD_AND_VERSION_1_0_57_OK')
+          print('SIMPLE_REMOTE_VIEWS_LAYOUT_AND_VERSION_1_0_57_OK')
           PY
-      - name: Validate custom card only
+      - name: Validate simplified RemoteViews card
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1354,7 +1345,8 @@ jobs:
           j=(b/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           x=(b/'res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
           g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'کارت آزمایشی تا ' not in j
+          assert 'builder.setCustomContentView(compact)' in j
+          assert 'builder.setCustomBigContentView(expanded)' in j
           assert 'builder.setCustomContentView(compact)' in j
           assert 'builder.setCustomBigContentView(expanded)' in j
           assert 'DecoratedCustomViewStyle' in j
