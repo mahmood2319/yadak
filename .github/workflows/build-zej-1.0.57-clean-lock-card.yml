@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - '.github/workflows/build-zej-1.0.57-clean-lock-card.yml'
-    paths:
       - 'Zej_1.0.40_Source.zip'
       - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
 
