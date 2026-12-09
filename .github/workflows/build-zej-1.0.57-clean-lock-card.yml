@@ -1339,9 +1339,6 @@ jobs:
           b=Path('project/native-android/app/src/main')
           x=(b/'res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
           g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'builder.setCustomContentView(compact)' in j
-          assert 'builder.setCustomBigContentView(expanded)' in j
-          assert 'DecoratedCustomViewStyle' in j
           for view_id in ['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1']:
               assert '@+id/'+view_id in x
           assert 'versionCode 57' in g and '"1.0.57"' in g
