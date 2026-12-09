@@ -1391,7 +1391,7 @@ jobs:
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>62',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.61"',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.62"',g)
           assert 'versionCode 62' in g
           assert 'versionName "1.0.62"' in g
           gradle.write_text(g,encoding='utf-8')
