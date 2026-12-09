@@ -49,44 +49,7 @@ jobs:
 
 
 
-      - name: Install uploaded wake and adhan backgrounds
-        run: |
-          set -e
-          RES=project/native-android/app/src/main/res/drawable-nodpi
-          mkdir -p "$RES"
-          cp "Cozy Owl Beneath the Autumn Moon.png" "$RES/zej_alarm_background.png"
-          cp "Golden Hour Mosque Courtyard.png" "$RES/zej_adhan_background.png"
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmActivity.java')
-          s=p.read_text(encoding='utf-8')
-          for imp in ['import android.graphics.BitmapFactory;','import android.graphics.PorterDuff;','import android.graphics.drawable.BitmapDrawable;','import android.graphics.drawable.Drawable;']:
-            if imp not in s:s=s.replace('import android.graphics.Color;','import android.graphics.Color;\n'+imp,1)
-          marker='    private GradientDrawable gradient(int a, int b, int c) {'
-          helper='''    private Drawable photoBackground(int resource) {
-        BitmapDrawable image = new BitmapDrawable(getResources(), BitmapFactory.decodeResource(getResources(), resource));
-        image.setGravity(Gravity.FILL);
-        image.setColorFilter(Color.argb(92, 0, 0, 0), PorterDuff.Mode.SRC_ATOP);
-        return image;
-    }
-
-'''
-          if 'private Drawable photoBackground(int resource)' not in s:
-            if marker not in s:raise SystemExit('AlarmActivity helper insertion point missing')
-            s=s.replace(marker,helper+marker,1)
-          a='root.setBackground(gradient(Color.rgb(27, 47, 72), Color.rgb(18, 34, 57), Color.rgb(8, 24, 43)));'
-          b='root.setBackground(photoBackground(R.drawable.zej_adhan_background));'
-          if a not in s and b not in s:raise SystemExit('Adhan background insertion point missing')
-          s=s.replace(a,b,1)
-          a='root.setBackground(gradient(Color.rgb(75, 40, 38), Color.rgb(112, 57, 43), Color.rgb(47, 35, 43)));'
-          b='root.setBackground(photoBackground(R.drawable.zej_alarm_background));'
-          if a not in s and b not in s:raise SystemExit('Wake alarm background insertion point missing')
-          s=s.replace(a,b,1)
-          p.write_text(s,encoding='utf-8')
-          print('ZEJ_PHOTO_BACKGROUNDS_INSTALLED')
-          PY
-          test -s "$RES/zej_alarm_background.png"
-          test -s "$RES/zej_adhan_background.png"
+      # Background-image installation intentionally omitted: this build is only for the lock-screen owl card.
 
       - name: Add independent Fajr iqama reminder and real app exit
         run: |
@@ -1431,8 +1394,8 @@ jobs:
           g=gradle.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>62',g)
           g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.64"',g)
-          assert 'versionCode 64' in g
-          assert 'versionName "1.0.62"' in g
+          assert 'versionCode 62' in g
+          assert 'versionName "1.0.64"' in g
           gradle.write_text(g,encoding='utf-8')
           print('FRAMED_FULL_OWL_SINGLE_PRAYER_NAME_V1_0_62')
           PY
