@@ -1616,9 +1616,26 @@ jobs:
           assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
           print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
           PY
+      - name: Configure Google-hosted Maven Central mirror
+        run: |
+          cat > /tmp/zej-maven-mirror.init.gradle <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+          }
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+              project.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+          }
+          GRADLE
       - name: Build debug APK
         working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon --max-workers=2 --init-script /tmp/zej-maven-mirror.init.gradle assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
