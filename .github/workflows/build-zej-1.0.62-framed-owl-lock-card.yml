@@ -39,13 +39,36 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract Zej 1.0.40 source
+      - name: Restore and extract Zej 1.0.40 source from verified history
         run: |
-          test -f Zej_1.0.40_Source.zip
+          if [ ! -f Zej_1.0.40_Source.zip ]; then
+            git fetch --no-tags --depth=1 origin c2b08bdc76fae159876c7f84a8377fcfd32844bc
+            git show FETCH_HEAD:Zej_1.0.40_Source.zip > Zej_1.0.40_Source.zip
+          fi
+          test -s Zej_1.0.40_Source.zip
+          python3 - <<'PY'
+          import zipfile
+          p='Zej_1.0.40_Source.zip'
+          with zipfile.ZipFile(p) as z:
+              bad=z.testzip()
+              if bad: raise SystemExit(f'Corrupt source archive member: {bad}')
+              names=set(z.namelist())
+              required={
+                'native-android/app/src/main/AndroidManifest.xml',
+                'native-android/app/src/main/assets/index.html',
+                'native-android/settings.gradle',
+                'native-android/build.gradle',
+                'native-android/app/build.gradle'
+              }
+              missing=required-names
+              if missing: raise SystemExit(f'Missing source files: {sorted(missing)}')
+          print('HISTORICAL_SOURCE_ARCHIVE_VERIFIED')
+          PY
           mkdir -p project
           unzip -q Zej_1.0.40_Source.zip -d project
           test -f project/native-android/app/src/main/AndroidManifest.xml
           test -f project/native-android/app/src/main/assets/index.html
+          test -f project/native-android/settings.gradle
 
 
 
