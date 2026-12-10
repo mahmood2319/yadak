@@ -1552,8 +1552,11 @@ jobs:
           s=jp.read_text(encoding='utf-8')
           # Preserve NativeBridge.updatePrayerStatus exactly as implemented in the source.
           # Use a fresh Android notification channel so an old blocked channel cannot suppress the card.
-          if 'zej_prayer_lock_status_v2' not in s: raise SystemExit('Existing prayer notification channel not found')
-          s=s.replace('zej_prayer_lock_status_v2','zej_prayer_lock_status_v3',1)
+          # Earlier workflow steps may already have migrated v2 to v3.
+          if 'zej_prayer_lock_status_v2' in s:
+              s=s.replace('zej_prayer_lock_status_v2','zej_prayer_lock_status_v3',1)
+          elif 'zej_prayer_lock_status_v3' not in s:
+              raise SystemExit('Neither v2 nor v3 prayer notification channel was found')
           jp.write_text(s,encoding='utf-8')
           hp=base/'assets/index.html'
           h=hp.read_text(encoding='utf-8')
@@ -1574,9 +1577,41 @@ jobs:
           mp.write_text(m,encoding='utf-8')
           app=base/'../../build.gradle'
           g=app.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>66',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.66"',g)
-          if 'versionCode 66' not in g or 'versionName "1.0.66"' not in g:
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>67',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*
+              raise SystemExit('Version bump failed')
+          app.write_text(g,encoding='utf-8')
+          print('LOCK_CARD_DELIVERY_PATCH_OK')
+          PY
+      - name: Configure Google-hosted Maven Central mirror
+        run: |
+          cat > /tmp/zej-maven-mirror.init.gradle <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+          }
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+          }
+          GRADLE
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon --max-workers=2 --init-script /tmp/zej-maven-mirror.init.gradle assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.67-Fresh-Notification-Channel-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,r'\g<1>"1.0.67"',g)
+          if 'versionCode 67' not in g or 'versionName "1.0.67"' not in g:
               raise SystemExit('Version bump failed')
           app.write_text(g,encoding='utf-8')
           print('LOCK_CARD_DELIVERY_PATCH_OK')
