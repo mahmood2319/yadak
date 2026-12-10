@@ -1,4 +1,4 @@
-name: Build Zej 1.0.65 vivid owl lock-screen card
+name: Build Zej 1.0.66 lock-card delivery fix
 
 on:
   workflow_dispatch:
@@ -1615,6 +1615,84 @@ jobs:
           assert 'setCustomBigContentView(expanded)' in j
           assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
           print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
+          PY
+      - name: Fix lock-card first launch, permission retry and notification diagnostics
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          start=s.index('@JavascriptInterface public void updatePrayerStatus(')
+          end=s.index('@JavascriptInterface public void cancelPrayerStatus()',start)
+          part=s[start:end]
+          part=part.replace('@JavascriptInterface public void updatePrayerStatus(', '@JavascriptInterface public boolean updatePrayerStatus(',1)
+          part=part.replace('NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);',
+            'NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);\n   if(Build.VERSION.SDK_INT>=33&&activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return false;\n   if(!nm.areNotificationsEnabled())return false;',1)
+          part=part.replace('nm.cancel(39040);return;', 'nm.cancel(39040);return false;',1)
+          part=part.replace('nm.notify(39040,builder.build());', 'nm.notify(39040,builder.build());return true;',1)
+          part=part.replace('android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}', 'android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);return false;}',1)
+          if 'return true;' not in part or 'areNotificationsEnabled()' not in part or 'return false;' not in part:
+            raise SystemExit('Native lock-card result/permission patch did not apply')
+          s=s[:start]+part+s[end:]
+          java.write_text(s,encoding='utf-8')
+
+          html=base/'assets/index.html'
+          h=html.read_text(encoding='utf-8')
+          old="let zejLastLockPrayerSignature='';"
+          new="let zejLastLockPrayerSignature='',zejLastLockPrayerAttempt=0;"
+          if old not in h: raise SystemExit('Lock-card signature declaration missing')
+          h=h.replace(old,new,1)
+          old="if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
+          new="if((signature!==zejLastLockPrayerSignature||Date.now()-zejLastLockPrayerAttempt>60000)&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockPrayerAttempt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
+          if old not in h: raise SystemExit('Lock-card update call did not match expected source')
+          h=h.replace(old,new,1)
+          html.write_text(h,encoding='utf-8')
+
+          main=base/'java/ir/yadak/app/MainActivity.java'
+          m=main.read_text(encoding='utf-8')
+          old="if(typeof scheduleReminders==='function')scheduleReminders();if(typeof yadakAdhanSchedule==='function')yadakAdhanSchedule();"
+          new="if(typeof scheduleReminders==='function')scheduleReminders();if(typeof yadakAdhanSchedule==='function')yadakAdhanSchedule();if(typeof yadakPrayerTickCountdown==='function')yadakPrayerTickCountdown();"
+          if old not in m: raise SystemExit('MainActivity page-ready startup hook missing')
+          m=m.replace(old,new,1)
+          main.write_text(m,encoding='utf-8')
+
+          gradle=base/'../../../../build.gradle'
+          app=base/'../build.gradle'
+          g=app.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>66',g)
+          g=re.sub(r'(?m)^(\\s*versionName\\s+).*        run: |
+          cat > /tmp/zej-maven-mirror.init.gradle <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+          }
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+              }
+          }
+          GRADLE
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon --max-workers=2 --init-script /tmp/zej-maven-mirror.init.gradle assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.66-Lock-Card-Delivery-Fix-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,r'\\g<1>"1.0.66"',g)
+          if 'versionCode 66' not in g or 'versionName "1.0.66"' not in g:
+            raise SystemExit('Could not bump app version to 1.0.66')
+          app.write_text(g,encoding='utf-8')
+          print('LOCK_CARD_RETRY_PERMISSION_AND_STARTUP_FIX_OK')
           PY
       - name: Configure Google-hosted Maven Central mirror
         run: |
