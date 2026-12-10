@@ -1588,7 +1588,7 @@ jobs:
           assert (base/'res/drawable/zej_lock_owl.xml').exists()
           assert 'Math.floor((nextAt-Date.now())/60000)' in h
           assert 'nm.notify(39040,builder.build())' in j
-          assert 'versionCode 64' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'versionCode 65' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
           print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
           PY
       - name: Validate standard Android notification
@@ -1622,7 +1622,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.66-Vivid-Full-Owl-Lock-Card-debug-apk
+          name: Zej-1.0.65-Vivid-Full-Owl-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
