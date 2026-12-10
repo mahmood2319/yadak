@@ -1612,36 +1612,3 @@ jobs:
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-,r'\g<1>"1.0.67"',g)
-          if 'versionCode 67' not in g or 'versionName "1.0.67"' not in g:
-              raise SystemExit('Version bump failed')
-          app.write_text(g,encoding='utf-8')
-          print('LOCK_CARD_DELIVERY_PATCH_OK')
-          PY
-      - name: Configure Google-hosted Maven Central mirror
-        run: |
-          cat > /tmp/zej-maven-mirror.init.gradle <<'GRADLE'
-          gradle.beforeSettings { settings ->
-              settings.pluginManagement.repositories {
-                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
-              }
-              settings.dependencyResolutionManagement.repositories {
-                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
-              }
-          }
-          gradle.beforeProject { project ->
-              project.buildscript.repositories {
-                  maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
-              }
-          }
-          GRADLE
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon --max-workers=2 --init-script /tmp/zej-maven-mirror.init.gradle assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.67-Fresh-Notification-Channel-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
