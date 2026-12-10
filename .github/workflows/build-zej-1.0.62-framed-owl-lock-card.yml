@@ -1534,16 +1534,20 @@ jobs:
           anchor='rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعد: "+prayer);'
           if anchor not in s: raise SystemExit('Prayer label patch did not apply')
           s=s.replace(anchor,anchor+chr(10)+'             rv.setTextViewText(R.id.zej_lock_countdown_label,"مانده تا "+prayer+":");',1)
-          if 'setImageViewResource(R.id.zej_lock_owl_image,R.drawable.zej_lock_owl)' not in s:
+          if 'setImageViewResource(R.id.zej_lock_owl_image' not in s:
+            loop='for(android.widget.RemoteViews rv:views){'
+            if loop not in s: raise SystemExit('RemoteViews binding loop is missing')
+            s=s.replace(loop,loop+'\\n   rv.setImageViewResource(R.id.zej_lock_owl_image,R.drawable.zej_lock_owl);',1)
+          if 'setImageViewResource(R.id.zej_lock_owl_image' not in s:
             raise SystemExit('Full owl ImageView binding is missing')
           if 'rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);' not in s:
             raise SystemExit('Countdown binding is missing')
 
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>64',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*',r'\g<1>"1.0.66"',g)
-          assert 'versionCode 64' in g and 'versionName "1.0.66"' in g
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>65',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*',r'\g<1>"1.0.65"',g)
+          assert 'versionCode 65' in g and 'versionName "1.0.65"' in g
           gradle.write_text(g,encoding='utf-8')
           java.write_text(s,encoding='utf-8')
 
