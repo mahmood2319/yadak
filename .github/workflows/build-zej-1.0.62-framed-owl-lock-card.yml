@@ -1578,7 +1578,8 @@ jobs:
           app=base/'../../build.gradle'
           g=app.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>67',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.67"',g)
+          if 'versionCode 67' not in g or 'versionName "1.0.67"' not in g:
               raise SystemExit('Version bump failed')
           app.write_text(g,encoding='utf-8')
           print('LOCK_CARD_DELIVERY_PATCH_OK')
