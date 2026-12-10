@@ -1257,7 +1257,8 @@ jobs:
           base=Path('project/native-android/app/src/main')
           java=base/'java/ir/yadak/app/NativeBridge.java'
           s=java.read_text(encoding='utf-8')
-          start=s.index('@JavascriptInterface public void updatePrayerStatus(')
+          # Keep the existing native notification method unchanged; retry from JavaScript.
+          hp=base/'assets/index.html'
           end=s.index('@JavascriptInterface public void cancelPrayerStatus',start)
           method=r"""@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
            try{
