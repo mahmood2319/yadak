@@ -1537,7 +1537,7 @@ jobs:
           if 'setImageViewResource(R.id.zej_lock_owl_image' not in s:
             loop='for(android.widget.RemoteViews rv:views){'
             if loop not in s: raise SystemExit('RemoteViews binding loop is missing')
-            s=s.replace(loop,loop+'\\n   rv.setImageViewResource(R.id.zej_lock_owl_image,R.drawable.zej_lock_owl);',1)
+            s=s.replace(loop,loop+'\n   rv.setImageViewResource(R.id.zej_lock_owl_image,R.drawable.zej_lock_owl);',1)
           if 'setImageViewResource(R.id.zej_lock_owl_image' not in s:
             raise SystemExit('Full owl ImageView binding is missing')
           if 'rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);' not in s:
