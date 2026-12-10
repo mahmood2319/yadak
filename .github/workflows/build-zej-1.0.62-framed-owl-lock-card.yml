@@ -1328,7 +1328,7 @@ jobs:
           if old not in h: raise SystemExit('Lock-card signature declaration missing')
           h=h.replace(old,"let zejLastLockPrayerSignature='';let zejLastLockCardAttemptAt=0;",1)
           old_call="if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
-          new_call="if(signature!==zejLastLockPrayerSignature&&Date.now()-zejLastLockCardAttemptAt>=15000&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockCardAttemptAt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
+          new_call="if(signature!==zejLastLockPrayerSignature&&Date.now()-zejLastLockCardAttemptAt>=15000&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockCardAttemptAt=Date.now();YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
           if old_call not in h: raise SystemExit('Lock-card bridge call pattern missing')
           h=h.replace(old_call,new_call,1)
           html.write_text(h,encoding='utf-8')
