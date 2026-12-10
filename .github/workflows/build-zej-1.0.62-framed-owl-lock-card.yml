@@ -1659,7 +1659,7 @@ jobs:
           main.write_text(m,encoding='utf-8')
 
           gradle=base/'../../../../build.gradle'
-          app=base/'../build.gradle'
+          app=base/'../../build.gradle'
           g=app.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>66',g)
           g=re.sub(r'(?m)^(\\s*versionName\\s+).*        run: |
