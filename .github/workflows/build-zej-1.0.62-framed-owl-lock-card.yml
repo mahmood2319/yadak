@@ -1568,7 +1568,7 @@ jobs:
           assert 'مانده تا "+prayer' in j and 'اذان بعد: ' in j and 'امروز: ' in j
           assert 'setChronometer(R.id.zej_lock_countdown' in j
           assert '#163F4A' in bg and '#994F3B' in bg
-          assert 'versionCode 64' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'versionCode 65' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
           print('VIVID_CARD_VALIDATED_NO_EMOJI_FULL_OWL_LIVE_COUNTDOWN')
           PY
       - name: Validate enriched standard lock-screen card
