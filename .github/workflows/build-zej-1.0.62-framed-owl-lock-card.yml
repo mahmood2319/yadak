@@ -1426,6 +1426,290 @@ jobs:
           gradle.write_text(g,encoding='utf-8')
           print('FRAMED_FULL_OWL_SINGLE_PRAYER_NAME_V1_0_62')
           PY
+      - name: Redesign lock-screen card with full owl, vivid colors and readable Persian text
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          base=Path('project/native-android/app/src/main')
+          layout=base/'res/layout'
+          drawable=base/'res/drawable'
+          layout.mkdir(parents=True,exist_ok=True)
+          drawable.mkdir(parents=True,exist_ok=True)
+
+          compact='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+           android:layout_width="match_parent" android:layout_height="wrap_content"
+           android:orientation="vertical" android:layoutDirection="rtl"
+           android:padding="14dp" android:background="@drawable/zej_lock_card_bg">
+           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="end">
+             <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="زیج" android:fontFamily="sans-serif" android:textColor="#FFF4DE" android:textSize="22sp" android:textStyle="bold"/>
+             <TextView android:id="@+id/zej_lock_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="امروز: تاریخ · ساعت" android:fontFamily="sans-serif" android:textColor="#F4DDBE" android:textSize="12sp"/>
+             <TextView android:id="@+id/zej_lock_city" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ری تهران" android:fontFamily="sans-serif" android:textColor="#FFD17C" android:textSize="13sp" android:textStyle="bold"/>
+            </LinearLayout>
+            <ImageView android:id="@+id/zej_lock_owl_image" android:layout_width="68dp" android:layout_height="68dp" android:padding="4dp" android:scaleType="fitCenter" android:src="@drawable/zej_lock_owl" android:background="@drawable/zej_lock_owl_bg" android:contentDescription="جغد زیج"/>
+           </LinearLayout>
+           <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="10dp" android:layout_marginBottom="9dp" android:background="#B98755"/>
+           <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اذان بعد: نماز" android:fontFamily="sans-serif" android:textColor="#FFF4DE" android:textSize="15sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_countdown_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="مانده تا نماز" android:fontFamily="sans-serif" android:textColor="#FFD17C" android:textSize="12sp" android:textStyle="bold" android:gravity="end" android:layout_marginTop="3dp"/>
+           <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:countDown="true" android:format="%s" android:fontFamily="sans-serif" android:textColor="#FFD17C" android:textSize="29sp" android:textStyle="bold" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F8E8D2" android:fontFamily="sans-serif" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F8E8D2" android:fontFamily="sans-serif" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F8E8D2" android:fontFamily="sans-serif" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:gravity="end"/>
+          </LinearLayout>'''
+
+          expanded='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+           android:layout_width="match_parent" android:layout_height="wrap_content"
+           android:orientation="vertical" android:layoutDirection="rtl"
+           android:padding="17dp" android:background="@drawable/zej_lock_card_bg">
+           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="end">
+             <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="زیج" android:fontFamily="sans-serif" android:textColor="#FFF4DE" android:textSize="26sp" android:textStyle="bold"/>
+             <TextView android:id="@+id/zej_lock_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="امروز: تاریخ · ساعت" android:fontFamily="sans-serif" android:textColor="#F4DDBE" android:textSize="13sp"/>
+             <TextView android:id="@+id/zej_lock_city" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ری تهران" android:fontFamily="sans-serif" android:textColor="#FFD17C" android:textSize="14sp" android:textStyle="bold"/>
+            </LinearLayout>
+            <ImageView android:id="@+id/zej_lock_owl_image" android:layout_width="88dp" android:layout_height="88dp" android:padding="5dp" android:scaleType="fitCenter" android:src="@drawable/zej_lock_owl" android:background="@drawable/zej_lock_owl_bg" android:contentDescription="جغد زیج"/>
+           </LinearLayout>
+           <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="12dp" android:layout_marginBottom="12dp" android:background="#B98755"/>
+           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="13dp" android:background="@drawable/zej_lock_prayer_bg">
+            <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اذان بعد: نماز" android:fontFamily="sans-serif" android:textColor="#3B3029" android:textSize="17sp" android:textStyle="bold" android:gravity="end"/>
+            <TextView android:id="@+id/zej_lock_countdown_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="مانده تا نماز" android:fontFamily="sans-serif" android:textColor="#5A3C2D" android:textSize="13sp" android:textStyle="bold" android:gravity="end" android:layout_marginTop="5dp"/>
+            <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:countDown="true" android:format="%s" android:fontFamily="sans-serif" android:textColor="#663B2B" android:textSize="36sp" android:textStyle="bold" android:gravity="end"/>
+           </LinearLayout>
+           <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="یادآورهای پیشِ رو" android:fontFamily="sans-serif" android:textColor="#FFD17C" android:textSize="14sp" android:textStyle="bold" android:gravity="end" android:layout_marginTop="13dp" android:layout_marginBottom="5dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F8E8D2" android:fontFamily="sans-serif" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="5dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F8E8D2" android:fontFamily="sans-serif" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="5dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F8E8D2" android:fontFamily="sans-serif" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="5dp"/>
+           <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="همراهِ لحظه‌های مهم" android:fontFamily="sans-serif" android:textColor="#E8BD83" android:textSize="11sp" android:gravity="center" android:layout_marginTop="9dp"/>
+          </LinearLayout>'''
+
+          (layout/'notification_zej_prayer_compact.xml').write_text(compact,encoding='utf-8')
+          (layout/'notification_zej_prayer_expanded.xml').write_text(expanded,encoding='utf-8')
+
+          (drawable/'zej_lock_card_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#163F4A" android:centerColor="#245D59" android:endColor="#994F3B"/>
+           <corners android:radius="24dp"/><stroke android:width="1.5dp" android:color="#D9A85C"/>
+          </shape>''',encoding='utf-8')
+          (drawable/'zej_lock_owl_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+           <gradient android:angle="45" android:startColor="#FFE5A8" android:endColor="#E9A76A"/>
+           <stroke android:width="1.5dp" android:color="#F6D18A"/>
+          </shape>''',encoding='utf-8')
+          (drawable/'zej_lock_prayer_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#F2C77D" android:endColor="#E7A06A"/>
+           <corners android:radius="18dp"/><stroke android:width="1dp" android:color="#FFE4A8"/>
+          </shape>''',encoding='utf-8')
+
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          s=s.replace('rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);',
+                      'rv.setTextViewText(R.id.zej_lock_date,"امروز: "+date+"  ·  ساعت: "+time);')
+          s=s.replace('rv.setTextViewText(R.id.zej_lock_city,city);',
+                      'rv.setTextViewText(R.id.zej_lock_city,"شهر: "+city);')
+          s=s.replace('rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);',
+                      'rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعد: "+prayer);')
+          anchor='rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعد: "+prayer);'
+          if anchor not in s: raise SystemExit('Prayer label patch did not apply')
+          s=s.replace(anchor,anchor+'\\n             rv.setTextViewText(R.id.zej_lock_countdown_label,"مانده تا "+prayer+":");',1)
+          if 'setImageViewResource(R.id.zej_lock_owl_image,R.drawable.zej_lock_owl)' not in s:
+            raise SystemExit('Full owl ImageView binding is missing')
+          if 'rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);' not in s:
+            raise SystemExit('Countdown binding is missing')
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>64',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j and 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
+          assert 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j and 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setWhen(targetAt)' in j and 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
+          assert (base/'res/drawable/zej_lock_owl.xml').exists()
+          assert 'Math.floor((nextAt-Date.now())/60000)' in h
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'versionCode 63' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
+          PY
+      - name: Validate standard Android notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          assert 'nm.notify(39040,builder.build())' in j
+          print('STANDARD_NOTIFICATION_VALIDATED')
+          PY
+      - name: Validate reliable standard lock-screen notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'updatePrayerStatus' in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
+          PY
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.66-Vivid-Full-Owl-Lock-Card-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,r'\g<1>"1.0.66"',g)
+          assert re.search(r'(?m)^\\s*versionCode\\s+64\\s*        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j and 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
+          assert 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j and 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setWhen(targetAt)' in j and 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
+          assert (base/'res/drawable/zej_lock_owl.xml').exists()
+          assert 'Math.floor((nextAt-Date.now())/60000)' in h
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'versionCode 63' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
+          PY
+      - name: Validate standard Android notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          assert 'nm.notify(39040,builder.build())' in j
+          print('STANDARD_NOTIFICATION_VALIDATED')
+          PY
+      - name: Validate reliable standard lock-screen notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'updatePrayerStatus' in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
+          PY
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.65-Colorful-Owl-Lock-Card-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,g)
+          assert re.search(r'(?m)^\\s*versionName\\s+["\\']1\\.0\\.66["\\']\\s*        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          j=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          h=(base/'assets/index.html').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j and 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          assert 'زمان باقی‌مانده:' in j and 'یادآور ' in j
+          assert 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setSmallIcon(R.drawable.zej_lock_owl_small)' in j and 'builder.setLargeIcon(owlBitmap)' in j
+          assert 'setWhen(targetAt)' in j and 'setUsesChronometer(true)' in j and 'setChronometerCountDown(true)' in j
+          assert (base/'res/drawable/zej_lock_owl.xml').exists()
+          assert 'Math.floor((nextAt-Date.now())/60000)' in h
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'versionCode 63' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
+          PY
+      - name: Validate standard Android notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          assert 'nm.notify(39040,builder.build())' in j
+          print('STANDARD_NOTIFICATION_VALIDATED')
+          PY
+      - name: Validate reliable standard lock-screen notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          assert 'new Notification.DecoratedCustomViewStyle()' in j
+          assert 'nm.notify(39040,builder.build())' in j
+          assert 'updatePrayerStatus' in j
+          assert 'setCustomContentView(compact)' in j
+          assert 'setCustomBigContentView(expanded)' in j
+          assert 'setImageViewResource(R.id.zej_lock_owl_image' in j
+          print('RELIABLE_STANDARD_LOCK_NOTIFICATION_VALIDATED')
+          PY
+      - name: Build debug APK
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.65-Colorful-Owl-Lock-Card-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,g)
+          gradle.write_text(g,encoding='utf-8')
+
+          print('VIVID_CARD_FULL_OWL_PERSIAN_LABELS_COUNTDOWN_V1_0_66')
+          PY
+      - name: Validate vivid lock-screen card
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          b=Path('project/native-android/app/src/main')
+          c=(b/'res/layout/notification_zej_prayer_compact.xml').read_text(encoding='utf-8')
+          e=(b/'res/layout/notification_zej_prayer_expanded.xml').read_text(encoding='utf-8')
+          j=(b/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          bg=(b/'res/drawable/zej_lock_card_bg.xml').read_text(encoding='utf-8')
+          assert 'ImageView' in c and 'ImageView' in e and 'zej_lock_owl_image' in c and 'zej_lock_owl_image' in e
+          assert '🦉' not in c+e and '@drawable/zej_lock_owl' in c+e
+          assert 'zej_lock_countdown_label' in c and 'zej_lock_countdown_label' in e
+          assert 'مانده تا '+'' in j and 'اذان بعد: ' in j and 'امروز: ' in j
+          assert 'setChronometer(R.id.zej_lock_countdown' in j
+          assert '#163F4A' in bg and '#994F3B' in bg
+          assert 'versionCode 64' in (Path('project/native-android/app/build.gradle').read_text(encoding='utf-8'))
+          print('VIVID_CARD_VALIDATED_NO_EMOJI_FULL_OWL_LIVE_COUNTDOWN')
+          PY
       - name: Validate enriched standard lock-screen card
         run: |
           python3 - <<'PY'
