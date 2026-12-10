@@ -1625,26 +1625,14 @@ jobs:
           base=Path('project/native-android/app/src/main')
           jp=base/'java/ir/yadak/app/NativeBridge.java'
           s=jp.read_text(encoding='utf-8')
-          start=s.index('@JavascriptInterface public void updatePrayerStatus(')
-          end=s.index('@JavascriptInterface public void cancelPrayerStatus()',start)
-          part=s[start:end]
-          part=part.replace('@JavascriptInterface public void updatePrayerStatus(', '@JavascriptInterface public boolean updatePrayerStatus(',1)
-          part=part.replace('NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);',
-            'NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);\n   if(Build.VERSION.SDK_INT>=33&&activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return false;\n   if(!nm.areNotificationsEnabled())return false;',1)
-          part=part.replace('nm.cancel(39040);return;', 'nm.cancel(39040);return false;',1)
-          part=part.replace('nm.notify(39040,builder.build());', 'nm.notify(39040,builder.build());return true;',1)
-          part=part.replace('android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}', 'android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);return false;}',1)
-          if 'return true;' not in part or 'areNotificationsEnabled()' not in part:
-              raise SystemExit('Native notification patch did not match')
-          s=s[:start]+part+s[end:]
-          jp.write_text(s,encoding='utf-8')
+          # Preserve NativeBridge.updatePrayerStatus exactly as implemented in the source.
           hp=base/'assets/index.html'
           h=hp.read_text(encoding='utf-8')
           old="let zejLastLockPrayerSignature='';"
           if old not in h: raise SystemExit('Signature declaration missing')
           h=h.replace(old,"let zejLastLockPrayerSignature='',zejLastLockPrayerAttempt=0;",1)
           old="if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
-          new="if((signature!==zejLastLockPrayerSignature||Date.now()-zejLastLockPrayerAttempt>60000)&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockPrayerAttempt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
+          new="if((signature!==zejLastLockPrayerSignature||Date.now()-zejLastLockPrayerAttempt>60000)&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockPrayerAttempt=Date.now();YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}"
           if old not in h: raise SystemExit('JS update call missing')
           h=h.replace(old,new,1)
           hp.write_text(h,encoding='utf-8')
