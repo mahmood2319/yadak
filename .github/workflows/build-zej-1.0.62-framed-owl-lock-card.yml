@@ -1,4 +1,4 @@
-name: Build Zej 1.0.66 lock-card delivery fix
+name: Build Zej 1.0.67 fresh notification channel
 
 on:
   workflow_dispatch:
@@ -1551,6 +1551,10 @@ jobs:
           jp=base/'java/ir/yadak/app/NativeBridge.java'
           s=jp.read_text(encoding='utf-8')
           # Preserve NativeBridge.updatePrayerStatus exactly as implemented in the source.
+          # Use a fresh Android notification channel so an old blocked channel cannot suppress the card.
+          if 'zej_prayer_lock_status_v2' not in s: raise SystemExit('Existing prayer notification channel not found')
+          s=s.replace('zej_prayer_lock_status_v2','zej_prayer_lock_status_v3',1)
+          jp.write_text(s,encoding='utf-8')
           hp=base/'assets/index.html'
           h=hp.read_text(encoding='utf-8')
           old="let zejLastLockPrayerSignature='';"
@@ -1600,7 +1604,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.65-Vivid-Full-Owl-Lock-Card-debug-apk
+          name: Zej-1.0.67-Fresh-Notification-Channel-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
