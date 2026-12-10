@@ -1258,7 +1258,7 @@ jobs:
           java=base/'java/ir/yadak/app/NativeBridge.java'
           s=java.read_text(encoding='utf-8')
           start=s.index('@JavascriptInterface public void updatePrayerStatus(')
-          end=s.index('@JavascriptInterface public void cancelPrayerStatus()',start)
+          end=s.index('@JavascriptInterface public void cancelPrayerStatus',start)
           method=r"""@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
            try{
             NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
