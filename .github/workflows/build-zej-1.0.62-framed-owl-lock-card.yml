@@ -1,3 +1,4 @@
+# Rebuild trigger: validated 1.0.67 version patch
 name: Build Zej 1.0.67 fresh notification channel
 
 on:
