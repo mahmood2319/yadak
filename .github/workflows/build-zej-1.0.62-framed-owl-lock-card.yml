@@ -1085,85 +1085,6 @@ jobs:
           PY
 
 
-      - name: Apply lightweight spiritual styling to adhan and reminder screens only
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          css = r"""
-          <style id="zej-spiritual-adhan-reminder-ui">
-          #prayer>.panel:first-child{background:linear-gradient(145deg,#f8f2e5 0%,#e8f0e9 52%,#e7edf1 100%);border:1px solid #d9e3d8;box-shadow:0 12px 30px #244b4420}
-          #prayer>.panel:first-child>h3{color:#254d4a;font-size:19px}
-          #prayer .welcome{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#173f49 0%,#245e58 58%,#8a563c 100%)!important;border:1px solid #d7b875;box-shadow:0 14px 30px #163f4930}
-          #prayer .welcome:after{content:"☾  ✦";position:absolute;left:20px;top:10px;color:#f5d58c;font-size:34px;letter-spacing:7px;opacity:.72;pointer-events:none;z-index:-1}
-          #prayer .welcome h2{color:#fff3d8;font-size:23px}
-          #prayer .welcome p{color:#f5dfb8}
-          #prayer #prayerCountdown{color:#ffdc91!important;text-shadow:0 2px 12px #0b2b2c88;font-size:29px!important}
-          #prayer .stats>.stat{background:linear-gradient(145deg,#fffdf7,#f3ead9);border:1px solid #e8d8bc;box-shadow:0 7px 18px #62472a12;color:#31514b}
-          #prayer .stats>.stat strong{color:#31514b}
-          #prayer #adhanPanel{background:linear-gradient(145deg,#173f49 0%,#245c55 58%,#76503d 100%)!important;border:1px solid #d9b66d;box-shadow:0 14px 30px #173f492b;color:#fff4df}
-          #prayer #adhanPanel h3{color:#ffe0a0;font-size:18px}
-          #prayer #adhanPanel p,#prayer #adhanPanel small{color:#f0dfc5!important}
-          #prayer #adhanPanel .stat{background:#ffffff14;border:1px solid #ffffff2a;border-radius:15px;color:#fff4df;padding:12px}
-          #prayer #adhanPanel input:not([type=checkbox]),#prayer #adhanPanel select{background:#fffaf0;color:#3e5149;border:1px solid #d8c49c;border-radius:12px}
-          #prayer #adhanPanel input[type=checkbox]{accent-color:#e4b85f}
-          #prayer #adhanPanel #adhanMuezzinList>div{background:#fffaf0;border:1px solid #e8d4ad;border-radius:16px;padding:12px;box-shadow:0 5px 14px #102f3020;color:#394b43}
-          #prayer #adhanPanel .btn.primary{background:linear-gradient(135deg,#f5d58f,#e7b866);color:#493a2b;border:1px solid #ffe7b0;box-shadow:0 5px 14px #071f2028}
-          #prayer #adhanPanel .btn:not(.primary){background:#ffffff18;color:#fff4df;border:1px solid #ffffff55}
-          #prayer #adhanPanel #adhanStatus,#prayer #adhanPanel #adhanFileStatus{color:#ffedc9!important}
-          #prayer #prayerTimesGrid .stat{border:1px solid #dce5da}
-          #editorOverlay{background:#172f35b8;backdrop-filter:blur(5px)}
-          #editorOverlay .modal{background:linear-gradient(160deg,#fffaf0 0%,#f7efe1 100%);border:1px solid #e3cda5;border-radius:25px;box-shadow:0 20px 60px #102c2c55}
-          #editorOverlay .modal-top{padding-bottom:12px;border-bottom:1px solid #eadcc4}
-          #editorOverlay .modal-top h3{color:#31534b;font-size:19px}
-          #editorOverlay .close{background:#f0dfc6;color:#604a38}
-          #editorOverlay .field label{color:#604b3d}
-          #editorOverlay .field input,#editorOverlay .field textarea,#editorOverlay .field select{background:#fffdf8;border:1px solid #e4d7c2;border-radius:13px;color:#3f4e47}
-          #editorOverlay .field input:focus,#editorOverlay .field textarea:focus,#editorOverlay .field select:focus{border-color:#b9824d;box-shadow:0 0 0 3px #c38d4a20}
-          #editorOverlay .check-add{background:#e7eee5;color:#31534b}
-          #editorOverlay .weekday-chip{border-color:#dfcfb4;background:#fffaf1}
-          #editorOverlay .actions .btn.primary{background:linear-gradient(135deg,#d9a85d,#bd754b);color:#fffaf0;border:0}
-          #editorOverlay .actions .btn:not(.primary){background:#e9e5dc;color:#5a5147}
-          .zej-reminder-owl-flight{filter:drop-shadow(0 9px 10px #573d2c55)}
-          @media(prefers-reduced-motion:reduce){.zej-reminder-owl-flight{animation:none!important}}
-          </style>
-          """
-
-          files=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
-          for p in files:
-            if not p.exists(): raise SystemExit('Expected HTML asset missing: '+str(p))
-            h=p.read_text(encoding='utf-8')
-            for required in ['id="prayer"','id="adhanPanel"','id="editorOverlay"','id="alarmEditorOverlay"']:
-              if required not in h: raise SystemExit('Required existing UI element missing: '+required+' in '+str(p))
-            if 'id="zej-spiritual-adhan-reminder-ui"' not in h:
-              if '</head>' in h: h=h.replace('</head>',css+'\n</head>',1)
-              elif '</body>' in h: h=h.replace('</body>',css+'\n</body>',1)
-              else: raise SystemExit('No safe HTML style insertion point in '+str(p))
-            p.write_text(h,encoding='utf-8')
-
-          gradle=Path('project/native-android/app/build.gradle')
-          g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',lambda m:m.group(1)+'69',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).+',lambda m:m.group(1)+'"1.0.69"',g)
-          assert 'versionCode 69' in g and 'versionName "1.0.69"' in g
-          gradle.write_text(g,encoding='utf-8')
-          print('ZEJ_SPIRITUAL_ADHAN_REMINDER_UI_ONLY_OK')
-          PY
-      - name: Validate spiritual adhan and reminder UI without touching alarm logic
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          assert 'id="zej-spiritual-adhan-reminder-ui"' in h
-          assert '#prayer #adhanPanel' in h
-          assert '#editorOverlay .modal' in h
-          css=h[h.find('<style id="zej-spiritual-adhan-reminder-ui">'):h.find('</style>',h.find('<style id="zej-spiritual-adhan-reminder-ui">'))]
-          assert '#alarmEditorOverlay' not in css
-          g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'versionCode 69' in g and 'versionName "1.0.69"' in g
-          print('SPIRITUAL_UI_VALIDATED_ALARM_EDITOR_UNCHANGED')
-          PY
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
@@ -1631,8 +1552,10 @@ jobs:
           s=jp.read_text(encoding='utf-8')
           # Preserve NativeBridge.updatePrayerStatus exactly as implemented in the source.
           # Use a fresh Android notification channel so an old blocked channel cannot suppress the card.
-          if 'zej_prayer_lock_status_v2' not in s: raise SystemExit('Existing prayer notification channel not found')
-          s=s.replace('zej_prayer_lock_status_v2','zej_prayer_lock_status_v3',1)
+          if 'zej_prayer_lock_status_v2' in s:
+            s=s.replace('zej_prayer_lock_status_v2','zej_prayer_lock_status_v3',1)
+          elif 'zej_prayer_lock_status_v3' not in s:
+            raise SystemExit('Existing prayer notification channel not found')
           jp.write_text(s,encoding='utf-8')
           hp=base/'assets/index.html'
           h=hp.read_text(encoding='utf-8')
@@ -1659,6 +1582,85 @@ jobs:
               raise SystemExit('Version bump failed')
           app.write_text(g,encoding='utf-8')
           print('LOCK_CARD_DELIVERY_PATCH_OK')
+          PY
+      - name: Apply lightweight spiritual styling to adhan and reminder screens only
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          css = r"""
+          <style id="zej-spiritual-adhan-reminder-ui">
+          #prayer>.panel:first-child{background:linear-gradient(145deg,#f8f2e5 0%,#e8f0e9 52%,#e7edf1 100%);border:1px solid #d9e3d8;box-shadow:0 12px 30px #244b4420}
+          #prayer>.panel:first-child>h3{color:#254d4a;font-size:19px}
+          #prayer .welcome{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#173f49 0%,#245e58 58%,#8a563c 100%)!important;border:1px solid #d7b875;box-shadow:0 14px 30px #163f4930}
+          #prayer .welcome:after{content:"☾  ✦";position:absolute;left:20px;top:10px;color:#f5d58c;font-size:34px;letter-spacing:7px;opacity:.72;pointer-events:none;z-index:-1}
+          #prayer .welcome h2{color:#fff3d8;font-size:23px}
+          #prayer .welcome p{color:#f5dfb8}
+          #prayer #prayerCountdown{color:#ffdc91!important;text-shadow:0 2px 12px #0b2b2c88;font-size:29px!important}
+          #prayer .stats>.stat{background:linear-gradient(145deg,#fffdf7,#f3ead9);border:1px solid #e8d8bc;box-shadow:0 7px 18px #62472a12;color:#31514b}
+          #prayer .stats>.stat strong{color:#31514b}
+          #prayer #adhanPanel{background:linear-gradient(145deg,#173f49 0%,#245c55 58%,#76503d 100%)!important;border:1px solid #d9b66d;box-shadow:0 14px 30px #173f492b;color:#fff4df}
+          #prayer #adhanPanel h3{color:#ffe0a0;font-size:18px}
+          #prayer #adhanPanel p,#prayer #adhanPanel small{color:#f0dfc5!important}
+          #prayer #adhanPanel .stat{background:#ffffff14;border:1px solid #ffffff2a;border-radius:15px;color:#fff4df;padding:12px}
+          #prayer #adhanPanel input:not([type=checkbox]),#prayer #adhanPanel select{background:#fffaf0;color:#3e5149;border:1px solid #d8c49c;border-radius:12px}
+          #prayer #adhanPanel input[type=checkbox]{accent-color:#e4b85f}
+          #prayer #adhanPanel #adhanMuezzinList>div{background:#fffaf0;border:1px solid #e8d4ad;border-radius:16px;padding:12px;box-shadow:0 5px 14px #102f3020;color:#394b43}
+          #prayer #adhanPanel .btn.primary{background:linear-gradient(135deg,#f5d58f,#e7b866);color:#493a2b;border:1px solid #ffe7b0;box-shadow:0 5px 14px #071f2028}
+          #prayer #adhanPanel .btn:not(.primary){background:#ffffff18;color:#fff4df;border:1px solid #ffffff55}
+          #prayer #adhanPanel #adhanStatus,#prayer #adhanPanel #adhanFileStatus{color:#ffedc9!important}
+          #prayer #prayerTimesGrid .stat{border:1px solid #dce5da}
+          #editorOverlay{background:#172f35b8;backdrop-filter:blur(5px)}
+          #editorOverlay .modal{background:linear-gradient(160deg,#fffaf0 0%,#f7efe1 100%);border:1px solid #e3cda5;border-radius:25px;box-shadow:0 20px 60px #102c2c55}
+          #editorOverlay .modal-top{padding-bottom:12px;border-bottom:1px solid #eadcc4}
+          #editorOverlay .modal-top h3{color:#31534b;font-size:19px}
+          #editorOverlay .close{background:#f0dfc6;color:#604a38}
+          #editorOverlay .field label{color:#604b3d}
+          #editorOverlay .field input,#editorOverlay .field textarea,#editorOverlay .field select{background:#fffdf8;border:1px solid #e4d7c2;border-radius:13px;color:#3f4e47}
+          #editorOverlay .field input:focus,#editorOverlay .field textarea:focus,#editorOverlay .field select:focus{border-color:#b9824d;box-shadow:0 0 0 3px #c38d4a20}
+          #editorOverlay .check-add{background:#e7eee5;color:#31534b}
+          #editorOverlay .weekday-chip{border-color:#dfcfb4;background:#fffaf1}
+          #editorOverlay .actions .btn.primary{background:linear-gradient(135deg,#d9a85d,#bd754b);color:#fffaf0;border:0}
+          #editorOverlay .actions .btn:not(.primary){background:#e9e5dc;color:#5a5147}
+          .zej-reminder-owl-flight{filter:drop-shadow(0 9px 10px #573d2c55)}
+          @media(prefers-reduced-motion:reduce){.zej-reminder-owl-flight{animation:none!important}}
+          </style>
+          """
+
+          files=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
+          for p in files:
+            if not p.exists(): raise SystemExit('Expected HTML asset missing: '+str(p))
+            h=p.read_text(encoding='utf-8')
+            for required in ['id="prayer"','id="adhanPanel"','id="editorOverlay"','id="alarmEditorOverlay"']:
+              if required not in h: raise SystemExit('Required existing UI element missing: '+required+' in '+str(p))
+            if 'id="zej-spiritual-adhan-reminder-ui"' not in h:
+              if '</head>' in h: h=h.replace('</head>',css+'\n</head>',1)
+              elif '</body>' in h: h=h.replace('</body>',css+'\n</body>',1)
+              else: raise SystemExit('No safe HTML style insertion point in '+str(p))
+            p.write_text(h,encoding='utf-8')
+
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',lambda m:m.group(1)+'69',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).+',lambda m:m.group(1)+'"1.0.69"',g)
+          assert 'versionCode 69' in g and 'versionName "1.0.69"' in g
+          gradle.write_text(g,encoding='utf-8')
+          print('ZEJ_SPIRITUAL_ADHAN_REMINDER_UI_ONLY_OK')
+          PY
+      - name: Validate spiritual adhan and reminder UI without touching alarm logic
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          assert 'id="zej-spiritual-adhan-reminder-ui"' in h
+          assert '#prayer #adhanPanel' in h
+          assert '#editorOverlay .modal' in h
+          css=h[h.find('<style id="zej-spiritual-adhan-reminder-ui">'):h.find('</style>',h.find('<style id="zej-spiritual-adhan-reminder-ui">'))]
+          assert '#alarmEditorOverlay' not in css
+          g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'versionCode 69' in g and 'versionName "1.0.69"' in g
+          print('SPIRITUAL_UI_VALIDATED_ALARM_EDITOR_UNCHANGED')
           PY
       - name: Configure Google-hosted Maven Central mirror
         run: |
