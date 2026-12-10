@@ -1515,7 +1515,7 @@ jobs:
                       'rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعد: "+prayer);')
           anchor='rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعد: "+prayer);'
           if anchor not in s: raise SystemExit('Prayer label patch did not apply')
-          s=s.replace(anchor,anchor+'\\n             rv.setTextViewText(R.id.zej_lock_countdown_label,"مانده تا "+prayer+":");',1)
+          s=s.replace(anchor,anchor+chr(10)+'             rv.setTextViewText(R.id.zej_lock_countdown_label,"مانده تا "+prayer+":");',1)
           if 'setImageViewResource(R.id.zej_lock_owl_image,R.drawable.zej_lock_owl)' not in s:
             raise SystemExit('Full owl ImageView binding is missing')
           if 'rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);' not in s:
@@ -1566,7 +1566,7 @@ jobs:
           assert (base/'res/drawable/zej_lock_owl.xml').exists()
           assert 'Math.floor((nextAt-Date.now())/60000)' in h
           assert 'nm.notify(39040,builder.build())' in j
-          assert 'versionCode 63' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'versionCode 64' in Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
           print('FRAMED_OWL_SINGLE_PRAYER_NAME_VALIDATED')
           PY
       - name: Validate standard Android notification
