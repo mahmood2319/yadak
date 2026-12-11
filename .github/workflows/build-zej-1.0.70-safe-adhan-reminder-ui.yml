@@ -1498,16 +1498,7 @@ jobs:
           gpath=Path('project/native-android/app/build.gradle')
           g=gpath.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>70',g)
-          g=re.sub(r'(?m)^(\s*versionName\s+).*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.61-Full-Owl-Live-Countdown-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,r'\g<1>"1.0.70"',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+)[\'\"][^\'\"]+[\'\"]',r'\g<1>"1.0.70"',g)
           assert 'versionCode 70' in g and 'versionName "1.0.70"' in g
           gpath.write_text(g,encoding='utf-8')
           print('SAFE_ADHAN_REMINDER_UI_ONLY_VERSION_1_0_70')
