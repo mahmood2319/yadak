@@ -92,6 +92,25 @@ jobs:
                 out.append(f'LOGO/ESCAPE MATCH {term!r}: {len(ms)}')
                 for m in ms[:3]: out.append(hs[max(0,m.start()-300):min(len(hs),m.end()+550)])
           
+          
+          # Include exact native alarm implementation and theme-selection code for review.
+          alarm_java = Path('inspect/native-android/app/src/main/java/ir/yadak/app/AlarmActivity.java')
+          if alarm_java.exists():
+            out.append('===== FULL ALARMACTIVITY.JAVA =====')
+            out.append(alarm_java.read_text(encoding='utf-8',errors='replace'))
+          html = Path('inspect/native-android/app/src/main/assets/index.html')
+          if html.exists():
+            hs=html.read_text(encoding='utf-8',errors='replace')
+            for term in ['themeSelect','themePreview','applyTheme','data-theme="night"','forest-night','moon-garden','lake-night','autumn-night']:
+              ms=list(re.finditer(re.escape(term),hs,re.I))
+              if ms:
+                out.append(f'===== FULL THEME CONTEXT {term!r} ({len(ms)}) =====')
+                for m in ms[:5]: out.append(hs[max(0,m.start()-700):min(len(hs),m.end()+1200)])
+            for term in [r'\\\\n',r'\\n']:
+              ms=list(re.finditer(term,hs))
+              out.append(f'===== LITERAL ESCAPE {term!r}: {len(ms)} =====')
+              for m in ms[:12]: out.append(hs[max(0,m.start()-250):min(len(hs),m.end()+250)])
+
           Path('alarm-ui-inspection.txt').write_text('\n'.join(out), encoding='utf-8')
           print('\n'.join(out))
           PY
