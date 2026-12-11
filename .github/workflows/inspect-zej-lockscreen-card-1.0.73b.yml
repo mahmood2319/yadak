@@ -1,0 +1,56 @@
+name: Inspect Zij lock-screen card implementation (1.0.73)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/inspect-zej-lockscreen-card-1.0.73.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Restore verified source archive
+        run: |
+          git fetch --no-tags --depth=1 origin c2b08bdc76fae159876c7f84a8377fcfd32844bc
+          git show FETCH_HEAD:Zej_1.0.40_Source.zip > /tmp/zej-source.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/tmp/zej-source.zip') as z:
+              z.extractall('/tmp/zej-source')
+          PY
+      - name: Extract lock-screen notification implementation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path('/tmp/zej-source')
+          out=[]
+          terms=re.compile(r'lock.?screen|lockscreen|RemoteViews|Notification\\.Builder|NotificationCompat|notify\\(|CHANNEL_ID|card',re.I)
+          for p in root.rglob('*'):
+              if p.is_file() and p.suffix in {'.java','.kt','.xml','.html','.js'}:
+                  try: lines=p.read_text(encoding='utf-8').splitlines()
+                  except Exception: continue
+                  hits=[i for i,line in enumerate(lines) if terms.search(line)]
+                  if not hits: continue
+                  out.append('\\n### FILE: '+str(p.relative_to(root))+'\\n')
+                  keep=set()
+                  for i in hits:
+                      keep.update(range(max(0,i-5),min(len(lines),i+8)))
+                  last=-2
+                  for i in sorted(keep):
+                      if i>last+1: out.append('...\\n')
+                      out.append(f'{i+1}: {lines[i]}\\n')
+                      last=i
+          Path('lockscreen-card-inspection.txt').write_text(''.join(out),encoding='utf-8')
+          print('INSPECTION_FILES',len(out),'CHARS',sum(map(len,out)))
+          if not out: raise SystemExit('No lock-screen implementation markers found')
+          PY
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.73-Lockscreen-Card-Inspection
+          path: lockscreen-card-inspection.txt
+          if-no-files-found: error
