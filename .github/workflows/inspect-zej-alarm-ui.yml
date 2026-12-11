@@ -1,0 +1,71 @@
+name: Inspect ZEJ alarm screen safely
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Restore verified source archive
+        run: |
+          if [ ! -f Zej_1.0.40_Source.zip ]; then
+            git fetch --no-tags --depth=1 origin c2b08bdc76fae159876c7f84a8377fcfd32844bc
+            git show FETCH_HEAD:Zej_1.0.40_Source.zip > Zej_1.0.40_Source.zip
+          fi
+          test -s Zej_1.0.40_Source.zip
+          python3 -m zipfile -t Zej_1.0.40_Source.zip
+          mkdir -p inspect
+          unzip -q Zej_1.0.40_Source.zip -d inspect
+      - name: Inspect alarm UI anchors without modifying source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = [
+            Path('inspect/index.html'),
+            Path('inspect/native-android/app/src/main/assets/index.html')
+          ]
+          out = []
+          for p in candidates:
+            if not p.exists():
+              continue
+            s = p.read_text(encoding='utf-8', errors='replace')
+            out.append(f'===== FILE: {p} =====')
+            out.append(f'HTML bytes: {len(s.encode())}')
+            # List likely alarm-related ids/classes and nearby markup.
+            ids = sorted(set(re.findall(r'\bid=["\\']([^"\\']*(?:alarm|Alarm|wake|Wake)[^"\\']*)["\\']', s)))
+            classes = sorted(set(x for group in re.findall(r'\bclass=["\\']([^"\\']+)["\\']', s) for x in group.split() if re.search(r'alarm|wake', x, re.I)))
+            out.append('ALARM_IDS: ' + ', '.join(ids))
+            out.append('ALARM_CLASSES: ' + ', '.join(classes))
+            for term in ['خاموش کردن', 'به تأخیر انداختن', 'به تاخیر انداختن', 'alarmOverlay', 'alarmEditorOverlay']:
+              positions = [m.start() for m in re.finditer(re.escape(term), s, re.I)]
+              out.append(f'--- MATCH {term!r}: {len(positions)} ---')
+              for pos in positions[:4]:
+                lo=max(0,pos-900); hi=min(len(s),pos+1500)
+                out.append(s[lo:hi])
+            # Extract CSS rules that mention likely alarm selectors.
+            css_blocks = re.findall(r'<style[^>]*>(.*?)</style>', s, re.S|re.I)
+            for i, css in enumerate(css_blocks):
+              rules = re.findall(r'[^{}]*\{[^{}]*\}', css)
+              hits = [r for r in rules if re.search(r'alarm|wake', r, re.I)]
+              if hits:
+                out.append(f'--- ALARM CSS BLOCK {i} ---')
+                out.extend(hits[:120])
+          if not any(p.exists() for p in candidates):
+            raise SystemExit('Could not locate either expected index.html in source archive')
+          Path('alarm-ui-inspection.txt').write_text('\n'.join(out), encoding='utf-8')
+          print('\n'.join(out))
+          PY
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: zej-alarm-ui-inspection
+          path: alarm-ui-inspection.txt
+          if-no-files-found: error
+          retention-days: 7
