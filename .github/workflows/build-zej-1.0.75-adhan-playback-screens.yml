@@ -1338,7 +1338,7 @@ jobs:
           p=Path('project/native-android/app/build.gradle')
           g=p.read_text(encoding='utf-8')
           g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>75',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+)[\\'"][^\\'"]+[\\'"]',r'\\g<1>"1.0.75"',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.75"',g)
           assert 'versionCode 75' in g and 'versionName "1.0.75"' in g
           p.write_text(g,encoding='utf-8')
           print('PRAYER_TIMES_PAGE_LEFT_UNCHANGED')
@@ -1538,7 +1538,7 @@ jobs:
               text=path.read_text(encoding='utf-8')
               if line not in text:
                   if anchor not in text: raise SystemExit('Import anchor missing in '+str(path))
-                  text=text.replace(anchor,anchor+'\\n'+line,1)
+                  text=text.replace(anchor,anchor+'\n'+line,1)
                   path.write_text(text,encoding='utf-8')
 
           for line in [
