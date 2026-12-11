@@ -39,8 +39,8 @@ jobs:
             out.append(f'===== FILE: {p} =====')
             out.append(f'HTML bytes: {len(s.encode())}')
             # List likely alarm-related ids/classes and nearby markup.
-            ids = sorted(set(re.findall(r'\bid=["\\']([^"\\']*(?:alarm|Alarm|wake|Wake)[^"\\']*)["\\']', s)))
-            classes = sorted(set(x for group in re.findall(r'\bclass=["\\']([^"\\']+)["\\']', s) for x in group.split() if re.search(r'alarm|wake', x, re.I)))
+            ids = sorted(set(re.findall(r"\bid=['\"]([^'\"]*(?:alarm|Alarm|wake|Wake)[^'\"]*)['\"]", s)))
+            classes = sorted(set(x for group in re.findall(r"\bclass=['\"]([^'\"]+)['\"]", s) for x in group.split() if re.search(r'alarm|wake', x, re.I)))
             out.append('ALARM_IDS: ' + ', '.join(ids))
             out.append('ALARM_CLASSES: ' + ', '.join(classes))
             for term in ['خاموش کردن', 'به تأخیر انداختن', 'به تاخیر انداختن', 'alarmOverlay', 'alarmEditorOverlay']:
