@@ -1728,7 +1728,8 @@ jobs:
                             '["notes","alarms","archive","settings","knowledge","about","quran","weather","zikr","adhan"]', 1)
               css = r'''
           <style id="zej-dedicated-adhan-page-v1">
-          #adhan{position:relative;isolation:isolate;min-height:100%;background:linear-gradient(180deg,rgba(17,34,34,.34),rgba(17,34,34,.60)),url('adhan_bg.webp') center center/cover no-repeat!important;background-attachment:scroll!important}\n          #adhan .zej-adhan-welcome{position:relative;overflow:hidden;padding:25px 22px 22px;background:rgba(20,48,48,.58)!important;border:1px solid #d9b66d;box-shadow:0 15px 34px #173f492b}
+          #adhan{position:relative;isolation:isolate;min-height:100%;background:linear-gradient(180deg,rgba(17,34,34,.34),rgba(17,34,34,.60)),url('adhan_bg.webp') center center/cover no-repeat!important;background-attachment:scroll!important}
+          #adhan .zej-adhan-welcome{position:relative;overflow:hidden;padding:25px 22px 22px;background:rgba(20,48,48,.58)!important;border:1px solid #d9b66d;box-shadow:0 15px 34px #173f492b}
           #adhan .zej-adhan-welcome h2{color:#fff1d2;font-size:23px;margin:0 0 8px}
           #adhan .zej-adhan-welcome p{color:#f4dfbd;line-height:1.9;max-width:90%}
           #adhan .zej-adhan-moon{position:absolute;left:18px;top:10px;color:#f5d58c;font-size:34px;opacity:.8}
@@ -1769,7 +1770,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          assert 'url(\\'adhan_bg.webp\\')' in h
+          assert "url('adhan_bg.webp')" in h
           assert 'yadakAdhanNativeSchedule' in h and 'yadakAdhanTest()' in h and 'yadakAdhanStop()' in h
           j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           a=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmActivity.java').read_text(encoding='utf-8')
