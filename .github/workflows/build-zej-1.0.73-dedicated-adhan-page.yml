@@ -1512,13 +1512,13 @@ jobs:
           files = [Path('project/index.html'), Path('project/native-android/app/src/main/assets/index.html')]
           for p in files:
               h = p.read_text(encoding='utf-8')
-              scripts_before = re.findall(r'<script\\b[^>]*>.*?</script>', h, flags=re.S|re.I)
+              scripts_before = re.findall(r'<script\b[^>]*>.*?</script>', h, flags=re.S|re.I)
               if h.count('id="adhanPanel"') != 1:
                   raise SystemExit('Expected exactly one existing adhan settings panel in ' + str(p))
               if 'id="adhan"' in h:
                   raise SystemExit('Dedicated adhan view already exists in ' + str(p))
               start = h.index('<div class="panel" id="adhanPanel"')
-              tokens = list(re.finditer(r'<div\\b[^>]*>|</div>', h[start:], flags=re.I))
+              tokens = list(re.finditer(r'<div\b[^>]*>|</div>', h[start:], flags=re.I))
               depth = 0
               end = None
               for token in tokens:
@@ -1552,7 +1552,7 @@ jobs:
               weather = '<section id="weather" class="view">'
               if weather not in h:
                   raise SystemExit('Weather view insertion anchor missing in ' + str(p))
-              h = h.replace(weather, section + '\\n' + weather, 1)
+              h = h.replace(weather, section + '\n' + weather, 1)
               prayer_cta = '''  <div class="panel" style="box-shadow:none;background:linear-gradient(125deg,#e2f0e8,#e3edf7,#e9e1f6)">'''
               if prayer_cta not in h:
                   raise SystemExit('Prayer page CTA insertion anchor missing in ' + str(p))
@@ -1595,8 +1595,8 @@ jobs:
           '''
               if '</head>' not in h:
                   raise SystemExit('HTML head closing tag missing in ' + str(p))
-              h = h.replace('</head>', css + '\\n</head>', 1)
-              scripts_after = re.findall(r'<script\\b[^>]*>.*?</script>', h, flags=re.S|re.I)
+              h = h.replace('</head>', css + '\n</head>', 1)
+              scripts_after = re.findall(r'<script\b[^>]*>.*?</script>', h, flags=re.S|re.I)
               if scripts_before != scripts_after:
                   raise SystemExit('JavaScript changed unexpectedly while moving adhan UI in ' + str(p))
               if h.count('id="adhanPanel"') != 1 or h.count('id="adhan"') != 1:
