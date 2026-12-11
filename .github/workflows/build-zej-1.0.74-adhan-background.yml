@@ -1,3 +1,4 @@
+# Trigger rebuild after placing uploaded background at assets/adhan_bg.webp
 name: Build Zej 1.0.74 adhan background from verified 1.0.72 baseline
 
 on:
