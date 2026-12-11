@@ -1612,7 +1612,7 @@ jobs:
           if 'import android.widget.ImageView;' not in s:
               s = s.replace('import android.widget.LinearLayout;', 'import android.widget.LinearLayout;\nimport android.widget.ImageView;', 1)
           assert s[s.index('    private void showAdhan() {'):s.index('    private void showWakeAlarm() {')] == adhan_before
-          assert s[s.index('    private void stopCurrent() {'):] == alarm_tail_before
+          assert s[s.index('\n    private void stopCurrent()', s.index('    private void showWakeAlarm() {')):] == alarm_tail_before
           alarm.write_text(s, encoding='utf-8')
 
           owl = base / 'res/drawable/zej_alarm_owl.xml'
