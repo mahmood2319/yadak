@@ -1659,7 +1659,7 @@ jobs:
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
-      - name: Restore lock-screen card delivery without changing adhan or alarm
+      - name: Restore lock-screen card refresh without changing native adhan or alarm
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1668,49 +1668,36 @@ jobs:
           base=Path('project/native-android/app/src/main')
           main=base/'java/ir/yadak/app/MainActivity.java'
           m=main.read_text(encoding='utf-8')
-          needle='v.postDelayed(()->v.evaluateJavascript("if(typeof scheduleReminders===\'function\')scheduleReminders();if(typeof yadakAdhanSchedule===\'function\')yadakAdhanSchedule();",null),500);dispatchPendingEvent();'
-          addition='v.postDelayed(()->v.evaluateJavascript("if(typeof yadakPrayerTickCountdown===\'function\'){zejLastLockPrayerSignature=\'\';yadakPrayerTickCountdown();}",null),1500);'
-          if needle in m:
-            m=m.replace(needle,needle.replace('dispatchPendingEvent();','')+addition+'dispatchPendingEvent();',1)
-          elif addition not in m:
-            # The baseline may already format the page-finished callback differently.
-            # Insert before its dispatch call without changing alarm/adhan scheduling.
+          # The verified source already refreshes the prayer card onResume.
+          # Add one refresh after the WebView's first completed page load as well.
+          hook='if(typeof yadakPrayerTickCountdown===\\'function\\'){zejLastLockPrayerSignature=\\'\\';yadakPrayerTickCountdown();}'
+          if hook not in m:
             page_start=m.find('public void onPageFinished')
             dispatch=m.find('dispatchPendingEvent();',page_start) if page_start>=0 else -1
-            if dispatch>=0:
-              m=m[:dispatch]+addition+m[dispatch:]
-            elif 'yadakPrayerTickCountdown' not in m:
-              raise SystemExit('No safe page-finished or existing prayer-card refresh hook found')
+            if dispatch < 0:
+              raise SystemExit('Cannot locate onPageFinished dispatch point safely')
+            addition='web.postDelayed(()->web.evaluateJavascript("'+hook+'",null),1500);'
+            m=m[:dispatch]+addition+m[dispatch:]
           main.write_text(m,encoding='utf-8')
 
           bridge=base/'java/ir/yadak/app/NativeBridge.java'
           j=bridge.read_text(encoding='utf-8')
-          start=j.index('@JavascriptInterface public void updatePrayerStatus(')
-          end=j.index('@JavascriptInterface public void cancelPrayerStatus()',start)
-          method=j[start:end]
-          method=method.replace('@JavascriptInterface public void updatePrayerStatus(', '@JavascriptInterface public boolean updatePrayerStatus(',1)
-          method=method.replace('nm.cancel(39040);return;}', 'nm.cancel(39040);return false;}',1)
-          method=method.replace('nm.notify(39040,builder.build());', 'nm.notify(39040,builder.build());return true;',1)
-          method=method.replace('catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}', 'catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);return false;}',1)
-          if 'public boolean updatePrayerStatus(' not in method or 'return true;' not in method or 'return false;' not in method:
-            raise SystemExit('Native lock-card result handling patch incomplete')
-          j=j[:start]+method+j[end:]
-          bridge.write_text(j,encoding='utf-8')
+          # Keep the original JavaScript bridge signature and notification implementation.
+          if not re.search(r'@JavascriptInterface\\s+public void updatePrayerStatus\\s*\\(',j):
+            raise SystemExit('Existing native lock-card bridge method is missing')
+          if 'nm.notify(39040,builder.build())' not in j:
+            raise SystemExit('Existing lock-card notification delivery is missing')
 
           html=base/'assets/index.html'
           h=html.read_text(encoding='utf-8')
-          old="if(signature!==zejLastLockPrayerSignature&&Date.now()-zejLastLockCardAttemptAt>=15000&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockCardAttemptAt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
-          new="if(signature!==zejLastLockPrayerSignature&&Date.now()-zejLastLockCardAttemptAt>=15000&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){zejLastLockCardAttemptAt=Date.now();if(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))===true)zejLastLockPrayerSignature=signature;}"
-          if old not in h:
-            if new not in h: raise SystemExit('Lock-card retry bridge call not found')
-          else: h=h.replace(old,new,1)
-          assert 'setInterval(yadakPrayerTickCountdown,1000)' in h
-          html.write_text(h,encoding='utf-8')
+          if 'yadakPrayerTickCountdown' not in h or 'YadakNative.updatePrayerStatus' not in h:
+            raise SystemExit('Prayer-card JavaScript data wiring is missing')
+          if 'setInterval(yadakPrayerTickCountdown,1000)' not in h:
+            raise SystemExit('Prayer-card countdown refresh loop is missing')
 
           assert 'yadakPrayerTickCountdown' in m
-          assert 'public boolean updatePrayerStatus(' in j
-          assert 'return true;' in method and 'return false;' in method
-          print('LOCK_CARD_RESTORED: page-finish refresh + reliable native success result; adhan/alarm code untouched')
+          assert 'updatePrayerStatus' in j
+          print('LOCK_CARD_REFRESH_HOOK_RESTORED; native notification bridge, adhan, and alarm left unchanged')
           PY
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
