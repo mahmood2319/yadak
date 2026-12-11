@@ -1479,15 +1479,15 @@ jobs:
             for required in ['id="prayer"','id="adhanPanel"','id="editorOverlay"']:
               if required not in h: raise SystemExit('Required existing UI element missing: '+required+' in '+str(p))
             if 'id="zej-spiritual-adhan-reminder-ui"' not in h:
-              if '</head>' in h: h=h.replace('</head>',css+'\\n</head>',1)
-              elif '</body>' in h: h=h.replace('</body>',css+'\\n</body>',1)
+              if '</head>' in h: h=h.replace('</head>',css+'\n</head>',1)
+              elif '</body>' in h: h=h.replace('</body>',css+'\n</body>',1)
               else: raise SystemExit('No safe HTML style insertion point in '+str(p))
             p.write_text(h,encoding='utf-8')
 
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>62',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+).*        working-directory: project/native-android
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>62',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*        working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -1496,7 +1496,7 @@ jobs:
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-,r'\\g<1>"1.0.62"',g)
+,r'\g<1>"1.0.62"',g)
           assert 'versionCode 62' in g and 'versionName "1.0.62"' in g
           gradle.write_text(g,encoding='utf-8')
           print('SAFE_ADHAN_REMINDER_UI_ONLY_VERSION_1_0_62')
