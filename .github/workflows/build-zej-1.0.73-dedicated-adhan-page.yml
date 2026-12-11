@@ -1497,11 +1497,11 @@ jobs:
             p.write_text(h,encoding='utf-8')
           gpath=Path('project/native-android/app/build.gradle')
           g=gpath.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>72',g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>73',g)
           g=re.sub(r'(?m)^(\s*versionName\s+)[\'\"][^\'\"]+[\'\"]',r'\g<1>"1.0.73"',g)
           assert 'versionCode 73' in g and 'versionName "1.0.73"' in g
           gpath.write_text(g,encoding='utf-8')
-          print('SAFE_ADHAN_REMINDER_AND_ALARM_VISUAL_VERSION_1_0_72')
+          print('SAFE_ADHAN_REMINDER_AND_ALARM_VISUAL_VERSION_1_0_73')
           PY
       - name: Create dedicated adhan and prayer-reminder page (UI only)
         run: |
@@ -1782,7 +1782,7 @@ jobs:
 
           gradle = Path('project/native-android/app/build.gradle')
           g = gradle.read_text(encoding='utf-8')
-          g = re.sub(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>72', g)
+          g = re.sub(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>73', g)
           g = re.sub(r'(?m)^(\s*versionName\s+).*$', r'\g<1>"1.0.73"', g)
           assert 'versionCode 73' in g and 'versionName "1.0.73"' in g
           gradle.write_text(g, encoding='utf-8')
