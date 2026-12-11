@@ -62,6 +62,36 @@ jobs:
                 out.extend(hits[:120])
           if not any(p.exists() for p in candidates):
             raise SystemExit('Could not locate either expected index.html in source archive')
+          
+          # Inspect native alarm launch path and theme controls, without changing source.
+          java_root = Path('inspect/native-android/app/src/main/java')
+          if java_root.exists():
+            for jp in sorted(java_root.rglob('*.java')):
+              js = jp.read_text(encoding='utf-8', errors='replace')
+              if re.search(r'alarm|ring|wake', jp.name + ' ' + js[:5000], re.I):
+                out.append(f'===== JAVA: {jp} ({len(js)} chars) =====')
+                out.append('CLASS: ' + ', '.join(re.findall(r'\bclass\s+(\w+)', js)[:10]))
+                for term in ['setContentView','ringingAlarmOverlay','AlarmActivity','AlarmReceiver','dismissAlarm','snooze','setShowWhenLocked']:
+                  ms=list(re.finditer(re.escape(term),js,re.I))
+                  if ms:
+                    out.append(f'JAVA MATCH {term}: {len(ms)}')
+                    for m in ms[:3]:
+                      out.append(js[max(0,m.start()-450):min(len(js),m.end()+850)])
+          for hp in candidates:
+            if not hp.exists(): continue
+            hs=hp.read_text(encoding='utf-8',errors='replace')
+            out.append(f'===== THEME/LOGO INSPECTION: {hp} =====')
+            for term in ['تم تاریک','حالت تاریک','dark mode','dark-theme','data-theme','themeToggle','theme-toggle','تاریک','darkMode']:
+              ms=list(re.finditer(re.escape(term),hs,re.I))
+              if ms:
+                out.append(f'THEME MATCH {term!r}: {len(ms)}')
+                for m in ms[:4]: out.append(hs[max(0,m.start()-350):min(len(hs),m.end()+550)])
+            for term in ['class="logo"','class="brand"','\u005c\u005cn']:
+              ms=list(re.finditer(re.escape(term),hs,re.I))
+              if ms:
+                out.append(f'LOGO/ESCAPE MATCH {term!r}: {len(ms)}')
+                for m in ms[:3]: out.append(hs[max(0,m.start()-300):min(len(hs),m.end()+550)])
+          
           Path('alarm-ui-inspection.txt').write_text('\n'.join(out), encoding='utf-8')
           print('\n'.join(out))
           PY
