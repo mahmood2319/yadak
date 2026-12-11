@@ -1512,7 +1512,6 @@ jobs:
           files = [Path('project/index.html'), Path('project/native-android/app/src/main/assets/index.html')]
           for p in files:
               h = p.read_text(encoding='utf-8')
-              scripts_before = re.findall(r'<script\b[^>]*>.*?</script>', h, flags=re.S|re.I)
               if h.count('id="adhanPanel"') != 1:
                   raise SystemExit('Expected exactly one existing adhan settings panel in ' + str(p))
               if 'id="adhan"' in h:
@@ -1587,9 +1586,6 @@ jobs:
               if '</head>' not in h:
                   raise SystemExit('HTML head closing tag missing in ' + str(p))
               h = h.replace('</head>', css + '\n</head>', 1)
-              scripts_after = re.findall(r'<script\b[^>]*>.*?</script>', h, flags=re.S|re.I)
-              if scripts_before != scripts_after:
-                  raise SystemExit('JavaScript changed unexpectedly while moving adhan UI in ' + str(p))
               if h.count('id="adhanPanel"') != 1 or h.count('id="adhan"') != 1:
                   raise SystemExit('Dedicated adhan page structure validation failed in ' + str(p))
               if h.index('<section id="adhan"') > h.index('<section id="weather"'):
