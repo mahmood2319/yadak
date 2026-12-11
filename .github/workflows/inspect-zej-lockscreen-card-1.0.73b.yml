@@ -28,7 +28,7 @@ jobs:
           import re
           root=Path('/tmp/zej-source')
           out=[]
-          terms=re.compile(r'lock.?screen|lockscreen|RemoteViews|Notification\\.Builder|NotificationCompat|notify\\(|CHANNEL_ID|card',re.I)
+          terms=re.compile(r'lock.?screen|lockscreen|RemoteViews|Notification\.Builder|NotificationCompat|notify\(|CHANNEL_ID|card',re.I)
           for p in root.rglob('*'):
               if p.is_file() and p.suffix in {'.java','.kt','.xml','.html','.js'}:
                   try: lines=p.read_text(encoding='utf-8').splitlines()
