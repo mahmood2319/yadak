@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/inspect-zej-lockscreen-card-1.0.73.yml'
+      - '.github/workflows/inspect-zej-lockscreen-card-1.0.73b.yml'
 permissions:
   contents: read
 jobs:
