@@ -1337,7 +1337,7 @@ jobs:
                   raise SystemExit('Unexpected prayer-page styling patch found: '+str(p))
           p=Path('project/native-android/app/build.gradle')
           g=p.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>75',g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>75',g)
           g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.75"',g)
           assert 'versionCode 75' in g and 'versionName "1.0.75"' in g
           p.write_text(g,encoding='utf-8')
