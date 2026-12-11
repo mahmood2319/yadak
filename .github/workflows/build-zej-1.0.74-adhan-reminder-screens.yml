@@ -285,7 +285,7 @@ jobs:
           <ellipse cx="60" cy="109" rx="29" ry="4.5" fill="#382b3b" opacity=".13"/>
           <path class="owl-wing owl-wing-left" d="M34 61Q15 58 13 77Q12 95 35 100Q43 88 40 70Z" fill="url(#zejOwlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5" stroke-linejoin="round"/>
           <path class="owl-wing owl-wing-right" d="M86 61Q105 58 107 77Q108 95 85 100Q77 88 80 70Z" fill="url(#zejOwlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M32 36Q27 27 33 17Q42 22 47 31Q60 26 73 31Q78 22 87 17Q93 27 88 36Q99 47 98 72Q97 96 81 105Q60 114 39 105Q23 96 22 72Q21 48 32 36Z" fill="url(#zejOwlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.7" stroke-linejoin="round"/>
+          <path d="M32 36Q27 27 33 17Q42 22 47 31Q60 26 74 31Q78 22 87 17Q93 27 88 36Q99 47 98 72Q97 96 81 105Q60 114 39 105Q23 96 22 72Q21 48 32 36Z" fill="url(#zejOwlBody)" stroke="var(--owl-dark,#70452f)" stroke-width="2.7" stroke-linejoin="round"/>
           <path d="M39 99Q60 108 81 99L77 108Q60 116 43 108Z" fill="#f3dfbd" opacity=".95"/>
           <g class="owl-face">
             <ellipse cx="60" cy="64" rx="34" ry="31" fill="url(#zejOwlFace)" stroke="#d7bd98" stroke-width="1.6"/>
@@ -309,7 +309,7 @@ jobs:
             </g>
             <path d="M31 78Q37 83 42 79M78 79Q83 83 89 78" fill="none" stroke="#d58b7a" stroke-width="2.3" stroke-linecap="round" opacity=".72"/>
           </g>
-          <path d="M47 105L43 111L54 109L60 113L66 109L77 111L73 105" fill="#e5ae55" stroke="#a66c32" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M47 105L43 111L54 109L60 113L66 109L77 111L74 105" fill="#e5ae55" stroke="#a66c32" stroke-width="1.4" stroke-linejoin="round"/>
           <g class="owl-alarm-bell" transform="rotate(12 101 44)">
             <path d="M94 49Q91 45 94 39Q95 31 102 31Q110 31 111 40Q114 46 110 50Z" fill="#f3bd55" stroke="#94602d" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M92 50Q102 54 112 50" fill="none" stroke="#94602d" stroke-width="2.4" stroke-linecap="round"/>
@@ -901,7 +901,7 @@ jobs:
            }
            java.util.Calendar c=java.util.Calendar.getInstance();c.setTime(date);
            int gy=c.get(java.util.Calendar.YEAR),gm=c.get(java.util.Calendar.MONTH)+1,gd=c.get(java.util.Calendar.DAY_OF_MONTH);
-           int[] gdm={0,31,59,90,120,151,181,212,243,273,304,334};
+           int[] gdm={0,31,59,90,120,151,181,212,243,274,304,334};
            int gy2=gm>2?gy+1:gy;
            int days=355666+365*gy+(gy2+3)/4-(gy2+99)/100+(gy2+399)/400+gd+gdm[gm-1];
            int jy=-1595+33*(days/12053);days%=12053;jy+=4*(days/1461);days%=1461;
@@ -1181,7 +1181,7 @@ jobs:
 
           svg={
           'season-spring.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9d6df"/><stop offset="1" stop-color="#f5e9cf"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="690" cy="100" r="48" fill="#ffe6a2"/><path d="M0 300Q170 150 340 280T700 260T900 300V420H0" fill="#8eaf86"/><path d="M0 350Q210 230 420 345T900 320V420H0" fill="#558e61"/><g fill="#e7a8bd"><circle cx="150" cy="235" r="12"/><circle cx="185" cy="205" r="10"/><circle cx="225" cy="250" r="13"/><circle cx="770" cy="250" r="12"/></g><g stroke="#426d51" stroke-width="8" fill="none"><path d="M185 205v105M225 250v75M150 235v95"/></g></svg>''',
-          'season-summer.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#73b9e0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="58" fill="#ffe18a"/><path d="M0 280Q170 170 350 280T700 250T900 280V420H0" fill="#86aa69"/><path d="M0 345Q220 250 450 340T900 330V420H0" fill="#4d8055"/><path d="M0 380Q250 320 470 375T900 370V420H0" fill="#3d7180" opacity=".8"/></svg>''',
+          'season-summer.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#74b9e0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="58" fill="#ffe18a"/><path d="M0 280Q170 170 350 280T700 250T900 280V420H0" fill="#86aa69"/><path d="M0 345Q220 250 450 340T900 330V420H0" fill="#4d8055"/><path d="M0 380Q250 320 470 375T900 370V420H0" fill="#3d7180" opacity=".8"/></svg>''',
           'season-autumn.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#9cb6c2"/><stop offset=".6" stop-color="#f0c18c"/><stop offset="1" stop-color="#d58b5b"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="680" cy="100" r="46" fill="#ffe1a5"/><path d="M0 305Q170 180 350 285T700 270T900 300V420H0" fill="#a96c45"/><path d="M0 355Q220 270 440 350T900 340V420H0" fill="#754d3a"/><g fill="#c96e36"><path d="M160 180q30-40 60 0q-30 30-60 0"/><path d="M235 235q30-40 60 0q-30 30-60 0"/><path d="M780 190q30-40 60 0q-30 30-60 0"/></g></svg>''',
           'season-winter.svg':'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#a9c5d7"/><stop offset="1" stop-color="#f4f7f6"/></linearGradient></defs><rect width="900" height="420" fill="url(#s)"/><circle cx="700" cy="95" r="42" fill="#fff8df"/><path d="M0 300L160 140 300 300 450 115 640 300 760 155 900 300V420H0" fill="#9fb8c4"/><path d="M0 340Q200 280 390 340T900 330V420H0" fill="#edf3f3"/><path d="M160 140l-35 42 38-12 30 15zM450 115l-45 55 45-20 42 18zM760 155l-32 40 34-12 31 14z" fill="#fff"/></svg>'''
           }
@@ -1325,14 +1325,14 @@ jobs:
           <style id="zej-spiritual-adhan-reminder-ui">
           #prayer>.panel:first-child{background:linear-gradient(145deg,#f8f2e5 0%,#e8f0e9 52%,#e7edf1 100%);border:1px solid #d9e3d8;box-shadow:0 12px 30px #244b4420}
           #prayer>.panel:first-child>h3{color:#254d4a;font-size:19px}
-          #prayer .welcome{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#173f49 0%,#245e58 58%,#8a563c 100%)!important;border:1px solid #d7b875;box-shadow:0 14px 30px #163f4930}
+          #prayer .welcome{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#174f49 0%,#245e58 58%,#8a563c 100%)!important;border:1px solid #d7b875;box-shadow:0 14px 30px #163f4930}
           #prayer .welcome:after{content:"☾  ✦";position:absolute;left:20px;top:10px;color:#f5d58c;font-size:34px;letter-spacing:7px;opacity:.72;pointer-events:none;z-index:-1}
           #prayer .welcome h2{color:#fff3d8;font-size:23px}
           #prayer .welcome p{color:#f5dfb8}
           #prayer #prayerCountdown{color:#ffdc91!important;text-shadow:0 2px 12px #0b2b2c88;font-size:29px!important}
           #prayer .stats>.stat{background:linear-gradient(145deg,#fffdf7,#f3ead9);border:1px solid #e8d8bc;box-shadow:0 7px 18px #62472a12;color:#31514b}
           #prayer .stats>.stat strong{color:#31514b}
-          #prayer #adhanPanel{background:linear-gradient(145deg,#173f49 0%,#245c55 58%,#76503d 100%)!important;border:1px solid #d9b66d;box-shadow:0 14px 30px #173f492b;color:#fff4df}
+          #prayer #adhanPanel{background:linear-gradient(145deg,#174f49 0%,#245c55 58%,#76503d 100%)!important;border:1px solid #d9b66d;box-shadow:0 14px 30px #174f492b;color:#fff4df}
           #prayer #adhanPanel h3{color:#ffe0a0;font-size:18px}
           #prayer #adhanPanel p,#prayer #adhanPanel small{color:#f0dfc5!important}
           #prayer #adhanPanel .stat{background:#ffffff14;border:1px solid #ffffff2a;border-radius:15px;color:#fff4df;padding:12px}
@@ -1355,7 +1355,7 @@ jobs:
           #editorOverlay .weekday-chip{border-color:#dfcfb4;background:#fffaf1}
           #editorOverlay .actions .btn.primary{background:linear-gradient(135deg,#d9a85d,#bd754b);color:#fffaf0;border:0}
           #editorOverlay .actions .btn:not(.primary){background:#e9e5dc;color:#5a5147}
-          .zej-reminder-owl-flight{filter:drop-shadow(0 9px 10px #573d2c55)}
+          .zej-reminder-owl-flight{filter:drop-shadow(0 9px 10px #574d2c55)}
           @media(prefers-reduced-motion:reduce){.zej-reminder-owl-flight{animation:none!important}}
           </style>
           """
@@ -1372,7 +1372,7 @@ jobs:
             p.write_text(h,encoding='utf-8')
           gpath=Path('project/native-android/app/build.gradle')
           g=gpath.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>73',g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>74',g)
           g=re.sub(r'(?m)^(\s*versionName\s+)[\'\"][^\'\"]+[\'\"]',r'\g<1>"1.0.74"',g)
           assert 'versionCode 74' in g and 'versionName "1.0.74"' in g
           gpath.write_text(g,encoding='utf-8')
@@ -1409,7 +1409,7 @@ jobs:
               JSONObject o = options();
               String titleText = o.optString("title", "وقت بیدار شدنه").replace("زیج · ", "").replace("زیج", "").trim();
               String messageText = o.optString("body", "روز تازه منتظر توست");
-              int cream = Color.rgb(255, 247, 230), ink = Color.rgb(73, 53, 43), gold = Color.rgb(242, 196, 111);
+              int cream = Color.rgb(255, 247, 230), ink = Color.rgb(74, 53, 43), gold = Color.rgb(242, 196, 111);
               LinearLayout root = new LinearLayout(this);
               root.setOrientation(LinearLayout.VERTICAL);
               root.setGravity(Gravity.CENTER);
@@ -1533,11 +1533,11 @@ jobs:
 
           gradle = Path('project/native-android/app/build.gradle')
           g = gradle.read_text(encoding='utf-8')
-          g = re.sub(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>73', g)
+          g = re.sub(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>74', g)
           g = re.sub(r'(?m)^(\s*versionName\s+).*$', r'\g<1>"1.0.74"', g)
           assert 'versionCode 74' in g and 'versionName "1.0.74"' in g
           gradle.write_text(g, encoding='utf-8')
-          print('NATIVE_RINGING_ALARM_THEME_CLEANUP_V1_0_73_LOCKCARD')
+          print('NATIVE_RINGING_ALARM_THEME_CLEANUP_V1_0_74_LOCKCARD')
           PY
       - name: Validate native alarm, theme cleanup, adhan, and custom lock card
         run: |
