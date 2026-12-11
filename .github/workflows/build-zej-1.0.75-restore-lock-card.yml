@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/build-zej-1.0.75-adhan-reminder-screens.yml'
+      - '.github/workflows/build-zej-1.0.75-restore-lock-card.yml'
       - 'Zej_1.0.40_Source.zip'
       - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
 
@@ -1372,7 +1372,7 @@ jobs:
             p.write_text(h,encoding='utf-8')
           gpath=Path('project/native-android/app/build.gradle')
           g=gpath.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>74',g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>75',g)
           g=re.sub(r'(?m)^(\s*versionName\s+)[\'\"][^\'\"]+[\'\"]',r'\g<1>"1.0.75"',g)
           assert 'versionCode 75' in g and 'versionName "1.0.75"' in g
           gpath.write_text(g,encoding='utf-8')
@@ -1533,7 +1533,7 @@ jobs:
 
           gradle = Path('project/native-android/app/build.gradle')
           g = gradle.read_text(encoding='utf-8')
-          g = re.sub(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>74', g)
+          g = re.sub(r'(?m)^(\s*versionCode\s+)\d+', r'\g<1>75', g)
           g = re.sub(r'(?m)^(\s*versionName\s+).*$', r'\g<1>"1.0.75"', g)
           assert 'versionCode 75' in g and 'versionName "1.0.75"' in g
           gradle.write_text(g, encoding='utf-8')
