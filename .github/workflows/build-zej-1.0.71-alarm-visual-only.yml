@@ -1514,7 +1514,7 @@ jobs:
           j=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
           assert 'nm.notify(39040,builder.build())' in j and 'updatePrayerStatus' in j
           g=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'versionCode 70' in g and 'versionName "1.0.70"' in g
+          assert 'versionCode 71' in g and 'versionName "1.0.71"' in g
           print('VISUAL_PATCH_SCOPE_AND_LOCK_CARD_GUARDS_OK')
           PY
       - name: Apply visual-only full-screen alarm skin (preserve alarm actions)
