@@ -1,6 +1,9 @@
 name: Inspect ZEJ alarm screen safely
 
 on:
+  push:
+    paths:
+      - '.github/workflows/inspect-zej-alarm-ui.yml'
   workflow_dispatch:
 
 permissions:
