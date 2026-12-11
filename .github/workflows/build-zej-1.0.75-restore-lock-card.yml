@@ -1673,7 +1673,14 @@ jobs:
           if needle in m:
             m=m.replace(needle,needle.replace('dispatchPendingEvent();','')+addition+'dispatchPendingEvent();',1)
           elif addition not in m:
-            raise SystemExit('MainActivity page-finished refresh insertion point missing')
+            # The baseline may already format the page-finished callback differently.
+            # Insert before its dispatch call without changing alarm/adhan scheduling.
+            page_start=m.find('public void onPageFinished')
+            dispatch=m.find('dispatchPendingEvent();',page_start) if page_start>=0 else -1
+            if dispatch>=0:
+              m=m[:dispatch]+addition+m[dispatch:]
+            elif 'yadakPrayerTickCountdown' not in m:
+              raise SystemExit('No safe page-finished or existing prayer-card refresh hook found')
           main.write_text(m,encoding='utf-8')
 
           bridge=base/'java/ir/yadak/app/NativeBridge.java'
