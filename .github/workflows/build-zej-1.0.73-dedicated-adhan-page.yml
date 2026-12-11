@@ -1518,20 +1518,11 @@ jobs:
               if 'id="adhan"' in h:
                   raise SystemExit('Dedicated adhan view already exists in ' + str(p))
               start = h.index('<div class="panel" id="adhanPanel"')
-              tokens = list(re.finditer(r'<div\b[^>]*>|</div>', h[start:], flags=re.I))
-              depth = 0
-              end = None
-              for token in tokens:
-                  if token.group(0).lower().startswith('<div'):
-                      depth += 1
-                  else:
-                      depth -= 1
-                      if depth == 0:
-                          end = start + token.end()
-                          break
-              if end is None:
-                  raise SystemExit('Could not safely isolate adhan panel in ' + str(p))
-              panel = h[start:end]
+              end_anchor = '  <div class="panel" style="box-shadow:none;text-align:center"><h3>🧭 قبله‌نما</h3>'
+              end = h.find(end_anchor, start)
+              if end < 0:
+                  raise SystemExit('Could not safely isolate adhan panel before Qibla section in ' + str(p))
+              panel = h[start:end].rstrip()
               h = h[:start] + h[end:]
               section = '''
           <section id="adhan" class="view">
