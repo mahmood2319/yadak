@@ -1912,35 +1912,17 @@ jobs:
               java.util.Locale fa=new java.util.Locale("fa","IR");
               String date=zejPersianDate(new java.util.Date());
               String prayerTime=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date(targetAt));
-              String prayerLine=prayer+" ساعت "+prayerTime+" · به وقت محلی";
-              String weekday=new java.text.SimpleDateFormat("EEEE",fa).format(new java.util.Date());
-              String dateLine=weekday+"، "+date;
-              long remaining=Math.max(0,targetAt-System.currentTimeMillis());
-              long totalMinutes=(remaining+59999L)/60000L;
-              String countdown=String.format(fa,"%02d:%02d",totalMinutes/60,totalMinutes%60);
+              String prayerLine=prayer+" ساعت "+prayerTime+" به افق "+city;
               String separator="────────────";
               android.text.SpannableStringBuilder richDetail=new android.text.SpannableStringBuilder();
               int prayerStart=richDetail.length();
               richDetail.append(prayerLine);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.16f),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append("\n").append(separator).append("\n");
-              int cityStart=richDetail.length();
-              richDetail.append(city);
-              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),cityStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append("\n").append(separator).append("\n");
+              richDetail.append("\\n").append(separator).append("\\n");
               int dateStart=richDetail.length();
-              richDetail.append(dateLine);
+              richDetail.append(date);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append("\n").append(separator).append("\n");
-              int countdownStart=richDetail.length();
-              richDetail.append("مانده تا اذان: ").append(countdown);
-              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),countdownStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.18f),countdownStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              for(int i=0;i<Math.min(3,reminders.length());i++){
-                org.json.JSONObject item=reminders.optJSONObject(i);
-                if(item!=null){String title=item.optString("title","یادآور");String when=item.optString("when","");richDetail.append("\n").append("یادآور ").append(String.valueOf(i+1)).append(": ").append(title);if(!when.isEmpty())richDetail.append(" · ").append(when);}
-              }
               Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
