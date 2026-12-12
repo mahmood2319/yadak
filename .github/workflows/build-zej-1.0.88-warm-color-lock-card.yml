@@ -1920,11 +1920,11 @@ jobs:
               richDetail.append(prayerLine);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.16f),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append("\\n").append(separator).append("\\n");
+              richDetail.append((char)10).append(separator).append((char)10);
               int cityStart=richDetail.length();
               richDetail.append(cityLine);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),cityStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append("\\n").append(separator).append("\\n");
+              richDetail.append((char)10).append(separator).append((char)10);
               String weekday=new java.text.SimpleDateFormat("EEEE",fa).format(new java.util.Date());
               int dateStart=richDetail.length();
               richDetail.append(weekday).append(" ").append(date);
