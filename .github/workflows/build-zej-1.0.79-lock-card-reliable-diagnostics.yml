@@ -2008,7 +2008,7 @@ jobs:
           assert 'zej_prayer_lock_status_v5' in bridge
           assert 'return true;' in bridge
           assert 'return false;' in bridge
-          assert 'nm.notify(39040,builder.build())' in bridge
+          assert 'nm.notify(39040,custom.build())' in bridge and 'nm.notify(39040,fallback.build())' in bridge
           assert 'postZejLockCardDiagnostic();' in main and 'DIAGNOSTIC_79_POSTED' in main
           assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
