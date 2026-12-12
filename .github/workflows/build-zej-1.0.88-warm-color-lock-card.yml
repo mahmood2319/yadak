@@ -2064,7 +2064,7 @@ jobs:
           segment=segment.replace('.setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("\\u200F🦉 جغد زیج"))','.setStyle(new Notification.BigTextStyle().bigText(richDetail))')
           anchor='.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
           if anchor not in segment: raise SystemExit('Lock-card icon anchor missing')
-          segment=segment.replace(anchor,anchor+'\\n                .setLargeIcon(createZejOwlLargeIcon())',1)
+          segment=segment.replace(anchor,anchor+'\n                .setLargeIcon(createZejOwlLargeIcon())',1)
           if 'جغد زیج' in segment: raise SystemExit('Owl label remains in notification method')
           s=s[:start]+segment+s[end:]
           helper='''private android.graphics.Bitmap createZejOwlLargeIcon(){
