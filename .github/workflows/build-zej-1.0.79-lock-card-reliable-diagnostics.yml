@@ -1846,8 +1846,8 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 78'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.78"'
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 79'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.79"'
           if not any(x.strip()=='versionCode 78' for x in lines): raise SystemExit('versionCode update failed')
           if not any(x.strip()=='versionName "1.0.78"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
@@ -1892,12 +1892,12 @@ jobs:
           main=java/'MainActivity.java'
           m=main.read_text(encoding='utf-8')
           if 'postZejLockCardDiagnostic' not in m:
-           match=re.search(r'void\\s+onCreate\\s*\\([^)]*\\)\\s*\\{',m)
+           match=re.search(r'void\s+onCreate\\s*\\([^)]*\\)\\s*\\{',m)
            if not match: raise SystemExit('MainActivity onCreate not found')
-           sup=re.search(r'super\\.onCreate\\s*\\([^)]*\\)\\s*;',m[match.end():])
+           sup=re.search(r'super\.onCreate\\s*\\([^)]*\\)\\s*;',m[match.end():])
            if not sup: raise SystemExit('MainActivity super.onCreate not found')
            at=match.end()+sup.end()
-           m=m[:at]+'\\n        postZejLockCardDiagnostic();'+m[at:]
+           m=m[:at]+'\n        postZejLockCardDiagnostic();'+m[at:]
            helper='''
           private void postZejLockCardDiagnostic(){
             try{
@@ -1913,14 +1913,14 @@ jobs:
           '''
            at=m.rfind('}')
            if at<0: raise SystemExit('MainActivity class end missing')
-           m=m[:at]+helper+'\\n'+m[at:]
+           m=m[:at]+helper+'\n'+m[at:]
           else:
            # Existing diagnostic was removed by the previous finalization step; re-add its call if needed.
            if 'postZejLockCardDiagnostic();' not in m:
-            match=re.search(r'void\\s+onCreate\\s*\\([^)]*\\)\\s*\\{',m)
-            sup=re.search(r'super\\.onCreate\\s*\\([^)]*\\)\\s*;',m[match.end():]) if match else None
+            match=re.search(r'void\s+onCreate\\s*\\([^)]*\\)\\s*\\{',m)
+            sup=re.search(r'super\.onCreate\\s*\\([^)]*\\)\\s*;',m[match.end():]) if match else None
             if not sup: raise SystemExit('Cannot reinsert diagnostic call')
-            at=match.end()+sup.end();m=m[:at]+'\\n        postZejLockCardDiagnostic();'+m[at:]
+            at=match.end()+sup.end();m=m[:at]+'\n        postZejLockCardDiagnostic();'+m[at:]
           main.write_text(m,encoding='utf-8')
 
           # Ensure the custom-card channel and fallback share the fresh channel ID.
@@ -1954,7 +1954,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.78-Large-Countdown-Lock-Card-debug-apk
+          name: Zej-1.0.79-Reliable-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
