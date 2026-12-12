@@ -2038,7 +2038,7 @@ jobs:
           print('WARM_ACCENT_APPLIED_TO_STANDARD_BIGTEXT_NOTIFICATION; NO_CUSTOM_REMOTE_VIEWS')
           print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
           PY
-      - name: Use official national calendar events and polish calendar presentation
+      - name: Apply complete official Iranian calendar source and elegant warm calendar design
         run: |
           python3 - <<'PY'
           from pathlib import Path
