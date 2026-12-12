@@ -66,6 +66,21 @@ jobs:
           test -f project/native-android/app/src/main/AndroidManifest.xml
           test -f project/native-android/app/src/main/assets/index.html
           test -f project/native-android/app/build.gradle
+      - name: Diagnose calendar event source and duplicate mapping
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          print('CALENDAR_HTML_BYTES',len(s))
+          needles=['امام علی النقی','علی النقی','Rajab','rajab','calendarSelected','occasion','مناسبت']
+          for needle in needles:
+              hits=[m.start() for m in re.finditer(re.escape(needle),s,re.I)]
+              print('CALENDAR_NEEDLE',repr(needle),'COUNT',len(hits))
+              for pos in hits[:4]:
+                  print('CALENDAR_CONTEXT',repr(s[max(0,pos-450):min(len(s),pos+650)]))
+          PY
 
       - name: Install uploaded adhan background image for native screens
         run: |
