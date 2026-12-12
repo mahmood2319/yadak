@@ -1820,13 +1820,17 @@ jobs:
               path.write_text(xml,encoding='utf-8')
           enlarge(compact,{'zej_lock_date':15,'zej_lock_city':16,'zej_lock_prayer':19,'zej_lock_countdown':44,'zej_lock_reminder_1':15,'zej_lock_reminder_2':15,'zej_lock_reminder_3':15})
           enlarge(expanded,{'zej_lock_date':16,'zej_lock_city':18,'zej_lock_prayer':22,'zej_lock_countdown':54,'zej_lock_reminder_1':17,'zej_lock_reminder_2':17,'zej_lock_reminder_3':17})
-          for path,old,new in [
-              (compact,'android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:text="🦉" android:textSize="34sp"','android:layout_width="68dp" android:layout_height="68dp" android:gravity="center" android:text="🦉" android:textSize="52sp"'),
-              (expanded,'android:layout_width="64dp" android:layout_height="64dp" android:gravity="center" android:text="🦉" android:textSize="47sp"','android:layout_width="88dp" android:layout_height="88dp" android:gravity="center" android:text="🦉" android:textSize="68sp"')
-          ]:
+          def enlarge_owl(path,width,size):
               xml=path.read_text(encoding='utf-8')
-              if old not in xml: raise SystemExit('Expected owl view not found in '+path.name)
-              path.write_text(xml.replace(old,new,1),encoding='utf-8')
+              match=re.search(r'<TextView\\b(?=[^>]*android:text="🦉")[^>]*/>',xml)
+              if not match: raise SystemExit('Owl view not found in '+path.name)
+              tag=match.group(0)
+              tag=re.sub(r'android:layout_width="[^"]+"',f'android:layout_width="{width}dp"',tag, count=1)
+              tag=re.sub(r'android:layout_height="[^"]+"',f'android:layout_height="{width}dp"',tag, count=1)
+              tag=re.sub(r'android:textSize="[^"]+"',f'android:textSize="{size}sp"',tag, count=1)
+              path.write_text(xml[:match.start()]+tag+xml[match.end():],encoding='utf-8')
+          enlarge_owl(compact,68,52)
+          enlarge_owl(expanded,88,68)
           bg=base/'res/drawable/zej_lock_card_bg.xml'
           bg.write_text('''<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
