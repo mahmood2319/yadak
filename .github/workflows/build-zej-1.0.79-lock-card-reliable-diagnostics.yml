@@ -1,4 +1,4 @@
-name: Build Zej 1.0.81 colored lock-card without diagnostic
+name: Build Zej 1.0.82 restored real lock-card without diagnostic
 
 on:
   workflow_dispatch:
@@ -1846,17 +1846,17 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 80'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.80"'
-          if not any(x.strip()=='versionCode 80' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.80"' for x in lines): raise SystemExit('versionName update failed')
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 82'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.82"'
+          if not any(x.strip()=='versionCode 82' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.82"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
           print('LARGE_COUNTDOWN_COMPACT_38SP_EXPANDED_48SP_REMINDERS_14_16SP')
           print('TEMPORARY_DIAGNOSTIC_REMOVED')
           print('ALARM_SERVICE_ALARM_ACTIVITY_FAJR_ACTIVITY_HASHES_UNCHANGED')
-          print('VERSION_1_0_80_READY')
+          print('VERSION_1_0_82_READY')
           PY
       - name: Restore reliable lock-card channel without test notification
         run: |
@@ -1960,7 +1960,7 @@ jobs:
           assert 'return true;' in bridge.read_text(encoding='utf-8')
           print('LOCK_CARD_V5_COLORED_REMOTE_VIEWS_WITH_SIMPLE_FALLBACK_NO_DIAGNOSTIC')
           PY
-      - name: Validate 1.0.81 lock-card isolation and alarm protection
+      - name: Validate 1.0.82 lock-card isolation and alarm protection
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1978,13 +1978,34 @@ jobs:
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
           print('ZEJ_1_0_81_LOCK_CARD_GUARDS_OK')
           PY
+      - name: Validate 1.0.82 real notification path and protected alarm files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          base=Path('project/native-android/app/src/main')
+          bridge=(base/'java/ir/yadak/app/NativeBridge.java').read_text(encoding='utf-8')
+          main=(base/'java/ir/yadak/app/MainActivity.java').read_text(encoding='utf-8')
+          html=(base/'assets/index.html').read_text(encoding='utf-8')
+          gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge
+          assert 'nm.notify(39040,custom.build())' in bridge
+          assert 'nm.notify(39040,fallback.build())' in bridge
+          assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
+          assert 'postZejLockCardDiagnostic' not in main
+          assert 'آزمایش اعلان صفحه قفل' not in bridge+main
+          assert 'versionCode 82' in gradle and 'versionName "1.0.82"' in gradle
+          for name in ['AlarmService.java','AlarmActivity.java']:
+              assert (base/'java/ir/yadak/app'/name).is_file()
+          print('ZEJ_1_0_82_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.81-Colored-Lock-Card-debug-apk
+          name: Zej-1.0.82-Colored-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
