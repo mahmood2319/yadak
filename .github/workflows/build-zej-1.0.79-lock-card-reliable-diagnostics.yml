@@ -1,4 +1,4 @@
-name: Build Zej 1.0.85 standard reliable lock-card
+name: Build Zej 1.0.86 standard reliable lock-card
 
 on:
   workflow_dispatch:
@@ -1869,10 +1869,10 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 85'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.85"'
-          if not any(x.strip()=='versionCode 85' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.85"' for x in lines): raise SystemExit('versionName update failed')
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 86'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.86"'
+          if not any(x.strip()=='versionCode 86' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.86"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
@@ -1915,21 +1915,32 @@ jobs:
               long remaining=Math.max(0,targetAt-System.currentTimeMillis());
               long totalMinutes=(remaining+59999L)/60000L;
               String countdown=String.format(fa,"%02d:%02d",totalMinutes/60,totalMinutes%60);
-              StringBuilder detail=new StringBuilder();
-              detail.append(city).append(" · ").append(date).append("\n");
-              detail.append(prayerLine).append("\n");
-              detail.append("مانده تا اذان: ").append(countdown);
+              android.text.SpannableStringBuilder richDetail=new android.text.SpannableStringBuilder();
+              int dateStart=richDetail.length();
+              richDetail.append(city).append(" · ").append(date);
+              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.08f),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.append("\\n");
+              int prayerStart=richDetail.length();
+              richDetail.append(prayerLine);
+              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.16f),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.append("\\n");
+              int countdownStart=richDetail.length();
+              richDetail.append("مانده تا اذان: ").append(countdown);
+              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),countdownStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.18f),countdownStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               for(int i=0;i<Math.min(3,reminders.length());i++){
                 org.json.JSONObject item=reminders.optJSONObject(i);
-                if(item!=null){String title=item.optString("title","یادآور");String when=item.optString("when","");detail.append("\n").append("یادآور ").append(i+1).append(": ").append(title);if(!when.isEmpty())detail.append(" · ").append(when);}
+                if(item!=null){String title=item.optString("title","یادآور");String when=item.optString("when","");richDetail.append("\\n").append("یادآور ").append(i+1).append(": ").append(title);if(!when.isEmpty())richDetail.append(" · ").append(when);}
               }
               Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
               builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("زیج · "+prayer+" · "+prayerTime)
+                .setContentTitle("🦉 زیج · "+prayer+" · "+prayerTime)
                 .setContentText(city+" · "+date+" · "+countdown)
-                .setStyle(new Notification.BigTextStyle().bigText(detail.toString()).setBigContentTitle("زیج · "+prayer+" · "+prayerTime))
+                .setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("🦉 زیج · "+prayer+" · "+prayerTime))
                 .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
                 .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
@@ -1942,7 +1953,7 @@ jobs:
           bridge.write_text(s,encoding='utf-8')
           print('SIMPLE_BIGTEXT_LOCK_CARD_WITH_OWL_EMOJI_AND_UP_TO_THREE_REMINDERS_READY')
           PY
-      - name: Validate 1.0.85 lock-card isolation and alarm protection
+      - name: Validate 1.0.86 lock-card isolation and alarm protection
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1977,7 +1988,7 @@ jobs:
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
-          assert 'versionCode 85' in gradle and 'versionName "1.0.85"' in gradle
+          assert 'versionCode 86' in gradle and 'versionName "1.0.86"' in gradle
           for name in ['AlarmService.java','AlarmActivity.java']:
               assert (base/'java/ir/yadak/app'/name).is_file()
           print('ZEJ_1_0_83_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
@@ -1988,7 +1999,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.85-Standard-Reliable-Lock-Card-debug-apk
+          name: Zej-1.0.86-Standard-Reliable-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
