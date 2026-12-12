@@ -1870,8 +1870,22 @@ jobs:
           if 'zej_prayer_lock_status_v3' not in s: raise SystemExit('Expected v3 lock-card channel not found')
           s=s.replace('zej_prayer_lock_status_v3','zej_prayer_lock_status_v4')
           # A fresh channel avoids carrying a disabled/stale channel setting from earlier test builds.
-          old='''            try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
-            return false;'''
+          old=''' }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}'''
+          new=''' }catch(Exception e){
+            android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);
+            try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
+            try{
+             NotificationManager fallbackNm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+             final String fallbackChannel="zej_prayer_lock_status_v4";
+             if(fallbackNm!=null && fallbackNm.areNotificationsEnabled()){
+              if(Build.VERSION.SDK_INT>=26){NotificationChannel fc=fallbackNm.getNotificationChannel(fallbackChannel);if(fc==null){fc=new NotificationChannel(fallbackChannel,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);fc.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);fc.setSound(null,null);fallbackNm.createNotificationChannel(fc);}}
+              Notification.Builder fb=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,fallbackChannel):new Notification.Builder(activity);
+              fb.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("زیج · کارت اوقات شرعی").setContentText("کارت اصلی موقتاً آماده نشد؛ برای به‌روزرسانی برنامه را باز کنید.").setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_STATUS).setOngoing(true).setOnlyAlertOnce(true);
+              fallbackNm.notify(39040,fb.build());
+             }
+            }catch(Exception fallbackError){android.util.Log.e("ZejPrayerStatus","Fallback notification failed",fallbackError);}
+            return;
+          }'''
           new='''            try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
             try{
              NotificationManager fallbackNm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
