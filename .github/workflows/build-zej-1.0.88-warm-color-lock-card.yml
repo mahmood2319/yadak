@@ -74,6 +74,11 @@ jobs:
           p=Path('project/native-android/app/src/main/assets/index.html')
           s=p.read_text(encoding='utf-8')
           print('CALENDAR_HTML_BYTES',len(s))
+          start=s.find('const OFFICIAL_EVENTS_1405=')
+          print('OFFICIAL_EVENTS_1405_BLOCK',repr(s[start:start+12000]))
+          for pat in [r'function officialEventsFor[\\s\\S]{0,1800}',r'OFFICIAL_EVENTS_1405[\\s\\S]{0,3000}',r'function renderCalendarEvents[\\s\\S]{0,1200}']:
+              m=re.search(pat,s)
+              print('CALENDAR_FUNCTION',repr(m.group(0) if m else 'NOT_FOUND'))
           needles=['امام علی النقی','علی النقی','Rajab','rajab','calendarSelected','occasion','مناسبت']
           for needle in needles:
               hits=[m.start() for m in re.finditer(re.escape(needle),s,re.I)]
