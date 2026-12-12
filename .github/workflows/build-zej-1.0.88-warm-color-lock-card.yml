@@ -1912,13 +1912,18 @@ jobs:
               java.util.Locale fa=new java.util.Locale("fa","IR");
               String date=zejPersianDate(new java.util.Date());
               String prayerTime=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date(targetAt));
-              String prayerLine=prayer+" ساعت "+prayerTime+" به افق "+city;
+              String prayerLine=prayer+" ساعت "+prayerTime;
+              String cityLine="به افق "+city;
               String separator="────────────";
               android.text.SpannableStringBuilder richDetail=new android.text.SpannableStringBuilder();
               int prayerStart=richDetail.length();
               richDetail.append(prayerLine);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.16f),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.append("\\n").append(separator).append("\\n");
+              int cityStart=richDetail.length();
+              richDetail.append(cityLine);
+              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),cityStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               richDetail.append("\\n").append(separator).append("\\n");
               String weekday=new java.text.SimpleDateFormat("EEEE",fa).format(new java.util.Date());
               int dateStart=richDetail.length();
@@ -1928,9 +1933,9 @@ jobs:
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
               builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("🦉 زیج")
+                .setContentTitle("\u200F🦉 جغد زیج")
                 .setContentText(prayerLine)
-                .setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("🦉 زیج"))
+                .setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("\u200F🦉 جغد زیج"))
                 .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
                 .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
