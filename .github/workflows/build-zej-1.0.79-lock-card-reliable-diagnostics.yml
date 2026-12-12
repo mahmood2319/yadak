@@ -1888,8 +1888,8 @@ jobs:
               java.util.Locale fa=new java.util.Locale("fa","IR");
               String date=java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,fa).format(new java.util.Date());
               StringBuilder detail=new StringBuilder();
-              detail.append("🦉  زیج").append("\\n").append(city).append("  ·  ").append(date).append("\\n").append("اذان بعدی: ").append(prayer).append("\\n");
-              for(int i=0;i<Math.min(3,reminders.length());i++){org.json.JSONObject item=reminders.optJSONObject(i);if(item!=null)detail.append("• ").append(item.optString("title","یادآور")).append("  ").append(item.optString("when","")).append("\\n");}
+              detail.append("🦉  زیج").append("\n").append(city).append("  ·  ").append(date).append("\n").append("اذان بعدی: ").append(prayer).append("\n");
+              for(int i=0;i<Math.min(3,reminders.length());i++){org.json.JSONObject item=reminders.optJSONObject(i);if(item!=null)detail.append("• ").append(item.optString("title","یادآور")).append("  ").append(item.optString("when","")).append("\n");}
               Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
