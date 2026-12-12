@@ -1990,11 +1990,11 @@ jobs:
           main.write_text(m,encoding='utf-8')
 
           # Ensure the custom-card channel and fallback share the fresh channel ID.
-          assert 'zej_prayer_lock_status_v4' in bridge.read_text(encoding='utf-8')
+          assert 'zej_prayer_lock_status_v5' in bridge.read_text(encoding='utf-8')
           assert 'return true;' in bridge.read_text(encoding='utf-8')
           assert 'postZejLockCardDiagnostic();' in main.read_text(encoding='utf-8')
           assert 'DIAGNOSTIC_79_POSTED' in main.read_text(encoding='utf-8')
-          print('LOCK_CARD_V4_CHANNEL_FALLBACK_AND_DIAGNOSTIC_ENABLED')
+          print('LOCK_CARD_V5_COLORED_REMOTE_VIEWS_WITH_SIMPLE_FALLBACK')
           PY
       - name: Validate 1.0.79 lock-card isolation and alarm protection
         run: |
@@ -2005,7 +2005,7 @@ jobs:
           j=base/'java/ir/yadak/app'
           bridge=(j/'NativeBridge.java').read_text(encoding='utf-8')
           main=(j/'MainActivity.java').read_text(encoding='utf-8')
-          assert 'zej_prayer_lock_status_v4' in bridge
+          assert 'zej_prayer_lock_status_v5' in bridge
           assert 'return true;' in bridge
           assert 'return false;' in bridge
           assert 'nm.notify(39040,builder.build())' in bridge
