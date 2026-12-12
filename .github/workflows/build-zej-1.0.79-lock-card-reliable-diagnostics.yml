@@ -1,4 +1,4 @@
-name: Build Zej 1.0.89 warm-accent lock-card
+name: Build Zej 1.0.90 custom-color lock-card
 
 on:
   workflow_dispatch:
@@ -1869,10 +1869,10 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 89'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.89"'
-          if not any(x.strip()=='versionCode 89' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.89"' for x in lines): raise SystemExit('versionName update failed')
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 90'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.90"'
+          if not any(x.strip()=='versionCode 90' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.90"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
@@ -1960,6 +1960,89 @@ jobs:
           bridge.write_text(s,encoding='utf-8')
           print('SIMPLE_BIGTEXT_LOCK_CARD_WITH_OWL_EMOJI_AND_UP_TO_THREE_REMINDERS_READY')
           PY
+      - name: Add warm cream and gold custom lock-card with standard fallback
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          base=Path('project/native-android/app/src/main')
+          res=base/'res'
+          (res/'drawable').mkdir(parents=True,exist_ok=True)
+          (res/'layout').mkdir(parents=True,exist_ok=True)
+          bg='''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#FFF8EC" android:centerColor="#F8E5C8" android:endColor="#EBC99D"/>
+            <corners android:radius="18dp"/>
+            <stroke android:width="1dp" android:color="#B97843"/>
+          </shape>'''
+          (res/'drawable/zej_lock_card_custom_bg.xml').write_text(bg,encoding='utf-8')
+          def layout(expanded):
+            extra = '''
+              <TextView android:id="@+id/zej_custom_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#68452F" android:textSize="15sp" android:textStyle="bold" android:paddingTop="5dp"/>
+              <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" android:background="#C58B58"/>
+            ''' if expanded else ''
+            reminders = '''
+              <TextView android:id="@+id/zej_custom_reminders" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#68452F" android:textSize="14sp" android:paddingTop="5dp" android:maxLines="3"/>
+            ''' if expanded else ''
+            return f'''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center"
+            android:padding="12dp" android:background="@drawable/zej_lock_card_custom_bg">
+            <TextView android:id="@+id/zej_custom_brand" android:layout_width="match_parent" android:layout_height="wrap_content"
+              android:gravity="center" android:text="🦉 زیج" android:textColor="#8A4F2B" android:textSize="19sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/zej_custom_prayer" android:layout_width="match_parent" android:layout_height="wrap_content"
+              android:gravity="center" android:textColor="#493128" android:textSize="18sp" android:textStyle="bold" android:paddingTop="4dp"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" android:background="#C58B58"/>
+            <TextView android:id="@+id/zej_custom_city" android:layout_width="match_parent" android:layout_height="wrap_content"
+              android:gravity="center" android:textColor="#68452F" android:textSize="15sp" android:textStyle="bold"/>
+            {extra}
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" android:background="#C58B58"/>
+            <TextView android:id="@+id/zej_custom_countdown" android:layout_width="match_parent" android:layout_height="wrap_content"
+              android:gravity="center" android:textColor="#9A4F22" android:textSize="23sp" android:textStyle="bold" android:paddingTop="2dp"/>
+            {reminders}
+          </LinearLayout>'''
+          for name, expanded in [('notification_zej_lock_custom_compact.xml',False),('notification_zej_lock_custom_expanded.xml',True)]:
+            raw=layout(expanded)
+            ET.fromstring(raw)
+            (res/'layout'/name).write_text(raw,encoding='utf-8')
+          bridge=base/'java/ir/yadak/app/NativeBridge.java'
+          s=bridge.read_text(encoding='utf-8')
+          old='String prayerLine=prayer+" ساعت "+prayerTime+" · به وقت محلی";'
+          new='String prayerLine=prayer+" ساعت "+prayerTime;String cityLine="به وقت محلی · "+city;'
+          if old in s: s=s.replace(old,new,1)
+          elif 'String cityLine="به وقت محلی · "+city;' not in s: raise SystemExit('Prayer line insertion point missing')
+          s=s.replace('richDetail.append(city);','richDetail.append(cityLine);',1)
+          s=s.replace('.setContentText(prayerLine+" · "+city+" · "+countdown)', '.setContentText(prayerLine+" · "+cityLine+" · "+countdown)',1)
+          anchor='''              builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'''
+          if anchor not in s: raise SystemExit('Notification builder anchor missing')
+          remote='''              android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_lock_custom_compact);
+              android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_lock_custom_expanded);
+              for(android.widget.RemoteViews view:new android.widget.RemoteViews[]{compact,expanded}){
+                view.setTextViewText(R.id.zej_custom_prayer,prayerLine);
+                view.setTextViewText(R.id.zej_custom_city,cityLine);
+                view.setTextViewText(R.id.zej_custom_countdown,"مانده تا اذان: "+countdown);
+              }
+              expanded.setTextViewText(R.id.zej_custom_date,dateLine);
+              StringBuilder reminderText=new StringBuilder();
+              for(int i=0;i<Math.min(3,reminders.length());i++){
+                org.json.JSONObject item=reminders.optJSONObject(i);
+                if(item!=null){if(reminderText.length()>0)reminderText.append("\n");reminderText.append("یادآور ").append(i+1).append(": ").append(item.optString("title","یادآور"));String when=item.optString("when","");if(!when.isEmpty())reminderText.append(" · ").append(when);}
+              }
+              if(reminderText.length()==0)reminderText.append("یادآور فعالی ثبت نشده است");
+              expanded.setTextViewText(R.id.zej_custom_reminders,reminderText.toString());
+'''
+          s=s.replace(anchor,remote+anchor,1)
+          end='''                .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+              nm.notify(39040,builder.build());'''
+          repl='''                .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+              if(Build.VERSION.SDK_INT>=24){builder.setCustomContentView(compact);builder.setCustomBigContentView(expanded);}
+              nm.notify(39040,builder.build());'''
+          if end not in s: raise SystemExit('Notification builder ending not found')
+          s=s.replace(end,repl,1)
+          bridge.write_text(s,encoding='utf-8')
+          print('WARM_CREAM_GOLD_CUSTOM_REMOTE_VIEWS_ADDED_WITH_BIGTEXT_FALLBACK')
+          PY
       - name: Validate 1.0.87 lock-card isolation and alarm protection
         run: |
           python3 - <<'PY'
@@ -1991,11 +2074,11 @@ jobs:
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
           assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge
           assert 'nm.notify(39040,builder.build())' in bridge and 'Notification.BigTextStyle' in bridge
-          assert 'setCustomContentView(compact)' not in bridge and 'setCustomBigContentView(expanded)' not in bridge
+          assert 'setCustomContentView(compact)' in bridge and 'setCustomBigContentView(expanded)' in bridge
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
-          assert 'versionCode 89' in gradle and 'versionName "1.0.89"' in gradle
+          assert 'versionCode 90' in gradle and 'versionName "1.0.90"' in gradle
           for name in ['AlarmService.java','AlarmActivity.java']:
               assert (base/'java/ir/yadak/app'/name).is_file()
           print('ZEJ_1_0_83_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
@@ -2006,7 +2089,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.89-Warm-Accent-Lock-Card-debug-apk
+          name: Zej-1.0.90-Custom-Color-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
