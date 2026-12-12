@@ -2061,6 +2061,14 @@ jobs:
           if end<0: raise SystemExit('Lock-card notification builder not found')
           segment=s[start:end]
           segment=segment.replace('.setContentTitle("\\u200F🦉 جغد زیج")','.setContentTitle(prayerLine)')
+          duplicate='''              int prayerStart=richDetail.length();
+              richDetail.append(prayerLine);
+              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.16f),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.append((char)10).append(separator).append((char)10);'''
+          if duplicate not in segment: raise SystemExit('Duplicate prayer line block not found')
+          segment=segment.replace(duplicate,'              richDetail.append(separator).append((char)10);',1)
+          segment=segment.replace('.setContentText(prayerLine)','.setContentText(cityLine)',1)
           segment=segment.replace('.setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("\\u200F🦉 جغد زیج"))','.setStyle(new Notification.BigTextStyle().bigText(richDetail))')
           anchor='.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
           if anchor not in segment: raise SystemExit('Lock-card icon anchor missing')
