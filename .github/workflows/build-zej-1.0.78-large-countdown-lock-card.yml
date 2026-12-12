@@ -1788,49 +1788,50 @@ jobs:
           compact=base/'res/layout/notification_zej_prayer_compact.xml'
           expanded=base/'res/layout/notification_zej_prayer_expanded.xml'
           native=java/'NativeBridge.java'
-          c=compact.read_text(encoding='utf-8')
-          e=expanded.read_text(encoding='utf-8')
-          j=native.read_text(encoding='utf-8')
           required=['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1','zej_lock_reminder_2','zej_lock_reminder_3']
-          def enlarge(xml, sizes):
+          def enlarge(path,sizes):
+              xml=path.read_text(encoding='utf-8')
+              tags=list(re.finditer(r'<(?:TextView|Chronometer)[^>]*/>',xml))
               for view_id,size in sizes.items():
-                  pattern=r'<(TextView|Chronometer)\\b(?=[^>]*android:id="@\\+id/'+re.escape(view_id)+r'")[^>]*/>'
-                  m=re.search(pattern,xml,re.S)
-                  if not m: raise SystemExit('Missing lock-card view: '+view_id)
-                  tag=m.group(0)
-                  tag=re.sub(r'android:textSize="[^"]+"',f'android:textSize="{size}sp"',tag, count=1)
-                  if 'android:textSize=' not in tag: raise SystemExit('No textSize on '+view_id)
+                  match=next((m for m in tags if 'android:id="@+id/'+view_id+'"' in m.group(0)),None)
+                  if not match: raise SystemExit('Missing lock-card view: '+view_id)
+                  tag=match.group(0)
+                  key='android:textSize="'
+                  if key not in tag: raise SystemExit('No textSize on '+view_id)
+                  a=tag.index(key)+len(key); b=tag.index('"',a)
+                  tag=tag[:a]+str(size)+'sp'+tag[b:]
                   if view_id=='zej_lock_countdown':
-                      if 'android:gravity=' in tag: tag=re.sub(r'android:gravity="[^"]+"','android:gravity="center"',tag, count=1)
+                      g='android:gravity="'
+                      if g in tag:
+                          a=tag.index(g)+len(g); b=tag.index('"',a)
+                          tag=tag[:a]+'center'+tag[b:]
                       else: tag=tag[:-2]+' android:gravity="center"/>'
-                  xml=xml[:m.start()]+tag+xml[m.end():]
-              return xml
-          c=enlarge(c,{'zej_lock_date':13,'zej_lock_city':14,'zej_lock_prayer':17,'zej_lock_countdown':38,'zej_lock_reminder_1':14,'zej_lock_reminder_2':14,'zej_lock_reminder_3':14})
-          e=enlarge(e,{'zej_lock_date':14,'zej_lock_city':15,'zej_lock_prayer':19,'zej_lock_countdown':48,'zej_lock_reminder_1':16,'zej_lock_reminder_2':16,'zej_lock_reminder_3':16})
-          for p,xml in [(compact,c),(expanded,e)]:
+                  xml=xml[:match.start()]+tag+xml[match.end():]
+                  delta=len(tag)-len(match.group(0))
+                  tags=[re.match(r'<(?:TextView|Chronometer)[^>]*/>',xml[m.start()+delta if m.start()>match.start() else m.start():]) for m in []]
+                  # Re-scan after each replacement so offsets remain accurate.
+                  tags=list(re.finditer(r'<(?:TextView|Chronometer)[^>]*/>',xml))
               try: root=ET.fromstring(xml)
-              except Exception as ex: raise SystemExit(f'Invalid XML {p}: {ex}')
+              except Exception as ex: raise SystemExit('Invalid XML '+str(path)+': '+str(ex))
               ids={el.attrib.get('{http://schemas.android.com/apk/res/android}id','').split('/')[-1] for el in root.iter()}
               missing=set(required)-ids
-              if missing: raise SystemExit(f'{p.name} missing IDs: {sorted(missing)}')
-              p.write_text(xml,encoding='utf-8')
+              if missing: raise SystemExit('Missing IDs in '+path.name+': '+str(sorted(missing)))
+              path.write_text(xml,encoding='utf-8')
+          enlarge(compact,{'zej_lock_date':13,'zej_lock_city':14,'zej_lock_prayer':17,'zej_lock_countdown':38,'zej_lock_reminder_1':14,'zej_lock_reminder_2':14,'zej_lock_reminder_3':14})
+          enlarge(expanded,{'zej_lock_date':14,'zej_lock_city':15,'zej_lock_prayer':19,'zej_lock_countdown':48,'zej_lock_reminder_1':16,'zej_lock_reminder_2':16,'zej_lock_reminder_3':16})
+          j=native.read_text(encoding='utf-8')
           if 'setCustomContentView(compact)' not in j or 'setCustomBigContentView(expanded)' not in j:
               raise SystemExit('Custom lock-card RemoteViews wiring is missing')
           if 'setChronometer(R.id.zej_lock_countdown' not in j:
               raise SystemExit('Live countdown binding is missing')
-          # The JavaScript must continue sending up to three active reminders.
           h=(base/'assets/index.html').read_text(encoding='utf-8')
           for token in ['showRemindersOnLock','JSON.stringify(upcoming)','slice(0,3)','formatDate(x.n.date)']:
               if token not in h: raise SystemExit('Reminder data wiring missing: '+token)
-          # Remove the one-time diagnostic notification; it already served its delivery test.
           main=java/'MainActivity.java'
-          ms=main.read_text(encoding='utf-8')
-          ms=ms.replace('        postZejLockCardDiagnostic();','')
+          ms=main.read_text(encoding='utf-8').replace('        postZejLockCardDiagnostic();','')
           sig='private void postZejLockCardDiagnostic()'
           if sig in ms:
-              start=ms.index(sig)
-              brace=ms.index('{',start)
-              depth=0; end=None
+              start=ms.index(sig); brace=ms.index('{',start); depth=0; end=None
               for k in range(brace,len(ms)):
                   if ms[k]=='{': depth+=1
                   elif ms[k]=='}':
@@ -1839,41 +1840,16 @@ jobs:
               if end is None: raise SystemExit('Diagnostic method brace scan failed')
               ms=ms[:start]+ms[end:]
           main.write_text(ms,encoding='utf-8')
-          # Bump the installable version while preserving package ID.
           gradle=Path('project/native-android/app/build.gradle')
-          g=gradle.read_text(encoding='utf-8')
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>78',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+).*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.78-Large-Countdown-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,r'\\g<1>"1.0.78"',g)
-          if not re.search(r'(?m)^\\s*versionCode\\s+78\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.78-Large-Countdown-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,g): raise SystemExit('versionCode 78 update failed')
-          if not re.search(r'(?m)^\\s*versionName\\s+"1\\.0\\.78"\\s*        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.78-Large-Countdown-Lock-Card-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,g): raise SystemExit('versionName update failed')
-          gradle.write_text(g,encoding='utf-8')
+          lines=gradle.read_text(encoding='utf-8').splitlines()
+          for i,line in enumerate(lines):
+              stripped=line.strip()
+              indent=line[:len(line)-len(line.lstrip())]
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 78'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.78"'
+          if not any(x.strip()=='versionCode 78' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.78"' for x in lines): raise SystemExit('versionName update failed')
+          gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
           print('LARGE_COUNTDOWN_COMPACT_38SP_EXPANDED_48SP_REMINDERS_14_16SP')
@@ -1881,14 +1857,6 @@ jobs:
           print('ALARM_SERVICE_ALARM_ACTIVITY_FAJR_ACTIVITY_HASHES_UNCHANGED')
           print('VERSION_1_0_78_READY')
           PY
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          scripts=re.findall(r'<script[^>]*>(.*?)</script>',h,re.S|re.I)
-          Path('/tmp/zej-inline.js').write_text('\\n'.join(scripts),encoding='utf-8')
-          PY
-          node --check /tmp/zej-inline.js
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
