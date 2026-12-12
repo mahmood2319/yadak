@@ -1870,8 +1870,16 @@ jobs:
           if 'zej_prayer_lock_status_v3' not in s: raise SystemExit('Expected v3 lock-card channel not found')
           s=s.replace('zej_prayer_lock_status_v3','zej_prayer_lock_status_v4')
           # A fresh channel avoids carrying a disabled/stale channel setting from earlier test builds.
-          old=''' }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}'''
-          new=''' }catch(Exception e){
+          marker='android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",'
+          pos=s.find(marker)
+          if pos<0: raise SystemExit('NativeBridge lock-card error log marker not found')
+          start=s.rfind('}catch',0,pos)
+          if start<0: raise SystemExit('NativeBridge lock-card catch start not found')
+          semi=s.find(';',pos)
+          end=s.find('}',semi)
+          if semi<0 or end<0: raise SystemExit('NativeBridge lock-card catch end not found')
+          old_catch=s[start:end+1]
+          new_catch='''}catch(Exception e){
             android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);
             try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
             try{
@@ -1886,9 +1894,7 @@ jobs:
             }catch(Exception fallbackError){android.util.Log.e("ZejPrayerStatus","Fallback notification failed",fallbackError);}
             return;
           }'''
-          # Replace the exact source catch block; avoid a brittle regex against Java formatting.
-          if s.count(old) != 1: raise SystemExit('Expected exact NativeBridge lock-card catch block was not found once')
-          s=s.replace(old,new.strip(),1)
+          s=s[:start]+new_catch+s[end+1:]
           bridge.write_text(s,encoding='utf-8')
 
           # Keep a one-time simple diagnostic alongside the real custom card until the real card is verified.
