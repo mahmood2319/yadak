@@ -1870,38 +1870,52 @@ jobs:
           if 'zej_prayer_lock_status_v3' not in s: raise SystemExit('Expected v3 lock-card channel not found')
           s=s.replace('zej_prayer_lock_status_v3','zej_prayer_lock_status_v4')
           # A fresh channel avoids carrying a disabled/stale channel setting from earlier test builds.
-          marker='android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",'
-          pos=s.find(marker)
-          if pos<0: raise SystemExit('NativeBridge lock-card error log marker not found')
-          start=s.rfind('}catch',0,pos)
-          if start<0: raise SystemExit('NativeBridge lock-card catch start not found')
+          sig='@JavascriptInterface public void updatePrayerStatus('
+          start=s.find(sig)
+          if start<0: raise SystemExit('updatePrayerStatus method not found')
           brace=s.find('{',start)
-          if brace<0: raise SystemExit('NativeBridge lock-card catch body not found')
           depth=0
           end=None
           for k in range(brace,len(s)):
            if s[k]=='{': depth+=1
            elif s[k]=='}':
             depth-=1
-            if depth==0: end=k; break
-          if end is None: raise SystemExit('NativeBridge lock-card catch brace scan failed')
-          old_catch=s[start:end+1]
-          new_catch='''}catch(Exception e){
-            android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);
-            try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
-            try{
-             NotificationManager fallbackNm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
-             final String fallbackChannel="zej_prayer_lock_status_v4";
-             if(fallbackNm!=null && fallbackNm.areNotificationsEnabled()){
-              if(Build.VERSION.SDK_INT>=26){NotificationChannel fc=fallbackNm.getNotificationChannel(fallbackChannel);if(fc==null){fc=new NotificationChannel(fallbackChannel,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);fc.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);fc.setSound(null,null);fallbackNm.createNotificationChannel(fc);}}
-              Notification.Builder fb=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,fallbackChannel):new Notification.Builder(activity);
-              fb.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("زیج · کارت اوقات شرعی").setContentText("کارت اصلی موقتاً آماده نشد؛ برای به‌روزرسانی برنامه را باز کنید.").setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_STATUS).setOngoing(true).setOnlyAlertOnce(true);
-              fallbackNm.notify(39040,fb.build());
-             }
-            }catch(Exception fallbackError){android.util.Log.e("ZejPrayerStatus","Fallback notification failed",fallbackError);}
-            return;
+            if depth==0: end=k+1; break
+          if end is None: raise SystemExit('updatePrayerStatus method brace scan failed')
+          simple='''@JavascriptInterface public void updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+           try{
+            NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return;}
+            final String channelId="zej_prayer_lock_status_v4";
+            if(Build.VERSION.SDK_INT>=26){
+             NotificationChannel ch=nm.getNotificationChannel(channelId);
+             if(ch==null){ch=new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);ch.setDescription("کارت ساده اوقات شرعی و یادآورهای فعال");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);nm.createNotificationChannel(ch);}
+            }
+            org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
+            java.util.Locale fa=new java.util.Locale("fa","IR");
+            String date=java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,fa).format(new java.util.Date());
+            StringBuilder detail=new StringBuilder();
+            detail.append(city).append("  ·  ").append(date).append("\\n");
+            detail.append("اذان بعدی: ").append(prayer).append("\\n");
+            for(int i=0;i<Math.min(3,reminders.length());i++){
+             org.json.JSONObject item=reminders.optJSONObject(i);
+             if(item!=null)detail.append("• ").append(item.optString("title","یادآور")).append("  ").append(item.optString("when","")).append("\\n");
+            }
+            Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+            builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+             .setContentTitle("زیج · اذان بعدی: "+prayer)
+             .setContentText(city+"  ·  "+date)
+             .setStyle(new Notification.BigTextStyle().bigText(detail.toString()))
+             .setWhen(targetAt).setShowWhen(true)
+             .setContentIntent(PendingIntent.getActivity(activity,39040,new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
+             .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
+             .setPriority(Notification.PRIORITY_DEFAULT).setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true);
+            if(Build.VERSION.SDK_INT>=24)builder.setUsesChronometer(true).setChronometerCountDown(true);
+            nm.notify(39040,builder.build());
+           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update simple lock-screen card",e);}
           }'''
-          s=s[:start]+new_catch+s[end+1:]
+          s=s[:start]+simple+s[end:]
           bridge.write_text(s,encoding='utf-8')
 
           # Keep a one-time simple diagnostic alongside the real custom card until the real card is verified.
@@ -1960,7 +1974,7 @@ jobs:
           assert 'fallbackNm.notify(39040,fb.build())' in bridge
           assert 'nm.notify(39040,builder.build())' in bridge
           assert 'postZejLockCardDiagnostic();' in main and 'DIAGNOSTIC_79_POSTED' in main
-          assert 'updatePrayerStatus' in bridge and 'setCustomBigContentView(expanded)' in bridge
+          assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
           print('ZEJ_1_0_79_LOCK_CARD_GUARDS_OK')
