@@ -2115,29 +2115,14 @@ jobs:
               marker='function keyParts(key)'
               if marker not in s: raise SystemExit('Calendar helper insertion point missing')
               s=s.replace(marker,helpers+marker,1)
-          old_day='''  if(key===todayKey())b.classList.add("today");
-          if(key===selected)b.classList.add("selected");
-          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");if(officialEventsFor(key).length)b.classList.add("has-official");'''
-          new_day='''  if(key===todayKey())b.classList.add("today");
-          if(key===selected)b.classList.add("selected");
-          if(isCalendarFriday(key))b.classList.add("friday");
-          if(isOfficialHoliday(key))b.classList.add("official-holiday");
-          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
-          if(officialEventsFor(key).length)b.classList.add("has-official");'''
-          if old_day in s:s=s.replace(old_day,new_day,1)
-          elif new_day not in s:raise SystemExit('Mini calendar renderer pattern missing')
-          old_multi='''  if(key===todayKey())b.classList.add("today");
-          if(key===(calendarSelected||todayKey()))b.classList.add("selected");
-          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
-          if(officialEventsFor(key).length)b.classList.add("has-official");'''
-          new_multi='''  if(key===todayKey())b.classList.add("today");
-          if(key===(calendarSelected||todayKey()))b.classList.add("selected");
-          if(item.date.getDay()===5)b.classList.add("friday");
-          if(isOfficialHoliday(key))b.classList.add("official-holiday");
-          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
-          if(officialEventsFor(key).length)b.classList.add("has-official");'''
-          if old_multi in s:s=s.replace(old_multi,new_multi,1)
-          elif new_multi not in s:raise SystemExit('Full calendar renderer pattern missing')
+          mini_marker='if(key===selected)b.classList.add("selected");'
+          mini_add='if(key===selected)b.classList.add("selected");if(isCalendarFriday(key))b.classList.add("friday");if(isOfficialHoliday(key))b.classList.add("official-holiday");'
+          if mini_marker in s and mini_add not in s:s=s.replace(mini_marker,mini_add,1)
+          elif mini_add not in s:raise SystemExit('Mini calendar selected-day insertion point missing')
+          full_marker='if(key===(calendarSelected||todayKey()))b.classList.add("selected");'
+          full_add='if(key===(calendarSelected||todayKey()))b.classList.add("selected");if(item.date.getDay()===5)b.classList.add("friday");if(isOfficialHoliday(key))b.classList.add("official-holiday");'
+          if full_marker in s and full_add not in s:s=s.replace(full_marker,full_add,1)
+          elif full_add not in s:raise SystemExit('Full calendar selected-day insertion point missing')
           def replace_function(src,name,replacement):
               start=src.find('function '+name+'(')
               if start<0:raise SystemExit('Function not found: '+name)
@@ -2153,10 +2138,10 @@ jobs:
            const date=toDate(p.y,p.m,p.d);if(!date)return "";
            const greg=new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{year:"numeric",month:"long",day:"numeric"}).format(date);
            const hijri=hijriDate(key);
-           return '<div class="calendar-date-line"><strong>این روز در تاریخ:</strong><span>شمسی: '+escapeHtml(longDate(key))+' · قمری: '+escapeHtml(hijri||"نامشخص")+' · میلادی: '+escapeHtml(greg)+'</span></div>';
+           return '<strong>این روز در تاریخ:</strong><span>شمسی: '+escapeHtml(longDate(key))+' · قمری: '+escapeHtml(hijri||"نامشخص")+' · میلادی: '+escapeHtml(greg)+'</span>';
           }'''
           s=replace_function(s,'calendarDateSummary',summary)
-          s=s.replace('escapeHtml(e)</li>','escapeHtml(respectfulOfficialEvent(e))</li>')
+          s=s.replace('escapeHtml(e)}</li>','escapeHtml(respectfulOfficialEvent(e))}</li>')
           old_html='<div id="fullCalendar"></div><div id="calendarDateSummary" class="official-events" aria-live="polite"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div>'
           new_html='<div id="calendarDateSummary" class="calendar-date-line" aria-live="polite"></div><div id="fullCalendar"></div><div id="calendarDayEvents"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div></div>'
           if old_html in s:s=s.replace(old_html,new_html,1)
@@ -2194,7 +2179,7 @@ jobs:
           assert 'function isCalendarFriday' in check and 'function respectfulOfficialEvent' in check
           assert 'calendar-date-line' in check and 'official-holiday' in check
           print('OFFICIAL_1405_EVENT_TABLE_VALIDATED; 22 AZAR ONLY')
-          print('HIJRI_GUESS_FALLBACK_DISABLED_FOR_1405_AND_LATER')
+          print('FUTURE_YEAR_RECURRING_EVENTS_RESTORED; EXACT_1405_TABLE_TAKES_PRIORITY')
           print('CALENDAR_VISUAL_POLISH_APPLIED')
           print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
           PY
