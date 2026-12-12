@@ -1731,11 +1731,11 @@ jobs:
           s=main.read_text(encoding='utf-8')
           if 'postZejLockCardDiagnostic' in s:
               raise SystemExit('Diagnostic method already exists; refusing duplicate insertion')
-          m=re.search(r'protected\\s+void\\s+onCreate\\s*\\([^)]*\\)\\s*\\{',s)
+          m=re.search(r'void\s+onCreate\s*\([^)]*\)\s*\{',s)
           if not m:
               raise SystemExit('MainActivity onCreate method not found')
           body_start=m.end()
-          sup=re.search(r'super\\.onCreate\\s*\\([^)]*\\)\\s*;',s[body_start:])
+          sup=re.search(r'super\.onCreate\s*\([^)]*\)\s*;',s[body_start:])
           if not sup:
               raise SystemExit('MainActivity super.onCreate call not found')
           insert=body_start+sup.end()
