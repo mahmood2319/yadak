@@ -1925,9 +1925,9 @@ jobs:
               richDetail.append(cityLine);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),cityStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               richDetail.append((char)10).append(separator).append((char)10);
-              String weekday=new java.text.SimpleDateFormat("EEEE",fa).format(new java.util.Date());
+              
               int dateStart=richDetail.length();
-              richDetail.append(weekday).append(" ").append(date);
+              richDetail.append(date);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -1962,7 +1962,7 @@ jobs:
           assert 'return false;' in bridge
           assert 'nm.notify(39040,builder.build())' in bridge
           assert 'updatePrayerStatus' in bridge and 'Notification.BigTextStyle' in bridge and 'setCustomBigContentView(expanded)' not in bridge
-          assert 'zejPersianDate(new java.util.Date())' in bridge and 'richDetail.append(weekday).append(" ").append(date)' in bridge and '────────────' in bridge and 'prayerTime' in bridge
+          assert 'zejPersianDate(new java.util.Date())' in bridge and 'richDetail.append(date)' in bridge and 'richDetail.append(weekday)' not in bridge and '────────────' in bridge and 'prayerTime' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
           print('ZEJ_1_0_81_LOCK_CARD_GUARDS_OK')
