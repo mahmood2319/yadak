@@ -1,4 +1,4 @@
-name: Build Zej 1.0.79 reliable lock-card
+name: Build Zej 1.0.80 colored lock-card with fallback
 
 on:
   workflow_dispatch:
@@ -1846,8 +1846,8 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 79'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.79"'
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 80'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.80"'
           if not any(x.strip()=='versionCode 79' for x in lines): raise SystemExit('versionCode update failed')
           if not any(x.strip()=='versionName "1.0.79"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
@@ -1856,7 +1856,7 @@ jobs:
           print('LARGE_COUNTDOWN_COMPACT_38SP_EXPANDED_48SP_REMINDERS_14_16SP')
           print('TEMPORARY_DIAGNOSTIC_REMOVED')
           print('ALARM_SERVICE_ALARM_ACTIVITY_FAJR_ACTIVITY_HASHES_UNCHANGED')
-          print('VERSION_1_0_79_READY')
+          print('VERSION_1_0_80_READY')
           PY
       - name: Restore reliable lock-card channel and keep diagnostics enabled
         run: |
@@ -1883,38 +1883,73 @@ jobs:
             if depth==0: end=k+1; break
           if end is None: raise SystemExit('updatePrayerStatus method brace scan failed')
           simple='''@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+           NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+           if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return false;}
+           final String channelId="zej_prayer_lock_status_v5";
            try{
-            NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
-            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return false;}
-            final String channelId="zej_prayer_lock_status_v4";
             if(Build.VERSION.SDK_INT>=26){
              NotificationChannel ch=nm.getNotificationChannel(channelId);
-             if(ch==null){ch=new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);ch.setDescription("کارت ساده اوقات شرعی و یادآورهای فعال");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);nm.createNotificationChannel(ch);}
+             if(ch==null){ch=new NotificationChannel(channelId,"زیج · کارت رنگی صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);ch.setDescription("کارت رنگی اوقات شرعی با پشتیبان اعلان ساده");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);nm.createNotificationChannel(ch);}
             }
             org.json.JSONArray reminders;
             try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}
             java.util.Locale fa=new java.util.Locale("fa","IR");
             String date=java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,fa).format(new java.util.Date());
-            StringBuilder detail=new StringBuilder();
-            detail.append(city).append("  ·  ").append(date).append("\\n");
-            detail.append("اذان بعدی: ").append(prayer).append("\\n");
-            for(int i=0;i<Math.min(3,reminders.length());i++){
-             org.json.JSONObject item=reminders.optJSONObject(i);
-             if(item!=null)detail.append("• ").append(item.optString("title","یادآور")).append("  ").append(item.optString("when","")).append("\\n");
+            String time=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date());
+            Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            try{
+             android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_compact);
+             android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
+             android.widget.RemoteViews[] views={compact,expanded};
+             for(android.widget.RemoteViews rv:views){
+              rv.setTextViewText(R.id.zej_lock_brand,"زیج");
+              rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
+              rv.setTextViewText(R.id.zej_lock_city,city);
+              rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);
+              long base=android.os.SystemClock.elapsedRealtime()+Math.max(0,targetAt-System.currentTimeMillis());
+              rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);
+              int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+              for(int i=0;i<3;i++){
+               String line="";
+               if(i<reminders.length()){
+                org.json.JSONObject item=reminders.optJSONObject(i);
+                if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+               }
+               rv.setTextViewText(ids[i],line);
+               rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+              }
+             }
+             Notification.Builder custom=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+             custom.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("زیج · تا "+prayer)
+              .setContentText(city+"  ·  "+date).setContentIntent(content)
+              .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
+              .setPriority(Notification.PRIORITY_DEFAULT).setOngoing(true).setAutoCancel(false)
+              .setOnlyAlertOnce(true).setShowWhen(false);
+             if(Build.VERSION.SDK_INT>=24)custom.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+             else custom.setContent(compact);
+             nm.notify(39040,custom.build());
+             android.util.Log.i("ZejPrayerStatus","COLORED_REMOTE_VIEWS_POSTED");
+             return true;
+            }catch(Exception customError){
+             android.util.Log.e("ZejPrayerStatus","Colored card failed; using simple fallback",customError);
+             StringBuilder detail=new StringBuilder();
+             detail.append(city).append("  ·  ").append(date).append("\\n").append("اذان بعدی: ").append(prayer).append("\\n");
+             for(int i=0;i<Math.min(3,reminders.length());i++){
+              org.json.JSONObject item=reminders.optJSONObject(i);
+              if(item!=null)detail.append("• ").append(item.optString("title","یادآور")).append("  ").append(item.optString("when","")).append("\\n");
+             }
+             Notification.Builder fallback=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+             fallback.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("زیج · اذان بعدی: "+prayer)
+              .setContentText(city+"  ·  "+date).setStyle(new Notification.BigTextStyle().bigText(detail.toString()))
+              .setWhen(targetAt).setShowWhen(true).setContentIntent(content)
+              .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
+              .setPriority(Notification.PRIORITY_DEFAULT).setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true);
+             if(Build.VERSION.SDK_INT>=24)fallback.setUsesChronometer(true).setChronometerCountDown(true);
+             nm.notify(39040,fallback.build());
+             return true;
             }
-            Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
-            builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-             .setContentTitle("زیج · اذان بعدی: "+prayer)
-             .setContentText(city+"  ·  "+date)
-             .setStyle(new Notification.BigTextStyle().bigText(detail.toString()))
-             .setWhen(targetAt).setShowWhen(true)
-             .setContentIntent(PendingIntent.getActivity(activity,39040,new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
-             .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
-             .setPriority(Notification.PRIORITY_DEFAULT).setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true);
-            if(Build.VERSION.SDK_INT>=24)builder.setUsesChronometer(true).setChronometerCountDown(true);
-            nm.notify(39040,builder.build());
-            return true;
-           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update simple lock-screen card",e);return false;}
+           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not post colored or fallback lock-screen card",e);return false;}
           }'''
           s=s[:start]+simple+s[end:]
           bridge.write_text(s,encoding='utf-8')
@@ -1986,7 +2021,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.79-Reliable-Lock-Card-debug-apk
+          name: Zej-1.0.80-Colored-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
