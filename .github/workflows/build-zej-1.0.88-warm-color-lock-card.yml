@@ -2067,9 +2067,11 @@ jobs:
            return lunar?[...solar,lunar]:solar;
           }'''
           new='''function officialEventsFor(key){
-           const exact=OFFICIAL_EVENTS_1405[key];
-           if(exact)return exact;
            const p=keyParts(key);if(!p)return [];
+           const exact=OFFICIAL_EVENTS_1405[key];
+           // The 1405 national table is authoritative; never add calculated Hijri guesses to it.
+           if(p.y===1405)return exact||[];
+           if(exact)return exact;
            const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
            const dt=toDate(p.y,p.m,p.d);
            if(!dt)return solar;
@@ -2167,6 +2169,8 @@ jobs:
               raise SystemExit('Incorrect duplicate observance remains in official table')
           if 'function isCalendarFriday' not in s or 'function respectfulOfficialEvent' not in s:
               raise SystemExit('Calendar helpers were not applied')
+          if 'if(p.y===1405)return exact||[];' not in s:
+              raise SystemExit('Official 1405 no-fallback guard missing')
           if 'if(p.y>=1405)return exact||[];' in s:
               raise SystemExit('Future-year calendar fallback remains disabled')
           if 'calendar-date-line' not in s or 'official-holiday' not in s:
@@ -2178,6 +2182,7 @@ jobs:
           assert 'zej-official-calendar-polish' in check
           assert 'function isCalendarFriday' in check and 'function respectfulOfficialEvent' in check
           assert 'calendar-date-line' in check and 'official-holiday' in check
+          assert 'if(p.y===1405)return exact||[];' in check
           print('OFFICIAL_1405_EVENT_TABLE_VALIDATED; 22 AZAR ONLY')
           print('FUTURE_YEAR_RECURRING_EVENTS_RESTORED; EXACT_1405_TABLE_TAKES_PRIORITY')
           print('CALENDAR_VISUAL_POLISH_APPLIED')
