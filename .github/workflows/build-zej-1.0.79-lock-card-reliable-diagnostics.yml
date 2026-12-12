@@ -1885,7 +1885,7 @@ jobs:
           simple='''@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
            try{
             NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
-            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return;}
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return false;}
             final String channelId="zej_prayer_lock_status_v4";
             if(Build.VERSION.SDK_INT>=26){
              NotificationChannel ch=nm.getNotificationChannel(channelId);
