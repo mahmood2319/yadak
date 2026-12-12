@@ -2048,7 +2048,13 @@ jobs:
           bridge=java/'NativeBridge.java'
           s=bridge.read_text(encoding='utf-8')
           a=s.index('@JavascriptInterface public boolean updatePrayerStatus(')
-          b=s.index(' @JavascriptInterface public void cancelPrayerStatus()',a)
+          brace=s.index('{',a); depth=0; end=None
+          for n in range(brace,len(s)):
+            if s[n]=='{': depth+=1
+            elif s[n]=='}':
+              depth-=1
+              if depth==0: end=n+1; break
+          if end is None: raise SystemExit('updatePrayerStatus bounds invalid')
           method='''@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
             try{
               android.content.SharedPreferences p=activity.getSharedPreferences("yadak_native",android.content.Context.MODE_PRIVATE);
@@ -2058,7 +2064,7 @@ jobs:
             }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not persist lock-screen card",e);return false;}
           }
           '''
-          bridge.write_text(s[:a]+method+s[b:],encoding='utf-8')
+          bridge.write_text(s[:a]+method+s[end:],encoding='utf-8')
           cs=s.index('@JavascriptInterface public void cancelPrayerStatus()')
           cb=s.index('{',cs); depth=0; ce=None
           for n in range(cb,len(s)):
