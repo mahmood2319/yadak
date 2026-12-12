@@ -2031,7 +2031,7 @@ jobs:
               }
               if(reminderText.length()==0)reminderText.append("یادآور فعالی ثبت نشده است");
               expanded.setTextViewText(R.id.zej_custom_reminders,reminderText.toString());
-'''
+          '''
           s=s.replace(anchor,remote+anchor,1)
           end='''                .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
               nm.notify(39040,builder.build());'''
