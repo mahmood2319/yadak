@@ -1886,8 +1886,9 @@ jobs:
             }catch(Exception fallbackError){android.util.Log.e("ZejPrayerStatus","Fallback notification failed",fallbackError);}
             return;
           }'''
-          if old not in s: raise SystemExit('Exact NativeBridge catch line not found')
-          s=s.replace(old,new,1)
+          pattern=r'}catch\\s*\\(\\s*Exception\\s+\\w+\\s*\\)\\s*\\{\\s*android\\.util\\.Log\\.e\\("ZejPrayerStatus","Could not update lock-screen card",\\w+\\);\\s*\\}'
+          s,count=re.subn(pattern,new.strip(),s,count=1)
+          if count != 1: raise SystemExit('NativeBridge catch block not found by flexible matcher')
           bridge.write_text(s,encoding='utf-8')
 
           # Keep a one-time simple diagnostic alongside the real custom card until the real card is verified.
