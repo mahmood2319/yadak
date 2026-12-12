@@ -2184,12 +2184,14 @@ jobs:
           j=base/'java/ir/yadak/app'
           bridge=(j/'NativeBridge.java').read_text(encoding='utf-8')
           main=(j/'MainActivity.java').read_text(encoding='utf-8')
-          assert 'zej_prayer_lock_status_simple_v7' in bridge
-          assert 'return true;' in bridge
-          assert 'return false;' in bridge
-          assert 'nm.notify(39040,builder.build())' in bridge
-          assert 'updatePrayerStatus' in bridge and 'Notification.BigTextStyle' in bridge and 'setCustomContentView(compact)' in bridge and 'setCustomBigContentView(expanded)' in bridge
-          assert 'zejPersianDate(new java.util.Date())' in bridge and 'به وقت محلی' in bridge and '────────────' in bridge and 'مانده تا اذان: ' in bridge and 'prayerTime' in bridge
+          assert 'updatePrayerStatus' in bridge
+          assert 'PrayerCardPublisher.publish' in bridge
+          publisher=j/'PrayerCardPublisher.java'
+          assert publisher.is_file()
+          p=publisher.read_text(encoding='utf-8')
+          assert 'Notification.DecoratedCustomViewStyle' in p
+          assert 'nm.notify(ID,nb.build())' in p
+          assert 'zej_card_city' in p
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
           print('ZEJ_1_0_81_LOCK_CARD_GUARDS_OK')
