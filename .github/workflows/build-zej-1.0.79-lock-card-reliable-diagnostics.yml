@@ -1886,7 +1886,7 @@ jobs:
             }catch(Exception fallbackError){android.util.Log.e("ZejPrayerStatus","Fallback notification failed",fallbackError);}
             return;
           }'''
-          pattern=r'}catch\\s*\\(\\s*Exception\\s+\\w+\\s*\\)\\s*\\{\\s*android\\.util\\.Log\\.e\\("ZejPrayerStatus","Could not update lock-screen card",\\w+\\);\\s*\\}'
+          pattern=r'}catch\s*\(\s*Exception\s+\w+\s*\)\s*\{\s*android\.util\.Log\.e\("ZejPrayerStatus","Could not update lock-screen card",\w+\);\s*\}'
           s,count=re.subn(pattern,new.strip(),s,count=1)
           if count != 1: raise SystemExit('NativeBridge catch block not found by flexible matcher')
           bridge.write_text(s,encoding='utf-8')
