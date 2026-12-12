@@ -2221,6 +2221,25 @@ jobs:
           print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
           PY
 
+      - name: Inspect official 1406 calendar PDF table structure
+        run: |
+          python3 -m pip install --quiet pdfplumber
+          curl -fL --retry 3 'https://kargozin.com/wp-content/uploads/2026/11/%D8%AA%D9%82%D9%88%DB%8C%D9%85-%D8%B1%D8%B3%D9%85%DB%8C-%D8%B3%D8%A7%D9%84-1406-%D9%87%D8%AC%D8%B1%DB%8C-%D8%B4%D9%85%D8%B3%DB%8C.pdf' -o /tmp/official-1406.pdf
+          python3 - <<'PY'
+          import pdfplumber
+          with pdfplumber.open('/tmp/official-1406.pdf') as pdf:
+              print('OFFICIAL_1406_PDF_PAGES',len(pdf.pages))
+              total=0
+              for page_no,page in enumerate(pdf.pages):
+                  for table_no,table in enumerate(page.extract_tables() or []):
+                      rows=[r for r in table if r and any(c and str(c).strip() for c in r)]
+                      if rows:
+                          total+=len(rows)
+                          print('TABLE',page_no+1,table_no,'ROWS',len(rows),'COLS',max(map(len,rows)))
+                          for row in rows[:3]: print('ROW_SAMPLE',repr(row))
+              print('TOTAL_EXTRACTED_ROWS',total)
+              if total<300: raise SystemExit('PDF table extraction incomplete; refusing to publish partial 1406 calendar')
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
