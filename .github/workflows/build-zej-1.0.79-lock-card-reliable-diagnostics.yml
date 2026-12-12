@@ -2033,13 +2033,9 @@ jobs:
               expanded.setTextViewText(R.id.zej_custom_reminders,reminderText.toString());
           '''
           s=s.replace(anchor,remote+anchor,1)
-          end='''                .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
-              nm.notify(39040,builder.build());'''
-          repl='''                .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
-              if(Build.VERSION.SDK_INT>=24){builder.setCustomContentView(compact);builder.setCustomBigContentView(expanded);}
-              nm.notify(39040,builder.build());'''
+          end='.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);'
           if end not in s: raise SystemExit('Notification builder ending not found')
-          s=s.replace(end,repl,1)
+          s=s.replace(end,end+'\\n              if(Build.VERSION.SDK_INT>=24){builder.setCustomContentView(compact);builder.setCustomBigContentView(expanded);}',1)
           bridge.write_text(s,encoding='utf-8')
           print('WARM_CREAM_GOLD_CUSTOM_REMOTE_VIEWS_ADDED_WITH_BIGTEXT_FALLBACK')
           PY
