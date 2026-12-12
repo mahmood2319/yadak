@@ -1865,10 +1865,10 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 83'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.83"'
-          if not any(x.strip()=='versionCode 83' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.83"' for x in lines): raise SystemExit('versionName update failed')
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 84'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.84"'
+          if not any(x.strip()=='versionCode 84' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.84"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
@@ -1983,7 +1983,7 @@ jobs:
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
-          assert 'versionCode 83' in gradle and 'versionName "1.0.83"' in gradle
+          assert 'versionCode 84' in gradle and 'versionName "1.0.84"' in gradle
           for name in ['AlarmService.java','AlarmActivity.java']:
               assert (base/'java/ir/yadak/app'/name).is_file()
           print('ZEJ_1_0_83_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
@@ -1994,7 +1994,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.83-Colored-Lock-Card-debug-apk
+          name: Zej-1.0.84-Colorful-Jalali-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
