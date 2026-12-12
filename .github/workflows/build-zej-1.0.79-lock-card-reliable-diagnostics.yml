@@ -1871,8 +1871,8 @@ jobs:
               indent=line[:len(line)-len(line.lstrip())]
               if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 89'
               if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.89"'
-          if not any(x.strip()=='versionCode 88' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.88"' for x in lines): raise SystemExit('versionName update failed')
+          if not any(x.strip()=='versionCode 89' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.89"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
@@ -1995,7 +1995,7 @@ jobs:
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
-          assert 'versionCode 88' in gradle and 'versionName "1.0.88"' in gradle
+          assert 'versionCode 89' in gradle and 'versionName "1.0.89"' in gradle
           for name in ['AlarmService.java','AlarmActivity.java']:
               assert (base/'java/ir/yadak/app'/name).is_file()
           print('ZEJ_1_0_83_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
