@@ -2048,7 +2048,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import hashlib
+          import hashlib, re
           base=Path('project/native-android/app/src/main')
           java=base/'java/ir/yadak/app'
           bridge=java/'NativeBridge.java'
@@ -2061,14 +2061,27 @@ jobs:
           if end<0: raise SystemExit('Lock-card notification builder not found')
           segment=s[start:end]
           segment=segment.replace('.setContentTitle("\\u200F🦉 جغد زیج")','.setContentTitle(prayerLine)')
-          duplicate='''              int prayerStart=richDetail.length();
-              richDetail.append(prayerLine);
-              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.16f),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append((char)10).append(separator).append((char)10);'''
-          if duplicate not in segment: raise SystemExit('Duplicate prayer line block not found')
-          segment=segment.replace(duplicate,'              richDetail.append(separator).append((char)10);',1)
+          segment,n=re.subn(r'\\s*int prayerStart=richDetail.length\\(\\);\\s*richDetail.append\\(prayerLine\\);.*?richDetail.append\\(\\(char\\)10\\)\\.append\\(separator\\)\\.append\\(\\(char\\)10\\);','\\n              richDetail.append(separator).append((char)10);',segment,count=1,flags=re.S)
+          if n!=1: raise SystemExit('Duplicate prayer line block not found safely')
           segment=segment.replace('.setContentText(prayerLine)','.setContentText(cityLine)',1)
+          reminder_anchor='richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);'
+          reminder_java='''richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              if(reminders.length()>0){
+                richDetail.append((char)10).append(separator).append((char)10);
+                int reminderHeader=richDetail.length();
+                richDetail.append("یادآورها");
+                richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),reminderHeader,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                for(int ri=0;ri<Math.min(3,reminders.length());ri++){
+                  org.json.JSONObject item=reminders.optJSONObject(ri);
+                  if(item==null)continue;
+                  String label="";
+                  String[] keys={"text","title","name","message","label"};
+                  for(String key:keys){String value=item.optString(key,"");if(value!=null&&!value.trim().isEmpty()&&!value.equals("null")){label=value.trim();break;}}
+                  if(!label.isEmpty())richDetail.append((char)10).append("• ").append(label);
+                }
+              }'''
+          if reminder_anchor not in segment: raise SystemExit('Reminder insertion point missing')
+          segment=segment.replace(reminder_anchor,reminder_java,1)
           segment=segment.replace('.setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("\\u200F🦉 جغد زیج"))','.setStyle(new Notification.BigTextStyle().bigText(richDetail))')
           anchor='.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
           if anchor not in segment: raise SystemExit('Lock-card icon anchor missing')
