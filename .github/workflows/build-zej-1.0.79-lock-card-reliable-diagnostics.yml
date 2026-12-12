@@ -1822,7 +1822,7 @@ jobs:
           enlarge(expanded,{'zej_lock_date':16,'zej_lock_city':18,'zej_lock_prayer':22,'zej_lock_countdown':54,'zej_lock_reminder_1':17,'zej_lock_reminder_2':17,'zej_lock_reminder_3':17})
           def enlarge_owl(path,width,size):
               xml=path.read_text(encoding='utf-8')
-              match=re.search(r'<TextView\\b(?=[^>]*android:text="🦉")[^>]*/>',xml)
+              match=re.search(r'<TextView\b(?=[^>]*android:text="🦉")[^>]*/>',xml)
               if not match: raise SystemExit('Owl view not found in '+path.name)
               tag=match.group(0)
               tag=re.sub(r'android:layout_width="[^"]+"',f'android:layout_width="{width}dp"',tag, count=1)
