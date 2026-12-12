@@ -2014,7 +2014,7 @@ jobs:
           elif 'String cityLine="به وقت محلی · "+city;' not in s: raise SystemExit('Prayer line insertion point missing')
           s=s.replace('richDetail.append(city);','richDetail.append(cityLine);',1)
           s=s.replace('.setContentText(prayerLine+" · "+city+" · "+countdown)', '.setContentText(prayerLine+" · "+cityLine+" · "+countdown)',1)
-          anchor='''              builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'''
+          anchor='builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
           if anchor not in s: raise SystemExit('Notification builder anchor missing')
           remote='''              android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_lock_custom_compact);
               android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_lock_custom_expanded);
