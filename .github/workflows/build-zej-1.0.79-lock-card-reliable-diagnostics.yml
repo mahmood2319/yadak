@@ -2027,7 +2027,7 @@ jobs:
               StringBuilder reminderText=new StringBuilder();
               for(int i=0;i<Math.min(3,reminders.length());i++){
                 org.json.JSONObject item=reminders.optJSONObject(i);
-                if(item!=null){if(reminderText.length()>0)reminderText.append("\n");reminderText.append("یادآور ").append(i+1).append(": ").append(item.optString("title","یادآور"));String when=item.optString("when","");if(!when.isEmpty())reminderText.append(" · ").append(when);}
+                if(item!=null){if(reminderText.length()>0)reminderText.append("\\n");reminderText.append("یادآور ").append(i+1).append(": ").append(item.optString("title","یادآور"));String when=item.optString("when","");if(!when.isEmpty())reminderText.append(" · ").append(when);}
               }
               if(reminderText.length()==0)reminderText.append("یادآور فعالی ثبت نشده است");
               expanded.setTextViewText(R.id.zej_custom_reminders,reminderText.toString());
@@ -2035,7 +2035,7 @@ jobs:
           s=s.replace(anchor,remote+anchor,1)
           end='.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);'
           if end not in s: raise SystemExit('Notification builder ending not found')
-          s=s.replace(end,end+'\\n              if(Build.VERSION.SDK_INT>=24){builder.setCustomContentView(compact);builder.setCustomBigContentView(expanded);}',1)
+          s=s.replace(end,end+'\n              if(Build.VERSION.SDK_INT>=24){builder.setCustomContentView(compact);builder.setCustomBigContentView(expanded);}',1)
           bridge.write_text(s,encoding='utf-8')
           print('WARM_CREAM_GOLD_CUSTOM_REMOTE_VIEWS_ADDED_WITH_BIGTEXT_FALLBACK')
           PY
