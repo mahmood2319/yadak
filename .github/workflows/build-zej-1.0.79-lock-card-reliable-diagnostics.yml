@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/build-zej-1.0.78-large-countdown-lock-card.yml'
+      - '.github/workflows/build-zej-1.0.79-lock-card-reliable-diagnostics.yml'
       - 'Zej_1.0.40_Source.zip'
       - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
 
