@@ -1848,7 +1848,7 @@ jobs:
               indent=line[:len(line)-len(line.lstrip())]
               if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 79'
               if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.79"'
-          if not any(x.strip()=='versionCode 78' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionCode 79' for x in lines): raise SystemExit('versionCode update failed')
           if not any(x.strip()=='versionName "1.0.79"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
@@ -1856,7 +1856,7 @@ jobs:
           print('LARGE_COUNTDOWN_COMPACT_38SP_EXPANDED_48SP_REMINDERS_14_16SP')
           print('TEMPORARY_DIAGNOSTIC_REMOVED')
           print('ALARM_SERVICE_ALARM_ACTIVITY_FAJR_ACTIVITY_HASHES_UNCHANGED')
-          print('VERSION_1_0_78_READY')
+          print('VERSION_1_0_79_READY')
           PY
       - name: Restore reliable lock-card channel and keep diagnostics enabled
         run: |
@@ -1941,7 +1941,8 @@ jobs:
           main=(j/'MainActivity.java').read_text(encoding='utf-8')
           assert 'zej_prayer_lock_status_v4' in bridge
           assert 'Fallback notification failed' in bridge
-          assert 'nm.notify(39040,builder.build())' in bridge
+          assert 'fallbackNm.notify(39040,fb.build())' in bridge
+          assert 'nm.notify(id,nb.build())' in bridge
           assert 'postZejLockCardDiagnostic();' in main and 'DIAGNOSTIC_79_POSTED' in main
           assert 'updatePrayerStatus' in bridge and 'setCustomBigContentView(expanded)' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
