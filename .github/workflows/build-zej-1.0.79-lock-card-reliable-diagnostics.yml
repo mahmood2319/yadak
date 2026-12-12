@@ -2047,17 +2047,37 @@ jobs:
           java=base/'java/ir/yadak/app'
           bridge=java/'NativeBridge.java'
           s=bridge.read_text(encoding='utf-8')
-          a=s.index('  @JavascriptInterface public void updatePrayerStatus(')
+          a=s.index('@JavascriptInterface public boolean updatePrayerStatus(')
           b=s.index(' @JavascriptInterface public void cancelPrayerStatus()',a)
-          method='''  @JavascriptInterface public void updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+          method='''@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
             try{
               android.content.SharedPreferences p=activity.getSharedPreferences("yadak_native",android.content.Context.MODE_PRIVATE);
               p.edit().putString("zej_card_city",city==null?"":city).putString("zej_card_prayer",prayer==null?"":prayer).putLong("zej_card_target",targetAt).putString("zej_card_reminders",remindersJson==null?"[]":remindersJson).apply();
               PrayerCardPublisher.publish(activity,city,prayer,targetAt,remindersJson);
-            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not persist lock-screen card",e);}
+              return true;
+            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not persist lock-screen card",e);return false;}
           }
           '''
           bridge.write_text(s[:a]+method+s[b:],encoding='utf-8')
+          cs=s.index('@JavascriptInterface public void cancelPrayerStatus()')
+          cb=s.index('{',cs); depth=0; ce=None
+          for n in range(cb,len(s)):
+            if s[n]=='{': depth+=1
+            elif s[n]=='}':
+              depth-=1
+              if depth==0: ce=n+1; break
+          if ce is None: raise SystemExit('cancelPrayerStatus bounds invalid')
+          cancel='''@JavascriptInterface public void cancelPrayerStatus(){
+            try{
+              activity.getSharedPreferences("yadak_native",android.content.Context.MODE_PRIVATE).edit().remove("zej_card_city").remove("zej_card_prayer").remove("zej_card_target").remove("zej_card_reminders").apply();
+              android.content.Intent i=new android.content.Intent(activity,PrayerCardRefreshReceiver.class);
+              android.app.PendingIntent pi=android.app.PendingIntent.getBroadcast(activity,39040,i,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_IMMUTABLE);
+              ((android.app.AlarmManager)activity.getSystemService(android.content.Context.ALARM_SERVICE)).cancel(pi);pi.cancel();
+              ((android.app.NotificationManager)activity.getSystemService(android.content.Context.NOTIFICATION_SERVICE)).cancel(39040);
+            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not cancel lock card",e);}
+          }'''
+          s=s[:cs]+cancel+s[ce:]
+          bridge.write_text(s,encoding='utf-8')
           publisher='''package ir.yadak.app;
           import android.app.*;
           import android.content.*;
@@ -2072,7 +2092,7 @@ jobs:
           import java.util.Locale;
           public final class PrayerCardPublisher {
             static final int ID=39040;
-            static final String CHANNEL="zej_prayer_lock_status_v2";
+            static final String CHANNEL="zej_prayer_lock_status_simple_v7";
             public static void schedule(Context c){
               Intent i=new Intent(c,PrayerCardRefreshReceiver.class);
               PendingIntent pi=PendingIntent.getBroadcast(c,ID,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
