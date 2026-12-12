@@ -2061,7 +2061,7 @@ jobs:
           if end<0: raise SystemExit('Lock-card notification builder not found')
           segment=s[start:end]
           segment=segment.replace('.setContentTitle("\\u200F🦉 جغد زیج")','.setContentTitle(prayerLine)')
-          segment,n=re.subn(r'\\s*int prayerStart=richDetail.length\\(\\);\\s*richDetail.append\\(prayerLine\\);.*?richDetail.append\\(\\(char\\)10\\)\\.append\\(separator\\)\\.append\\(\\(char\\)10\\);','\\n              richDetail.append(separator).append((char)10);',segment,count=1,flags=re.S)
+          segment,n=re.subn(r'\s*int prayerStart=richDetail.length\(\);\s*richDetail.append\(prayerLine\);.*?richDetail.append\(\(char\)10\)\.append\(separator\)\.append\(\(char\)10\);','\n              richDetail.append(separator).append((char)10);',segment,count=1,flags=re.S)
           if n!=1: raise SystemExit('Duplicate prayer line block not found safely')
           segment=segment.replace('.setContentText(prayerLine)','.setContentText(cityLine)',1)
           reminder_anchor='richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);'
