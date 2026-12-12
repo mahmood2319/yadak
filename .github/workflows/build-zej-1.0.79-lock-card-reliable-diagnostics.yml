@@ -1973,7 +1973,7 @@ jobs:
           assert 'return true;' in bridge
           assert 'return false;' in bridge
           assert 'nm.notify(39040,custom.build())' in bridge and 'nm.notify(39040,fallback.build())' in bridge
-                    assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
+          assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
           print('ZEJ_1_0_81_LOCK_CARD_GUARDS_OK')
