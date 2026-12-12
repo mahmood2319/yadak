@@ -1932,7 +1932,7 @@ jobs:
               richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.18f),countdownStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               for(int i=0;i<Math.min(3,reminders.length());i++){
                 org.json.JSONObject item=reminders.optJSONObject(i);
-                if(item!=null){String title=item.optString("title","یادآور");String when=item.optString("when","");richDetail.append("\\n").append("یادآور ").append(i+1).append(": ").append(title);if(!when.isEmpty())richDetail.append(" · ").append(when);}
+                if(item!=null){String title=item.optString("title","یادآور");String when=item.optString("when","");richDetail.append("\\n").append("یادآور ").append(String.valueOf(i+1)).append(": ").append(title);if(!when.isEmpty())richDetail.append(" · ").append(when);}
               }
               Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
