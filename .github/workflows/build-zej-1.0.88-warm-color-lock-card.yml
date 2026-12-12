@@ -73,6 +73,12 @@ jobs:
           import re
           p=Path('project/native-android/app/src/main/assets/index.html')
           s=p.read_text(encoding='utf-8')
+          for name in ['function officialEventsFor','function renderCalendar(','function renderFullCalendar','function renderCalendarEvents','function renderCalendarView']:
+              pos=s.find(name)
+              print('SOURCE_EXCERPT',name,repr(s[pos:pos+4200] if pos>=0 else 'NOT_FOUND'))
+          for term in ['این روز در تاریخ','officialEventsFor(calendarSelected','calendar-head','id="calendar"']:
+              pos=s.find(term)
+              print('SOURCE_TERM',term,repr(s[max(0,pos-700):pos+1800] if pos>=0 else 'NOT_FOUND'))
           print('CALENDAR_HTML_BYTES',len(s))
           start=s.find('const OFFICIAL_EVENTS_1405=')
           print('OFFICIAL_EVENTS_1405_BLOCK',repr(s[start:start+12000]))
