@@ -2071,6 +2071,13 @@ jobs:
             int size=(int)(96*activity.getResources().getDisplayMetrics().density);
             android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888);
             android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);
+            android.graphics.Paint medallion=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            medallion.setColor(0x2ED58A4A);
+            canvas.drawCircle(size/2f,size/2f,size*0.48f,medallion);
+            medallion.setStyle(android.graphics.Paint.Style.STROKE);
+            medallion.setStrokeWidth(Math.max(1f,size*0.018f));
+            medallion.setColor(0x66D58A4A);
+            canvas.drawCircle(size/2f,size/2f,size*0.46f,medallion);
             android.text.TextPaint paint=new android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG|android.graphics.Paint.SUBPIXEL_TEXT_FLAG);
             paint.setTextAlign(android.graphics.Paint.Align.CENTER);
             paint.setTextSize(size*0.78f);
