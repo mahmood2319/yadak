@@ -2179,12 +2179,12 @@ jobs:
             x=layout.read_text(encoding='utf-8')
             if 'zej_lock_local_time' not in x:
               city='<TextView android:id="@+id/zej_lock_city"'
-              local='<TextView android:id="@+id/zej_lock_local_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="به وقت محلی" android:textColor="#806653" android:textSize="11sp" android:gravity="end"/>\\n  '
+              local='<TextView android:id="@+id/zej_lock_local_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="به وقت محلی" android:textColor="#806653" android:textSize="11sp" android:gravity="end"/>\n  '
               if city not in x: raise SystemExit('city view anchor missing: '+name)
               x=x.replace(city,local+city,1)
             if 'zej_lock_countdown_label' not in x:
               chrono='<Chronometer android:id="@+id/zej_lock_countdown"'
-              label='<TextView android:id="@+id/zej_lock_countdown_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="مانده تا اذان" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>\\n  '
+              label='<TextView android:id="@+id/zej_lock_countdown_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="مانده تا اذان" android:textColor="#806653" android:textSize="12sp" android:gravity="end"/>\n  '
               if chrono not in x: raise SystemExit('chronometer anchor missing: '+name)
               x=x.replace(chrono,label+chrono,1)
             layout.write_text(x,encoding='utf-8')
