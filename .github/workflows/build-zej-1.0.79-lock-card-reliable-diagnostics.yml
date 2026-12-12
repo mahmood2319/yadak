@@ -2064,7 +2064,7 @@ jobs:
             }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not persist lock-screen card",e);return false;}
           }
           '''
-          bridge.write_text(s[:a]+method+s[end:],encoding='utf-8')
+          s=s[:a]+method+s[end:]
           cs=s.index('@JavascriptInterface public void cancelPrayerStatus()')
           cb=s.index('{',cs); depth=0; ce=None
           for n in range(cb,len(s)):
