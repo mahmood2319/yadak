@@ -1,4 +1,4 @@
-name: Build Zej 1.0.88 separated readable lock-card
+name: Build Zej 1.0.89 warm-accent lock-card
 
 on:
   workflow_dispatch:
@@ -1869,8 +1869,8 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 88'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.88"'
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 89'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.89"'
           if not any(x.strip()=='versionCode 88' for x in lines): raise SystemExit('versionCode update failed')
           if not any(x.strip()=='versionName "1.0.88"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
@@ -1944,6 +1944,7 @@ jobs:
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
               builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setColor(0xFFC07842)
                 .setContentTitle("🦉 زیج")
                 .setContentText(prayerLine+" · "+city+" · "+countdown)
                 .setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("🦉 زیج"))
@@ -2005,7 +2006,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.88-Separated-Readable-Lock-Card-debug-apk
+          name: Zej-1.0.89-Warm-Accent-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
