@@ -1958,7 +1958,7 @@ jobs:
           # Ensure the custom-card channel and fallback share the fresh channel ID.
           assert 'zej_prayer_lock_status_v5' in bridge.read_text(encoding='utf-8')
           assert 'return true;' in bridge.read_text(encoding='utf-8')
-                              print('LOCK_CARD_V5_COLORED_REMOTE_VIEWS_WITH_SIMPLE_FALLBACK_NO_DIAGNOSTIC')
+          print('LOCK_CARD_V5_COLORED_REMOTE_VIEWS_WITH_SIMPLE_FALLBACK_NO_DIAGNOSTIC')
           PY
       - name: Validate 1.0.81 lock-card isolation and alarm protection
         run: |
