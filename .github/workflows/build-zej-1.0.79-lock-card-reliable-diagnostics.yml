@@ -1870,7 +1870,8 @@ jobs:
           if 'zej_prayer_lock_status_v3' not in s: raise SystemExit('Expected v3 lock-card channel not found')
           s=s.replace('zej_prayer_lock_status_v3','zej_prayer_lock_status_v4')
           # A fresh channel avoids carrying a disabled/stale channel setting from earlier test builds.
-          new='''}catch(Exception e){
+          old=''' }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}'''
+          new=''' }catch(Exception e){
             android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);
             try{activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_lock_card_status","error:"+e.getClass().getSimpleName()+":"+String.valueOf(e.getMessage())).apply();}catch(Exception ignored){}
             try{
@@ -1885,9 +1886,8 @@ jobs:
             }catch(Exception fallbackError){android.util.Log.e("ZejPrayerStatus","Fallback notification failed",fallbackError);}
             return;
           }'''
-          pattern=r'\}\s*catch\s*\(Exception e\)\s*\{\s*android\.util\.Log\.e\("ZejPrayerStatus","Could not update lock-screen card",e\);\s*\}'
-          s,count=re.subn(pattern,lambda _:new,s,count=1)
-          if count!=1: raise SystemExit('NativeBridge lock-card catch block not found uniquely')
+          if old not in s: raise SystemExit('Exact NativeBridge catch line not found')
+          s=s.replace(old,new,1)
           bridge.write_text(s,encoding='utf-8')
 
           # Keep a one-time simple diagnostic alongside the real custom card until the real card is verified.
