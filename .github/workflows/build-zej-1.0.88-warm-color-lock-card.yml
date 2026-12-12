@@ -197,8 +197,7 @@ jobs:
             private TextView label(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.CENTER);t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));t.setTextDirection(TextView.TEXT_DIRECTION_RTL);return t;}
             private void buildScreen(){
               int cream=Color.rgb(255,247,230),gold=Color.rgb(236,190,112),ink=Color.rgb(71,48,43);
-              LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setGravity(Gravity.CENTER);root.setPadding(dp(25),dp(28),dp(25),dp(28));
-              root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(37,58,65),Color.rgb(54,72,67),Color.rgb(91,61,48)}));
+              LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setGravity(Gravity.CENTER);root.setPadding(dp(25),dp(28),dp(25),dp(28));              root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(37,58,65),Color.rgb(54,72,67),Color.rgb(91,61,48)}));
               root.addView(label("زیج  ✦  یادآور مهربان",17,gold,true),new LinearLayout.LayoutParams(-1,dp(42)));
               root.addView(label("🦉",82,cream,false),new LinearLayout.LayoutParams(-1,dp(132)));
               LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,dp(66));tp.topMargin=dp(8);root.addView(label("زمان اقامهٔ نماز صبح",27,cream,true),tp);
@@ -397,8 +396,7 @@ jobs:
             let pose = 0;
             const names = ['هوشیار','خواب‌آلود','بیدارشو و بال بزن','عینک بالا','بال‌بال‌زن','زنگ بیدارباش','کش‌وقوس صبحگاهی','کاملاً بیدار و هوشیار'];
             const changePose = () => {
-              pose = (pose + 1) % 8;
-              owl.dataset.pose = String(pose);
+              pose = (pose + 1) % 8;              owl.dataset.pose = String(pose);
               owl.setAttribute('aria-label', 'جغد زیج؛ حالت ' + names[pose] + '؛ برای تغییر حالت لمس کن');
               if (pose === 0) owl.classList.add('is-hopping');
               window.setTimeout(() => owl.classList.remove('is-hopping'), 650);
@@ -597,8 +595,7 @@ jobs:
             const scheduleDismiss = () => {
               clearDismiss();
               dismissTimer=setTimeout(flyAway,15000);
-            };
-            const isReminderField = el => !!(activeCard && el && activeCard.contains(el) && el.matches('input,textarea,select,[contenteditable="true"]'));
+            };            const isReminderField = el => !!(activeCard && el && activeCard.contains(el) && el.matches('input,textarea,select,[contenteditable="true"]'));
             const lookAt = el => {
               if(!activeFlyer || !el) return;
               const a=activeFlyer.getBoundingClientRect(), b=el.getBoundingClientRect();
@@ -797,8 +794,7 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
            android:layout_width="match_parent" android:layout_height="wrap_content"
            android:orientation="vertical" android:layoutDirection="rtl"
-           android:padding="13dp" android:background="@drawable/zej_lock_card_bg">
-           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+           android:padding="13dp" android:background="@drawable/zej_lock_card_bg">           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="end">
              <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32" android:textSize="20sp" android:textStyle="bold"/>
              <TextView android:id="@+id/zej_lock_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="امروز · ساعت" android:textColor="#806653" android:textSize="11sp"/>
@@ -997,7 +993,6 @@ jobs:
             if nav in h:
               h=h.replace(nav,nav+'if(view==="home")yadakSeasonStart();else yadakSeasonStop();',1)
             elif 'if(view==="home")yadakSeasonStart()' not in h: raise SystemExit('Navigation optimization point missing')
-
             # Coalesce expensive DOM observers to at most one pass per animation frame.
             old='''  clean();
             new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});'''
@@ -1197,8 +1192,7 @@ jobs:
           body[data-theme="season-spring"]{--bg:#edf5eb;--ink:#315a46;--muted:#728a76;--accent:#b75c7d;--accent-soft:#dcebdc;--surface:#fbfff8;--calendar-line:#d5e5d3;--ornament:#b7a16b}
           body[data-theme="season-spring"] .welcome{background-image:linear-gradient(90deg,#edf5eb 0%,#edf5ebdf 38%,#edf5eb55 78%,transparent 100%),url('illustrations/season-spring.svg');background-size:cover;background-position:center;color:#315a46;border:1px solid #d5e5d3}
           body[data-theme="season-summer"]{--bg:#eaf5fb;--ink:#234c67;--muted:#6f8da0;--accent:#d58a2e;--accent-soft:#d9eaf1;--surface:#fbfeff;--calendar-line:#d4e5ee;--ornament:#d4a35c}
-          body[data-theme="season-summer"] .welcome{background-image:linear-gradient(90deg,#eaf5fb 0%,#eaf5fbdf 38%,#eaf5fb55 78%,transparent 100%),url('illustrations/season-summer.svg');background-size:cover;background-position:center;color:#234c67;border:1px solid #d4e5ee}
-          body[data-theme="season-autumn"]{--bg:#f5e6d4;--ink:#68432d;--muted:#96765d;--accent:#b45d32;--accent-soft:#edd0ad;--surface:#fffaf2;--calendar-line:#e8d2b7;--ornament:#c18a4d}
+          body[data-theme="season-summer"] .welcome{background-image:linear-gradient(90deg,#eaf5fb 0%,#eaf5fbdf 38%,#eaf5fb55 78%,transparent 100%),url('illustrations/season-summer.svg');background-size:cover;background-position:center;color:#234c67;border:1px solid #d4e5ee}          body[data-theme="season-autumn"]{--bg:#f5e6d4;--ink:#68432d;--muted:#96765d;--accent:#b45d32;--accent-soft:#edd0ad;--surface:#fffaf2;--calendar-line:#e8d2b7;--ornament:#c18a4d}
           body[data-theme="season-autumn"] .welcome{background-image:linear-gradient(90deg,#f5e6d4 0%,#f5e6d4df 38%,#f5e6d455 78%,transparent 100%),url('illustrations/season-autumn.svg');background-size:cover;background-position:center;color:#68432d;border:1px solid #e8d2b7}
           body[data-theme="season-winter"]{--bg:#edf2f5;--ink:#344e62;--muted:#7c929e;--accent:#648ba5;--accent-soft:#dce7ed;--surface:#fbfdff;--calendar-line:#d6e2e9;--ornament:#9bb6c2}
           body[data-theme="season-winter"] .welcome{background-image:linear-gradient(90deg,#edf2f5 0%,#edf2f5df 38%,#edf2f555 78%,transparent 100%),url('illustrations/season-winter.svg');background-size:cover;background-position:center;color:#344e62;border:1px solid #d6e2e9}
@@ -1398,7 +1392,6 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-
           base = Path('project/native-android/app/src/main')
           alarm = base / 'java/ir/yadak/app/AlarmActivity.java'
           s = alarm.read_text(encoding='utf-8')
@@ -1597,8 +1590,7 @@ jobs:
               'import android.graphics.drawable.ColorDrawable;',
               'import android.graphics.drawable.LayerDrawable;',
               'import java.io.InputStream;'
-          ]:
-              ensure_import(alarm,line,'import android.graphics.Color;')
+          ]:              ensure_import(alarm,line,'import android.graphics.Color;')
               ensure_import(fajr,line,'import android.graphics.Color;')
 
           s=alarm.read_text(encoding='utf-8')
@@ -1797,8 +1789,7 @@ jobs:
           s=s[:pos]+helper+'\n'+s[pos:]
           main.write_text(s,encoding='utf-8')
           print('NATIVE_LOCK_CARD_DIAGNOSTIC_INSERTED; ALARM_AND_ADHAN_SERVICES_UNTOUCHED')
-          PY
-      - name: Enlarge countdown and reminders; remove temporary diagnostic; protect alarm and adhan
+          PY      - name: Enlarge countdown and reminders; remove temporary diagnostic; protect alarm and adhan
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1997,8 +1988,7 @@ jobs:
           main=(base/'java/ir/yadak/app/MainActivity.java').read_text(encoding='utf-8')
           html=(base/'assets/index.html').read_text(encoding='utf-8')
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge
-          assert 'nm.notify(39040,builder.build())' in bridge and 'Notification.BigTextStyle' in bridge
+          assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge          assert 'nm.notify(39040,builder.build())' in bridge and 'Notification.BigTextStyle' in bridge
           assert 'setCustomContentView(compact)' not in bridge and 'setCustomBigContentView(expanded)' not in bridge
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
@@ -2038,6 +2028,87 @@ jobs:
           print('WARM_ACCENT_APPLIED_TO_STANDARD_BIGTEXT_NOTIFICATION; NO_CUSTOM_REMOTE_VIEWS')
           print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
           PY
+      - name: Use official national calendar events and polish calendar presentation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re, json
+          base=Path('project/native-android/app/src/main')
+          html=base/'assets/index.html'
+          java=base/'java/ir/yadak/app'
+          protected=[java/'AlarmService.java',java/'AlarmActivity.java']
+          before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
+          s=html.read_text(encoding='utf-8')
+          old='''function officialEventsFor(key){
+           const exact=OFFICIAL_EVENTS_1405[key];
+           if(exact)return exact;
+           const p=keyParts(key);if(!p)return [];
+           const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
+           const dt=toDate(p.y,p.m,p.d);
+           if(!dt)return solar;
+           const hp=calendarParts(dt,"hijri");
+           const lunar=RECURRING_HIJRI_EVENTS[hp.m+"/"+hp.d];
+           return lunar?[...solar,lunar]:solar;
+          }'''
+          new='''function officialEventsFor(key){
+           const p=keyParts(key);if(!p)return [];
+           const exact=OFFICIAL_EVENTS_1405[key];
+           // From 1405 onward, only a published national calendar may supply observances.
+           // Never infer a neighbouring day's event from the calculated Hijri date.
+           if(p.y>=1405)return exact||[];
+           if(exact)return exact;
+           const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
+           const dt=toDate(p.y,p.m,p.d);
+           if(!dt)return solar;
+           const hp=calendarParts(dt,"hijri");
+           const lunar=RECURRING_HIJRI_EVENTS[hp.m+"/"+hp.d];
+           return lunar?[...solar,lunar]:solar;
+          }'''
+          if old in s:
+              s=s.replace(old,new,1)
+          elif new not in s:
+              raise SystemExit('Official event resolver did not match expected source; no calendar changes applied')
+          css='''<style id="zej-official-calendar-polish">
+          .calendar-head{margin-bottom:15px;gap:10px}
+          .calendar-head h3{font-size:17px;font-weight:900;letter-spacing:-.2px}
+          .calendar-head button{min-width:40px;min-height:38px;border:1px solid var(--calendar-line);border-radius:13px;background:var(--accent-soft);color:var(--ink);font-size:21px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.05)}
+          .calendar-grid{gap:6px}
+          .calendar-grid .weekday{padding:8px 1px;font-size:12px;font-weight:800;color:var(--muted)}
+          .calendar-grid .day{border:1px solid var(--calendar-line);border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.035)}
+          .calendar-grid .day.today{outline:2px solid var(--accent);outline-offset:1px}
+          .calendar-grid .day.has-official:not(.selected){background:var(--accent-soft);border-color:var(--ornament)}
+          .calendar-grid .day.selected{font-weight:900;box-shadow:0 3px 9px rgba(0,0,0,.12)}
+          .calendar-grid .day.blank{box-shadow:none;border:0}
+          .official-events{margin:14px 0;padding:14px 15px;background:var(--surface);border:1px solid var(--calendar-line);border-right:4px solid var(--accent);border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.045);font-size:13px;line-height:2}
+          .official-events h4{margin-bottom:7px;color:var(--accent);font-size:14px;font-weight:900}
+          .official-events ul{padding-right:20px}
+          .official-events li{margin:2px 0}
+          </style>'''
+          if 'id="zej-official-calendar-polish"' not in s:
+              if '</head>' not in s: raise SystemExit('HTML head close not found for calendar styling')
+              s=s.replace('</head>',css+'\\n</head>',1)
+          # The published 1405 calendar has this observance on 22 Azar only.
+          m=re.search(r'const OFFICIAL_EVENTS_1405=(\\{.*?\\n\\});',s,re.S)
+          if not m: raise SystemExit('1405 official event table not found')
+          events=json.loads(m.group(1))
+          if '1405/09/22' not in events or 'شهادت امام علی' not in ' '.join(events['1405/09/22']):
+              raise SystemExit('Official 22 Azar Imam Hadi observance missing')
+          if '1405/09/21' in events and any('شهادت امام علی' in x for x in events['1405/09/21']):
+              raise SystemExit('Incorrect duplicate observance remains in official table')
+          if 'if(p.y>=1405)return exact||[];' not in s:
+              raise SystemExit('Hijri fallback guard was not applied')
+          html.write_text(s,encoding='utf-8')
+          after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
+          if before!=after: raise SystemExit('Alarm source changed unexpectedly')
+          check=html.read_text(encoding='utf-8')
+          assert 'zej-official-calendar-polish' in check
+          assert 'if(p.y>=1405)return exact||[];' in check
+          print('OFFICIAL_1405_EVENT_TABLE_VALIDATED; 22 AZAR ONLY')
+          print('HIJRI_GUESS_FALLBACK_DISABLED_FOR_1405_AND_LATER')
+          print('CALENDAR_VISUAL_POLISH_APPLIED')
+          print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
+          PY
+
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
