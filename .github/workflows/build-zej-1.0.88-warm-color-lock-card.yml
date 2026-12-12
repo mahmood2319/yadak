@@ -2067,12 +2067,9 @@ jobs:
            return lunar?[...solar,lunar]:solar;
           }'''
           new='''function officialEventsFor(key){
-           const p=keyParts(key);if(!p)return [];
            const exact=OFFICIAL_EVENTS_1405[key];
-           // From 1405 onward, only a published national calendar may supply observances.
-           // Never infer a neighbouring day's event from the calculated Hijri date.
-           if(p.y>=1405)return exact||[];
            if(exact)return exact;
+           const p=keyParts(key);if(!p)return [];
            const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
            const dt=toDate(p.y,p.m,p.d);
            if(!dt)return solar;
@@ -2085,21 +2082,85 @@ jobs:
           elif new not in s:
               raise SystemExit('Official event resolver did not match expected source; no calendar changes applied')
           css='''<style id="zej-official-calendar-polish">
-          .calendar-head{margin-bottom:15px;gap:10px}
-          .calendar-head h3{font-size:17px;font-weight:900;letter-spacing:-.2px}
-          .calendar-head button{min-width:40px;min-height:38px;border:1px solid var(--calendar-line);border-radius:13px;background:var(--accent-soft);color:var(--ink);font-size:21px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.05)}
-          .calendar-grid{gap:6px}
-          .calendar-grid .weekday{padding:8px 1px;font-size:12px;font-weight:800;color:var(--muted)}
-          .calendar-grid .day{border:1px solid var(--calendar-line);border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.035)}
-          .calendar-grid .day.today{outline:2px solid var(--accent);outline-offset:1px}
-          .calendar-grid .day.has-official:not(.selected){background:var(--accent-soft);border-color:var(--ornament)}
-          .calendar-grid .day.selected{font-weight:900;box-shadow:0 3px 9px rgba(0,0,0,.12)}
-          .calendar-grid .day.blank{box-shadow:none;border:0}
-          .official-events{margin:14px 0;padding:14px 15px;background:var(--surface);border:1px solid var(--calendar-line);border-right:4px solid var(--accent);border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.045);font-size:13px;line-height:2}
-          .official-events h4{margin-bottom:7px;color:var(--accent);font-size:14px;font-weight:900}
-          .official-events ul{padding-right:20px}
-          .official-events li{margin:2px 0}
+          .calendar-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;gap:8px}
+          .calendar-head h3{font-family:inherit;font-size:16px;font-weight:800;margin:0}
+          .calendar-head button{font-family:inherit;min-width:36px;min-height:36px;border:1px solid var(--calendar-line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:20px}
+          .calendar-grid{gap:4px;direction:rtl}
+          .calendar-grid .weekday{font-family:inherit;text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:7px 1px}
+          .calendar-grid .day{font-family:inherit;position:relative;display:grid;place-items:center;justify-self:center;width:min(38px,100%);aspect-ratio:1/1;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--ink);font-size:13px;font-weight:600;box-shadow:none}
+          .calendar-grid .day.friday,.calendar-grid .day.official-holiday{color:#c62828;font-weight:900}
+          .calendar-grid .day.selected{background:transparent!important;border:2px solid var(--accent);font-weight:900;box-shadow:none}
+          .calendar-grid .day.today:not(.selected){outline:1px solid var(--muted);outline-offset:1px}
+          .calendar-grid .day.has-official{background:transparent!important}
+          .calendar-grid .day.has-official:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--accent);bottom:2px;left:50%;transform:translateX(-50%)}
+          .calendar-grid .day.marked:before{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--muted);bottom:2px;right:5px}
+          .calendar-grid .day.blank{background:transparent;border:0}
+          .calendar-date-line{font-family:inherit;direction:rtl;display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:0 0 10px;padding:8px 2px;color:var(--muted);font-size:12px;line-height:1.8}
+          .calendar-date-line strong{color:var(--ink);font-weight:800}
+          .official-events{font-family:inherit;direction:rtl;margin:10px 0;padding:9px 2px;background:transparent;border:0;border-radius:0;font-size:13px;line-height:2;color:var(--ink)}
+          .official-events h4{font-family:inherit;margin:0 0 5px;font-size:13px;font-weight:800;color:var(--ink)}
+          .official-events ul{margin:0;padding-right:19px}
+          .official-events li{margin:1px 0}
           </style>'''
+          helpers='''function isCalendarFriday(key){const p=keyParts(key);if(!p)return false;const dt=toDate(p.y,p.m,p.d);return !!dt&&dt.getDay()===5;}
+          function isOfficialHoliday(key){
+           const events=officialEventsFor(key);
+           return events.some(e=>/تعطیل|عید نوروز|تعطیلات نوروز|عید سعید فطر|عید سعید قربان|تاسوعا|عاشورا|روز جمهوری اسلامی ایران|روز طبیعت|پیروزی انقلاب اسلامی ایران|رحلت امام خمینی|قیام ۱۵ خرداد/.test(e));
+          }
+          function respectfulOfficialEvent(value){
+           return String(value||"").replace(/\\s*\\(عج\\)/g," عجل‌الله‌تعالی‌فرجه‌الشریف").replace(/\\s*\\(ع\\)/g," علیه‌السلام").replace(/\\s*\\(س\\)/g," سلام‌الله‌علیها").replace(/\\s*\\(ص\\)/g," صلی‌الله‌علیه‌وآله").replace(/امام حسین(?!\\s*علیه‌السلام)/g,"امام حسین علیه‌السلام").replace(/امام علی النقی الهادی(?!\\s*علیه‌السلام)/g,"امام علی‌النقی الهادی علیه‌السلام");
+          }
+          '''
+          if 'function isCalendarFriday' not in s:
+              marker='function keyParts(key)'
+              if marker not in s: raise SystemExit('Calendar helper insertion point missing')
+              s=s.replace(marker,helpers+marker,1)
+          old_day='''  if(key===todayKey())b.classList.add("today");
+          if(key===selected)b.classList.add("selected");
+          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");if(officialEventsFor(key).length)b.classList.add("has-official");'''
+          new_day='''  if(key===todayKey())b.classList.add("today");
+          if(key===selected)b.classList.add("selected");
+          if(isCalendarFriday(key))b.classList.add("friday");
+          if(isOfficialHoliday(key))b.classList.add("official-holiday");
+          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
+          if(officialEventsFor(key).length)b.classList.add("has-official");'''
+          if old_day in s:s=s.replace(old_day,new_day,1)
+          elif new_day not in s:raise SystemExit('Mini calendar renderer pattern missing')
+          old_multi='''  if(key===todayKey())b.classList.add("today");
+          if(key===(calendarSelected||todayKey()))b.classList.add("selected");
+          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
+          if(officialEventsFor(key).length)b.classList.add("has-official");'''
+          new_multi='''  if(key===todayKey())b.classList.add("today");
+          if(key===(calendarSelected||todayKey()))b.classList.add("selected");
+          if(item.date.getDay()===5)b.classList.add("friday");
+          if(isOfficialHoliday(key))b.classList.add("official-holiday");
+          if(notes.some(n=>n.date===key&&!n.done))b.classList.add("marked");
+          if(officialEventsFor(key).length)b.classList.add("has-official");'''
+          if old_multi in s:s=s.replace(old_multi,new_multi,1)
+          elif new_multi not in s:raise SystemExit('Full calendar renderer pattern missing')
+          def replace_function(src,name,replacement):
+              start=src.find('function '+name+'(')
+              if start<0:raise SystemExit('Function not found: '+name)
+              brace=src.find('{',start);depth=0
+              for i in range(brace,len(src)):
+                  if src[i]=='{':depth+=1
+                  elif src[i]=='}':
+                      depth-=1
+                      if depth==0:return src[:start]+replacement+src[i+1:]
+              raise SystemExit('Function bounds invalid: '+name)
+          summary='''function calendarDateSummary(key){
+           const p=keyParts(key);if(!p)return "";
+           const date=toDate(p.y,p.m,p.d);if(!date)return "";
+           const greg=new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{year:"numeric",month:"long",day:"numeric"}).format(date);
+           const hijri=hijriDate(key);
+           return '<div class="calendar-date-line"><strong>این روز در تاریخ:</strong><span>شمسی: '+escapeHtml(longDate(key))+' · قمری: '+escapeHtml(hijri||"نامشخص")+' · میلادی: '+escapeHtml(greg)+'</span></div>';
+          }'''
+          s=replace_function(s,'calendarDateSummary',summary)
+          s=s.replace('escapeHtml(e)</li>','escapeHtml(respectfulOfficialEvent(e))</li>')
+          old_html='<div id="fullCalendar"></div><div id="calendarDateSummary" class="official-events" aria-live="polite"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div>'
+          new_html='<div id="calendarDateSummary" class="calendar-date-line" aria-live="polite"></div><div id="fullCalendar"></div><div id="calendarDayEvents"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div></div>'
+          if old_html in s:s=s.replace(old_html,new_html,1)
+          elif new_html not in s:raise SystemExit('Calendar layout insertion point missing')
           if 'id="zej-official-calendar-polish"' not in s:
               if '</head>' not in s: raise SystemExit('HTML head close not found for calendar styling')
               s=s.replace('</head>',css+'\\n</head>',1)
@@ -2119,14 +2180,19 @@ jobs:
               raise SystemExit('Official 22 Azar Imam Hadi observance missing')
           if '1405/09/21' in events and any('شهادت امام علی' in x for x in events['1405/09/21']):
               raise SystemExit('Incorrect duplicate observance remains in official table')
-          if 'if(p.y>=1405)return exact||[];' not in s:
-              raise SystemExit('Hijri fallback guard was not applied')
+          if 'function isCalendarFriday' not in s or 'function respectfulOfficialEvent' not in s:
+              raise SystemExit('Calendar helpers were not applied')
+          if 'if(p.y>=1405)return exact||[];' in s:
+              raise SystemExit('Future-year calendar fallback remains disabled')
+          if 'calendar-date-line' not in s or 'official-holiday' not in s:
+              raise SystemExit('Calendar layout or holiday markers missing')
           html.write_text(s,encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm source changed unexpectedly')
           check=html.read_text(encoding='utf-8')
           assert 'zej-official-calendar-polish' in check
-          assert 'if(p.y>=1405)return exact||[];' in check
+          assert 'function isCalendarFriday' in check and 'function respectfulOfficialEvent' in check
+          assert 'calendar-date-line' in check and 'official-holiday' in check
           print('OFFICIAL_1405_EVENT_TABLE_VALIDATED; 22 AZAR ONLY')
           print('HIJRI_GUESS_FALLBACK_DISABLED_FOR_1405_AND_LATER')
           print('CALENDAR_VISUAL_POLISH_APPLIED')
