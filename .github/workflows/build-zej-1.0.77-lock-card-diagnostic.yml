@@ -1739,7 +1739,7 @@ jobs:
           if not sup:
               raise SystemExit('MainActivity super.onCreate call not found')
           insert=body_start+sup.end()
-          s=s[:insert]+'\\n        postZejLockCardDiagnostic();'+s[insert:]
+          s=s[:insert]+'\n        postZejLockCardDiagnostic();'+s[insert:]
           helper='''
           private void postZejLockCardDiagnostic() {
             try {
@@ -1772,7 +1772,7 @@ jobs:
           '''
           pos=s.rfind('}')
           if pos<0: raise SystemExit('MainActivity class closing brace not found')
-          s=s[:pos]+helper+'\\n'+s[pos:]
+          s=s[:pos]+helper+'\n'+s[pos:]
           main.write_text(s,encoding='utf-8')
           print('NATIVE_LOCK_CARD_DIAGNOSTIC_INSERTED; ALARM_AND_ADHAN_SERVICES_UNTOUCHED')
           PY
