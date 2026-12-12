@@ -2339,6 +2339,99 @@ jobs:
           for key in ['1406/01/01','1406/03/01','1406/03/04','1406/07/03','1406/12/29']:
               print('OFFICIAL_1406_SAMPLE',key,events.get(key,[]))
           PY
+      - name: Extend calendar coverage from 1407 through 1416
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,re,urllib.request
+          html=Path('project/native-android/app/src/main/assets/index.html')
+          s=html.read_text(encoding='utf-8')
+          future={}
+          holidays=[]
+          for year in range(1407,1411):
+              url=f'https://raw.githubusercontent.com/HMarzban/pipe2time.ir/master/api/{year}/events.json'
+              req=urllib.request.Request(url,headers={'User-Agent':'Zej-Calendar-Build/1.0'})
+              with urllib.request.urlopen(req,timeout=35) as response:
+                  rows=json.loads(response.read().decode('utf-8'))
+              count=0
+              for row in rows:
+                  key=str(row.get('jDate','')).replace('/','/')
+                  if not re.fullmatch(r'14\d{2}/\d{2}/\d{2}',key):continue
+                  title=str(row.get('text','')).strip()
+                  title=re.sub(r'^\d{1,2}\s+\S+\s+','',title).strip()
+                  if not title:continue
+                  if re.search(r'\[\s*\d+\s*(?:محرم|صفر|ربیع|جمادی|رجب|شعبان|رمضان|شوال|ذی|ذوالقعده|ذوالحجه)',title):
+                      title += ' (تاریخ قمری تقریبی)'
+                  future.setdefault(key,[])
+                  if title not in future[key]:future[key].append(title)
+                  if row.get('isHoliday') is True:holidays.append(key)
+                  count+=1
+              print(f'YEAR_{year}_EVENT_ROWS',count)
+          if not all(any(k.startswith(f'{y}/') for k in future) for y in range(1407,1411)):
+              raise SystemExit('One or more future-year event datasets are empty')
+          declaration='const OFFICIAL_EVENTS_1407_1410='+json.dumps(future,ensure_ascii=False,separators=(',',':'))+';\nconst FUTURE_HOLIDAY_KEYS=new Set('+json.dumps(sorted(set(holidays)),ensure_ascii=False)+');'
+          marker='const OFFICIAL_EVENTS_1406='
+          if marker not in s:raise SystemExit('1406 event table missing before future import')
+          start=s.index(marker)
+          brace=s.index('{',start);depth=0;end=None
+          for i in range(brace,len(s)):
+              if s[i]=='{':depth+=1
+              elif s[i]=='}':
+                  depth-=1
+                  if depth==0:
+                      end=i+1
+                      if end<len(s) and s[end]==';':end+=1
+                      break
+          if end is None:raise SystemExit('1406 event table bounds invalid')
+          old_decl_start=s.find('const OFFICIAL_EVENTS_1407_1410=')
+          if old_decl_start>=0:
+              old_decl_end=s.find(';',old_decl_start)+1
+              s=s[:old_decl_start]+declaration+s[old_decl_end:]
+          else:
+              s=s[:end]+'\n'+declaration+s[end:]
+          old='''function officialEventsFor(key){
+           const p=keyParts(key);if(!p)return [];
+           if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];
+           if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];
+           // Until the next official annual calendar is published, show fixed solar dates only; do not guess lunar observances.
+           return RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
+          }'''
+          new='''function officialEventsFor(key){
+           const p=keyParts(key);if(!p)return [];
+           if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];
+           if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];
+           if(p.y>=1407&&p.y<=1410)return OFFICIAL_EVENTS_1407_1410[key]||[];
+           const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
+           if(p.y>=1411&&p.y<=1416){
+            const dt=toDate(p.y,p.m,p.d);if(!dt)return solar;
+            const hp=calendarParts(dt,"hijri");
+            const lunar=RECURRING_HIJRI_EVENTS[hp.m+"/"+hp.d];
+            return lunar?[...solar,String(lunar)+" (تاریخ قمری تقریبی)"]:solar;
+           }
+           return solar;
+          }'''
+          if old in s:s=s.replace(old,new,1)
+          elif new not in s:raise SystemExit('1406-only resolver not found; refusing unsafe replacement')
+          old_holiday='''function isOfficialHoliday(key){
+           const events=officialEventsFor(key);
+           return events.some(e=>/تعطیل|عید نوروز|تعطیلات نوروز|عید سعید فطر|عید سعید قربان|تاسوعا|عاشورا|روز جمهوری اسلامی ایران|روز طبیعت|پیروزی انقلاب اسلامی ایران|رحلت امام خمینی|قیام ۱۵ خرداد/.test(e));
+          }'''
+          new_holiday='''function isOfficialHoliday(key){
+           if(typeof FUTURE_HOLIDAY_KEYS!=="undefined"&&FUTURE_HOLIDAY_KEYS.has(key))return true;
+           const events=officialEventsFor(key);
+           return events.some(e=>/تعطیل|عید نوروز|تعطیلات نوروز|عید سعید فطر|عید سعید قربان|تاسوعا|عاشورا|روز جمهوری اسلامی ایران|روز طبیعت|پیروزی انقلاب اسلامی ایران|رحلت امام خمینی|قیام ۱۵ خرداد/.test(e));
+          }'''
+          if old_holiday in s:s=s.replace(old_holiday,new_holiday,1)
+          elif new_holiday not in s:raise SystemExit('Holiday resolver not found')
+          html.write_text(s,encoding='utf-8')
+          check=html.read_text(encoding='utf-8')
+          for token in ['OFFICIAL_EVENTS_1407_1410','FUTURE_HOLIDAY_KEYS','p.y>=1411&&p.y<=1416','تاریخ قمری تقریبی']:
+              if token not in check:raise SystemExit('Future calendar validation failed: '+token)
+          print('CALENDAR_COVERAGE_1406_TO_1416_READY')
+          print('1407_TO_1410: IMPORTED DAILY EVENTS; LUNAR DATES MARKED ESTIMATED')
+          print('1411_TO_1416: FIXED SOLAR EVENTS PLUS CLEARLY MARKED ESTIMATED LUNAR EVENTS')
+          print('OFFICIAL_1406_DATA_REMAINS_AUTHORITATIVE')
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
