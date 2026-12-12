@@ -1961,8 +1961,9 @@ jobs:
           assert 'zej_prayer_lock_status_simple_v6' in bridge
           assert 'return true;' in bridge
           assert 'return false;' in bridge
-          assert 'nm.notify(39040,b.build())' in bridge
-          assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
+          assert 'nm.notify(39040,builder.build())' in bridge
+          assert 'updatePrayerStatus' in bridge and 'setCustomBigContentView(expanded)' in bridge and 'setChronometer(R.id.zej_lock_countdown' in bridge
+          assert 'zejPersianDate(new java.util.Date())' in bridge and 'اذان بعدی: '+ ' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
           print('ZEJ_1_0_81_LOCK_CARD_GUARDS_OK')
@@ -1978,7 +1979,7 @@ jobs:
           html=(base/'assets/index.html').read_text(encoding='utf-8')
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
           assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge
-          assert 'nm.notify(39040,b.build())' in bridge
+          assert 'nm.notify(39040,builder.build())' in bridge
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
