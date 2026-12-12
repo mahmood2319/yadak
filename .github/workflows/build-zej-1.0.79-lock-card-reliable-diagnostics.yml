@@ -1818,8 +1818,27 @@ jobs:
               missing=set(required)-ids
               if missing: raise SystemExit('Missing IDs in '+path.name+': '+str(sorted(missing)))
               path.write_text(xml,encoding='utf-8')
-          enlarge(compact,{'zej_lock_date':13,'zej_lock_city':14,'zej_lock_prayer':17,'zej_lock_countdown':38,'zej_lock_reminder_1':14,'zej_lock_reminder_2':14,'zej_lock_reminder_3':14})
-          enlarge(expanded,{'zej_lock_date':14,'zej_lock_city':15,'zej_lock_prayer':19,'zej_lock_countdown':48,'zej_lock_reminder_1':16,'zej_lock_reminder_2':16,'zej_lock_reminder_3':16})
+          enlarge(compact,{'zej_lock_date':15,'zej_lock_city':16,'zej_lock_prayer':19,'zej_lock_countdown':44,'zej_lock_reminder_1':15,'zej_lock_reminder_2':15,'zej_lock_reminder_3':15})
+          enlarge(expanded,{'zej_lock_date':16,'zej_lock_city':18,'zej_lock_prayer':22,'zej_lock_countdown':54,'zej_lock_reminder_1':17,'zej_lock_reminder_2':17,'zej_lock_reminder_3':17})
+          for path,old,new in [
+              (compact,'android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:text="🦉" android:textSize="34sp"','android:layout_width="68dp" android:layout_height="68dp" android:gravity="center" android:text="🦉" android:textSize="52sp"'),
+              (expanded,'android:layout_width="64dp" android:layout_height="64dp" android:gravity="center" android:text="🦉" android:textSize="47sp"','android:layout_width="88dp" android:layout_height="88dp" android:gravity="center" android:text="🦉" android:textSize="68sp"')
+          ]:
+              xml=path.read_text(encoding='utf-8')
+              if old not in xml: raise SystemExit('Expected owl view not found in '+path.name)
+              path.write_text(xml.replace(old,new,1),encoding='utf-8')
+          bg=base/'res/drawable/zej_lock_card_bg.xml'
+          bg.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#FFF4E3" android:centerColor="#F4DCC0" android:endColor="#E9C19A"/>
+           <corners android:radius="22dp"/><stroke android:width="1dp" android:color="#B97A51"/>
+          </shape>''',encoding='utf-8')
+          prayer_bg=base/'res/drawable/zej_lock_prayer_bg.xml'
+          prayer_bg.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#F9E6CE" android:endColor="#EBC49E"/>
+           <corners android:radius="16dp"/><stroke android:width="1dp" android:color="#C88A61"/>
+          </shape>''',encoding='utf-8')
           j=native.read_text(encoding='utf-8')
           if 'setCustomContentView(compact)' not in j or 'setCustomBigContentView(expanded)' not in j:
               raise SystemExit('Custom lock-card RemoteViews wiring is missing')
@@ -1881,27 +1900,50 @@ jobs:
               final String channelId="zej_prayer_lock_status_simple_v6";
               if(Build.VERSION.SDK_INT>=26){
                 NotificationChannel ch=nm.getNotificationChannel(channelId);
-                if(ch==null){ch=new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);ch.setDescription("اعلان ساده اوقات شرعی و یادآورها");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);nm.createNotificationChannel(ch);}
+                if(ch==null){ch=new NotificationChannel(channelId,"زیج · کارت صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);ch.setDescription("کارت رنگی زیج با تاریخ شمسی، ساعت اذان و شمارش معکوس");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);nm.createNotificationChannel(ch);}
               }
               org.json.JSONArray reminders;
               try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception bad){reminders=new org.json.JSONArray();}
               java.util.Locale fa=new java.util.Locale("fa","IR");
-              String date=java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,fa).format(new java.util.Date());
-              StringBuilder detail=new StringBuilder();
-              detail.append("🦉  زیج").append("\n").append(city).append("  ·  ").append(date).append("\n").append("اذان بعدی: ").append(prayer).append("\n");
-              for(int i=0;i<Math.min(3,reminders.length());i++){org.json.JSONObject item=reminders.optJSONObject(i);if(item!=null)detail.append("• ").append(item.optString("title","یادآور")).append("  ").append(item.optString("when","")).append("\n");}
+              String date=zejPersianDate(new java.util.Date());
+              String prayerTime=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date(targetAt));
+              String prayerLine="اذان بعدی: "+prayer+"  ·  ساعت "+prayerTime;
               Intent open=new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-              Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
-              b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("🦉 زیج · اذان بعدی: "+prayer).setContentText(city+"  ·  "+date)
-               .setStyle(new Notification.BigTextStyle().bigText(detail.toString()).setBigContentTitle("🦉 زیج · اذان بعدی: "+prayer))
-               .setWhen(targetAt).setShowWhen(true).setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
-               .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT).setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true);
-              if(Build.VERSION.SDK_INT>=24)b.setUsesChronometer(true).setChronometerCountDown(true);
-              nm.notify(39040,b.build());
-              android.util.Log.i("ZejPrayerStatus","SIMPLE_BIGTEXT_LOCK_CARD_POSTED");
+              android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_compact);
+              android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
+              android.widget.RemoteViews[] views={compact,expanded};
+              for(android.widget.RemoteViews rv:views){
+                rv.setTextViewText(R.id.zej_lock_brand,"🦉  زیج");
+                rv.setTextViewText(R.id.zej_lock_date,date);
+                rv.setTextViewText(R.id.zej_lock_city,city);
+                rv.setTextViewText(R.id.zej_lock_prayer,prayerLine);
+                long base=android.os.SystemClock.elapsedRealtime()+Math.max(0,targetAt-System.currentTimeMillis());
+                rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);
+                int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+                for(int i=0;i<3;i++){
+                  String line="";
+                  if(i<reminders.length()){
+                    org.json.JSONObject item=reminders.optJSONObject(i);
+                    if(item!=null)line=(i+1)+". "+item.optString("title","یادآور")+"  ·  "+item.optString("when","");
+                  }
+                  rv.setTextViewText(ids[i],line);
+                  rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+                }
+              }
+              Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
+              builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle("زیج · "+prayer+" · "+prayerTime)
+                .setContentText(city+"  ·  "+date)
+                .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
+                .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
+                .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+              if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+              else builder.setContent(compact);
+              nm.notify(39040,builder.build());
+              android.util.Log.i("ZejPrayerStatus","COLORED_JALALI_LOCK_CARD_POSTED prayerTime="+prayerTime+" targetAt="+targetAt);
               return true;
-            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Simple lock-card notification failed",e);return false;}
+            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update colored lock-card",e);return false;}
           }'''
           s=s[:a]+method+s[end:]
           bridge.write_text(s,encoding='utf-8')
