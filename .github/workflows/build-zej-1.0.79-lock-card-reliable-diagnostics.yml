@@ -1951,7 +1951,7 @@ jobs:
           assert 'zej_prayer_lock_status_v4' in bridge
           assert 'Fallback notification failed' in bridge
           assert 'fallbackNm.notify(39040,fb.build())' in bridge
-          assert 'nm.notify(id,nb.build())' in bridge
+          assert 'nm.notify(39040,builder.build())' in bridge
           assert 'postZejLockCardDiagnostic();' in main and 'DIAGNOSTIC_79_POSTED' in main
           assert 'updatePrayerStatus' in bridge and 'setCustomBigContentView(expanded)' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
