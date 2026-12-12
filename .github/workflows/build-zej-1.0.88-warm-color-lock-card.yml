@@ -2235,7 +2235,7 @@ jobs:
           digits=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789')
           def norm_cell(value):
               if not value:return ''
-              return ' '.join(line[::-1].strip() for line in str(value).splitlines() if line.strip()).translate(digits).strip()
+              return ' '.join(line[::-1].strip() for line in str(value).splitlines() if line.strip()).translate(digits).replace('ي','ی').replace('ك','ک').strip()
           def day_month(value):
               value=norm_cell(value)
               for month,num in month_index.items():
