@@ -1,4 +1,4 @@
-name: Build Zej 1.0.87 standard reliable lock-card
+name: Build Zej 1.0.88 separated readable lock-card
 
 on:
   workflow_dispatch:
@@ -1869,8 +1869,8 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 87'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.87"'
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 88'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.88"'
           if not any(x.strip()=='versionCode 87' for x in lines): raise SystemExit('versionCode update failed')
           if not any(x.strip()=='versionName "1.0.87"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
@@ -1911,21 +1911,27 @@ jobs:
               java.util.Locale fa=new java.util.Locale("fa","IR");
               String date=zejPersianDate(new java.util.Date());
               String prayerTime=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date(targetAt));
-              String prayerLine="اذان بعدی: "+prayer+" · ساعت "+prayerTime;
+              String prayerLine=prayer+" ساعت "+prayerTime+" · به وقت محلی";
+              String weekday=new java.text.SimpleDateFormat("EEEE",fa).format(new java.util.Date());
+              String dateLine=weekday+"، "+date;
               long remaining=Math.max(0,targetAt-System.currentTimeMillis());
               long totalMinutes=(remaining+59999L)/60000L;
               String countdown=String.format(fa,"%02d:%02d",totalMinutes/60,totalMinutes%60);
+              String separator="────────────";
               android.text.SpannableStringBuilder richDetail=new android.text.SpannableStringBuilder();
-              int dateStart=richDetail.length();
-              richDetail.append(city).append(" · ").append(date);
-              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.08f),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append("\n");
               int prayerStart=richDetail.length();
               richDetail.append(prayerLine);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
               richDetail.setSpan(new android.text.style.RelativeSizeSpan(1.16f),prayerStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-              richDetail.append("\n");
+              richDetail.append("\n").append(separator).append("\n");
+              int cityStart=richDetail.length();
+              richDetail.append(city);
+              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),cityStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.append("\n").append(separator).append("\n");
+              int dateStart=richDetail.length();
+              richDetail.append(dateLine);
+              richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),dateStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+              richDetail.append("\n").append(separator).append("\n");
               int countdownStart=richDetail.length();
               richDetail.append("مانده تا اذان: ").append(countdown);
               richDetail.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),countdownStart,richDetail.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -1938,9 +1944,9 @@ jobs:
               PendingIntent content=PendingIntent.getActivity(activity,39040,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,channelId):new Notification.Builder(activity);
               builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("🦉 زیج · "+prayer+" · "+prayerTime)
-                .setContentText(city+" · "+date+" · "+countdown)
-                .setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("🦉 زیج · "+prayer+" · "+prayerTime))
+                .setContentTitle("🦉 زیج")
+                .setContentText(prayerLine+" · "+city+" · "+countdown)
+                .setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("🦉 زیج"))
                 .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
                 .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
@@ -1988,7 +1994,7 @@ jobs:
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
-          assert 'versionCode 87' in gradle and 'versionName "1.0.87"' in gradle
+          assert 'versionCode 88' in gradle and 'versionName "1.0.88"' in gradle
           for name in ['AlarmService.java','AlarmActivity.java']:
               assert (base/'java/ir/yadak/app'/name).is_file()
           print('ZEJ_1_0_83_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
@@ -1999,7 +2005,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.87-Standard-Reliable-Lock-Card-debug-apk
+          name: Zej-1.0.88-Separated-Readable-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
