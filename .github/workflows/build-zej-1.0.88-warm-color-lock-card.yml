@@ -2044,6 +2044,60 @@ jobs:
           print('WARM_ACCENT_APPLIED_TO_STANDARD_BIGTEXT_NOTIFICATION; NO_CUSTOM_REMOTE_VIEWS')
           print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
           PY
+      - name: Remove lock-card owl label and enlarge owl artwork
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app'
+          bridge=java/'NativeBridge.java'
+          protected=[java/'AlarmService.java',java/'AlarmActivity.java']
+          before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
+          s=bridge.read_text(encoding='utf-8')
+          start=s.find('updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)')
+          if start<0: raise SystemExit('Lock-card method not found')
+          end=s.find('nm.notify(39040,builder.build())',start)
+          if end<0: raise SystemExit('Lock-card notification builder not found')
+          segment=s[start:end]
+          segment=segment.replace('.setContentTitle("\\u200F🦉 جغد زیج")','.setContentTitle(prayerLine)')
+          segment=segment.replace('.setStyle(new Notification.BigTextStyle().bigText(richDetail).setBigContentTitle("\\u200F🦉 جغد زیج"))','.setStyle(new Notification.BigTextStyle().bigText(richDetail))')
+          anchor='.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)'
+          if anchor not in segment: raise SystemExit('Lock-card icon anchor missing')
+          segment=segment.replace(anchor,anchor+'\\n                .setLargeIcon(createZejOwlLargeIcon())',1)
+          if 'جغد زیج' in segment: raise SystemExit('Owl label remains in notification method')
+          s=s[:start]+segment+s[end:]
+          helper='''private android.graphics.Bitmap createZejOwlLargeIcon(){
+            int size=(int)(96*activity.getResources().getDisplayMetrics().density);
+            android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);
+            android.text.TextPaint paint=new android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG|android.graphics.Paint.SUBPIXEL_TEXT_FLAG);
+            paint.setTextAlign(android.graphics.Paint.Align.CENTER);
+            paint.setTextSize(size*0.78f);
+            android.graphics.Rect bounds=new android.graphics.Rect();
+            paint.getTextBounds("🦉",0,2,bounds);
+            float x=size/2f;
+            float y=(size-(bounds.top+bounds.bottom))/2f;
+            canvas.drawText("🦉",x,y,paint);
+            return bitmap;
+          }
+          '''
+          if 'createZejOwlLargeIcon()' not in s: raise SystemExit('Large owl icon call missing')
+          if 'private android.graphics.Bitmap createZejOwlLargeIcon()' not in s:
+            marker='@JavascriptInterface public boolean updatePrayerStatus('
+            pos=s.find(marker)
+            if pos<0: raise SystemExit('Method insertion point missing')
+            s=s[:pos]+helper+s[pos:]
+          bridge.write_text(s,encoding='utf-8')
+          after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
+          if before!=after: raise SystemExit('Alarm source changed unexpectedly')
+          check=bridge.read_text(encoding='utf-8')
+          assert '.setLargeIcon(createZejOwlLargeIcon())' in check
+          assert '.setContentTitle(prayerLine)' in check
+          assert 'جغد زیج' not in check[check.find('updatePrayerStatus(String city'):check.find('nm.notify(39040,builder.build())',check.find('updatePrayerStatus(String city'))]
+          print('LOCK_CARD_OWL_LABEL_REMOVED; LARGE_OWL_BITMAP_ADDED')
+          print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
+          PY
       - name: Apply complete official Iranian calendar source and elegant warm calendar design
         run: |
           python3 - <<'PY'
