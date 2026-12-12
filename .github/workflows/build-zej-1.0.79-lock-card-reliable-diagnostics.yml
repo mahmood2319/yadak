@@ -1,4 +1,4 @@
-name: Build Zej 1.0.80 colored lock-card with fallback
+name: Build Zej 1.0.81 colored lock-card without diagnostic
 
 on:
   workflow_dispatch:
@@ -1858,7 +1858,7 @@ jobs:
           print('ALARM_SERVICE_ALARM_ACTIVITY_FAJR_ACTIVITY_HASHES_UNCHANGED')
           print('VERSION_1_0_80_READY')
           PY
-      - name: Restore reliable lock-card channel and keep diagnostics enabled
+      - name: Restore reliable lock-card channel without test notification
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1954,49 +1954,13 @@ jobs:
           s=s[:start]+simple+s[end:]
           bridge.write_text(s,encoding='utf-8')
 
-          # Keep a one-time simple diagnostic alongside the real custom card until the real card is verified.
-          main=java/'MainActivity.java'
-          m=main.read_text(encoding='utf-8')
-          if 'postZejLockCardDiagnostic' not in m:
-           match=re.search(r'void\s+onCreate\s*\([^)]*\)\s*\{',m)
-           if not match: raise SystemExit('MainActivity onCreate not found')
-           sup=re.search(r'super\.onCreate\s*\([^)]*\)\s*;',m[match.end():])
-           if not sup: raise SystemExit('MainActivity super.onCreate not found')
-           at=match.end()+sup.end()
-           m=m[:at]+'\n        postZejLockCardDiagnostic();'+m[at:]
-           helper='''
-          private void postZejLockCardDiagnostic(){
-            try{
-              android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(android.content.Context.NOTIFICATION_SERVICE);
-              String id="zej_lock_card_diag_79";
-              if(android.os.Build.VERSION.SDK_INT>=26){android.app.NotificationChannel ch=nm.getNotificationChannel(id);if(ch==null){ch=new android.app.NotificationChannel(id,"زیج · آزمایش کارت صفحه قفل",android.app.NotificationManager.IMPORTANCE_DEFAULT);ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);nm.createNotificationChannel(ch);}}
-              android.app.Notification.Builder b=android.os.Build.VERSION.SDK_INT>=26?new android.app.Notification.Builder(this,id):new android.app.Notification.Builder(this);
-              b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("زیج · بررسی اعلان صفحه قفل").setContentText("پیام آزمایشی است؛ کارت اصلی اوقات شرعی جداگانه نمایش داده می‌شود.").setVisibility(android.app.Notification.VISIBILITY_PUBLIC).setCategory(android.app.Notification.CATEGORY_STATUS).setAutoCancel(true);
-              nm.notify(39043,b.build());
-              android.util.Log.i("ZejLockDiag","DIAGNOSTIC_79_POSTED");
-            }catch(Exception e){android.util.Log.e("ZejLockDiag","DIAGNOSTIC_79_FAILED",e);}
-          }
-          '''
-           at=m.rfind('}')
-           if at<0: raise SystemExit('MainActivity class end missing')
-           m=m[:at]+helper+'\n'+m[at:]
-          else:
-           # Existing diagnostic was removed by the previous finalization step; re-add its call if needed.
-           if 'postZejLockCardDiagnostic();' not in m:
-            match=re.search(r'void\s+onCreate\s*\([^)]*\)\s*\{',m)
-            sup=re.search(r'super\.onCreate\s*\([^)]*\)\s*;',m[match.end():]) if match else None
-            if not sup: raise SystemExit('Cannot reinsert diagnostic call')
-            at=match.end()+sup.end();m=m[:at]+'\n        postZejLockCardDiagnostic();'+m[at:]
-          main.write_text(m,encoding='utf-8')
-
+          # No diagnostic notification is posted; only the real lock-screen card remains.
           # Ensure the custom-card channel and fallback share the fresh channel ID.
           assert 'zej_prayer_lock_status_v5' in bridge.read_text(encoding='utf-8')
           assert 'return true;' in bridge.read_text(encoding='utf-8')
-          assert 'postZejLockCardDiagnostic();' in main.read_text(encoding='utf-8')
-          assert 'DIAGNOSTIC_79_POSTED' in main.read_text(encoding='utf-8')
-          print('LOCK_CARD_V5_COLORED_REMOTE_VIEWS_WITH_SIMPLE_FALLBACK')
+                              print('LOCK_CARD_V5_COLORED_REMOTE_VIEWS_WITH_SIMPLE_FALLBACK_NO_DIAGNOSTIC')
           PY
-      - name: Validate 1.0.79 lock-card isolation and alarm protection
+      - name: Validate 1.0.81 lock-card isolation and alarm protection
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -2009,11 +1973,10 @@ jobs:
           assert 'return true;' in bridge
           assert 'return false;' in bridge
           assert 'nm.notify(39040,custom.build())' in bridge and 'nm.notify(39040,fallback.build())' in bridge
-          assert 'postZejLockCardDiagnostic();' in main and 'DIAGNOSTIC_79_POSTED' in main
-          assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
+                    assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
-          print('ZEJ_1_0_79_LOCK_CARD_GUARDS_OK')
+          print('ZEJ_1_0_81_LOCK_CARD_GUARDS_OK')
           PY
       - name: Build debug APK
         working-directory: project/native-android
@@ -2021,7 +1984,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.80-Colored-Lock-Card-debug-apk
+          name: Zej-1.0.81-Colored-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
