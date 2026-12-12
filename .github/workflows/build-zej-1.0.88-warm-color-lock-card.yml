@@ -2111,6 +2111,7 @@ jobs:
           }
           function respectfulOfficialEvent(value){
            let out=String(value||"");
+           out=out.replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/والدت/g,"ولادت").replace(/السالم/g,"السلام").replace(/اسالم/g,"اسلام").replace(/مالصدرا/g,"ملاصدرا");
            out=out.replace(/\\s*\\(عج\\)/g," عجل‌الله‌تعالی‌فرجه‌الشریف").replace(/\\s*\\(ع\\)/g," علیه‌السلام").replace(/\\s*\\(س\\)/g," سلام‌الله‌علیها").replace(/\\s*\\(ص\\)/g," صلی‌الله‌علیه‌وآله");
            const rules=[
             [/امام علی‌النقی الهادی(?!\\s*علیه)/g,"امام علی‌النقی الهادی علیه‌السلام"],
