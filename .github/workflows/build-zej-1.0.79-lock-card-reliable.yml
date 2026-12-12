@@ -1,4 +1,4 @@
-name: Build Zej 1.0.79 reliable lock-card delivery
+name: Build Zej 1.0.79 reliable lock-card delivery # retrigger
 
 on:
   workflow_dispatch:
