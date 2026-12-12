@@ -2052,7 +2052,7 @@ jobs:
           assert 'return true;' in bridge
           assert 'return false;' in bridge
           assert 'nm.notify(39040,builder.build())' in bridge
-          assert 'updatePrayerStatus' in bridge and 'Notification.BigTextStyle' in bridge and 'setCustomBigContentView(expanded)' not in bridge
+          assert 'updatePrayerStatus' in bridge and 'Notification.BigTextStyle' in bridge and 'setCustomContentView(compact)' in bridge and 'setCustomBigContentView(expanded)' in bridge
           assert 'zejPersianDate(new java.util.Date())' in bridge and 'به وقت محلی' in bridge and '────────────' in bridge and 'مانده تا اذان: ' in bridge and 'prayerTime' in bridge
           # Alarm and adhan playback service source is deliberately not patched by this workflow step.
           assert (j/'AlarmService.java').is_file() and (j/'AlarmActivity.java').is_file()
