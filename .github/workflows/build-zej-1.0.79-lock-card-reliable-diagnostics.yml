@@ -1,4 +1,4 @@
-name: Build Zej 1.0.90 custom-color lock-card
+name: Build Zej 1.0.91 persistent-card lock-card
 
 on:
   workflow_dispatch:
@@ -1869,10 +1869,10 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 90'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.90"'
-          if not any(x.strip()=='versionCode 90' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.90"' for x in lines): raise SystemExit('versionName update failed')
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 91'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.91"'
+          if not any(x.strip()=='versionCode 91' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.91"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
@@ -2039,6 +2039,116 @@ jobs:
           bridge.write_text(s,encoding='utf-8')
           print('WARM_CREAM_GOLD_CUSTOM_REMOTE_VIEWS_ADDED_WITH_BIGTEXT_FALLBACK')
           PY
+      - name: Persist and restore lock card outside the WebView
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app'
+          bridge=java/'NativeBridge.java'
+          s=bridge.read_text(encoding='utf-8')
+          a=s.index('  @JavascriptInterface public void updatePrayerStatus(')
+          b=s.index(' @JavascriptInterface public void cancelPrayerStatus()',a)
+          method='''  @JavascriptInterface public void updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+            try{
+              android.content.SharedPreferences p=activity.getSharedPreferences("yadak_native",android.content.Context.MODE_PRIVATE);
+              p.edit().putString("zej_card_city",city==null?"":city).putString("zej_card_prayer",prayer==null?"":prayer).putLong("zej_card_target",targetAt).putString("zej_card_reminders",remindersJson==null?"[]":remindersJson).apply();
+              PrayerCardPublisher.publish(activity,city,prayer,targetAt,remindersJson);
+            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not persist lock-screen card",e);}
+          }
+          '''
+          bridge.write_text(s[:a]+method+s[b:],encoding='utf-8')
+          publisher='''package ir.yadak.app;
+          import android.app.*;
+          import android.content.*;
+          import android.os.Build;
+          import android.os.SystemClock;
+          import android.view.View;
+          import android.widget.RemoteViews;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.text.DateFormat;
+          import java.util.Date;
+          import java.util.Locale;
+          public final class PrayerCardPublisher {
+            static final int ID=39040;
+            static final String CHANNEL="zej_prayer_lock_status_v2";
+            public static void schedule(Context c){
+              Intent i=new Intent(c,PrayerCardRefreshReceiver.class);
+              PendingIntent pi=PendingIntent.getBroadcast(c,ID,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+              long interval=30L*60L*1000L;
+              ((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP,SystemClock.elapsedRealtime()+interval,interval,pi);
+            }
+            public static void restore(Context c){
+              android.content.SharedPreferences p=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);
+              String city=p.getString("zej_card_city",""),prayer=p.getString("zej_card_prayer","");
+              long target=p.getLong("zej_card_target",0);
+              if(!city.isEmpty()&&!prayer.isEmpty()&&target>0)publish(c,city,prayer,target,p.getString("zej_card_reminders","[]"));
+              schedule(c);
+            }
+            public static void publish(Context c,String city,String prayer,long targetAt,String raw){
+              if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=0)return;
+              NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+              if(Build.VERSION.SDK_INT>=26){
+                NotificationChannel ch=nm.getNotificationChannel(CHANNEL);
+                if(ch==null){ch=new NotificationChannel(CHANNEL,"زیج · صفحه قفل",NotificationManager.IMPORTANCE_DEFAULT);ch.setDescription("کارت زیج با ساعت، اذان بعدی و یادآورهای فعال");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);nm.createNotificationChannel(ch);}
+              }
+              JSONArray reminders;try{reminders=new JSONArray(raw==null?"[]":raw);}catch(Exception e){reminders=new JSONArray();}
+              Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+              PendingIntent content=PendingIntent.getActivity(c,ID,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+              Locale fa=new Locale("fa","IR");
+              String date=DateFormat.getDateInstance(DateFormat.FULL,fa).format(new Date());
+              String time=DateFormat.getTimeInstance(DateFormat.SHORT,fa).format(new Date());
+              RemoteViews compact=new RemoteViews(c.getPackageName(),R.layout.notification_zej_prayer_compact);
+              RemoteViews expanded=new RemoteViews(c.getPackageName(),R.layout.notification_zej_prayer_expanded);
+              for(RemoteViews rv:new RemoteViews[]{compact,expanded}){
+                rv.setTextViewText(R.id.zej_lock_brand,"زیج");
+                rv.setTextViewText(R.id.zej_lock_date,date+" · "+time);
+                rv.setTextViewText(R.id.zej_lock_city,city);
+                rv.setTextViewText(R.id.zej_lock_prayer,prayer+" ساعت");
+                if(targetAt>System.currentTimeMillis())rv.setChronometer(R.id.zej_lock_countdown,SystemClock.elapsedRealtime()+targetAt-System.currentTimeMillis(),"%s",true);
+                else rv.setTextViewText(R.id.zej_lock_countdown,"زمان اذان فرا رسیده");
+                int[] ids={R.id.zej_lock_reminder_1,R.id.zej_lock_reminder_2,R.id.zej_lock_reminder_3};
+                for(int n=0;n<3;n++){
+                  String line="";
+                  if(n<reminders.length()){JSONObject item=reminders.optJSONObject(n);if(item!=null)line=(n+1)+". "+item.optString("title","یادآور")+" · "+item.optString("when","");}
+                  rv.setTextViewText(ids[n],line);rv.setViewVisibility(ids[n],line.isEmpty()?View.GONE:View.VISIBLE);
+                }
+              }
+              Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,CHANNEL):new Notification.Builder(c);
+              nb.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("زیج · تا "+prayer).setContentText(city+" · "+prayer).setContentIntent(content).setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT).setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
+              if(Build.VERSION.SDK_INT>=24)nb.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());else nb.setContent(compact);
+              nm.notify(ID,nb.build());schedule(c);
+            }
+          }
+          '''
+          (java/'PrayerCardPublisher.java').write_text(publisher,encoding='utf-8')
+          receiver='''package ir.yadak.app;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          public class PrayerCardRefreshReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c,Intent i){
+              android.content.SharedPreferences p=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);
+              String city=p.getString("zej_card_city",""),prayer=p.getString("zej_card_prayer","");
+              long target=p.getLong("zej_card_target",0);
+              if(!city.isEmpty()&&!prayer.isEmpty()&&target>0)PrayerCardPublisher.publish(c,city,prayer,target,p.getString("zej_card_reminders","[]"));
+            }
+          }
+          '''
+          (java/'PrayerCardRefreshReceiver.java').write_text(receiver,encoding='utf-8')
+          boot=java/'BootReceiver.java'
+          bs=boot.read_text(encoding='utf-8')
+          bs=bs.replace('if(!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()))return;','if(!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())&&!Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction()))return;PrayerCardPublisher.restore(c);')
+          boot.write_text(bs,encoding='utf-8')
+          manifest=base/'AndroidManifest.xml'
+          ms=manifest.read_text(encoding='utf-8')
+          receiverTag='        <receiver android:name=".PrayerCardRefreshReceiver" android:enabled="true" android:exported="false"/>'
+          if receiverTag not in ms: ms=ms.replace('        <receiver android:name=".BootReceiver"',receiverTag+'\n        <receiver android:name=".BootReceiver"',1)
+          ms=ms.replace('<action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>','<action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>',1)
+          manifest.write_text(ms,encoding='utf-8')
+          print('PERSISTENT_LOCK_CARD_RESTORE_ADDED')
+          PY
       - name: Validate 1.0.87 lock-card isolation and alarm protection
         run: |
           python3 - <<'PY'
@@ -2068,13 +2178,13 @@ jobs:
           main=(base/'java/ir/yadak/app/MainActivity.java').read_text(encoding='utf-8')
           html=(base/'assets/index.html').read_text(encoding='utf-8')
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge
+          assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge and 'PrayerCardPublisher.publish(activity,city,prayer,targetAt,remindersJson)' in bridge
           assert 'nm.notify(39040,builder.build())' in bridge and 'Notification.BigTextStyle' in bridge
           assert 'setCustomContentView(compact)' in bridge and 'setCustomBigContentView(expanded)' in bridge
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
-          assert 'versionCode 90' in gradle and 'versionName "1.0.90"' in gradle
+          assert 'versionCode 91' in gradle and 'versionName "1.0.91"' in gradle
           for name in ['AlarmService.java','AlarmActivity.java']:
               assert (base/'java/ir/yadak/app'/name).is_file()
           print('ZEJ_1_0_83_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
@@ -2085,7 +2195,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.90-Custom-Color-Lock-Card-debug-apk
+          name: Zej-1.0.91-Persistent-Card-Lock-Card-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
