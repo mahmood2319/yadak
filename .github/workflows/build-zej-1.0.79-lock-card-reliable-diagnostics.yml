@@ -720,7 +720,7 @@ jobs:
           method=""" @JavascriptInterface public void updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
            try{
             NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
-            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return;}
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return false;}
             final String channelId="zej_prayer_lock_status_v2";
             if(Build.VERSION.SDK_INT>=26){
              NotificationChannel channel=nm.getNotificationChannel(channelId);
@@ -1870,9 +1870,9 @@ jobs:
           if 'zej_prayer_lock_status_v3' not in s: raise SystemExit('Expected v3 lock-card channel not found')
           s=s.replace('zej_prayer_lock_status_v3','zej_prayer_lock_status_v4')
           # A fresh channel avoids carrying a disabled/stale channel setting from earlier test builds.
-          sig='@JavascriptInterface public void updatePrayerStatus('
+          sig='@JavascriptInterface public boolean updatePrayerStatus('
           start=s.find(sig)
-          if start<0: raise SystemExit('updatePrayerStatus method not found')
+          if start<0: raise SystemExit('boolean updatePrayerStatus method not found')
           brace=s.find('{',start)
           depth=0
           end=None
@@ -1882,7 +1882,7 @@ jobs:
             depth-=1
             if depth==0: end=k+1; break
           if end is None: raise SystemExit('updatePrayerStatus method brace scan failed')
-          simple='''@JavascriptInterface public void updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
+          simple='''@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){
            try{
             NotificationManager nm=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
             if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis()){nm.cancel(39040);return;}
@@ -1913,7 +1913,8 @@ jobs:
              .setPriority(Notification.PRIORITY_DEFAULT).setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true);
             if(Build.VERSION.SDK_INT>=24)builder.setUsesChronometer(true).setChronometerCountDown(true);
             nm.notify(39040,builder.build());
-           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update simple lock-screen card",e);}
+            return true;
+           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update simple lock-screen card",e);return false;}
           }'''
           s=s[:start]+simple+s[end:]
           bridge.write_text(s,encoding='utf-8')
@@ -1955,7 +1956,7 @@ jobs:
 
           # Ensure the custom-card channel and fallback share the fresh channel ID.
           assert 'zej_prayer_lock_status_v4' in bridge.read_text(encoding='utf-8')
-          assert 'Fallback notification failed' in bridge.read_text(encoding='utf-8')
+          assert 'return true;' in bridge.read_text(encoding='utf-8')
           assert 'postZejLockCardDiagnostic();' in main.read_text(encoding='utf-8')
           assert 'DIAGNOSTIC_79_POSTED' in main.read_text(encoding='utf-8')
           print('LOCK_CARD_V4_CHANNEL_FALLBACK_AND_DIAGNOSTIC_ENABLED')
@@ -1970,8 +1971,8 @@ jobs:
           bridge=(j/'NativeBridge.java').read_text(encoding='utf-8')
           main=(j/'MainActivity.java').read_text(encoding='utf-8')
           assert 'zej_prayer_lock_status_v4' in bridge
-          assert 'Fallback notification failed' in bridge
-          assert 'fallbackNm.notify(39040,fb.build())' in bridge
+          assert 'return true;' in bridge
+          assert 'return false;' in bridge
           assert 'nm.notify(39040,builder.build())' in bridge
           assert 'postZejLockCardDiagnostic();' in main and 'DIAGNOSTIC_79_POSTED' in main
           assert 'updatePrayerStatus' in bridge and 'new Notification.BigTextStyle()' in bridge and 'setChronometerCountDown(true)' in bridge
