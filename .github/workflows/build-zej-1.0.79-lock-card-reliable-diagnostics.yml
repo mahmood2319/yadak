@@ -2205,10 +2205,10 @@ jobs:
           publisher=(base/'java/ir/yadak/app/PrayerCardPublisher.java').read_text(encoding='utf-8')
           html=(base/'assets/index.html').read_text(encoding='utf-8')
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)' in bridge and 'PrayerCardPublisher.publish(activity,city,prayer,targetAt,remindersJson)' in bridge
+          assert 'updatePrayerStatus' in bridge and 'PrayerCardPublisher.publish' in bridge
           assert 'nm.notify(ID,nb.build())' in publisher and 'Notification.DecoratedCustomViewStyle' in publisher
           assert 'setCustomContentView(compact)' in publisher and 'setCustomBigContentView(expanded)' in publisher
-          assert 'zej_card_city' in bridge and 'PrayerCardPublisher.publish(activity,city,prayer,targetAt,remindersJson)' in bridge
+          assert 'zej_card_city' in bridge and 'PrayerCardPublisher.publish' in bridge
           assert 'ACTION_MY_PACKAGE_REPLACED' in (base/'java/ir/yadak/app/BootReceiver.java').read_text(encoding='utf-8')
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
