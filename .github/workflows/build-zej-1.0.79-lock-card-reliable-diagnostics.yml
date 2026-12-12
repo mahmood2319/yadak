@@ -1,4 +1,4 @@
-name: Build Zej 1.0.78 large countdown lock-card
+name: Build Zej 1.0.79 reliable lock-card
 
 on:
   workflow_dispatch:
@@ -1849,7 +1849,7 @@ jobs:
               if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 79'
               if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.79"'
           if not any(x.strip()=='versionCode 78' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.78"' for x in lines): raise SystemExit('versionName update failed')
+          if not any(x.strip()=='versionName "1.0.79"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
@@ -1892,9 +1892,9 @@ jobs:
           main=java/'MainActivity.java'
           m=main.read_text(encoding='utf-8')
           if 'postZejLockCardDiagnostic' not in m:
-           match=re.search(r'void\s+onCreate\\s*\\([^)]*\\)\\s*\\{',m)
+           match=re.search(r'void\s+onCreate\s*\([^)]*\)\s*\{',m)
            if not match: raise SystemExit('MainActivity onCreate not found')
-           sup=re.search(r'super\.onCreate\\s*\\([^)]*\\)\\s*;',m[match.end():])
+           sup=re.search(r'super\.onCreate\s*\([^)]*\)\s*;',m[match.end():])
            if not sup: raise SystemExit('MainActivity super.onCreate not found')
            at=match.end()+sup.end()
            m=m[:at]+'\n        postZejLockCardDiagnostic();'+m[at:]
@@ -1917,8 +1917,8 @@ jobs:
           else:
            # Existing diagnostic was removed by the previous finalization step; re-add its call if needed.
            if 'postZejLockCardDiagnostic();' not in m:
-            match=re.search(r'void\s+onCreate\\s*\\([^)]*\\)\\s*\\{',m)
-            sup=re.search(r'super\.onCreate\\s*\\([^)]*\\)\\s*;',m[match.end():]) if match else None
+            match=re.search(r'void\s+onCreate\s*\([^)]*\)\s*\{',m)
+            sup=re.search(r'super\.onCreate\s*\([^)]*\)\s*;',m[match.end():]) if match else None
             if not sup: raise SystemExit('Cannot reinsert diagnostic call')
             at=match.end()+sup.end();m=m[:at]+'\n        postZejLockCardDiagnostic();'+m[at:]
           main.write_text(m,encoding='utf-8')
