@@ -2575,7 +2575,9 @@ jobs:
             start=h.find('const THEMES={'); end=h.find('\n};',start)
             if start<0 or end<0: raise SystemExit('Theme map missing: '+str(p))
             block=h[start:end]
-            block='\n'.join(line for line in block.splitlines() if not any(key in line for key in ['forest-night','moon-garden','lake-night','autumn-night']))
+            lines=[line for line in block.splitlines() if not any(key in line for key in ['forest-night','moon-garden','lake-night','autumn-night'])]
+            if lines and not lines[-1].rstrip().endswith(','): lines[-1]=lines[-1].rstrip()+','
+            block='\n'.join(lines)
             for key,(obj,*_) in themes.items():
               block += '\n "'+key+'":'+obj+','
             h=h[:start]+block+h[end:]
@@ -2600,7 +2602,10 @@ jobs:
             assert r'</style>\n</head>' not in h, 'Literal backslash-n found in header'
             assert '</head>' in h, 'HTML head closing tag missing'
           print('GRADIENT_THEME_AND_HEADER_CHECKS_OK')
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',h,re.S|re.I)
+          Path('/tmp/zej-theme-inline.js').write_text('\n'.join(scripts),encoding='utf-8')
           PY
+          node --check /tmp/zej-theme-inline.js
       - name: Upload complete prepared Zej source project for safe theme work
         uses: actions/upload-artifact@v4
         with:
