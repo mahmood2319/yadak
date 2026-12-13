@@ -2566,6 +2566,41 @@ jobs:
           print('1411_TO_1416: FIXED SOLAR EVENTS PLUS CLEARLY MARKED ESTIMATED LUNAR EVENTS')
           print('OFFICIAL_1406_DATA_REMAINS_AUTHORITATIVE')
           PY
+      - name: Apply restrained warm visual polish across the app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          css = r'''
+          :root{--zej-cream:#fff7e8;--zej-cream-2:#f6ead6;--zej-terracotta:#a9573d;--zej-terracotta-soft:#c77b5e;--zej-gold:#d5a85c;--zej-ink:#40332e;--zej-line:rgba(145,103,72,.20);--zej-glass:rgba(255,250,240,.78);}
+          body{accent-color:var(--zej-terracotta);}
+          /* Warm palette: keep existing layout, dimensions and content intact. */
+          .card,.panel,.prayer-card,.time-card,.weather-card,.settings-card,.calendar-card,.info-card,.feature-card,.section-card{background:linear-gradient(145deg,rgba(255,251,243,.94),rgba(246,234,214,.82))!important;border:1px solid var(--zej-line)!important;border-radius:18px!important;box-shadow:0 5px 18px rgba(78,53,38,.075)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+          /* Consistent icon treatment without replacing the original artwork. */
+          button svg, .icon svg, .nav-icon svg, .tab-icon svg{stroke-linecap:round;stroke-linejoin:round;}
+          button .icon,button svg,.nav-icon,.tab-icon{vertical-align:middle;}
+          /* Soft, short feedback only; no layout-changing motion. */
+          button,.card,.panel,.prayer-card,.time-card,.weather-card,.settings-card,.info-card,.feature-card{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;}
+          @media(hover:hover){button:hover{box-shadow:0 4px 12px rgba(78,53,38,.12);} .card:hover,.panel:hover,.prayer-card:hover,.time-card:hover,.weather-card:hover,.settings-card:hover,.info-card:hover,.feature-card:hover{box-shadow:0 7px 20px rgba(78,53,38,.11)!important;}}
+          button:active{transform:translateY(1px);}
+          @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}}
+          '''
+          targets=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
+          for p in targets:
+              if not p.exists():
+                  print('SKIP_MISSING',p)
+                  continue
+              s=p.read_text(encoding='utf-8')
+              marker='id="zej-warm-visual-polish"'
+              if marker not in s:
+                  block='<style id="zej-warm-visual-polish">'+css+'</style>\n'
+                  if '</head>' not in s: raise SystemExit(f'HTML head missing: {p}')
+                  s=s.replace('</head>',block+'</head>',1)
+                  p.write_text(s,encoding='utf-8')
+              check=p.read_text(encoding='utf-8')
+              for token in ['--zej-cream:#fff7e8','backdrop-filter:blur(8px)','prefers-reduced-motion:reduce','button:active']:
+                  if token not in check: raise SystemExit(f'Visual polish validation failed: {token} in {p}')
+              print('WARM_PALETTE_GLASS_CARDS_ICON_ALIGNMENT_SUBTLE_MOTION_READY',p)
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
