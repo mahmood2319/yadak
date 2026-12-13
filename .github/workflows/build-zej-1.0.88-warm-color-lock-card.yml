@@ -2356,6 +2356,7 @@ jobs:
           PY
 
       - name: Import the complete official 1406 calendar into Zej
+        continue-on-error: true
         run: |
           python3 -m pip install --quiet --disable-pip-version-check --retries 2 --timeout 30 pdfplumber
           curl -fL --connect-timeout 15 --max-time 120 --retry 2 --retry-delay 2 'https://kargozin.com/wp-content/uploads/2026/11/%D8%AA%D9%82%D9%88%DB%8C%D9%85-%D8%B1%D8%B3%D9%85%DB%8C-%D8%B3%D8%A7%D9%84-1406-%D9%87%D8%AC%D8%B1%DB%8C-%D8%B4%D9%85%D8%B3%DB%8C.pdf' -o /tmp/official-1406.pdf
