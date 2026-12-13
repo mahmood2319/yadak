@@ -2525,7 +2525,7 @@ jobs:
           print('1411_TO_1416: FIXED SOLAR EVENTS PLUS CLEARLY MARKED ESTIMATED LUNAR EVENTS')
           print('OFFICIAL_1406_DATA_REMAINS_AUTHORITATIVE')
           PY
-      - name: Remove only standalone literal backslash-n beside the header
+      - name: Remove only the literal backslash-n before closing head
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -2533,57 +2533,18 @@ jobs:
           p=Path('project/native-android/app/src/main/assets/index.html')
           s=p.read_text(encoding='utf-8')
           before=hashlib.sha256(s.encode('utf-8')).hexdigest()
-          marker='</head>'
-          if marker not in s: raise SystemExit('HTML head closing marker missing')
-          if 'zej-remove-header-backslash-n-only' not in s:
-              patch=r"""
-          <style id="zej-remove-header-backslash-n-only-style">
-          .zej-hide-generated-backslash-n:before,.zej-hide-generated-backslash-n:after{content:none!important;display:none!important}
-          </style>
-          <script id="zej-remove-header-backslash-n-only">
-          (() => {
-            if (window.zejRemoveHeaderBackslashNOnly) return;
-            window.zejRemoveHeaderBackslashNOnly = true;
-            const isToken = value => {
-              const v = String(value || '').trim();
-              return v === '\\n' || v === '\\\\n';
-            };
-            const clean = () => {
-              const header = document.querySelector('.header-identity');
-              if (!header) return;
-              const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
-              const nodes = [];
-              while (walker.nextNode()) nodes.push(walker.currentNode);
-              nodes.forEach(node => {
-                if (isToken(node.nodeValue) && node.parentElement &&
-                    !node.parentElement.closest('.logo,.owl-mascot,svg')) node.remove();
-              });
-              [...header.querySelectorAll('*')].forEach(el => {
-                if (el.children.length || el.matches('.logo,.owl-mascot,svg') || el.closest('svg')) return;
-                if (isToken(el.textContent)) el.remove();
-                else {
-                  for (const pseudo of ['::before','::after']) {
-                    const raw = getComputedStyle(el,pseudo).content || '';
-                    const inner = raw.length >= 2 ? raw.slice(1,-1) : raw;
-                    if (isToken(inner) || inner === '\\\\n') el.classList.add('zej-hide-generated-backslash-n');
-                  }
-                }
-              });
-            };
-            clean();
-            new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
-            document.addEventListener('DOMContentLoaded',clean,{once:true});
-          })();
-          </script>
-          """
-              s=s.replace(marker,patch+'\n'+marker,1)
+          token=r'</style>\\n</head>'
+          if s.count(token)!=1:
+              raise SystemExit(f'Expected exactly one stray header token; found {s.count(token)}')
+          s=s.replace(token, '</style>\n</head>', 1)
+          if token in s:
+              raise SystemExit('Literal backslash-n remains')
+          if '</style>\n</head>' not in s:
+              raise SystemExit('Expected normal line break before closing head')
           p.write_text(s,encoding='utf-8')
-          check=p.read_text(encoding='utf-8')
-          assert 'zej-remove-header-backslash-n-only' in check
-          assert 'zej-hide-generated-backslash-n' in check
-          print('ONLY_HEADER_LITERAL_BACKSLASH_N_CLEANUP_INSERTED')
+          print('ONLY_STRAY_LITERAL_BACKSLASH_N_REMOVED')
           print('HTML_SHA256_BEFORE',before)
-          print('HTML_SHA256_AFTER',hashlib.sha256(check.encode('utf-8')).hexdigest())
+          print('HTML_SHA256_AFTER',hashlib.sha256(s.encode('utf-8')).hexdigest())
           PY
       - name: Build debug APK
         working-directory: project/native-android
