@@ -2556,10 +2556,10 @@ jobs:
           old_options='<optgroup label="🌙 طبیعت · تاریک"><option value="forest-night">🌌 جنگل شب</option><option value="moon-garden">🌙 باغ مهتابی</option><option value="lake-night">🌊 دریاچه شب</option><option value="autumn-night">🔥 پاییز نیمه‌شب</option></optgroup>'
           new_options='<optgroup label="🎨 طبیعت گرادینتی"><option value="gradient-forest">🌲 جنگل سبز و طلایی</option><option value="gradient-blossom">🌸 شکوفه‌های بهاری</option><option value="gradient-lake">🏞️ کوهستان و دریاچه</option><option value="gradient-autumn">🍁 غروب پاییزی</option></optgroup>'
           themes={
-            'gradient-forest':('{bg:"#e7f0df",ink:"#244536",accent:"#347653",soft:"#d5e7d4"}','linear-gradient(135deg,#dcebd5 0%,#eff2d7 48%,#c5dfd0 100%)','season-spring.svg','#244536','#347653','#e7f0df','#d5e7d4'),
-            'gradient-blossom':('{bg:"#f7e9ed",ink:"#563b50",accent:"#b65f83",soft:"#f1d6e0"}','linear-gradient(135deg,#f8e4e8 0%,#f5e9dc 52%,#e6d9f1 100%)','season-spring.svg','#563b50','#b65f83','#f7e9ed','#f1d6e0'),
-            'gradient-lake':('{bg:"#e3f0f4",ink:"#23485b",accent:"#347f9a",soft:"#d0e6eb"}','linear-gradient(135deg,#d9edf2 0%,#e8f0ed 48%,#c9dced 100%)','season-summer.svg','#23485b','#347f9a','#e3f0f4','#d0e6eb'),
-            'gradient-autumn':('{bg:"#f4e4d1",ink:"#62402c",accent:"#b45e32",soft:"#efd0ad"}','linear-gradient(135deg,#f5dfc4 0%,#edc8a6 48%,#e9d7b7 100%)','season-autumn.svg','#62402c','#b45e32','#f4e4d1','#efd0ad')
+            'gradient-forest':('{bg:"#b8df9b",ink:"#173f30",accent:"#087447",soft:"#d5f0ad"}','linear-gradient(128deg,#83c96f 0%,#f4d45e 43%,#37a982 100%)','season-spring.svg','#173f30','#087447','#b8df9b','#d5f0ad'),
+            'gradient-blossom':('{bg:"#f7b4c8",ink:"#542642",accent:"#b82f72",soft:"#ffd3a6"}','linear-gradient(128deg,#f078a5 0%,#ffc66d 48%,#a98bdf 100%)','season-spring.svg','#542642','#b82f72','#f7b4c8','#ffd3a6'),
+            'gradient-lake':('{bg:"#9bd7e4",ink:"#163f56",accent:"#087f9c",soft:"#c4e9d9"}','linear-gradient(128deg,#45b8cb 0%,#8ed8b6 48%,#789de0 100%)','season-summer.svg','#163f56','#087f9c','#9bd7e4','#c4e9d9'),
+            'gradient-autumn':('{bg:"#f4bd82",ink:"#58301f",accent:"#b74724",soft:"#f7d18a"}','linear-gradient(128deg,#e97932 0%,#efb34d 46%,#c94e45 100%)','season-autumn.svg','#58301f','#b74724','#f4bd82','#f7d18a')
           }
           css=[]
           for name,(obj,gradient,art,ink,accent,bg,soft) in themes.items():
@@ -2567,6 +2567,13 @@ jobs:
             css.append(f'body[data-theme="{name}"] .welcome{{background-image:linear-gradient(90deg,#ffffffed 0%,#ffffffc9 43%,#ffffff35 100%),url("illustrations/{art}");background-size:cover;background-position:center;color:{ink};border:1px solid #ffffffb8}}')
           css.append('body[data-theme^="gradient-"] .panel,body[data-theme^="gradient-"] .stat{background:rgba(255,255,255,.88);backdrop-filter:blur(2px);border-color:rgba(255,255,255,.8)}')
           css.append('body[data-theme^="gradient-"] .tabs{background:rgba(255,255,255,.94)}')
+          css.append('body[data-theme^="gradient-"]{background-attachment:fixed}')
+          css.append('body[data-theme="gradient-forest"]{background-image:radial-gradient(ellipse at 8% 12%,#ffffff70 0%,transparent 34%),radial-gradient(ellipse at 92% 86%,#f4d45e55 0%,transparent 32%),linear-gradient(128deg,#83c96f 0%,#f4d45e 43%,#37a982 100%),radial-gradient(#ffffff55 1px,transparent 1px)}')
+          css.append('body[data-theme="gradient-blossom"]{background-image:radial-gradient(ellipse at 8% 12%,#ffffff88 0%,transparent 34%),radial-gradient(ellipse at 92% 86%,#a98bdf55 0%,transparent 32%),linear-gradient(128deg,#f078a5 0%,#ffc66d 48%,#a98bdf 100%),radial-gradient(#ffffff55 1px,transparent 1px)}')
+          css.append('body[data-theme="gradient-lake"]{background-image:radial-gradient(ellipse at 8% 12%,#ffffff88 0%,transparent 34%),radial-gradient(ellipse at 92% 86%,#789de055 0%,transparent 32%),linear-gradient(128deg,#45b8cb 0%,#8ed8b6 48%,#789de0 100%),radial-gradient(#ffffff55 1px,transparent 1px)}')
+          css.append('body[data-theme="gradient-autumn"]{background-image:radial-gradient(ellipse at 8% 12%,#fff4d855 0%,transparent 34%),radial-gradient(ellipse at 92% 86%,#c94e4555 0%,transparent 32%),linear-gradient(128deg,#e97932 0%,#efb34d 46%,#c94e45 100%),radial-gradient(#ffffff55 1px,transparent 1px)}')
+          css.append('body[data-theme^="gradient-"] .welcome{box-shadow:0 12px 34px rgba(55,35,25,.14)}')
+          css.append('body[data-theme^="gradient-"] .panel,body[data-theme^="gradient-"] .stat{box-shadow:0 8px 24px rgba(45,35,30,.10)}')
           for p in files:
             if not p.exists(): raise SystemExit('Missing expected app HTML: '+str(p))
             h=p.read_text(encoding='utf-8')
