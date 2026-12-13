@@ -10,6 +10,7 @@ on:
       - '.github/workflows/trigger-zej-1.0.88-minimal.txt'
       - 'Zej_1.0.40_Source.zip'
       - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
+      - '.github/workflows/build-zej-1.0.88-only-remove-header-backslash-n.yml'
 
 permissions:
   contents: read
@@ -2546,6 +2547,14 @@ jobs:
           print('HTML_SHA256_BEFORE',before)
           print('HTML_SHA256_AFTER',hashlib.sha256(s.encode('utf-8')).hexdigest())
           PY
+      - name: Upload complete prepared Zej source project for safe theme work
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.88-complete-prepared-source
+          path: project/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
