@@ -2169,19 +2169,20 @@ jobs:
           .calendar-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;gap:8px}
           .calendar-head h3{font-family:inherit;font-size:16px;font-weight:800;margin:0}
           .calendar-head button{font-family:inherit;min-width:36px;min-height:36px;border:1px solid var(--calendar-line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:20px}
-          .calendar-grid{gap:4px;direction:rtl}
-          .calendar-grid .weekday{font-family:inherit;text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:7px 1px}
-          .calendar-grid .day{font-family:inherit;position:relative;display:grid;place-items:center;justify-self:center;width:min(38px,100%);aspect-ratio:1/1;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--ink);font-size:13px;font-weight:600;box-shadow:none}
+          #fullCalendar{direction:rtl;background:linear-gradient(145deg,rgba(255,249,235,.96),rgba(247,237,216,.92));border:1px solid rgba(168,126,78,.22);border-radius:18px;padding:12px 9px;box-shadow:0 3px 14px rgba(80,57,35,.07)}
+          .calendar-grid{gap:5px;direction:rtl}
+          .calendar-grid .weekday{font-family:inherit;text-align:center;font-size:13px;font-weight:800;color:var(--ink);padding:8px 1px}
+          .calendar-grid .day{font-family:inherit;position:relative;display:grid;place-items:center;justify-self:center;width:min(40px,100%);aspect-ratio:1/1;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--ink)!important;font-size:15px;font-weight:800;box-shadow:none}
           .calendar-grid .day.friday,.calendar-grid .day.official-holiday{color:#c62828;font-weight:900}
-          .calendar-grid .day.selected{background:transparent!important;border:2px solid var(--accent);font-weight:900;box-shadow:none}
+          .calendar-grid .day.selected,.calendar-grid .day.selected.friday,.calendar-grid .day.selected.official-holiday{background:#f2d9ad!important;color:#493329!important;border:2px solid #b47a3f!important;font-weight:900;box-shadow:0 1px 5px rgba(90,57,27,.16)}
           .calendar-grid .day.today:not(.selected){outline:1px solid var(--muted);outline-offset:1px}
           .calendar-grid .day.has-official{background:transparent!important}
           .calendar-grid .day.has-official:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--accent);bottom:2px;left:50%;transform:translateX(-50%)}
           .calendar-grid .day.marked:before{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--muted);bottom:2px;right:5px}
           .calendar-grid .day.blank{background:transparent;border:0}
-          .calendar-date-line{font-family:inherit;direction:rtl;display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:0 0 10px;padding:8px 2px;color:var(--muted);font-size:12px;line-height:1.8}
+          .calendar-date-line{font-family:inherit;direction:rtl;display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:0 0 10px;padding:10px 12px;color:var(--ink);font-size:14px;font-weight:700;line-height:1.9;background:rgba(248,240,225,.72);border:1px solid rgba(168,126,78,.16);border-radius:13px}
           .calendar-date-line strong{color:var(--ink);font-weight:800}
-          .official-events{font-family:inherit;direction:rtl;margin:10px 0;padding:9px 2px;background:transparent;border:0;border-radius:0;font-size:13px;line-height:2;color:var(--ink)}
+          .official-events{font-family:inherit;direction:rtl;margin:10px 0;padding:12px 13px;background:rgba(248,240,225,.58);border:1px solid rgba(168,126,78,.15);border-radius:14px;font-size:14px;font-weight:600;line-height:2.05;color:var(--ink)}
           .official-events h4{font-family:inherit;margin:0 0 5px;font-size:13px;font-weight:800;color:var(--ink)}
           .official-events ul{margin:0;padding-right:19px}
           .official-events li{margin:1px 0}
