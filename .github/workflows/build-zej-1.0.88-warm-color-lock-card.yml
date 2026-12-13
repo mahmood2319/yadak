@@ -2173,8 +2173,8 @@ jobs:
           .calendar-grid{gap:5px;direction:rtl}
           .calendar-grid .weekday{font-family:inherit;text-align:center;font-size:13px;font-weight:800;color:var(--ink);padding:8px 1px}
           .calendar-grid .day{font-family:inherit;position:relative;display:grid;place-items:center;justify-self:center;width:min(40px,100%);aspect-ratio:1/1;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--ink)!important;font-size:15px;font-weight:800;box-shadow:none}
-          .calendar-grid .day.friday,.calendar-grid .day.official-holiday{color:#c62828;font-weight:900}
-          .calendar-grid .day.selected,.calendar-grid .day.selected.friday,.calendar-grid .day.selected.official-holiday{background:#f2d9ad!important;color:#493329!important;border:2px solid #b47a3f!important;font-weight:900;box-shadow:0 1px 5px rgba(90,57,27,.16)}
+          .calendar-grid .day.friday,.calendar-grid .day.official-holiday{color:#c62828!important;font-weight:900!important;text-shadow:0 0 0 #c62828}
+          .calendar-grid .day.selected,.calendar-grid .day.selected.friday,.calendar-grid .day.selected.official-holiday{background:#f2d9ad!important;color:#b42318!important;border:2px solid #b47a3f!important;font-weight:900!important;box-shadow:0 1px 5px rgba(90,57,27,.16)}
           .calendar-grid .day.today:not(.selected){outline:1px solid var(--muted);outline-offset:1px}
           .calendar-grid .day.has-official{background:transparent!important}
           .calendar-grid .day.has-official:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--accent);bottom:2px;left:50%;transform:translateX(-50%)}
@@ -2186,6 +2186,14 @@ jobs:
           .official-events h4{font-family:inherit;margin:0 0 5px;font-size:13px;font-weight:800;color:var(--ink)}
           .official-events ul{margin:0;padding-right:19px}
           .official-events li{margin:1px 0}
+          .calendar-head h3,#calendarDayTitle{font-family:inherit;font-size:17px;font-weight:900;line-height:1.9;color:var(--ink)}
+          .calendar-grid .weekday{font-size:14px;font-weight:900}
+          .calendar-grid .day{font-size:16px;font-weight:900}
+          .calendar-date-line,.official-events,#calendarDayNotes,#calendarDayEvents{font-family:inherit;font-size:15px;font-weight:800;line-height:2.1;color:var(--ink)}
+          .official-events h4{font-size:15px;font-weight:900}
+          .calendar-grid .day.friday,.calendar-grid .day.official-holiday,
+          .calendar-grid .day.friday.selected,.calendar-grid .day.official-holiday.selected{color:#b42318!important}
+          .calendar-grid .day.selected{font-weight:900!important}
           </style>'''
           helpers='''function isCalendarFriday(key){const p=keyParts(key);if(!p)return false;const dt=toDate(p.y,p.m,p.d);return !!dt&&dt.getDay()===5;}
           function isOfficialHoliday(key){
