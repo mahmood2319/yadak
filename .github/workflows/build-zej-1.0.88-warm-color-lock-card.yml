@@ -2566,40 +2566,91 @@ jobs:
           print('1411_TO_1416: FIXED SOLAR EVENTS PLUS CLEARLY MARKED ESTIMATED LUNAR EVENTS')
           print('OFFICIAL_1406_DATA_REMAINS_AUTHORITATIVE')
           PY
-      - name: Apply restrained warm visual polish across the app
+      - name: Apply real warm palette and repair stray logo tokens
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           css = r'''
-          :root{--zej-cream:#fff7e8;--zej-cream-2:#f6ead6;--zej-terracotta:#a9573d;--zej-terracotta-soft:#c77b5e;--zej-gold:#d5a85c;--zej-ink:#40332e;--zej-line:rgba(145,103,72,.20);--zej-glass:rgba(255,250,240,.78);}
-          body{accent-color:var(--zej-terracotta);}
-          /* Warm palette: keep existing layout, dimensions and content intact. */
-          .card,.panel,.prayer-card,.time-card,.weather-card,.settings-card,.calendar-card,.info-card,.feature-card,.section-card{background:linear-gradient(145deg,rgba(255,251,243,.94),rgba(246,234,214,.82))!important;border:1px solid var(--zej-line)!important;border-radius:18px!important;box-shadow:0 5px 18px rgba(78,53,38,.075)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
-          /* Consistent icon treatment without replacing the original artwork. */
-          button svg, .icon svg, .nav-icon svg, .tab-icon svg{stroke-linecap:round;stroke-linejoin:round;}
-          button .icon,button svg,.nav-icon,.tab-icon{vertical-align:middle;}
-          /* Soft, short feedback only; no layout-changing motion. */
-          button,.card,.panel,.prayer-card,.time-card,.weather-card,.settings-card,.info-card,.feature-card{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;}
-          @media(hover:hover){button:hover{box-shadow:0 4px 12px rgba(78,53,38,.12);} .card:hover,.panel:hover,.prayer-card:hover,.time-card:hover,.weather-card:hover,.settings-card:hover,.info-card:hover,.feature-card:hover{box-shadow:0 7px 20px rgba(78,53,38,.11)!important;}}
+          :root{--zej-cream:#fff7e8;--zej-cream-2:#f4e5cf;--zej-terracotta:#a9573d;--zej-terracotta-soft:#c77b5e;--zej-gold:#d5a85c;--zej-ink:#40332e;--zej-line:rgba(145,103,72,.22);--zej-shadow:0 7px 22px rgba(83,55,38,.10);}
+          body{background-color:var(--zej-cream)!important;background-image:radial-gradient(rgba(191,151,105,.13) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--zej-ink)!important;}
+          .app{color:var(--zej-ink)!important}
+          .panel,.stat,.desk-board,.reminder-box,.archive-item,.global-result,.global-empty,.official-events,.modal,.more-item,.dua-card,.zikr-card,.season-slide,.about-hero,.knowledge-article,.knowledge-note,.quran-panel,.welcome{border:1px solid var(--zej-line)!important;border-radius:20px!important;box-shadow:var(--zej-shadow)!important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);}
+          .panel,.stat,.archive-item,.modal,.more-item,.dua-card,.zikr-card,.knowledge-article,.knowledge-note,.quran-panel{background:linear-gradient(145deg,rgba(255,252,245,.97),rgba(246,234,214,.91))!important;}
+          .welcome{background:linear-gradient(125deg,#f8e4cf,#f3d9c7,#f6edda)!important;color:var(--zej-ink)!important;}
+          .desk-board{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.9),transparent 32%),linear-gradient(145deg,#fffaf0,#f3e5d3)!important;}
+          .reminder-box,.global-result,.global-empty,.official-events{background:rgba(255,248,235,.94)!important;}
+          .btn,.tab,.calendar-head button,.date-picker-head button,.close,.check-add{border:1px solid rgba(169,87,61,.18)!important;border-radius:14px!important;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease!important;}
+          .btn{background:#fff8ed!important;color:#554136!important;box-shadow:0 3px 10px rgba(83,55,38,.08)!important;}
+          .btn.primary,.tab.active{background:linear-gradient(135deg,#e8c8a5,#f2dfc2)!important;color:#55382c!important;}
+          .btn.danger{background:#f6d9d0!important;color:#873e31!important;}
+          .tab{background:rgba(255,250,241,.9)!important;color:#806b5c!important;}
+          .field input,.field textarea,.field select,.search,.global-search-input{background:#fffdf8!important;border-color:#dfc9ad!important;color:#40332e!important;}
+          .field input:focus,.field textarea:focus,.field select:focus,.global-search-input:focus{border-color:var(--zej-terracotta)!important;box-shadow:0 0 0 3px rgba(169,87,61,.12)!important;}
+          .calendar-grid .day,.date-picker-grid .date-day{background:#fffaf1!important;color:#49382f!important;border:1px solid rgba(145,103,72,.12)!important;}
+          .calendar-grid .day.selected,.date-picker-grid .date-day.selected{background:#e8c9a8!important;color:#39271f!important;}
+          .calendar-grid .day.today,.date-picker-grid .date-day.today{outline-color:var(--zej-gold)!important;}
+          .calendar-grid .day.friday,.calendar-grid .day.holiday,.calendar-grid .day.official-holiday{color:#bd302c!important;}
+          .header-clock{color:var(--zej-terracotta)!important;}
+          button svg,.icon svg,.nav-icon svg,.tab-icon svg{stroke-linecap:round;stroke-linejoin:round;}
+          button,.panel,.stat,.archive-item,.global-result{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;}
+          @media(hover:hover){button:hover{box-shadow:0 5px 14px rgba(83,55,38,.13)!important;}}
           button:active{transform:translateY(1px);}
           @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}}
           '''
           targets=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
+          fixed=0
           for p in targets:
-              if not p.exists():
-                  print('SKIP_MISSING',p)
-                  continue
               s=p.read_text(encoding='utf-8')
+              # Remove the literal two-character backslash+n that was inserted as markup.
+              s=s.replace(r'\n</head>','</head>').replace(r'\n</body>','</body>')
+              # Repair the over-escaped observer: match literal backslash+n text, not backslash+s.
+              a=s.find('<script id="zej-remove-stray-backslash-n-script">')
+              if a>=0:
+                  b=s.find('</script>',a)
+                  if b<0: raise SystemExit(f'Unclosed stray-token script in {p}')
+                  script=r'''<script id="zej-remove-stray-backslash-n-script">
+          (() => {
+            if (window.zejRemoveStrayBackslashN) return;
+            window.zejRemoveStrayBackslashN = true;
+            const isToken = value => /^\s*(?:\\n)+\s*$/.test(String(value || '').replace(/\u200b/g,''));
+            const clean = () => {
+              document.querySelectorAll('.brand').forEach(brand => {
+                const logo=brand.querySelector('.logo');
+                const rect=logo?logo.getBoundingClientRect():brand.getBoundingClientRect();
+                const near=el=>{if(!el||!el.getBoundingClientRect)return false;const r=el.getBoundingClientRect();return Math.abs((r.left+r.right)/2-(rect.left+rect.right)/2)<190&&r.bottom>rect.top-120&&r.top<rect.bottom+45&&r.width<100&&r.height<100;};
+                const walker=document.createTreeWalker(brand,NodeFilter.SHOW_TEXT);
+                const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+                nodes.forEach(node=>{if(isToken(node.nodeValue)&&(!logo||!logo.contains(node.parentElement))&&near(node.parentElement))node.remove();});
+                [...brand.querySelectorAll('*')].forEach(el=>{
+                  if(el===logo||(logo&&logo.contains(el))||el.closest('svg')||!near(el))return;
+                  if(el.children.length===0&&isToken(el.textContent)){el.remove();return;}
+                  for(const pseudo of ['::before','::after']){
+                    const content=getComputedStyle(el,pseudo).content;
+                    if(content.includes('\\n'))el.classList.add('zej-hide-generated-backslash-n');
+                  }
+                });
+              });
+            };
+            clean();
+            new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+          })();
+          </script>'''
+                  s=s[:a]+script+s[b+len('</script>'):]
               marker='id="zej-warm-visual-polish"'
-              if marker not in s:
-                  block='<style id="zej-warm-visual-polish">'+css+'</style>\n'
-                  if '</head>' not in s: raise SystemExit(f'HTML head missing: {p}')
-                  s=s.replace('</head>',block+'</head>',1)
-                  p.write_text(s,encoding='utf-8')
+              if marker in s:
+                  s=re.sub(r'<style id="zej-warm-visual-polish">.*?</style>','',s,count=1,flags=re.S)
+              if '</head>' not in s: raise SystemExit(f'HTML head missing: {p}')
+              s=s.replace('</head>','<style id="zej-warm-visual-polish">'+css+'</style>\n</head>',1)
+              p.write_text(s,encoding='utf-8')
               check=p.read_text(encoding='utf-8')
-              for token in ['--zej-cream:#fff7e8','backdrop-filter:blur(8px)','prefers-reduced-motion:reduce','button:active']:
-                  if token not in check: raise SystemExit(f'Visual polish validation failed: {token} in {p}')
-              print('WARM_PALETTE_GLASS_CARDS_ICON_ALIGNMENT_SUBTLE_MOTION_READY',p)
+              if r'\n</head>' in check: raise SystemExit(f'Literal backslash-n remains before head in {p}')
+              if 'const isToken = value => /^\\s*(?:\\\\n)+\\s*$/' not in check: raise SystemExit(f'Corrected logo-token matcher missing in {p}')
+              for token in ['.desk-board','.stat','.reminder-box','.official-events','--zej-cream:#fff7e8']:
+                  if token not in check: raise SystemExit(f'Missing real UI styling {token} in {p}')
+              fixed+=1
+              print('REAL_UI_WARM_THEME_AND_LOGO_TOKEN_REPAIR_OK',p)
+          if fixed!=2: raise SystemExit('Both web and Android HTML files must be repaired')
           PY
       - name: Build debug APK
         working-directory: project/native-android
