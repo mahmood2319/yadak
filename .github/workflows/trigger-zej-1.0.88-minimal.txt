@@ -1,1 +1,1 @@
-Trigger the one-change rebuild from the approved Zej 1.0.88 baseline.
+Trigger corrected exact one-character-sequence replacement for approved Zej 1.0.88.
