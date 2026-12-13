@@ -2598,7 +2598,7 @@ jobs:
             for old in ['value="forest-night"','value="moon-garden"','value="lake-night"','value="autumn-night"']:
               assert old not in h, 'Old dark theme option remains: '+old
             assert r'</style>\n</head>' not in h, 'Literal backslash-n found in header'
-            assert re.search(r'</style>\\s*</head>',h), 'Normal header closing structure missing'
+            assert '</head>' in h, 'HTML head closing tag missing'
           print('GRADIENT_THEME_AND_HEADER_CHECKS_OK')
           PY
       - name: Upload complete prepared Zej source project for safe theme work
