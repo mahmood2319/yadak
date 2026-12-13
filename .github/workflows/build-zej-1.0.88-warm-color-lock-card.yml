@@ -734,6 +734,48 @@ jobs:
           print('STRAY_N_ONLY_REMOVAL_INSTALLED; HEADER_AND_OWL_UNCHANGED')
           PY
 
+      - name: Remove literal backslash-n beside Zej logo
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          patch = r"""
+          <style id="zej-remove-stray-backslash-n">.zej-hide-generated-backslash-n:before,.zej-hide-generated-backslash-n:after{content:none!important;display:none!important}</style>
+          <script id="zej-remove-stray-backslash-n-script">
+          (() => {
+            if (window.zejRemoveStrayBackslashN) return;
+            window.zejRemoveStrayBackslashN = true;
+            const isToken = value => /^\\s*(?:\\\\n)+\\s*$/.test(String(value || '').replace(/\\u200b/g,''));
+            const clean = () => {
+              document.querySelectorAll('.brand').forEach(brand => {
+                const logo = brand.querySelector('.logo');
+                const rect = logo ? logo.getBoundingClientRect() : brand.getBoundingClientRect();
+                const near = el => { if(!el || !el.getBoundingClientRect)return false; const r=el.getBoundingClientRect(); return Math.abs((r.left+r.right)/2-(rect.left+rect.right)/2)<180 && r.bottom>rect.top-110 && r.top<rect.bottom+40 && r.width<90 && r.height<90; };
+                const walker=document.createTreeWalker(brand,NodeFilter.SHOW_TEXT);
+                const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+                nodes.forEach(node => { if(isToken(node.nodeValue) && (!logo || !logo.contains(node.parentElement)) && near(node.parentElement)) node.remove(); });
+                [...brand.querySelectorAll('*')].forEach(el => {
+                  if(el===logo || (logo && logo.contains(el)) || el.closest('svg') || !near(el)) return;
+                  if(isToken(el.textContent) && el.children.length===0) el.remove();
+                  for(const pseudo of ['::before','::after']) {
+                    const c=getComputedStyle(el,pseudo).content;
+                    if(c.includes('\\\\n')) el.classList.add('zej-hide-generated-backslash-n');
+                  }
+                });
+              });
+            };
+            clean();
+            new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+          })();
+          </script>
+          """
+          for p in [Path('project/index.html'), Path('project/native-android/app/src/main/assets/index.html')]:
+            h=p.read_text(encoding='utf-8')
+            if 'zej-remove-stray-backslash-n-script' not in h:
+              h=h.replace('</head>',patch+'\\n</head>',1) if '</head>' in h else h.replace('</body>',patch+'\\n</body>',1)
+            p.write_text(h,encoding='utf-8')
+          print('STRAY_LITERAL_BACKSLASH_N_REMOVAL_INSTALLED; LOGO_AND_OWL_PRESERVED')
+          PY
+
       - name: Connect active reminders to lock-screen card
         run: |
           python3 - <<'PY'
