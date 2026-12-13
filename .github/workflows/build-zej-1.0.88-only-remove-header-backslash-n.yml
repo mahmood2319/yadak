@@ -2674,6 +2674,7 @@ jobs:
               h=h.replace('function setTheme(name){\n if(!THEMES[name])name="classic";','function setTheme(name){\n name=ZEJ_LEGACY_THEME_MAP[name]||name;\n if(!THEMES[name])name="classic";',1)
               h=re.sub(r'<style id="zej-glass-gradient-themes">.*?</style>','',h,count=1,flags=re.S)
               h=h.replace('</head>','<style id="zej-glass-gradient-themes">'+css+'</style>\n</head>',1)
+              h=re.sub(r',\\s*,',',',h)
               p.write_text(h,encoding='utf-8')
               check=p.read_text(encoding='utf-8')
               for token in ['glass-ocean','glass-emerald','glass-sunset','glass-violet','glass-forest','backdrop-filter:blur(15px)','rgba(255,255,255,.95)']:
