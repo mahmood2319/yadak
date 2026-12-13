@@ -2575,7 +2575,7 @@ jobs:
             start=h.find('const THEMES={'); end=h.find('\n};',start)
             if start<0 or end<0: raise SystemExit('Theme map missing: '+str(p))
             block=h[start:end]
-            block='\\n'.join(line for line in block.splitlines() if not any(key in line for key in ['forest-night','moon-garden','lake-night','autumn-night']))
+            block='\n'.join(line for line in block.splitlines() if not any(key in line for key in ['forest-night','moon-garden','lake-night','autumn-night']))
             for key,(obj,*_) in themes.items():
               block += '\n "'+key+'":'+obj+','
             h=h[:start]+block+h[end:]
@@ -2590,14 +2590,15 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
             h=p.read_text(encoding='utf-8')
             for key in ['gradient-forest','gradient-blossom','gradient-lake','gradient-autumn']:
               assert ('value="'+key+'"') in h and ('"'+key+'":') in h and ('body[data-theme="'+key+'"]') in h, 'Missing '+key+' in '+str(p)
             for old in ['value="forest-night"','value="moon-garden"','value="lake-night"','value="autumn-night"']:
               assert old not in h, 'Old dark theme option remains: '+old
-            assert r'</style>\\n</head>' not in h, 'Literal backslash-n found in header'
-            assert '</style>\n</head>' in h, 'Normal header line break missing'
+            assert r'</style>\n</head>' not in h, 'Literal backslash-n found in header'
+            assert re.search(r'</style>\\s*</head>',h), 'Normal header closing structure missing'
           print('GRADIENT_THEME_AND_HEADER_CHECKS_OK')
           PY
       - name: Upload complete prepared Zej source project for safe theme work
