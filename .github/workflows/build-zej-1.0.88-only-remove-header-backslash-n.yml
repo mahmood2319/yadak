@@ -2616,11 +2616,128 @@ jobs:
       - name: Upload complete prepared Zej source project for safe theme work
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.88-complete-prepared-source
+          name: Zej-1.0.89-complete-prepared-source
           path: project/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
+      - name: Replace pale gradients with five readable glass themes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, hashlib
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app'
+          protected=[java/'AlarmService.java',java/'AlarmActivity.java',java/'AdhanPlaybackService.java']
+          before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+          css=r"""
+          /* Zej 1.0.89: vivid gradients stay behind high-contrast glass surfaces */
+          body[data-theme="glass-ocean"]{--bg:#b9e3df;--ink:#173747;--muted:#526f7a;--accent:#12677b;--accent-soft:#d8f0ed;--surface:rgba(255,255,255,.91);--calendar-line:rgba(22,92,112,.22);--ornament:#12677b;background-image:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.62),transparent 31%),radial-gradient(ellipse at 90% 92%,rgba(65,172,165,.42),transparent 34%),linear-gradient(128deg,#17647d 0%,#3eaaa7 48%,#c2e6d1 100%)!important;background-attachment:fixed!important}
+          body[data-theme="glass-emerald"]{--bg:#c5e4c8;--ink:#173d32;--muted:#587568;--accent:#17664e;--accent-soft:#dcefe0;--surface:rgba(255,255,255,.92);--calendar-line:rgba(28,100,73,.22);--ornament:#b18a3e;background-image:radial-gradient(ellipse at 8% 12%,rgba(255,255,255,.6),transparent 32%),radial-gradient(ellipse at 90% 88%,rgba(233,210,119,.42),transparent 34%),linear-gradient(130deg,#17634f 0%,#58a77b 48%,#d8d98b 100%)!important;background-attachment:fixed!important}
+          body[data-theme="glass-sunset"]{--bg:#f5d0a6;--ink:#4c2d26;--muted:#806052;--accent:#a94d35;--accent-soft:#f7e1c9;--surface:rgba(255,255,255,.92);--calendar-line:rgba(153,77,48,.22);--ornament:#b75b38;background-image:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.5),transparent 30%),radial-gradient(ellipse at 88% 90%,rgba(255,206,119,.48),transparent 34%),linear-gradient(128deg,#b94d43 0%,#e98c4c 48%,#f2d18b 100%)!important;background-attachment:fixed!important}
+          body[data-theme="glass-violet"]{--bg:#ded0ef;--ink:#35284e;--muted:#746487;--accent:#65499a;--accent-soft:#eee5f7;--surface:rgba(255,255,255,.92);--calendar-line:rgba(94,68,145,.22);--ornament:#9a679f;background-image:radial-gradient(ellipse at 10% 10%,rgba(255,255,255,.62),transparent 31%),radial-gradient(ellipse at 90% 88%,rgba(235,159,193,.42),transparent 35%),linear-gradient(130deg,#51448b 0%,#9272bd 48%,#e7a7bd 100%)!important;background-attachment:fixed!important}
+          body[data-theme="glass-forest"]{--bg:#d4e1b6;--ink:#263e2e;--muted:#65765a;--accent:#315f42;--accent-soft:#e4edcf;--surface:rgba(255,255,255,.92);--calendar-line:rgba(65,105,57,.22);--ornament:#a77b36;background-image:radial-gradient(ellipse at 10% 9%,rgba(255,255,255,.58),transparent 31%),radial-gradient(ellipse at 90% 90%,rgba(227,193,106,.44),transparent 34%),linear-gradient(130deg,#245c48 0%,#79a76b 49%,#e2cb80 100%)!important;background-attachment:fixed!important}
+          body[data-theme^="glass-"]{background-size:cover!important}
+          body[data-theme^="glass-"] .app{color:var(--ink)!important}
+          body[data-theme^="glass-"] .panel,body[data-theme^="glass-"] .stat,body[data-theme^="glass-"] .archive-item,body[data-theme^="glass-"] .desk-board,body[data-theme^="glass-"] .reminder-box,body[data-theme^="glass-"] .global-result,body[data-theme^="glass-"] .global-empty,body[data-theme^="glass-"] .official-events,body[data-theme^="glass-"] .modal,body[data-theme^="glass-"] .more-item,body[data-theme^="glass-"] .dua-card,body[data-theme^="glass-"] .zikr-card,body[data-theme^="glass-"] .knowledge-article,body[data-theme^="glass-"] .knowledge-note,body[data-theme^="glass-"] .quran-panel,body[data-theme^="glass-"] .welcome{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,255,255,.78))!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.78)!important;box-shadow:0 10px 30px rgba(20,35,45,.13),inset 0 1px 0 rgba(255,255,255,.85)!important;backdrop-filter:blur(16px) saturate(145%)!important;-webkit-backdrop-filter:blur(16px) saturate(145%)!important}
+          body[data-theme^="glass-"] .welcome{background:linear-gradient(110deg,rgba(255,255,255,.96),rgba(255,255,255,.76))!important}
+          body[data-theme^="glass-"] .panel h1,body[data-theme^="glass-"] .panel h2,body[data-theme^="glass-"] .panel h3,body[data-theme^="glass-"] .panel p,body[data-theme^="glass-"] .stat strong,body[data-theme^="glass-"] .stat span{color:var(--ink)}
+          body[data-theme^="glass-"] .btn,body[data-theme^="glass-"] .tab,body[data-theme^="glass-"] .calendar-head button,body[data-theme^="glass-"] .date-picker-head button,body[data-theme^="glass-"] .close,body[data-theme^="glass-"] .check-add{background:rgba(255,255,255,.86)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.94)!important;border-radius:14px!important;box-shadow:0 4px 14px rgba(25,38,45,.12),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(12px) saturate(150%)!important;-webkit-backdrop-filter:blur(12px) saturate(150%)!important}
+          body[data-theme^="glass-"] .btn.primary,body[data-theme^="glass-"] .tab.active{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 72%,white))!important;color:#fff!important;border-color:rgba(255,255,255,.52)!important;box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 28%,transparent)!important}
+          body[data-theme^="glass-"] .btn.danger{background:rgba(255,232,230,.94)!important;color:#8c302c!important}
+          body[data-theme^="glass-"] .tabs{background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.78)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+          body[data-theme^="glass-"] .field input,body[data-theme^="glass-"] .field textarea,body[data-theme^="glass-"] .field select,body[data-theme^="glass-"] .search,body[data-theme^="glass-"] .global-search-input{background:rgba(255,255,255,.94)!important;color:var(--ink)!important;border:1px solid rgba(30,60,70,.18)!important}
+          body[data-theme^="glass-"] .calendar-grid .day,body[data-theme^="glass-"] .date-picker-grid .date-day{background:rgba(255,255,255,.9)!important;color:var(--ink)!important;border-color:rgba(40,70,80,.14)!important}
+          body[data-theme^="glass-"] .calendar-grid .day.selected,body[data-theme^="glass-"] .date-picker-grid .date-day.selected{background:var(--accent)!important;color:#fff!important}
+          body[data-theme^="glass-"] .calendar-grid .day.friday,body[data-theme^="glass-"] .calendar-grid .day.official-holiday{color:#b42318!important}
+          body[data-theme^="glass-"] .header-clock{color:var(--accent)!important}
+          @media(prefers-reduced-transparency:reduce){body[data-theme^="glass-"] .panel,body[data-theme^="glass-"] .stat,body[data-theme^="glass-"] .btn,body[data-theme^="glass-"] .tab{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,255,255,.97)!important}}
+          @media(prefers-reduced-motion:reduce){body[data-theme^="glass-"] *,body[data-theme^="glass-"] *:before,body[data-theme^="glass-"] *:after{transition:none!important;animation:none!important}}
+          """
+          options='''<optgroup label="✨ گرادینت شیشه‌ای"><option value="glass-ocean">🌊 اقیانوس شیشه‌ای</option><option value="glass-emerald">💎 زمردی لوکس</option><option value="glass-sunset">🌅 غروب گرم</option><option value="glass-violet">🔮 بنفش کهکشانی</option><option value="glass-forest">🌿 جنگل زنده</option></optgroup>'''
+          additions=''',
+           "glass-ocean":{bg:"#b9e3df",ink:"#173747",accent:"#12677b",soft:"#d8f0ed"},
+           "glass-emerald":{bg:"#c5e4c8",ink:"#173d32",accent:"#17664e",soft:"#dcefe0"},
+           "glass-sunset":{bg:"#f5d0a6",ink:"#4c2d26",accent:"#a94d35",soft:"#f7e1c9"},
+           "glass-violet":{bg:"#ded0ef",ink:"#35284e",accent:"#65499a",soft:"#eee5f7"},
+           "glass-forest":{bg:"#d4e1b6",ink:"#263e2e",accent:"#315f42",soft:"#e4edcf"}'''
+          for p in [Path('project/index.html'),base/'assets/index.html']:
+              h=p.read_text(encoding='utf-8')
+              # Remove the previous washed-out gradient theme rules and the four obsolete dark nature rules.
+              h=re.sub(r'(?m)^body\[data-theme="gradient-[^"]+"\][^\n]*\n?','',h)
+              h=re.sub(r'(?m)^body\[data-theme\^="gradient-"\][^\n]*\n?','',h)
+              h=re.sub(r'(?m)^body\[data-theme="(?:forest-night|moon-garden|lake-night|autumn-night)"\][^\n]*\n?','',h)
+              # Replace the old four-theme selector group with five glass-gradient themes.
+              h=re.sub(r'<optgroup label="🎨 طبیعت گرادینتی">.*?</optgroup>',options,h,count=1,flags=re.S)
+              if 'value="glass-ocean"' not in h:
+                  h=h.replace('</select>',options+'</select>',1)
+              # Replace old palette entries and register the new theme palettes.
+              for old in ['gradient-forest','gradient-blossom','gradient-lake','gradient-autumn']:
+                  h=re.sub(r'\s*"'+old+r'":\{[^}]*\},?','',h,count=1)
+              start=h.find('const THEMES={')
+              end=h.find('\n};',start)
+              if start<0 or end<0: raise SystemExit('THEMES object not found')
+              if '"glass-ocean"' not in h[start:end]:
+                  h=h[:end]+additions+h[end:]
+              # Keep existing users' selected theme, mapping retired keys to the closest new palette.
+              marker='function setTheme(name){'
+              migration='''const ZEJ_LEGACY_THEME_MAP={"gradient-forest":"glass-forest","gradient-blossom":"glass-violet","gradient-lake":"glass-ocean","gradient-autumn":"glass-sunset","forest-night":"glass-forest","moon-garden":"glass-violet","lake-night":"glass-ocean","autumn-night":"glass-sunset"};\n'''
+              if 'const ZEJ_LEGACY_THEME_MAP=' not in h:
+                  h=h.replace(marker,migration+marker,1)
+              h=h.replace('function setTheme(name){\n if(!THEMES[name])name="classic";','function setTheme(name){\n name=ZEJ_LEGACY_THEME_MAP[name]||name;\n if(!THEMES[name])name="classic";',1)
+              if 'id="zej-glass-gradient-themes"' in h:
+                  h=re.sub(r'<style id="zej-glass-gradient-themes">.*?</style>','',h,count=1,flags=re.S)
+              h=h.replace('</head>','<style id="zej-glass-gradient-themes">'+css+'</style>\n</head>',1)
+              p.write_text(h,encoding='utf-8')
+              check=p.read_text(encoding='utf-8')
+              for token in ['glass-ocean','glass-emerald','glass-sunset','glass-violet','glass-forest','backdrop-filter:blur(16px)','rgba(255,255,255,.94)']:
+                  if token not in check: raise SystemExit('Missing theme safeguard: '+token+' in '+str(p))
+              if 'gradient-forest">🌲 جنگل سبز و طلایی' in check: raise SystemExit('Old pale gradient selector still visible')
+              print('FIVE_GLASS_GRADIENT_THEMES_READY',p)
+          after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+          if before!=after: raise SystemExit('Protected alarm/adhan playback sources changed')
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>89',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.89"',g)
+          if not re.search(r'(?m)^\s*versionCode\s+89\s*        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.89-Glass-Themes-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,g) or not re.search(r'(?m)^\s*versionName\s+["\']1\.0\.89["\']\s*        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.88-Separated-Readable-Lock-Card-debug-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,g):
+              raise SystemExit('Version 1.0.89 update failed')
+          gradle.write_text(g,encoding='utf-8')
+          print('VERSION_1_0_89_SET; ALARM_AND_ADHAN_SOURCE_HASHES_UNCHANGED')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S|re.I)
+          Path('/tmp/zej-inline-glass.js').write_text('\n'.join(scripts),encoding='utf-8')
+          assert all(x in s for x in ['glass-ocean','glass-emerald','glass-sunset','glass-violet','glass-forest'])
+          assert 'ZEJ_LEGACY_THEME_MAP' in s and 'zej-glass-gradient-themes' in s
+          assert 'AlarmActivity.java' not in s
+          print('GLASS_THEME_HTML_VALIDATION_OK')
+          PY
+          node --check /tmp/zej-inline-glass.js
+          grep -q 'versionCode 89' project/native-android/app/build.gradle
+          grep -q 'versionName "1.0.89"' project/native-android/app/build.gradle
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
