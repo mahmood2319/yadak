@@ -2556,14 +2556,14 @@ jobs:
           old_options='<optgroup label="🌙 طبیعت · تاریک"><option value="forest-night">🌌 جنگل شب</option><option value="moon-garden">🌙 باغ مهتابی</option><option value="lake-night">🌊 دریاچه شب</option><option value="autumn-night">🔥 پاییز نیمه‌شب</option></optgroup>'
           new_options='<optgroup label="🎨 طبیعت گرادینتی"><option value="gradient-forest">🌲 جنگل سبز و طلایی</option><option value="gradient-blossom">🌸 شکوفه‌های بهاری</option><option value="gradient-lake">🏞️ کوهستان و دریاچه</option><option value="gradient-autumn">🍁 غروب پاییزی</option></optgroup>'
           themes={
-            'gradient-forest':('{bg:"#e7f0df",ink:"#244536",accent:"#347653",soft:"#d5e7d4"}','linear-gradient(135deg,#dcebd5 0%,#eff2d7 48%,#c5dfd0 100%)','season-spring.svg','#244536','#347653'),
-            'gradient-blossom':('{bg:"#f7e9ed",ink:"#563b50",accent:"#b65f83",soft:"#f1d6e0"}','linear-gradient(135deg,#f8e4e8 0%,#f5e9dc 52%,#e6d9f1 100%)','season-spring.svg','#563b50','#b65f83'),
-            'gradient-lake':('{bg:"#e3f0f4",ink:"#23485b",accent:"#347f9a",soft:"#d0e6eb"}','linear-gradient(135deg,#d9edf2 0%,#e8f0ed 48%,#c9dced 100%)','season-summer.svg','#23485b','#347f9a'),
-            'gradient-autumn':('{bg:"#f4e4d1",ink:"#62402c",accent:"#b45e32",soft:"#efd0ad"}','linear-gradient(135deg,#f5dfc4 0%,#edc8a6 48%,#e9d7b7 100%)','season-autumn.svg','#62402c','#b45e32')
+            'gradient-forest':('{bg:"#e7f0df",ink:"#244536",accent:"#347653",soft:"#d5e7d4"}','linear-gradient(135deg,#dcebd5 0%,#eff2d7 48%,#c5dfd0 100%)','season-spring.svg','#244536','#347653','#e7f0df','#d5e7d4'),
+            'gradient-blossom':('{bg:"#f7e9ed",ink:"#563b50",accent:"#b65f83",soft:"#f1d6e0"}','linear-gradient(135deg,#f8e4e8 0%,#f5e9dc 52%,#e6d9f1 100%)','season-spring.svg','#563b50','#b65f83','#f7e9ed','#f1d6e0'),
+            'gradient-lake':('{bg:"#e3f0f4",ink:"#23485b",accent:"#347f9a",soft:"#d0e6eb"}','linear-gradient(135deg,#d9edf2 0%,#e8f0ed 48%,#c9dced 100%)','season-summer.svg','#23485b','#347f9a','#e3f0f4','#d0e6eb'),
+            'gradient-autumn':('{bg:"#f4e4d1",ink:"#62402c",accent:"#b45e32",soft:"#efd0ad"}','linear-gradient(135deg,#f5dfc4 0%,#edc8a6 48%,#e9d7b7 100%)','season-autumn.svg','#62402c','#b45e32','#f4e4d1','#efd0ad')
           }
           css=[]
-          for name,(obj,gradient,art,ink,accent) in themes.items():
-            css.append(f'body[data-theme="{name}"]{{--bg:'+obj.split('bg:')[1].split(',')[0]+';--ink:'+ink+';--muted:#718174;--accent:'+accent+';--accent-soft:'+obj.split('soft:')[1].split('}')[0]+';--surface:#ffffffed;--calendar-line:#dfdfd2;--ornament:'+accent+';background-image:'+gradient+',radial-gradient(#ffffff66 1px,transparent 1px);background-size:cover,22px 22px}')
+          for name,(obj,gradient,art,ink,accent,bg,soft) in themes.items():
+            css.append(f'body[data-theme="{name}"]{{--bg:{bg};--ink:{ink};--muted:#718174;--accent:{accent};--accent-soft:{soft};--surface:#ffffffed;--calendar-line:#dfdfd2;--ornament:{accent};background-image:{gradient},radial-gradient(#ffffff66 1px,transparent 1px);background-size:cover,22px 22px}}')
             css.append(f'body[data-theme="{name}"] .welcome{{background-image:linear-gradient(90deg,#ffffffed 0%,#ffffffc9 43%,#ffffff35 100%),url("illustrations/{art}");background-size:cover;background-position:center;color:{ink};border:1px solid #ffffffb8}}')
           css.append('body[data-theme^="gradient-"] .panel,body[data-theme^="gradient-"] .stat{background:rgba(255,255,255,.88);backdrop-filter:blur(2px);border-color:rgba(255,255,255,.8)}')
           css.append('body[data-theme^="gradient-"] .tabs{background:rgba(255,255,255,.94)}')
@@ -2575,8 +2575,7 @@ jobs:
             start=h.find('const THEMES={'); end=h.find('\n};',start)
             if start<0 or end<0: raise SystemExit('Theme map missing: '+str(p))
             block=h[start:end]
-            for key in ['forest-night','moon-garden','lake-night','autumn-night']:
-              block=re.sub(r'(?m)^\\s*["\\']?'+re.escape(key)+r'["\\']?:\\{[^\\n]*\\},?\\n','',block)
+            block='\\n'.join(line for line in block.splitlines() if not any(key in line for key in ['forest-night','moon-garden','lake-night','autumn-night']))
             for key,(obj,*_) in themes.items():
               block += '\n "'+key+'":'+obj+','
             h=h[:start]+block+h[end:]
