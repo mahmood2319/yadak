@@ -2318,8 +2318,8 @@ jobs:
           }'''
           s=replace_function(s,'calendarDateSummary',summary)
           s=s.replace('escapeHtml(e)}</li>','escapeHtml(respectfulOfficialEvent(e))}</li>')
-          old_events='official.map(e=>`<li>${escapeHtml(respectfulOfficialEvent(e))}</li>`).join("")'
-          new_events='official.map((e,i)=>`<li>${escapeHtml(respectfulOfficialEvent(e))}${i===0&&isOfficialHoliday(key)?\'<span class="official-holiday-label">تعطیل رسمی</span>\':\'\'}</li>`).join("")'
+          old_events="""official.map(e=>`<li>${escapeHtml(respectfulOfficialEvent(e))}</li>`).join("")"""
+          new_events="""official.map((e,i)=>`<li>${escapeHtml(respectfulOfficialEvent(e))}${i===0&&isOfficialHoliday(key)?'<span class="official-holiday-label">تعطیل رسمی</span>':''}</li>`).join("")"""
           if old_events in s:s=s.replace(old_events,new_events,1)
           elif new_events not in s:raise SystemExit('Calendar event label insertion point missing')
           old_html='<div id="fullCalendar"></div><div id="calendarDateSummary" class="official-events" aria-live="polite"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div>'
