@@ -1,4 +1,4 @@
-name: Build Zej 1.0.89 calendar JavaScript hotfix
+name: Build Zej 1.0.90 calendar JavaScript hotfix
 
 on:
   workflow_dispatch:
@@ -1163,7 +1163,7 @@ jobs:
           PY
           node --check /tmp/zej-inline.js
 
-      - name: Set version 1.0.89
+      - name: Set version 1.0.90
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -1171,8 +1171,8 @@ jobs:
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>89',s)
-          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.89"',s)
-          assert re.search(r'(?m)^\s*versionCode\s+89\s*$',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.90"',s)
+          assert re.search(r'(?m)^\s*versionCode\s+90\s*$',s)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.89["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
@@ -1938,10 +1938,10 @@ jobs:
           for i,line in enumerate(lines):
               stripped=line.strip()
               indent=line[:len(line)-len(line.lstrip())]
-              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 89'
-              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.89"'
-          if not any(x.strip()=='versionCode 89' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.89"' for x in lines): raise SystemExit('versionName update failed')
+              if stripped.startswith('versionCode '): lines[i]=indent+'versionCode 90'
+              if stripped.startswith('versionName '): lines[i]=indent+'versionName "1.0.90"'
+          if not any(x.strip()=='versionCode 90' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.90"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
           if before!=after: raise SystemExit('Alarm/adhan protected files changed unexpectedly')
@@ -2051,7 +2051,7 @@ jobs:
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in html
           assert 'postZejLockCardDiagnostic' not in main
           assert 'آزمایش اعلان صفحه قفل' not in bridge+main
-          assert 'versionCode 89' in gradle and 'versionName "1.0.89"' in gradle
+          assert 'versionCode 90' in gradle and 'versionName "1.0.90"' in gradle
           for name in ['AlarmService.java','AlarmActivity.java']:
               assert (base/'java/ir/yadak/app'/name).is_file()
           print('ZEJ_1_0_83_REAL_LOCK_NOTIFICATION_PATH_GUARDS_OK')
@@ -2726,13 +2726,141 @@ jobs:
               raise SystemExit('Android asset was not validated')
           print('ANDROID_CALENDAR_HANDLER_FIXED')
           PY
+      - name: Restore every official holiday reason and remove stray newline token
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          targets=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
+          holiday_dates_1406=[
+            "1406/01/01","1406/01/02","1406/01/03","1406/01/04","1406/01/12","1406/01/13","1406/01/14",
+            "1406/02/27","1406/03/04","1406/03/14","1406/03/15","1406/03/24","1406/03/25",
+            "1406/05/03","1406/05/11","1406/05/12","1406/05/20","1406/05/29",
+            "1406/08/11","1406/09/21","1406/10/23","1406/11/22","1406/11/28",
+            "1406/12/08","1406/12/09","1406/12/29"
+          ]
+          holiday_set='OFFICIAL_HOLIDAY_DATES_1406=new Set(['+','.join(repr(x) for x in holiday_dates_1406)+'])'
+          reasons={
+            "1405/01/01":["عید سعید فطر و آغاز نوروز","عید سعید فطر"],
+            "1405/01/02":["عید فطر و تعطیلی نوروز","عید فطر"],
+            "1405/01/03":["عید نوروز","عید نوروز"],
+            "1405/01/04":["عید نوروز","عید نوروز"],
+            "1405/01/12":["روز جمهوری اسلامی ایران","روز جمهوری اسلامی"],
+            "1405/01/13":["روز طبیعت؛ سیزده‌به‌در","روز طبیعت"],
+            "1405/01/25":["شهادت امام جعفر صادق علیه‌السلام","شهادت امام جعفر صادق"],
+            "1405/03/06":["عید سعید قربان","عید سعید قربان"],
+            "1405/03/14":["رحلت حضرت امام خمینی و عید سعید غدیر خم","رحلت امام خمینی"],
+            "1405/03/15":["قیام خونین ۱۵ خرداد","قیام ۱۵ خرداد"],
+            "1405/04/03":["تاسوعای حسینی","تاسوعای حسینی"],
+            "1405/04/04":["عاشورای حسینی","عاشورای حسینی"],
+            "1405/05/13":["اربعین حسینی","اربعین حسینی"],
+            "1405/05/21":["رحلت پیامبر اکرم و شهادت امام حسن مجتبی علیه‌السلام","رحلت پیامبر"],
+            "1405/05/22":["شهادت امام رضا علیه‌السلام","شهادت امام رضا"],
+            "1405/05/30":["شهادت امام حسن عسکری علیه‌السلام و آغاز امامت حضرت ولی‌عصر","شهادت امام حسن عسکری"],
+            "1405/06/08":["میلاد پیامبر اکرم و امام جعفر صادق علیه‌السلام","میلاد پیامبر"],
+            "1405/08/22":["شهادت حضرت فاطمه زهرا سلام‌الله‌علیها","شهادت حضرت فاطمه زهرا"],
+            "1405/10/02":["ولادت امام علی علیه‌السلام و روز پدر","ولادت امام علی"],
+            "1405/10/16":["مبعث حضرت رسول اکرم صلی‌الله‌علیه‌وآله","مبعث پیامبر"],
+            "1405/11/04":["ولادت حضرت قائم عجل‌الله‌تعالی‌فرجه","ولادت حضرت قائم"],
+            "1405/11/22":["پیروزی انقلاب اسلامی ایران","پیروزی انقلاب"],
+            "1405/12/09":["شهادت امام علی علیه‌السلام","شهادت امام علی"],
+            "1405/12/19":["عید سعید فطر","عید سعید فطر"],
+            "1405/12/20":["تعطیل به مناسبت عید سعید فطر","عید فطر"],
+            "1405/12/29":["روز ملی شدن صنعت نفت ایران","روز ملی شدن صنعت نفت"],
+            "1406/01/01":["آغاز نوروز","آغاز نوروز"],
+            "1406/01/02":["عید نوروز","عید نوروز"],
+            "1406/01/03":["عید نوروز","عید نوروز"],
+            "1406/01/04":["عید نوروز","عید نوروز"],
+            "1406/01/12":["روز جمهوری اسلامی ایران","روز جمهوری اسلامی"],
+            "1406/01/13":["روز طبیعت؛ سیزده‌به‌در","روز طبیعت"],
+            "1406/01/14":["شهادت حضرت امام جعفر صادق علیه‌السلام","امام جعفر صادق"],
+            "1406/02/27":["عید سعید قربان","عید سعید قربان"],
+            "1406/03/04":["عید سعید غدیر خم","عید سعید غدیر"],
+            "1406/03/14":["رحلت حضرت امام خمینی","رحلت حضرت امام خمینی"],
+            "1406/03/15":["قیام خونین ۱۵ خرداد","قیام خونین"],
+            "1406/03/24":["تاسوعای حسینی","تاسوعای حسینی"],
+            "1406/03/25":["عاشورای حسینی","عاشورای حسینی"],
+            "1406/05/03":["اربعین حسینی","اربعین حسینی"],
+            "1406/05/11":["رحلت حضرت رسول اکرم و شهادت حضرت امام حسن مجتبی علیه‌السلام","رحلت حضرت رسول"],
+            "1406/05/12":["شهادت حضرت امام رضا علیه‌السلام","شهادت حضرت امام رضا"],
+            "1406/05/20":["شهادت حضرت امام حسن عسکری و آغاز امامت حضرت ولی‌عصر","شهادت حضرت امام حسن عسکری"],
+            "1406/05/29":["ولادت حضرت رسول اکرم و ولادت حضرت امام جعفر صادق علیه‌السلام","ولادت حضرت رسول"],
+            "1406/08/11":["شهادت حضرت فاطمه زهرا سلام‌الله‌علیها","شهادت حضرت فاطمه زهرا"],
+            "1406/09/21":["ولادت حضرت امام علی علیه‌السلام و روز پدر؛ آغاز ایام‌البیض و اعتکاف","ولادت حضرت امام علی"],
+            "1406/10/23":["ولادت حضرت قائم عجل‌الله‌تعالی‌فرجه","ولادت حضرت قائم"],
+            "1406/11/22":["پیروزی انقلاب اسلامی ایران","پیروزی انقلاب"],
+            "1406/11/28":["شهادت حضرت امام علی علیه‌السلام","شهادت حضرت امام علی"],
+            "1406/12/08":["عید سعید فطر","عید سعید فطر"],
+            "1406/12/09":["تعطیل به مناسبت عید سعید فطر","عید فطر"],
+            "1406/12/29":["روز ملی شدن صنعت نفت ایران","روز ملی شدن صنعت نفت"]
+          }
+          for path in targets:
+              html=path.read_text(encoding='utf-8')
+              html,n=re.subn(r'OFFICIAL_HOLIDAY_DATES_1406=new Set\(\[[^\]]*\]\)',holiday_set,html,count=1)
+              if n!=1: raise SystemExit(f'Could not replace official 1406 holiday dates in {path}')
+              marker='function isCalendarFriday(key){'
+              if 'ZEJ_HOLIDAY_REASON_FALLBACKS' not in html:
+                  if marker not in html: raise SystemExit(f'Calendar insertion point missing in {path}')
+                  block='''const ZEJ_HOLIDAY_REASON_FALLBACKS='''+repr(reasons)+''';
+          const _zejOriginalOfficialEventsFor=officialEventsFor;
+          officialEventsFor=function(key){
+            const events=(_zejOriginalOfficialEventsFor(key)||[]).slice();
+            const item=ZEJ_HOLIDAY_REASON_FALLBACKS[key];
+            if(item&&!events.some(e=>String(e).includes(item[1])))events.unshift(item[0]);
+            return events;
+          };
+          '''
+                  html=html.replace(marker,block+marker,1)
+              # Remove a literal backslash+n token from the whole header, including siblings of .brand.
+              clean_script=r'''<style id="zej-hide-extra-newline-token">.zej-hide-extra-newline-token::before,.zej-hide-extra-newline-token::after{content:none!important;display:none!important}</style>
+          <script id="zej-remove-extra-newline-token">
+          (() => {
+            if (window.zejRemoveExtraNewlineToken) return;
+            window.zejRemoveExtraNewlineToken = true;
+            const isToken = v => String(v || '').replace(/\u200b/g,'').trim() === '\\n';
+            const clean = () => {
+              const root = document.querySelector('header .header-identity') || document.querySelector('header');
+              if (!root) return;
+              const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+              const nodes = [];
+              while (walker.nextNode()) nodes.push(walker.currentNode);
+              nodes.forEach(node => { if (isToken(node.nodeValue)) node.remove(); });
+              root.querySelectorAll('*').forEach(el => {
+                if (el.closest('svg')) return;
+                for (const pseudo of ['::before','::after']) {
+                  const value = getComputedStyle(el,pseudo).content || '';
+                  const normalized = value.replace(/^['"]|['"]$/g,'').trim();
+                  if (normalized === '\\n') el.classList.add('zej-hide-extra-newline-token');
+                }
+              });
+            };
+            clean();
+            new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+          })();
+          </script>'''
+              if 'id="zej-remove-extra-newline-token"' not in html:
+                  if '</head>' not in html: raise SystemExit(f'HTML head missing in {path}')
+                  html=html.replace('</head>',clean_script+'\\n</head>',1)
+              path.write_text(html,encoding='utf-8')
+              check=path.read_text(encoding='utf-8')
+              if '1406/03/15' not in check or 'قیام خونین ۱۵ خرداد' not in check:
+                  raise SystemExit(f'15 Khordad 1406 reason missing in {path}')
+              if 'id="zej-remove-extra-newline-token"' not in check:
+                  raise SystemExit(f'Newline cleanup missing in {path}')
+              scripts=re.findall(r'<script[^>]*>(.*?)</script>',check,re.S|re.I)
+              for i,script in enumerate(scripts):
+                  tmp=Path(f'/tmp/zej-holiday-{path.parent.name}-{i}.js')
+                  tmp.write_text(script,encoding='utf-8')
+                  subprocess.run(['node','--check',str(tmp)],check=True)
+              print('HOLIDAY_REASON_FALLBACKS_AND_NEWLINE_CLEANUP_VALID',path,'scripts=',len(scripts))
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.89-Calendar-JavaScript-Hotfix-debug-apk
+          name: Zej-1.0.90-Calendar-JavaScript-Hotfix-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
