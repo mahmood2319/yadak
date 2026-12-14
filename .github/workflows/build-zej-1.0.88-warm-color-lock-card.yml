@@ -2641,7 +2641,7 @@ jobs:
           button:active{transform:translateY(1px);}
           @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}}
           '''
-          targets=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
+          targets=[Path('project/native-android/app/src/main/assets/index.html')]
           fixed=0
           for p in targets:
               s=p.read_text(encoding='utf-8')
