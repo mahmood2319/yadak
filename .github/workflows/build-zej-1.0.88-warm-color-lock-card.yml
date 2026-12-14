@@ -2800,7 +2800,6 @@ jobs:
                   if marker not in html: raise SystemExit(f'Calendar insertion point missing in {path}')
                   # Override the holiday Set at a stable function boundary; avoid matching imported source formatting.
                   block='OFFICIAL_HOLIDAY_DATES_1406=new Set('+repr(holiday_dates_1406)+');\\nconst ZEJ_HOLIDAY_REASON_FALLBACKS='+repr(reasons)+''';
-'''+repr(reasons)+''';
           const _zejOriginalOfficialEventsFor=officialEventsFor;
           officialEventsFor=function(key){
             const events=(_zejOriginalOfficialEventsFor(key)||[]).slice();
