@@ -1170,7 +1170,7 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>89',s)
+          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>90',s)
           s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.90"',s)
           assert re.search(r'(?m)^\s*versionCode\s+90\s*$',s)
           assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.89["\']\s*$',s)
