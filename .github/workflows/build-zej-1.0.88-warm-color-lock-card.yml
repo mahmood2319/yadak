@@ -2327,6 +2327,22 @@ jobs:
           new_events="""official.map((e,i)=>`<li>${escapeHtml(respectfulOfficialEvent(e))}${i===0&&isOfficialHoliday(key)?'<span class="official-holiday-label">تعطیل رسمی</span>':''}</li>`).join("")"""
           if old_events in s:s=s.replace(old_events,new_events,1)
           elif new_events not in s:raise SystemExit('Calendar event label insertion point missing')
+          new_render='''function renderFullCalendar(){
+           if(!calendarYear){const p=jParts(new Date());calendarYear=p.y;calendarMonth=p.m}
+           renderMultiCalendar();
+           document.querySelectorAll("[data-calendar-mode]").forEach(b=>{const active=b.dataset.calendarMode===calendarMode;b.classList.toggle("primary",active);b.setAttribute("aria-pressed",String(active))});
+           const key=calendarSelected||todayKey();
+           $("calendarDateSummary").innerHTML=calendarDateSummary(key);
+           $("calendarDayTitle").textContent="یادآورهای "+longDate(key);
+           const list=notes.filter(n=>n.date===key&&!n.done);
+           $("calendarDayNotes").innerHTML=list.length?list.map(noteHTML).join(""):'<div class="empty">برای این روز یادآوری ثبت نشده 🌱</div>';
+           const official=officialEventsFor(key),holiday=isOfficialHoliday(key);
+           const items=official.map((e,i)=>'<li>'+escapeHtml(respectfulOfficialEvent(e))+(i===0&&holiday?' <span class="official-holiday-label">تعطیل رسمی</span>':'')+'</li>').join("");
+           const holidayOnly=holiday&&!official.length?'<div class="official-holiday-label">تعطیل رسمی</div>':'';
+           const addButton=official.length?'<button class="btn primary" type="button" onclick="addReminderForOfficialDay(\''+key+'\')">＋ ثبت یادآور برای این مناسبت</button>':'';
+           $("calendarDayEvents").innerHTML=(official.length||holiday)?'<div class="official-events"><h4>📌 مناسبت‌های این روز</h4><ul>'+items+'</ul>'+holidayOnly+addButton+'</div>':"";
+          }'''
+          s=replace_function(s,'renderFullCalendar',new_render)
           old_html='<div id="fullCalendar"></div><div id="calendarDateSummary" class="official-events" aria-live="polite"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div>'
           new_html='<div id="calendarDateSummary" class="calendar-date-line" aria-live="polite"></div><div id="fullCalendar"></div><div id="calendarDayEvents"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div></div>'
           if old_html in s:s=s.replace(old_html,new_html,1)
