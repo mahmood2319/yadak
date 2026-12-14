@@ -2401,7 +2401,7 @@ jobs:
               title=' '.join((title or '').split()).strip(' ؛–-')
               if not title or title in {'—','-'}:return
               key=f'1406/{month:02d}/{day:02d}'
-              if re.search(r'\(تعطیل\)|تعطیل\s+به\s+مناسبت',title):holiday_dates.add(key)
+              if 'تعطیل' in title:holiday_dates.add(key)
               events.setdefault(key,[])
               if title not in events[key]:events[key].append(title)
           seen_months=set();main_days=0;main_event_rows=0;supplement_rows=0
