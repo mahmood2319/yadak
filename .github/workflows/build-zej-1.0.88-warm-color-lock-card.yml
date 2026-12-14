@@ -2246,9 +2246,14 @@ jobs:
            "1405/08/22","1405/10/02","1405/10/16","1405/11/04","1405/11/22",
            "1405/12/09","1405/12/19","1405/12/20","1405/12/29"
           ]);
-          let OFFICIAL_HOLIDAY_DATES_1406=new Set();
+          var OFFICIAL_HOLIDAY_DATES_1406;
+          const FIXED_OFFICIAL_HOLIDAY_MMDD=new Set(["01/01","01/02","01/03","01/04","01/12","01/13","03/14","03/15","11/22","12/29"]);
           function isOfficialHoliday(key){
-           return OFFICIAL_HOLIDAY_DATES_1405.has(key)||OFFICIAL_HOLIDAY_DATES_1406.has(key);
+           const p=keyParts(key);if(!p)return false;
+           if(OFFICIAL_HOLIDAY_DATES_1405.has(key))return true;
+           if(OFFICIAL_HOLIDAY_DATES_1406&&OFFICIAL_HOLIDAY_DATES_1406.has(key))return true;
+           if(typeof FUTURE_HOLIDAY_KEYS!=="undefined"&&FUTURE_HOLIDAY_KEYS.has(key))return true;
+           return FIXED_OFFICIAL_HOLIDAY_MMDD.has(pad(p.m)+"/"+pad(p.d));
           }
           function respectfulOfficialEvent(value){
            let out=String(value||"");
@@ -2361,6 +2366,7 @@ jobs:
           assert 'function isCalendarFriday' in check and 'function respectfulOfficialEvent' in check
           assert 'calendar-date-line' in check and 'official-holiday' in check
           assert 'OFFICIAL_HOLIDAY_DATES_1405.has(key)' in check
+          assert 'FIXED_OFFICIAL_HOLIDAY_MMDD' in check
           assert 'official-holiday-label' in check
           assert '1405/10/02' in check and '1405/10/16' in check
           assert 'if(p.y===1405)return exact||[];' in check
@@ -2567,17 +2573,8 @@ jobs:
           }'''
           if old in s:s=s.replace(old,new,1)
           elif new not in s:raise SystemExit('1406-only resolver not found; refusing unsafe replacement')
-          old_holiday='''function isOfficialHoliday(key){
-           const events=officialEventsFor(key);
-           return events.some(e=>/تعطیل|عید نوروز|تعطیلات نوروز|عید سعید فطر|عید سعید قربان|تاسوعا|عاشورا|روز جمهوری اسلامی ایران|روز طبیعت|پیروزی انقلاب اسلامی ایران|رحلت امام خمینی|قیام ۱۵ خرداد/.test(e));
-          }'''
-          new_holiday='''function isOfficialHoliday(key){
-           if(typeof FUTURE_HOLIDAY_KEYS!=="undefined"&&FUTURE_HOLIDAY_KEYS.has(key))return true;
-           const events=officialEventsFor(key);
-           return events.some(e=>/تعطیل|عید نوروز|تعطیلات نوروز|عید سعید فطر|عید سعید قربان|تاسوعا|عاشورا|روز جمهوری اسلامی ایران|روز طبیعت|پیروزی انقلاب اسلامی ایران|رحلت امام خمینی|قیام ۱۵ خرداد/.test(e));
-          }'''
-          if old_holiday in s:s=s.replace(old_holiday,new_holiday,1)
-          elif new_holiday not in s:raise SystemExit('Holiday resolver not found')
+          if 'OFFICIAL_HOLIDAY_DATES_1405.has(key)' not in s or 'FIXED_OFFICIAL_HOLIDAY_MMDD.has(pad(p.m)+"/"+pad(p.d))' not in s:
+              raise SystemExit('Explicit official holiday metadata was lost before future-year import')
           html.write_text(s,encoding='utf-8')
           check=html.read_text(encoding='utf-8')
           for token in ['OFFICIAL_EVENTS_1407_1410','FUTURE_HOLIDAY_KEYS','p.y>=1411&&p.y<=1416','تاریخ قمری تقریبی']:
