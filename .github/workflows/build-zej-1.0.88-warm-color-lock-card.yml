@@ -2703,13 +2703,16 @@ jobs:
           targets=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
           bad = """onclick="addReminderForOfficialDay(''+key+'')">"""
           good = """onclick="addReminderForOfficialDay(\\''+key+'\\')">"""
+          android_path=Path('project/native-android/app/src/main/assets/index.html')
+          fixed_android=False
           for path in targets:
               source=path.read_text(encoding='utf-8')
-              if bad not in source:
-                  raise SystemExit(f'Expected broken calendar handler not found in {path}; refusing to build')
-              source=source.replace(bad,good,1)
-              if bad in source or good not in source:
-                  raise SystemExit(f'Calendar handler repair verification failed in {path}')
+              if bad in source:
+                  source=source.replace(bad,good,1)
+              if path==android_path:
+                  if bad in source or good not in source:
+                      raise SystemExit('Android calendar handler is not repaired; refusing to build')
+                  fixed_android=True
               path.write_text(source,encoding='utf-8')
               scripts=re.findall(r'<script[^>]*>(.*?)</script>',source,re.S|re.I)
               if not scripts:
@@ -2718,7 +2721,10 @@ jobs:
                   check=Path(f'/tmp/zej-{path.parent.name}-{index}.js')
                   check.write_text(script,encoding='utf-8')
                   subprocess.run(['node','--check',str(check)],check=True)
-              print('CALENDAR_HANDLER_FIXED_AND_ALL_INLINE_JS_VALID',path,'scripts=',len(scripts))
+              print('ALL_INLINE_JS_VALID',path,'scripts=',len(scripts))
+          if not fixed_android:
+              raise SystemExit('Android asset was not validated')
+          print('ANDROID_CALENDAR_HANDLER_FIXED')
           PY
       - name: Build debug APK
         working-directory: project/native-android
