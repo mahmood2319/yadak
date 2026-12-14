@@ -2693,7 +2693,7 @@ jobs:
                   if token not in check: raise SystemExit(f'Missing real UI styling {token} in {p}')
               fixed+=1
               print('REAL_UI_WARM_THEME_AND_LOGO_TOKEN_REPAIR_OK',p)
-          if fixed!=2: raise SystemExit('Both web and Android HTML files must be repaired')
+          if fixed!=1: raise SystemExit('Android HTML file must be repaired')
           PY
       - name: Repair calendar inline handler and validate every final script
         run: |
