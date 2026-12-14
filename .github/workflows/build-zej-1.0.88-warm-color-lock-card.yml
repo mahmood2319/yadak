@@ -2739,7 +2739,6 @@ jobs:
             "1406/08/11","1406/09/21","1406/10/23","1406/11/22","1406/11/28",
             "1406/12/08","1406/12/09","1406/12/29"
           ]
-          holiday_set='OFFICIAL_HOLIDAY_DATES_1406=new Set(['+','.join(repr(x) for x in holiday_dates_1406)+'])'
           reasons={
             "1405/01/01":["عید سعید فطر و آغاز نوروز","عید سعید فطر"],
             "1405/01/02":["عید فطر و تعطیلی نوروز","عید فطر"],
@@ -2796,12 +2795,12 @@ jobs:
           }
           for path in targets:
               html=path.read_text(encoding='utf-8')
-              html,n=re.subn(r'OFFICIAL_HOLIDAY_DATES_1406\s*=\s*new\s+Set\s*\(\s*\[[\s\S]*?\]\s*\)',holiday_set,html,count=1)
-              if n!=1: raise SystemExit(f'Could not replace official 1406 holiday dates in {path}')
               marker='function isCalendarFriday(key){'
               if 'ZEJ_HOLIDAY_REASON_FALLBACKS' not in html:
                   if marker not in html: raise SystemExit(f'Calendar insertion point missing in {path}')
-                  block='''const ZEJ_HOLIDAY_REASON_FALLBACKS='''+repr(reasons)+''';
+                  # Override the holiday Set at a stable function boundary; avoid matching imported source formatting.
+                  block='OFFICIAL_HOLIDAY_DATES_1406=new Set('+repr(holiday_dates_1406)+');\\nconst ZEJ_HOLIDAY_REASON_FALLBACKS='+repr(reasons)+''';
+'''+repr(reasons)+''';
           const _zejOriginalOfficialEventsFor=officialEventsFor;
           officialEventsFor=function(key){
             const events=(_zejOriginalOfficialEventsFor(key)||[]).slice();
