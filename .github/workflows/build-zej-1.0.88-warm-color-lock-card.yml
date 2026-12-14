@@ -2796,7 +2796,7 @@ jobs:
           }
           for path in targets:
               html=path.read_text(encoding='utf-8')
-              html,n=re.subn(r'OFFICIAL_HOLIDAY_DATES_1406=new Set\(\[[^\]]*\]\)',holiday_set,html,count=1)
+              html,n=re.subn(r'OFFICIAL_HOLIDAY_DATES_1406\s*=\s*new\s+Set\s*\(\s*\[[\s\S]*?\]\s*\)',holiday_set,html,count=1)
               if n!=1: raise SystemExit(f'Could not replace official 1406 holiday dates in {path}')
               marker='function isCalendarFriday(key){'
               if 'ZEJ_HOLIDAY_REASON_FALLBACKS' not in html:
