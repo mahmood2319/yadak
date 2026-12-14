@@ -2731,7 +2731,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re, subprocess
-          targets=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
+          targets=[Path('project/native-android/app/src/main/assets/index.html')]
           holiday_dates_1406=[
             "1406/01/01","1406/01/02","1406/01/03","1406/01/04","1406/01/12","1406/01/13","1406/01/14",
             "1406/02/27","1406/03/04","1406/03/14","1406/03/15","1406/03/24","1406/03/25",
