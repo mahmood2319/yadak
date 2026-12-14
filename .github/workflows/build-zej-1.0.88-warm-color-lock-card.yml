@@ -2236,11 +2236,19 @@ jobs:
           .calendar-grid .day.friday,.calendar-grid .day.official-holiday,
           .calendar-grid .day.friday.selected,.calendar-grid .day.official-holiday.selected{color:#b42318!important}
           .calendar-grid .day.selected{font-weight:900!important}
+          .official-holiday-label{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:8px;background:#fde2e2;color:#b42318;font-size:12px;font-weight:900;white-space:nowrap}
           </style>'''
           helpers='''function isCalendarFriday(key){const p=keyParts(key);if(!p)return false;const dt=toDate(p.y,p.m,p.d);return !!dt&&dt.getDay()===5;}
+          const OFFICIAL_HOLIDAY_DATES_1405=new Set([
+           "1405/01/01","1405/01/02","1405/01/03","1405/01/04","1405/01/12","1405/01/13","1405/01/25",
+           "1405/03/06","1405/03/14","1405/03/15","1405/04/03","1405/04/04",
+           "1405/05/13","1405/05/21","1405/05/22","1405/05/30","1405/06/08",
+           "1405/08/22","1405/10/02","1405/10/16","1405/11/04","1405/11/22",
+           "1405/12/09","1405/12/19","1405/12/20","1405/12/29"
+          ]);
+          let OFFICIAL_HOLIDAY_DATES_1406=new Set();
           function isOfficialHoliday(key){
-           const events=officialEventsFor(key);
-           return events.some(e=>/تعطیل|عید نوروز|تعطیلات نوروز|عید سعید فطر|عید سعید قربان|تاسوعا|عاشورا|روز جمهوری اسلامی ایران|روز طبیعت|پیروزی انقلاب اسلامی ایران|رحلت امام خمینی|قیام ۱۵ خرداد/.test(e));
+           return OFFICIAL_HOLIDAY_DATES_1405.has(key)||OFFICIAL_HOLIDAY_DATES_1406.has(key);
           }
           function respectfulOfficialEvent(value){
            let out=String(value||"");
@@ -2310,6 +2318,10 @@ jobs:
           }'''
           s=replace_function(s,'calendarDateSummary',summary)
           s=s.replace('escapeHtml(e)}</li>','escapeHtml(respectfulOfficialEvent(e))}</li>')
+          old_events='official.map(e=>`<li>${escapeHtml(respectfulOfficialEvent(e))}</li>`).join("")'
+          new_events='official.map((e,i)=>`<li>${escapeHtml(respectfulOfficialEvent(e))}${i===0&&isOfficialHoliday(key)?\'<span class="official-holiday-label">تعطیل رسمی</span>\':\'\'}</li>`).join("")'
+          if old_events in s:s=s.replace(old_events,new_events,1)
+          elif new_events not in s:raise SystemExit('Calendar event label insertion point missing')
           old_html='<div id="fullCalendar"></div><div id="calendarDateSummary" class="official-events" aria-live="polite"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div><div id="calendarDayEvents"></div></div>'
           new_html='<div id="calendarDateSummary" class="calendar-date-line" aria-live="polite"></div><div id="fullCalendar"></div><div id="calendarDayEvents"></div><div style="margin-top:15px"><h3 id="calendarDayTitle">یادآورهای این روز</h3><div id="calendarDayNotes"></div></div>'
           if old_html in s:s=s.replace(old_html,new_html,1)
@@ -2348,6 +2360,9 @@ jobs:
           assert 'zej-official-calendar-polish' in check
           assert 'function isCalendarFriday' in check and 'function respectfulOfficialEvent' in check
           assert 'calendar-date-line' in check and 'official-holiday' in check
+          assert 'OFFICIAL_HOLIDAY_DATES_1405.has(key)' in check
+          assert 'official-holiday-label' in check
+          assert '1405/10/02' in check and '1405/10/16' in check
           assert 'if(p.y===1405)return exact||[];' in check
           print('OFFICIAL_1405_EVENT_TABLE_VALIDATED; 22 AZAR ONLY')
           print('FUTURE_YEAR_RECURRING_EVENTS_RESTORED; EXACT_1405_TABLE_TAKES_PRIORITY')
@@ -2380,11 +2395,13 @@ jobs:
                   if m:return int(m.group(1)),num
               return None
           events={}
+          holiday_dates=set()
           def add(month,day,title):
               if not month or not day or day<1 or day>31:return
               title=' '.join((title or '').split()).strip(' ؛–-')
               if not title or title in {'—','-'}:return
               key=f'1406/{month:02d}/{day:02d}'
+              if re.search(r'\(تعطیل\)|تعطیل\s+به\s+مناسبت',title):holiday_dates.add(key)
               events.setdefault(key,[])
               if title not in events[key]:events[key].append(title)
           seen_months=set();main_days=0;main_event_rows=0;supplement_rows=0
@@ -2425,6 +2442,8 @@ jobs:
                                   supplement_rows+=1
           if len(seen_months)!=12 or main_days<360 or len(events)<100:
               raise SystemExit(f'Official 1406 extraction incomplete: months={sorted(seen_months)}, days={main_days}, event_dates={len(events)}')
+          if len(holiday_dates)<20:
+              raise SystemExit(f'Official 1406 holiday extraction incomplete: holiday_dates={len(holiday_dates)}')
           marker='const OFFICIAL_EVENTS_1405='
           start=s.index(marker)+len(marker)
           brace=s.index('{',start);depth=0;end=None
@@ -2434,7 +2453,7 @@ jobs:
                   depth-=1
                   if depth==0:end=i+1;break
           if end is None:raise SystemExit('Could not locate end of 1405 official event table')
-          declaration='\nconst OFFICIAL_EVENTS_1406='+json.dumps(events,ensure_ascii=False,separators=(',',':'))+';'
+          declaration='\nconst OFFICIAL_EVENTS_1406='+json.dumps(events,ensure_ascii=False,separators=(',',':'))+';\nOFFICIAL_HOLIDAY_DATES_1406=new Set('+json.dumps(sorted(holiday_dates),ensure_ascii=False,separators=(',',':'))+');'
           if 'const OFFICIAL_EVENTS_1406=' in s:
               old_start=s.index('const OFFICIAL_EVENTS_1406=')
               old_end=s.index(';',old_start)+1
@@ -2466,6 +2485,7 @@ jobs:
           html.write_text(s,encoding='utf-8')
           check=html.read_text(encoding='utf-8')
           assert 'const OFFICIAL_EVENTS_1406=' in check
+          assert 'OFFICIAL_HOLIDAY_DATES_1406=new Set(' in check
           assert 'if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];' in check
           assert 'if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];' in check
           assert 'calendarParts(dt,"hijri")' not in check[check.find('function officialEventsFor'):check.find('function keyParts')]
