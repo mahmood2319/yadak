@@ -2510,9 +2510,9 @@ jobs:
            return RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
           }'''
           fn_start=s.find('function officialEventsFor(')
-          fn_end=s.find('function keyParts(',fn_start)
+          fn_end=s.find('\n}\n',fn_start)
           if fn_start<0 or fn_end<0:raise SystemExit('Official event resolver bounds not found')
-          s=s[:fn_start]+new+s[fn_end:]
+          s=s[:fn_start]+new+s[fn_end+2:]
           html.write_text(s,encoding='utf-8')
           check=html.read_text(encoding='utf-8')
           assert 'const OFFICIAL_EVENTS_1406=' in check
