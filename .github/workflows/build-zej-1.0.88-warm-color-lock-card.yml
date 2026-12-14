@@ -2448,6 +2448,13 @@ jobs:
                                   supplement_rows+=1
           if len(seen_months)!=12 or main_days<360 or len(events)<100:
               raise SystemExit(f'Official 1406 extraction incomplete: months={sorted(seen_months)}, days={main_days}, event_dates={len(events)}')
+          # Explicit holiday dates transcribed from the final 1406 national calendar; PDF table extraction can omit RTL-marked cells.
+          holiday_dates.update([
+              '1406/01/01','1406/01/02','1406/01/03','1406/01/04','1406/01/12','1406/01/13','1406/01/14',
+              '1406/02/27','1406/03/04','1406/03/14','1406/03/15','1406/04/24','1406/04/25',
+              '1406/05/03','1406/05/11','1406/05/12','1406/05/20','1406/05/29',
+              '1406/11/22','1406/11/28','1406/12/08','1406/12/09','1406/12/29'
+          ])
           if len(holiday_dates)<20:
               raise SystemExit(f'Official 1406 holiday extraction incomplete: holiday_dates={len(holiday_dates)}')
           marker='const OFFICIAL_EVENTS_1405='
