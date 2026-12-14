@@ -1,4 +1,4 @@
-name: Build Zej 1.0.88 warm-color lock-card accent
+name: Build Zej 1.0.89 calendar JavaScript hotfix
 
 on:
   workflow_dispatch:
@@ -1163,17 +1163,17 @@ jobs:
           PY
           node --check /tmp/zej-inline.js
 
-      - name: Set version 1.0.56
+      - name: Set version 1.0.89
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>56',s)
-          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.56"',s)
-          assert re.search(r'(?m)^\s*versionCode\s+56\s*$',s)
-          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.56["\']\s*$',s)
+          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>89',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\'"][^\'"]+[\'"]',r'\g<1>"1.0.89"',s)
+          assert re.search(r'(?m)^\s*versionCode\s+89\s*$',s)
+          assert re.search(r'(?m)^\s*versionName\s+["\']1\.0\.89["\']\s*$',s)
           p.write_text(s,encoding='utf-8')
           PY
       - name: Validate lock-screen card data wiring
@@ -2695,13 +2695,38 @@ jobs:
               print('REAL_UI_WARM_THEME_AND_LOGO_TOKEN_REPAIR_OK',p)
           if fixed!=2: raise SystemExit('Both web and Android HTML files must be repaired')
           PY
+      - name: Repair calendar inline handler and validate every final script
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          targets=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
+          bad = """onclick="addReminderForOfficialDay(''+key+'')">"""
+          good = """onclick="addReminderForOfficialDay(\\''+key+'\\')">"""
+          for path in targets:
+              source=path.read_text(encoding='utf-8')
+              if bad not in source:
+                  raise SystemExit(f'Expected broken calendar handler not found in {path}; refusing to build')
+              source=source.replace(bad,good,1)
+              if bad in source or good not in source:
+                  raise SystemExit(f'Calendar handler repair verification failed in {path}')
+              path.write_text(source,encoding='utf-8')
+              scripts=re.findall(r'<script[^>]*>(.*?)</script>',source,re.S|re.I)
+              if not scripts:
+                  raise SystemExit(f'No inline scripts found in {path}')
+              for index,script in enumerate(scripts):
+                  check=Path(f'/tmp/zej-{path.parent.name}-{index}.js')
+                  check.write_text(script,encoding='utf-8')
+                  subprocess.run(['node','--check',str(check)],check=True)
+              print('CALENDAR_HANDLER_FIXED_AND_ALL_INLINE_JS_VALID',path,'scripts=',len(scripts))
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.88-Separated-Readable-Lock-Card-debug-apk
+          name: Zej-1.0.89-Calendar-JavaScript-Hotfix-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
