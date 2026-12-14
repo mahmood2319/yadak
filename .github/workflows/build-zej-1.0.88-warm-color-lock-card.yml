@@ -2509,8 +2509,10 @@ jobs:
            // Until the next official annual calendar is published, show fixed solar dates only; do not guess lunar observances.
            return RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
           }'''
-          if old in s:s=s.replace(old,new,1)
-          elif new not in s:raise SystemExit('Official event resolver not found for annual table update')
+          fn_start=s.find('function officialEventsFor(')
+          fn_end=s.find('function keyParts(',fn_start)
+          if fn_start<0 or fn_end<0:raise SystemExit('Official event resolver bounds not found')
+          s=s[:fn_start]+new+s[fn_end:]
           html.write_text(s,encoding='utf-8')
           check=html.read_text(encoding='utf-8')
           assert 'const OFFICIAL_EVENTS_1406=' in check
