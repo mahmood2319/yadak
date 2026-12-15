@@ -235,7 +235,7 @@
   window.deleteNote = function(id) {
     if (!confirm("این یادآور برای همیشه حذف شود؟")) return;
     notes = notes.filter(n => String(n.id) !== String(id));
-    saveData(); scheduleReminders(); renderAll();
+    saveData(); scheduleReminders();
     if (typeof toast === "function") toast("یادآور حذف شد");
   };
 
