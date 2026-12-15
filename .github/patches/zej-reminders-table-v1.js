@@ -49,7 +49,7 @@
     if (!list.length) return '<tr><td colspan="8"><div class="zej-table-empty">' + (completed ? "هنوز یادآور انجام‌شده‌ای ثبت نشده است 🌱" : "یادآور فعالی وجود ندارد؛ می‌توانی یک یادآور تازه بسازی 🌷") + '</div></td></tr>';
     return list.map(n => {
       const id = safe(n.id);
-      const description = n.text ? '<small>' + safe(n.text) + '</small>' : "";
+  
       const date = dateText(n.date);
       const status = !completed && overdue(n) ? '<div class="zej-overdue">عقب‌افتاده</div>' : "";
       const notif = n.alarmEnabled === false ? "خاموش" : "روشن";
@@ -64,7 +64,7 @@
       }
       return '<tr>' +
         '<td>' + (completed ? "✓" : '<input class="zej-table-check" type="checkbox" aria-label="انجام شد" onchange="toggleDone(\'' + id + '\')">') + '</td>' +
-        '<td class="zej-reminder-title">' + safe(n.title || "یادآور") + description + '</td>' +
+        '<td class="zej-reminder-title">' + safe(n.title || "یادآور") + '</td>' +
         '<td>' + priority(n) + status + '</td>' +
         '<td>' + date + '</td><td>' + timeText(n.time) + '</td>' +
         '<td>' + safe(repeatTextFor(n)) + '</td>' +
@@ -109,7 +109,7 @@
     if (!grid) return;
     const active = list.filter(n => !n.done);
     const done = list.filter(n => n.done);
-    grid.innerHTML = tabs + '<div class="zej-table-summary">تعداد: ' + (typeof faNum === "function" ? faNum(list.length) : list.length) + '</div>' +
+    grid.style.display = "block";\n    grid.innerHTML = tabs + '<div class="zej-table-summary">تعداد: ' + (typeof faNum === "function" ? faNum(list.length) : list.length) + '</div>' +
       (active.length ? table(active, false) : (window.zejReminderFilter === "pending" ? '<div class="zej-table-empty">یادآور انجام‌نشده‌ای وجود ندارد 🌱</div>' : "")) +
       (done.length ? '<h4 style="margin:16px 2px 8px;color:var(--ink)">انجام‌شده‌ها</h4>' + table(done, true) : (window.zejReminderFilter === "done" ? '<div class="zej-table-empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>' : ""));
     grid.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
@@ -122,7 +122,7 @@
     const grid = document.getElementById("archiveGrid");
     if (!grid || typeof notes === "undefined") return;
     const done = notes.filter(n => n.done).slice().sort((a,b) => Number(b.doneAt || 0) - Number(a.doneAt || 0));
-    grid.className = "zej-reminder-archive";
+    grid.className = "zej-reminder-archive";\n    grid.style.display = "block";
     grid.innerHTML = done.length ? table(done, true) : '<div class="zej-table-empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>';
   };
 
