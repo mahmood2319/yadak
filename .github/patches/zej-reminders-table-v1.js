@@ -108,6 +108,13 @@
     if (pendingEl) pendingEl.textContent = faNum(active.length);
     if (doneEl) doneEl.textContent = faNum(doneCount);
     if (todayEl) todayEl.textContent = faNum(todayCount);
+    const quote = document.getElementById("dailyQuote");
+    if (quote) {
+      const quotes = ["قدم‌های کوچک هم تو را به جاهای قشنگ می‌رسانند 🌱","به خودت فرصت بده، تو داری خوب پیش می‌روی 💖","امروز می‌تواند یک شروع تازه باشد ✨","کمی استراحت هم بخشی از برنامه است ☕","یادت باشد به خودت هم لبخند بزنی 🌸"];
+      quote.textContent = quotes[new Date().getDate() % quotes.length];
+    }
+    const greeting = document.getElementById("todayGreeting");
+    if (greeting) { const h=new Date().getHours(); greeting.textContent=h<12?"صبح بخیر! امروز با یک شروع نرم پیش برو ☀️":h<18?"روزت قشنگ! یک نفس عمیق بکش 🌼":"شب بخیر! خستگی امروز را زمین بگذار 🌙"; }
     const board = document.getElementById("homeNotes");
     if (!board) return;
     const title = board.parentElement && board.parentElement.querySelector(".desk-title");
@@ -174,7 +181,7 @@
     const n = notes.find(x => String(x.id) === String(id));
     if (!n) return;
     n.alarmEnabled = n.alarmEnabled === false;
-    saveData(); scheduleReminders(); renderAll();
+    saveData(); scheduleReminders();
   };
 
   window.zejRestoreReminder = function(id) {
@@ -191,7 +198,7 @@
     } else {
       n.done = false; n.doneAt = null;
     }
-    saveData(); scheduleReminders(); renderAll();
+    saveData(); scheduleReminders();
     if (typeof toast === "function") toast("یادآور به فهرست فعال برگشت");
   };
 
@@ -219,7 +226,7 @@
       n.done=true; n.doneAt=Date.now(); n.snoozeUntil=null;
     }
     window.zejReminderFilter = "all";
-    saveData(); scheduleReminders(); window.renderAll();
+    saveData(); scheduleReminders();
     if (typeof toast === "function") toast(recurring ? "این نوبت انجام شد؛ نوبت بعدی فعال ماند 🌱" : "یادآور به انجام‌شده‌ها منتقل شد 🌟");
     return true;
   };
