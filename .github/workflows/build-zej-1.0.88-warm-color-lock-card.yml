@@ -1,4 +1,4 @@
-name: Build Zej 1.0.91 Persian reminder table
+name: Build Zej 1.0.92 compact reminders and sound preparation
 
 on:
   workflow_dispatch:
@@ -66,6 +66,25 @@ jobs:
           unzip -q Zej_1.0.40_Source.zip -d project
           test -f project/native-android/app/src/main/AndroidManifest.xml
           test -f project/native-android/app/src/main/assets/index.html
+      - name: Inspect independent reminder notification implementation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('project/native-android/app/src/main/java/ir/yadak/app')
+          for p in sorted(root.glob('*.java')):
+              s=p.read_text(encoding='utf-8')
+              if any(k in s for k in ['postReminder','yadak_reminder_native','scheduleNotificationEx','setSound(']):
+                  print('REMINDER_NATIVE_FILE',p.name)
+                  for term in ['postReminder','yadak_reminder_native','setSound(','NotificationChannel','Notification.Builder']:
+                      pos=s.find(term)
+                      if pos>=0: print('NATIVE_CONTEXT',term,repr(s[max(0,pos-700):pos+1800]))
+          main=root/'MainActivity.java'
+          if main.exists():
+              s=main.read_text(encoding='utf-8')
+              for term in ['scheduleNotificationEx','scheduleNotification','YadakNative']:
+                  pos=s.find(term)
+                  if pos>=0: print('BRIDGE_CONTEXT',term,repr(s[max(0,pos-500):pos+1500]))
+          PY
           test -f project/native-android/app/build.gradle
       - name: Diagnose calendar event source and duplicate mapping
         run: |
@@ -2882,8 +2901,8 @@ jobs:
           lines=gradle.read_text(encoding='utf-8').splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 91'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.91"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 92'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.92"'
           if not any(x.strip()=='versionCode 91' for x in lines): raise SystemExit('versionCode update failed')
           if not any(x.strip()=='versionName "1.0.91"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
@@ -2908,7 +2927,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.91-Reminders-Table-debug-apk
+          name: Zej-1.0.92-Compact-Reminders-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
