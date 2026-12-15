@@ -2416,197 +2416,55 @@ jobs:
           print('ALARM_SERVICE_AND_ACTIVITY_HASHES_UNCHANGED')
           PY
 
-      - name: Import the complete official 1406 calendar into Zej
-        continue-on-error: true
+      - name: Restore verified calendar tables from the accepted 1.0.90 baseline
         run: |
-          python3 -m pip install --quiet --disable-pip-version-check --retries 2 --timeout 30 pdfplumber
-          curl -fL --connect-timeout 15 --max-time 120 --retry 2 --retry-delay 2 'https://kargozin.com/wp-content/uploads/2026/11/%D8%AA%D9%82%D9%88%DB%8C%D9%85-%D8%B1%D8%B3%D9%85%DB%8C-%D8%B3%D8%A7%D9%84-1406-%D9%87%D8%AC%D8%B1%DB%8C-%D8%B4%D9%85%D8%B3%DB%8C.pdf' -o /tmp/official-1406.pdf
+          set -euo pipefail
+          git fetch --no-tags origin feature/zej-reminders-table-v1
+          git show FETCH_HEAD:.github/data/zej-calendar-1406-1410-verified.json.gz.b64 | base64 -d | gzip -dc > /tmp/zej-calendar-verified.json
           python3 - <<'PY'
           from pathlib import Path
-          import json,re,pdfplumber
+          import json, hashlib
+          data=json.loads(Path('/tmp/zej-calendar-verified.json').read_text(encoding='utf-8'))
           html=Path('project/native-android/app/src/main/assets/index.html')
           s=html.read_text(encoding='utf-8')
-          months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند']
-          month_index={m:i+1 for i,m in enumerate(months)}
-          digits=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789')
-          def norm_cell(value):
-              if not value:return ''
-              return ' '.join(line[::-1].strip() for line in str(value).splitlines() if line.strip()).translate(digits).replace('ي','ی').replace('ك','ک').strip()
-          def day_month(value):
-              value=norm_cell(value)
-              for month,num in month_index.items():
-                  m=re.search(r'(\d{1,2})\s*'+re.escape(month),value)
-                  if m:return int(m.group(1)),num
-                  m=re.search(re.escape(month)+r'\s*(\d{1,2})',value)
-                  if m:return int(m.group(1)),num
-              return None
-          events={}
-          holiday_dates=set()
-          def add(month,day,title):
-              if not month or not day or day<1 or day>31:return
-              title=' '.join((title or '').split()).strip(' ؛–-')
-              if not title or title in {'—','-'}:return
-              key=f'1406/{month:02d}/{day:02d}'
-              if 'تعطیل' in title:holiday_dates.add(key)
-              events.setdefault(key,[])
-              if title not in events[key]:events[key].append(title)
-          seen_months=set();main_days=0;main_event_rows=0;supplement_rows=0
-          with pdfplumber.open('/tmp/official-1406.pdf') as pdf:
-              for page_no,page in enumerate(pdf.pages):
-                  for table in page.extract_tables() or []:
-                      rows=[row for row in table if row and any(c and str(c).strip() for c in row)]
-                      if not rows:continue
-                      width=max(map(len,rows))
-                      if width==4:
-                          current_month=None
-                          for row in rows:
-                              if len(row)<4:continue
-                              date_text=norm_cell(row[3])
-                              if 'روزهای هفته' in date_text or 'هجری شمسی' in date_text:continue
-                              dm=day_month(row[3])
-                              if dm:
-                                  day,current_month=dm
-                                  seen_months.add(current_month)
-                              else:
-                                  nums=re.findall(r'\d{1,2}',date_text)
-                                  if not nums or current_month is None:continue
-                                  day=int(nums[0])
-                              main_days+=1
-                              title=norm_cell(row[0])
-                              if title:
-                                  add(current_month,day,title)
-                                  main_event_rows+=1
-                      elif width==2:
-                          for row in rows:
-                              if len(row)<2:continue
-                              dm=day_month(row[1])
-                              if not dm:continue
-                              day,month=dm
-                              title=norm_cell(row[0])
-                              if title:
-                                  add(month,day,title)
-                                  supplement_rows+=1
-          if len(seen_months)!=12 or main_days<360 or len(events)<100:
-              raise SystemExit(f'Official 1406 extraction incomplete: months={sorted(seen_months)}, days={main_days}, event_dates={len(events)}')
-          # Explicit holiday dates transcribed from the final 1406 national calendar; PDF table extraction can omit RTL-marked cells.
-          holiday_dates.update([
-              '1406/01/01','1406/01/02','1406/01/03','1406/01/04','1406/01/12','1406/01/13','1406/01/14',
-              '1406/02/27','1406/03/04','1406/03/14','1406/03/15','1406/04/24','1406/04/25',
-              '1406/05/03','1406/05/11','1406/05/12','1406/05/20','1406/05/29',
-              '1406/11/22','1406/11/28','1406/12/08','1406/12/09','1406/12/29'
-          ])
-          if len(holiday_dates)<20:
-              raise SystemExit(f'Official 1406 holiday extraction incomplete: holiday_dates={len(holiday_dates)}')
+          for key in ['year1406','holidays1406','years1407_1410','holidays1407_1410']:
+              if key not in data: raise SystemExit('Verified calendar cache missing '+key)
+          if (len(data['year1406']),len(data['holidays1406']),len(data['years1407_1410']),len(data['holidays1407_1410'])) != (130,30,696,107):
+              raise SystemExit('Verified calendar cache counts do not match the accepted 1.0.90 baseline')
           marker='const OFFICIAL_EVENTS_1405='
-          start=s.index(marker)+len(marker)
-          brace=s.index('{',start);depth=0;end=None
-          for i in range(brace,len(s)):
-              if s[i]=='{':depth+=1
-              elif s[i]=='}':
-                  depth-=1
-                  if depth==0:end=i+1;break
-          if end is None:raise SystemExit('Could not locate end of 1405 official event table')
-          declaration='\nconst OFFICIAL_EVENTS_1406='+json.dumps(events,ensure_ascii=False,separators=(',',':'))+';\nOFFICIAL_HOLIDAY_DATES_1406=new Set('+json.dumps(sorted(holiday_dates),ensure_ascii=False,separators=(',',':'))+');'
-          if 'const OFFICIAL_EVENTS_1406=' in s:
-              old_start=s.index('const OFFICIAL_EVENTS_1406=')
-              old_end=s.index(';',old_start)+1
-              s=s[:old_start]+declaration.strip()+s[old_end:]
-          else:
-              s=s[:end]+declaration+s[end:]
-          old='''function officialEventsFor(key){
-           const p=keyParts(key);if(!p)return [];
-           const exact=OFFICIAL_EVENTS_1405[key];
-           // The 1405 national table is authoritative; never add calculated Hijri guesses to it.
-           if(p.y===1405)return exact||[];
-           if(exact)return exact;
-           const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
-           const dt=toDate(p.y,p.m,p.d);
-           if(!dt)return solar;
-           const hp=calendarParts(dt,"hijri");
-           const lunar=RECURRING_HIJRI_EVENTS[hp.m+"/"+hp.d];
-           return lunar?[...solar,lunar]:solar;
-          }'''
-          new='''function officialEventsFor(key){
-           const p=keyParts(key);if(!p)return [];
-           if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];
-           if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];
-           // Until the next official annual calendar is published, show fixed solar dates only; do not guess lunar observances.
-           return RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
-          }'''
-          fn_start=s.find('function officialEventsFor(')
-          fn_end=s.find('\n}\n',fn_start)
-          if fn_start<0 or fn_end<0:raise SystemExit('Official event resolver bounds not found')
-          s=s[:fn_start]+new+s[fn_end+2:]
-          html.write_text(s,encoding='utf-8')
-          check=html.read_text(encoding='utf-8')
-          assert 'const OFFICIAL_EVENTS_1406=' in check
-          assert 'OFFICIAL_HOLIDAY_DATES_1406=new Set(' in check
-          assert 'if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];' in check
-          assert 'if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];' in check
-          assert 'calendarParts(dt,"hijri")' not in check[check.find('function officialEventsFor'):check.find('function keyParts')]
-          print('OFFICIAL_1406_IMPORTED_FROM_FINAL_CALENDAR_PDF')
-          print('OFFICIAL_1406_MONTHS',len(seen_months),'MAIN_CALENDAR_DAYS',main_days,'EVENT_DATES',len(events),'MAIN_EVENT_ROWS',main_event_rows,'SUPPLEMENTAL_EVENT_ROWS',supplement_rows)
-          for key in ['1406/01/01','1406/03/01','1406/03/04','1406/07/03','1406/12/29']:
-              print('OFFICIAL_1406_SAMPLE',key,events.get(key,[]))
-          PY
-      - name: Extend calendar coverage from 1407 through 1416
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import json,re,urllib.request
-          html=Path('project/native-android/app/src/main/assets/index.html')
-          s=html.read_text(encoding='utf-8')
-          future={}
-          holidays=[]
-          for year in range(1407,1411):
-              url=f'https://raw.githubusercontent.com/HMarzban/pipe2time.ir/master/api/{year}/events.json'
-              req=urllib.request.Request(url,headers={'User-Agent':'Zej-Calendar-Build/1.0'})
-              with urllib.request.urlopen(req,timeout=35) as response:
-                  rows=json.loads(response.read().decode('utf-8'))
-              count=0
-              for row in rows:
-                  key=str(row.get('jDate','')).replace('/','/')
-                  if not re.fullmatch(r'14\d{2}/\d{2}/\d{2}',key):continue
-                  title=str(row.get('text','')).strip()
-                  title=re.sub(r'^\d{1,2}\s+\S+\s+','',title).strip()
-                  if not title:continue
-                  if re.search(r'\[\s*\d+\s*(?:محرم|صفر|ربیع|جمادی|رجب|شعبان|رمضان|شوال|ذی|ذوالقعده|ذوالحجه)',title):
-                      title += ' (تاریخ قمری تقریبی)'
-                  future.setdefault(key,[])
-                  if title not in future[key]:future[key].append(title)
-                  if row.get('isHoliday') is True:holidays.append(key)
-                  count+=1
-              print(f'YEAR_{year}_EVENT_ROWS',count)
-          if not all(any(k.startswith(f'{y}/') for k in future) for y in range(1407,1411)):
-              raise SystemExit('One or more future-year event datasets are empty')
-          declaration='const OFFICIAL_EVENTS_1407_1410='+json.dumps(future,ensure_ascii=False,separators=(',',':'))+';\nconst FUTURE_HOLIDAY_KEYS=new Set('+json.dumps(sorted(set(holidays)),ensure_ascii=False)+');'
-          marker='const OFFICIAL_EVENTS_1406='
-          if marker not in s:raise SystemExit('1406 event table missing before future import')
+          if marker not in s: raise SystemExit('1405 official calendar table missing')
           start=s.index(marker)
-          brace=s.index('{',start);depth=0;end=None
+          brace=s.index('{',start); depth=0; end=None
           for i in range(brace,len(s)):
-              if s[i]=='{':depth+=1
+              if s[i]=='{': depth+=1
               elif s[i]=='}':
                   depth-=1
                   if depth==0:
                       end=i+1
-                      if end<len(s) and s[end]==';':end+=1
+                      if end<len(s) and s[end]==';': end+=1
                       break
-          if end is None:raise SystemExit('1406 event table bounds invalid')
-          old_decl_start=s.find('const OFFICIAL_EVENTS_1407_1410=')
-          if old_decl_start>=0:
-              old_decl_end=s.find(';',old_decl_start)+1
-              s=s[:old_decl_start]+declaration+s[old_decl_end:]
-          else:
-              s=s[:end]+'\n'+declaration+s[end:]
-          old='''function officialEventsFor(key){
-           const p=keyParts(key);if(!p)return [];
-           if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];
-           if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];
-           // Until the next official annual calendar is published, show fixed solar dates only; do not guess lunar observances.
-           return RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
-          }'''
-          new='''function officialEventsFor(key){
+          if end is None: raise SystemExit('1405 official calendar table bounds invalid')
+          baseline_1405=hashlib.sha256(s[start:end].encode('utf-8')).hexdigest()
+          for name in ['OFFICIAL_EVENTS_1406','OFFICIAL_EVENTS_1407_1410','OFFICIAL_HOLIDAY_DATES_1406=new Set','FUTURE_HOLIDAY_KEYS=new Set']:
+              if name in s: raise SystemExit('Unexpected pre-existing cached declaration: '+name)
+          declarations=(
+              'const OFFICIAL_EVENTS_1406='+json.dumps(data['year1406'],ensure_ascii=False,separators=(',',':'))+';\n'
+              +'OFFICIAL_HOLIDAY_DATES_1406=new Set('+json.dumps(data['holidays1406'],ensure_ascii=False,separators=(',',':'))+');\n'
+              +'const OFFICIAL_EVENTS_1407_1410='+json.dumps(data['years1407_1410'],ensure_ascii=False,separators=(',',':'))+';\n'
+              +'const FUTURE_HOLIDAY_KEYS=new Set('+json.dumps(data['holidays1407_1410'],ensure_ascii=False,separators=(',',':'))+');\n'
+          )
+          s=s[:end]+'\n'+declarations+s[end:]
+          fn='function officialEventsFor(key){'
+          fs=s.find(fn)
+          if fs<0: raise SystemExit('Calendar event resolver missing')
+          fb=s.find('{',fs); depth=0; fe=None
+          for i in range(fb,len(s)):
+              if s[i]=='{': depth+=1
+              elif s[i]=='}':
+                  depth-=1
+                  if depth==0: fe=i+1; break
+          if fe is None: raise SystemExit('Calendar event resolver bounds invalid')
+          resolver='''function officialEventsFor(key){
            const p=keyParts(key);if(!p)return [];
            if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];
            if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];
@@ -2620,18 +2478,28 @@ jobs:
            }
            return solar;
           }'''
-          if old in s:s=s.replace(old,new,1)
-          elif new not in s:raise SystemExit('1406-only resolver not found; refusing unsafe replacement')
-          if 'OFFICIAL_HOLIDAY_DATES_1405.has(key)' not in s or 'FIXED_OFFICIAL_HOLIDAY_MMDD.has(pad(p.m)+"/"+pad(p.d))' not in s:
-              raise SystemExit('Explicit official holiday metadata was lost before future-year import')
+          s=s[:fs]+resolver+s[fe:]
+          check=s[s.index(marker):]
+          b=check.index('{'); d=0; e=None
+          for i in range(b,len(check)):
+              if check[i]=='{': d+=1
+              elif check[i]=='}':
+                  d-=1
+                  if d==0:
+                      e=i+1
+                      if e<len(check) and check[e]==';':e+=1
+                      break
+          if hashlib.sha256(check[:e].encode('utf-8')).hexdigest()!=baseline_1405:
+              raise SystemExit('The accepted 1405 calendar table was modified')
+          for token in ['const OFFICIAL_EVENTS_1406=','OFFICIAL_HOLIDAY_DATES_1406=new Set(','const OFFICIAL_EVENTS_1407_1410=','const FUTURE_HOLIDAY_KEYS=new Set(','p.y>=1411&&p.y<=1416','تاریخ قمری تقریبی']:
+              if token not in s: raise SystemExit('Calendar validation failed: '+token)
+          if 'OFFICIAL_EVENTS_1406' not in s or '1406/03/01' not in s or '1407/01/01' not in s:
+              raise SystemExit('Expected accepted-calendar sample dates missing')
           html.write_text(s,encoding='utf-8')
-          check=html.read_text(encoding='utf-8')
-          for token in ['OFFICIAL_EVENTS_1407_1410','FUTURE_HOLIDAY_KEYS','p.y>=1411&&p.y<=1416','تاریخ قمری تقریبی']:
-              if token not in check:raise SystemExit('Future calendar validation failed: '+token)
-          print('CALENDAR_COVERAGE_1406_TO_1416_READY')
-          print('1407_TO_1410: IMPORTED DAILY EVENTS; LUNAR DATES MARKED ESTIMATED')
-          print('1411_TO_1416: FIXED SOLAR EVENTS PLUS CLEARLY MARKED ESTIMATED LUNAR EVENTS')
-          print('OFFICIAL_1406_DATA_REMAINS_AUTHORITATIVE')
+          print('CALENDAR_RESTORED_FROM_ACCEPTED_ZEJ_1_0_90_APK')
+          print('1405_TABLE_SHA256_UNCHANGED',baseline_1405)
+          print('1406_DATES',len(data['year1406']),'HOLIDAYS',len(data['holidays1406']))
+          print('1407_TO_1410_DATES',len(data['years1407_1410']),'HOLIDAYS',len(data['holidays1407_1410']))
           PY
       - name: Apply real warm palette and repair stray logo tokens
         run: |
@@ -2918,7 +2786,7 @@ jobs:
           for token in ['zejReminderTableV1','window.renderHome','window.renderNotes','window.renderArchive','window.zejRestoreReminder','window.toggleDone']:
               assert token in js, 'Missing reminder behavior: '+token
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'versionCode 92' in gradle and 'versionName "1.0.92"' in gradle
+          assert 'versionCode 93' in gradle and 'versionName "1.0.93"' in gradle
           print('ZEJ_REMINDER_TABLE_AND_VERSION_VALID')
           PY
       - name: Build debug APK
