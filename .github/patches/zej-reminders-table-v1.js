@@ -58,12 +58,12 @@
       const doneStamp = doneAt ? (dateKey(doneAt) ? dateText(dateKey(doneAt)) : "") + " · " + timeText(String(doneAt.getHours()).padStart(2,"0")+":"+String(doneAt.getMinutes()).padStart(2,"0")) : "";
       let actions = "";
       if (completed) {
-        actions = '<button type="button" title="بازگردانی" onclick="zejRestoreReminder(\\'' + id + '\\')">↩</button><button type="button" class="danger" title="حذف دائمی" onclick="deleteNote(\\'' + id + '\\')">🗑</button>';
+        actions = '<button type="button" title="بازگردانی" onclick="zejRestoreReminder(\'' + id + '\')">↩</button><button type="button" class="danger" title="حذف دائمی" onclick="deleteNote(\'' + id + '\')">🗑</button>';
       } else {
-        actions = '<button type="button" title="ویرایش" onclick="editNote(\\'' + id + '\\')">✎</button><button type="button" title="۵ دقیقه بعد" onclick="snoozeNote(\\'' + id + '\\',5)">۵+</button><button type="button" title="روشن یا خاموش کردن اعلان" onclick="zejToggleReminderNotification(\\'' + id + '\\')">' + (n.alarmEnabled === false ? "🔕" : "🔔") + '</button><button type="button" class="danger" title="حذف" onclick="deleteNote(\\'' + id + '\\')">🗑</button>';
+        actions = '<button type="button" title="ویرایش" onclick="editNote(\'' + id + '\')">✎</button><button type="button" title="۵ دقیقه بعد" onclick="snoozeNote(\'' + id + '\',5)">۵+</button><button type="button" title="روشن یا خاموش کردن اعلان" onclick="zejToggleReminderNotification(\'' + id + '\')">' + (n.alarmEnabled === false ? "🔕" : "🔔") + '</button><button type="button" class="danger" title="حذف" onclick="deleteNote(\'' + id + '\')">🗑</button>';
       }
       return '<tr>' +
-        '<td>' + (completed ? "✓" : '<input class="zej-table-check" type="checkbox" aria-label="انجام شد" onchange="toggleDone(\\'' + id + '\\')">') + '</td>' +
+        '<td>' + (completed ? "✓" : '<input class="zej-table-check" type="checkbox" aria-label="انجام شد" onchange="toggleDone(\'' + id + '\')">') + '</td>' +
         '<td class="zej-reminder-title">' + safe(n.title || "یادآور") + description + '</td>' +
         '<td>' + priority(n) + status + '</td>' +
         '<td>' + date + '</td><td>' + timeText(n.time) + '</td>' +
@@ -107,9 +107,11 @@
     });
     const grid = document.getElementById("notesGrid");
     if (!grid) return;
-    grid.innerHTML = tabs + '<div class="zej-table-summary">تعداد: ' + (typeof faNum === "function" ? faNum(list.length) : list.length) + '</div>' + table(list.filter(n => !n.done), false);
+    const active = list.filter(n => !n.done);
     const done = list.filter(n => n.done);
-    if (done.length) grid.insertAdjacentHTML("beforeend", '<h4 style="margin:16px 2px 8px;color:var(--ink)">انجام‌شده‌ها</h4>' + table(done, true));
+    grid.innerHTML = tabs + '<div class="zej-table-summary">تعداد: ' + (typeof faNum === "function" ? faNum(list.length) : list.length) + '</div>' +
+      (active.length ? table(active, false) : (window.zejReminderFilter === "pending" ? '<div class="zej-table-empty">یادآور انجام‌نشده‌ای وجود ندارد 🌱</div>' : "")) +
+      (done.length ? '<h4 style="margin:16px 2px 8px;color:var(--ink)">انجام‌شده‌ها</h4>' + table(done, true) : (window.zejReminderFilter === "done" ? '<div class="zej-table-empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>' : ""));
     grid.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
       window.zejReminderFilter = button.dataset.filter;
       window.renderNotes();
