@@ -2882,7 +2882,7 @@ jobs:
           print('ALARM_SERVICE_SHA256_UNCHANGED')
           print('ZEJ_VERSION_1_0_96_READY')
           PY
-      - name: Add independent Zej notebook and validate isolation
+      - name: Add independent Zej notebook and validate isolation (1.0.97)
         run: |
           set -euo pipefail
           git fetch --no-tags origin feature/zej-notebook-v1.0.96
