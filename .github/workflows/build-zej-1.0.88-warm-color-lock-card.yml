@@ -10,6 +10,7 @@ on:
       - 'Zej_1.0.40_Source.zip'
       - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
       - '.github/patches/zej-reminders-table-v1.js'
+      - '.github/patches/zej-notebook-v1.js'
 
 permissions:
   contents: read
@@ -66,27 +67,6 @@ jobs:
           unzip -q Zej_1.0.40_Source.zip -d project
           test -f project/native-android/app/src/main/AndroidManifest.xml
           test -f project/native-android/app/src/main/assets/index.html
-      - name: Inspect notebook integration points without changing source
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p=Path('project/native-android/app/src/main/assets/index.html')
-          h=p.read_text(encoding='utf-8')
-          print('NOTEBOOK_DIAG_HTML_BYTES',len(h))
-          for pat in [r'<nav[\\s\\S]{0,2500}</nav>',r'<header[\\s\\S]{0,1800}</header>']:
-              m=re.search(pat,h,re.I)
-              print('NOTEBOOK_DIAG_BLOCK',repr(m.group(0)[:2500] if m else 'NOT_FOUND'))
-          for m in re.finditer(r'<(button|a|div)[^>]*(?:id|onclick|class)=[^>]*>',h,re.I):
-              tag=m.group(0)
-              if any(x in tag.lower() for x in ['nav','menu','home','notes','reminder','calendar']):
-                  print('NOTEBOOK_DIAG_ELEMENT',tag[:700])
-          for term in ['function yadakNavigate','function showView','function renderHome','id="homeNotes"','id="notesGrid"','id="notes"','id="home"','id="nav']:
-              pos=h.find(term)
-              print('NOTEBOOK_DIAG_TERM',term,repr(h[max(0,pos-350):pos+1100] if pos>=0 else 'NOT_FOUND'))
-          print('NOTEBOOK_DIAG_VIEW_IDS',re.findall(r'<(?:section|div)[^>]*id=["\\']([^"\\']+)["\\'][^>]*class=["\\'][^"\\']*view',h,re.I)[:80])
-          PY
-
       - name: Inspect independent reminder notification implementation
         run: |
           python3 - <<'PY'
@@ -2902,13 +2882,54 @@ jobs:
           print('ALARM_SERVICE_SHA256_UNCHANGED')
           print('ZEJ_VERSION_1_0_96_READY')
           PY
+      - name: Add independent Zej notebook and validate isolation
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin feature/zej-notebook-v1.0.96
+          git show FETCH_HEAD:.github/patches/zej-notebook-v1.js > /tmp/zej-notebook-v1.js
+          node --check /tmp/zej-notebook-v1.js
+          cp /tmp/zej-notebook-v1.js project/native-android/app/src/main/assets/zej-notebook-v1.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          html_path=Path('project/native-android/app/src/main/assets/index.html')
+          html=html_path.read_text(encoding='utf-8')
+          src='<script src="zej-notebook-v1.js"></script>'
+          if src not in html:
+              if html.count('</body>') != 1: raise SystemExit('Expected exactly one closing body tag for notebook integration')
+              html=html.replace('</body>',src+'\\n</body>',1)
+          html_path.write_text(html,encoding='utf-8')
+          js=Path('project/native-android/app/src/main/assets/zej-notebook-v1.js').read_text(encoding='utf-8')
+          for token in ['zejNotebookV1','zej_notebook_entries_v1','id="notebook"','دفترچه یادداشت','data-znb-action']:
+              if token not in js: raise SystemExit('Missing notebook feature: '+token)
+          if 'window.renderNotes' in js or 'notes =' in js: raise SystemExit('Notebook must not replace or share reminder storage')
+          root=Path('project/native-android/app/src/main')
+          alarm=root/'java/ir/yadak/app/AlarmService.java'
+          digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
+          if digest!='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066':
+              raise SystemExit('AlarmService changed unexpectedly')
+          gradle=Path('project/native-android/app/build.gradle')
+          lines=gradle.read_text(encoding='utf-8').splitlines()
+          for i,line in enumerate(lines):
+              indent=line[:len(line)-len(line.lstrip())]
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 97'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.97"'
+          gradle.write_text('\\n'.join(lines)+'\\n',encoding='utf-8')
+          check=gradle.read_text(encoding='utf-8')
+          assert 'versionCode 97' in check and 'versionName "1.0.97"' in check
+          assert src in html_path.read_text(encoding='utf-8')
+          print('ZEJ_NOTEBOOK_V1_INSTALLED')
+          print('NOTEBOOK_STORAGE_ISOLATED')
+          print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
+          print('ZEJ_VERSION_1_0_97_READY')
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.96-Reminder-Ringing-debug-apk
+          name: Zej-1.0.97-Notebook-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
