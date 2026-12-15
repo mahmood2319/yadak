@@ -1,4 +1,4 @@
-name: Build Zej 1.0.93 colorful expandable reminders
+name: Build Zej 1.0.94 reminder fixes and independent sound
 
 on:
   workflow_dispatch:
@@ -2749,6 +2749,63 @@ jobs:
                   subprocess.run(['node','--check',str(tmp)],check=True)
               print('HOLIDAY_REASON_FALLBACKS_AND_NEWLINE_CLEANUP_VALID',path,'scripts=',len(scripts))
           PY
+      - name: Give reminders their own audible notification channel
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          root=Path('project/native-android/app/src/main/java/ir/yadak/app')
+          receiver=root/'AlarmReceiver.java'
+          service=root/'AlarmService.java'
+          if not receiver.exists() or not service.exists(): raise SystemExit('Native reminder/alarm classes missing')
+          service_hash=hashlib.sha256(service.read_bytes()).hexdigest()
+          s=receiver.read_text(encoding='utf-8')
+          marker='private void postReminder(Context c,String id,JSONObject o){'
+          start=s.find(marker)
+          if start<0: raise SystemExit('AlarmReceiver.postReminder not found')
+          brace=s.find('{',start); depth=0; end=None
+          for i in range(brace,len(s)):
+              if s[i]=='{': depth+=1
+              elif s[i]=='}':
+                  depth-=1
+                  if depth==0: end=i+1; break
+          if end is None: raise SystemExit('postReminder method bounds invalid')
+          method='''private void postReminder(Context c,String id,JSONObject o){
+           final String channelId="zej_reminder_sound_v1";
+           if(Build.VERSION.SDK_INT>=26){
+            NotificationManager manager=c.getSystemService(NotificationManager.class);
+            if(manager.getNotificationChannel(channelId)==null){
+             NotificationChannel ch=new NotificationChannel(channelId,"زیج · صدای یادآورها",NotificationManager.IMPORTANCE_HIGH);
+             ch.setDescription("صدای مستقل اعلان‌های یادآور زیج");
+             ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+             ch.enableVibration(true);
+             ch.setVibrationPattern(new long[]{0,250,120,250});
+             ch.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI,
+              new android.media.AudioAttributes.Builder()
+               .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+               .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+             manager.createNotificationChannel(ch);
+            }
+           }
+           Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+           PendingIntent pi=PendingIntent.getActivity(c,Math.abs(id.hashCode()),open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+           Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,channelId):new Notification.Builder(c);
+           b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(o.optString("title","زیج 🌷"))
+            .setContentText(o.optString("body","وقت یادآوری رسیده است")).setContentIntent(pi)
+            .setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER).setPriority(Notification.PRIORITY_HIGH);
+           if(Build.VERSION.SDK_INT<26)b.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI).setDefaults(Notification.DEFAULT_VIBRATE);
+           c.getSystemService(NotificationManager.class).notify(id.hashCode(),b.build());
+          }'''
+          s=s[:start]+method+s[end:]
+          receiver.write_text(s,encoding='utf-8')
+          if hashlib.sha256(service.read_bytes()).hexdigest()!=service_hash: raise SystemExit('AlarmService changed unexpectedly')
+          check=receiver.read_text(encoding='utf-8')
+          for token in ['zej_reminder_sound_v1','setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI','زیج · صدای یادآورها']:
+              if token not in check: raise SystemExit('Reminder sound channel validation failed: '+token)
+          print('INDEPENDENT_REMINDER_SOUND_CHANNEL_READY')
+          print('ALARM_SERVICE_SHA256_UNCHANGED',service_hash)
+          PY
       - name: Apply isolated Persian reminder table and validate recurrence
         run: |
           set -euo pipefail
@@ -2769,10 +2826,10 @@ jobs:
           lines=gradle.read_text(encoding='utf-8').splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 93'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.93"'
-          if not any(x.strip()=='versionCode 93' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.93"' for x in lines): raise SystemExit('versionName update failed')
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 94'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.94"'
+          if not any(x.strip()=='versionCode 94' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.94"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           print('ZEJ_REMINDER_TABLE_PATCH_INSTALLED')
           PY
@@ -2786,7 +2843,7 @@ jobs:
           for token in ['zejReminderTableV1','window.renderHome','window.renderNotes','window.renderArchive','window.zejRestoreReminder','window.toggleDone']:
               assert token in js, 'Missing reminder behavior: '+token
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'versionCode 93' in gradle and 'versionName "1.0.93"' in gradle
+          assert 'versionCode 94' in gradle and 'versionName "1.0.94"' in gradle
           print('ZEJ_REMINDER_TABLE_AND_VERSION_VALID')
           PY
       - name: Build debug APK
@@ -2795,7 +2852,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.93-Expandable-Reminder-Cards-debug-apk
+          name: Zej-1.0.94-Reminder-Fixes-Sound-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
