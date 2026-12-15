@@ -6,39 +6,43 @@
   const style = document.createElement("style");
   style.id = "zej-reminder-table-v1";
   style.textContent = [
-    ".zej-reminder-table-wrap{width:100%;overflow-x:auto;border:1px solid #eadbc7;border-radius:16px;background:#fffdf8;margin-top:12px;-webkit-overflow-scrolling:touch}",
-    ".zej-reminder-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;direction:rtl;font-family:inherit;color:var(--ink,#44372d);font-size:12px}",
-    ".zej-reminder-table th{background:#f5ead9;color:#6d5038;font-weight:800;padding:11px 9px;white-space:nowrap;border-bottom:1px solid #e8d7c0;text-align:center}",
-    ".zej-reminder-table td{padding:10px 8px;text-align:center;border-bottom:1px solid #f0e7da;vertical-align:middle}",
-    ".zej-reminder-table tr:last-child td{border-bottom:0}",
-    ".zej-reminder-table tbody tr:nth-child(even){background:#fffaf2}",
-    ".zej-reminder-title{text-align:right!important;min-width:150px;font-weight:800;color:#493a2d}",
-    ".zej-reminder-title small{display:block;font-weight:500;color:#887968;line-height:1.7;margin-top:3px;max-width:240px;white-space:normal}",
-    ".zej-priority{display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;border-radius:99px;font-weight:800;white-space:nowrap}",
-    ".zej-priority.urgent{background:#fde2df;color:#b42318}.zej-priority.important{background:#ffedcf;color:#a85b10}.zej-priority.normal{background:#e3f1e5;color:#287044}.zej-priority.low{background:#ece8e1;color:#746b60}",
-    ".zej-overdue{display:inline-block;color:#b42318;background:#fde9e6;border-radius:7px;padding:2px 6px;margin-top:4px;font-size:10px}",
-    ".zej-table-check{width:20px;height:20px;accent-color:#648b58;cursor:pointer}",
-    ".zej-table-actions{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}",
-    ".zej-table-actions button{border:1px solid #e8d9c6;background:#fff8ed;color:#634b36;border-radius:9px;min-width:30px;min-height:30px;padding:4px 7px;font:inherit}",
-    ".zej-table-actions button.danger{color:#b42318;background:#fff0ed;border-color:#f1d1ca}",
-    ".zej-table-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}",
-    ".zej-table-tabs button{border:1px solid #e6d5bf;background:#fffaf2;color:#765b40;border-radius:20px;padding:7px 14px;font:inherit;font-weight:700}",
+    ".zej-reminder-list{display:flex;flex-direction:column;gap:10px;width:100%;margin:10px 0 14px}",
+    ".zej-reminder-card{border:1px solid transparent;border-radius:16px;padding:11px 12px;box-shadow:0 3px 12px rgba(76,54,38,.07);color:#44372d;transition:box-shadow .18s ease,transform .18s ease}",
+    ".zej-reminder-card.urgent{background:linear-gradient(135deg,#fff0ed,#ffe4df);border-color:#f2c9c2}",
+    ".zej-reminder-card.important{background:linear-gradient(135deg,#fff5e5,#ffebcf);border-color:#efd6ad}",
+    ".zej-reminder-card.normal{background:linear-gradient(135deg,#f0f8ef,#e4f1e3);border-color:#cfe2ce}",
+    ".zej-reminder-card.low{background:linear-gradient(135deg,#f3f0fa,#eae6f5);border-color:#dcd4ec}",
+    ".zej-reminder-card.done{background:linear-gradient(135deg,#f5f2ec,#eee9df);border-color:#e2dacc;opacity:.92}",
+    ".zej-reminder-main{display:flex;align-items:center;gap:9px;min-width:0}",
+    ".zej-reminder-check{width:21px;height:21px;flex:0 0 21px;accent-color:#58845a;cursor:pointer}",
+    ".zej-reminder-title{flex:1;min-width:0;text-align:right;font-size:16px;font-weight:850;line-height:1.65;color:#3f332c;overflow-wrap:anywhere}",
+    ".zej-reminder-card.urgent .zej-reminder-title{color:#7d2e28}",
+    ".zej-reminder-card.important .zej-reminder-title{color:#754516}",
+    ".zej-reminder-card.normal .zej-reminder-title{color:#28583a}",
+    ".zej-reminder-priority{flex:0 0 auto;display:inline-flex;align-items:center;padding:4px 9px;border-radius:30px;font-size:11px;font-weight:850;white-space:nowrap;background:#ffffffa8}",
+    ".zej-reminder-expand{width:32px;height:32px;flex:0 0 32px;border:1px solid #ffffffb8;border-radius:11px;background:#ffffffa8;color:#5a493c;font-size:19px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}",
+    ".zej-reminder-expand[aria-expanded=true]{transform:rotate(180deg);background:#fff}",
+    ".zej-reminder-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;margin:7px 39px 0 0;color:#65584d;font-size:12px;font-weight:650;line-height:1.7}",
+    ".zej-reminder-meta span{white-space:nowrap}",
+    ".zej-reminder-overdue{display:inline-block!important;color:#a9231b!important;background:#ffe0dc;border-radius:7px;padding:1px 7px;font-size:11px;font-weight:850}",
+    ".zej-reminder-details{display:none;margin:10px 0 0 0;padding:10px 11px;border-top:1px solid #8b78652b;background:#ffffff80;border-radius:11px;color:#514438;font-size:13px;line-height:1.9}",
+    ".zej-reminder-card.is-expanded .zej-reminder-details{display:block}",
+    ".zej-reminder-description{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px}",
+    ".zej-reminder-detail-line{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}",
+    ".zej-reminder-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}",
+    ".zej-reminder-actions button{border:1px solid #d9c9b6;background:#fffaf2;color:#5b4939;border-radius:10px;min-height:34px;padding:5px 10px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}",
+    ".zej-reminder-actions button.danger{color:#a52b23;background:#fff0ed;border-color:#efc9c2}",
+    ".zej-table-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 8px}",
+    ".zej-table-tabs button{border:1px solid #e6d5bf;background:#fffaf2;color:#765b40;border-radius:20px;padding:7px 14px;font:inherit;font-weight:750}",
     ".zej-table-tabs button.active{background:#8d5c3b;color:white;border-color:#8d5c3b;box-shadow:0 2px 7px #754a2922}",
-    ".zej-table-summary{font-size:11px;color:var(--muted,#87796b);margin:8px 2px}",
+    ".zej-table-summary{font-size:12px;color:var(--muted,#87796b);margin:8px 2px}",
     ".zej-table-empty{padding:24px 10px;text-align:center;color:#8b7b69}",
     ".zej-table-home-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}",
+    ".zej-table-home-head h3{font-size:16px;font-weight:850;margin:0;color:#49382e}",
     ".zej-table-home-head small{color:#887968;font-size:11px}",
-    "@media(max-width:600px){.zej-reminder-table{min-width:700px}.zej-table-tabs button{padding:7px 11px}}",
-    "html,body{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}",
-    "body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}",
-    "#homeNotes{max-height:min(34vh,300px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
-    ".zej-reminder-home{max-height:290px;overflow-y:auto;overflow-x:hidden;padding-bottom:4px}",
-    ".zej-reminder-table-wrap{max-height:260px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}",
-    ".zej-reminder-table th{padding:7px 6px}.zej-reminder-table td{padding:6px 5px;line-height:1.35}",
-    ".zej-reminder-table-title small{line-height:1.35}",
-    "#notesGrid,#archiveGrid{max-height:calc(100dvh - 190px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px}",
-    ".zej-table-tabs{position:sticky;top:0;z-index:4;background:var(--paper,#fff8ed);padding:5px 0}",
-    "@media(max-width:600px){.zej-reminder-table{min-width:640px;font-size:11px}.zej-reminder-table th{padding:6px 4px}.zej-reminder-table td{padding:5px 4px}.zej-table-tabs button{padding:6px 9px;font-size:11px}#homeNotes{max-height:260px}.zej-reminder-home{max-height:250px}}"
+    ".zej-reminder-archive h4{margin:16px 2px 8px;color:var(--ink)}",
+    "@media(max-width:600px){.zej-reminder-card{padding:10px}.zej-reminder-title{font-size:15px}.zej-reminder-meta{font-size:11px;gap:4px 10px}.zej-reminder-actions button{min-height:36px;padding:6px 9px}}",
+    "@media(prefers-reduced-motion:reduce){.zej-reminder-card,.zej-reminder-expand{transition:none!important}}"
   ].join("");
   document.head.appendChild(style);
 
@@ -55,35 +59,40 @@
   const timeText = value => value ? (typeof faNum === "function" ? faNum(value) : value) : "—";
   const repeatTextFor = n => (repeatText[n.repeat || "none"] || "یک‌بار") + (n.repeat === "weekly" && n.weekdays && n.weekdays.length ? " · " + n.weekdays.map(x => WEEK[x]).join("،") : "");
   const overdue = n => typeof isOverdue === "function" && isOverdue(n);
-  const noteRows = (list, completed) => {
-    if (!list.length) return '<tr><td colspan="8"><div class="zej-table-empty">' + (completed ? "هنوز یادآور انجام‌شده‌ای ثبت نشده است 🌱" : "یادآور فعالی وجود ندارد؛ می‌توانی یک یادآور تازه بسازی 🌷") + '</div></td></tr>';
+  const noteCards = (list, completed) => {
+    if (!list.length) return '<div class="zej-table-empty">' + (completed ? "هنوز یادآور انجام‌شده‌ای ثبت نشده است 🌱" : "یادآور فعالی وجود ندارد؛ می‌توانی یک یادآور تازه بسازی 🌷") + '</div>';
     return list.map(n => {
       const id = safe(n.id);
-  
+      const key = ["urgent","important","normal","low"].includes(n.priority) ? n.priority : "normal";
       const date = dateText(n.date);
-      const status = !completed && overdue(n) ? '<div class="zej-overdue">عقب‌افتاده</div>' : "";
-      const notif = n.alarmEnabled === false ? "خاموش" : "روشن";
-      
+      const status = !completed && overdue(n) ? '<span class="zej-reminder-overdue">عقب‌افتاده</span>' : "";
       const doneAt = n.doneAt ? new Date(n.doneAt) : null;
       const doneStamp = doneAt ? (dateKey(doneAt) ? dateText(dateKey(doneAt)) : "") + " · " + timeText(String(doneAt.getHours()).padStart(2,"0")+":"+String(doneAt.getMinutes()).padStart(2,"0")) : "";
-      let actions = "";
-      if (completed) {
-        actions = '<button type="button" title="بازگردانی" onclick="zejRestoreReminder(\'' + id + '\')">↩</button><button type="button" class="danger" title="حذف دائمی" onclick="deleteNote(\'' + id + '\')">🗑</button>';
-      } else {
-        actions = '<button type="button" title="ویرایش" onclick="editNote(\'' + id + '\')">✎</button><button type="button" title="۵ دقیقه بعد" onclick="snoozeNote(\'' + id + '\',5)">۵+</button><button type="button" title="روشن یا خاموش کردن اعلان" onclick="zejToggleReminderNotification(\'' + id + '\')">' + (n.alarmEnabled === false ? "🔕" : "🔔") + '</button><button type="button" class="danger" title="حذف" onclick="deleteNote(\'' + id + '\')">🗑</button>';
-      }
-      return '<tr>' +
-        '<td>' + (completed ? "✓" : '<input class="zej-table-check" type="checkbox" aria-label="انجام شد" onchange="toggleDone(\'' + id + '\')">') + '</td>' +
-        '<td class="zej-reminder-title">' + safe(n.title || "یادآور") + '</td>' +
-        '<td>' + priority(n) + status + '</td>' +
-        '<td>' + date + '</td><td>' + timeText(n.time) + '</td>' +
-        '<td>' + safe(repeatTextFor(n)) + '</td>' +
-        '<td>' + notif + '</td>' +
-        '<td>' + (completed ? safe(doneStamp || "ثبت نشده") : '<div class="zej-table-actions">' + actions + '</div>') + (completed ? '<div class="zej-table-actions">' + actions + '</div>' : '') + '</td>' +
-        '</tr>';
+      const description = safe(n.text || n.description || "توضیحی ثبت نشده است.");
+      const actions = completed
+        ? '<button type="button" data-action="restore" data-id="' + id + '">↩ بازگردانی</button><button type="button" class="danger" data-action="delete" data-id="' + id + '">حذف دائمی</button>'
+        : '<button type="button" data-action="edit" data-id="' + id + '">✎ ویرایش</button><button type="button" data-action="snooze" data-minutes="5" data-id="' + id + '">۵ دقیقه تعویق</button><button type="button" data-action="snooze" data-minutes="10" data-id="' + id + '">۱۰ دقیقه</button><button type="button" data-action="snooze" data-minutes="15" data-id="' + id + '">۱۵ دقیقه</button><button type="button" data-action="notify" data-id="' + id + '">' + (n.alarmEnabled === false ? "🔕 اعلان خاموش" : "🔔 اعلان روشن") + '</button><button type="button" class="danger" data-action="delete" data-id="' + id + '">حذف</button>';
+      return '<article class="zej-reminder-card ' + key + (completed ? ' done' : '') + '" data-reminder-card data-id="' + id + '">' +
+        '<div class="zej-reminder-main">' +
+          (completed ? '<span aria-label="انجام شده">✓</span>' : '<input class="zej-reminder-check" type="checkbox" aria-label="انجام شد" data-action="complete" data-id="' + id + '">') +
+          '<div class="zej-reminder-title">' + safe(n.title || "یادآور") + '</div>' +
+          '<span class="zej-reminder-priority">' + (priorityText[key] || "عادی") + '</span>' +
+          '<button type="button" class="zej-reminder-expand" data-action="expand" data-id="' + id + '" aria-expanded="false" aria-label="نمایش جزئیات">⌄</button>' +
+        '</div>' +
+        '<div class="zej-reminder-meta">' +
+          '<span>📅 ' + date + '</span><span>🕒 ' + timeText(n.time) + '</span>' +
+          '<span>🔁 ' + safe(repeatTextFor(n)) + '</span>' +
+          (completed ? '<span>✓ انجام: ' + safe(doneStamp || "ثبت نشده") + '</span>' : status) +
+        '</div>' +
+        '<div class="zej-reminder-details">' +
+          '<div class="zej-reminder-description">' + description + '</div>' +
+          '<div class="zej-reminder-detail-line"><span>اهمیت: ' + (priorityText[key] || "عادی") + '</span><span>اعلان: ' + (n.alarmEnabled === false ? "خاموش" : "روشن") + '</span></div>' +
+          '<div class="zej-reminder-detail-line"><span>تکرار: ' + safe(repeatTextFor(n)) + '</span><span>تاریخ: ' + date + '</span><span>ساعت: ' + timeText(n.time) + '</span></div>' +
+          '<div class="zej-reminder-actions">' + actions + '</div>' +
+        '</div></article>';
     }).join("");
   };
-  const table = (list, completed) => '<div class="zej-reminder-table-wrap"><table class="zej-reminder-table"><thead><tr><th>انجام</th><th>عنوان یادآور</th><th>اهمیت</th><th>تاریخ شمسی</th><th>ساعت</th><th>تکرار</th><th>اعلان</th><th>' + (completed ? "زمان انجام / عملیات" : "عملیات") + '</th></tr></thead><tbody>' + noteRows(list, completed) + '</tbody></table></div>';
+  const cardList = (list, completed) => '<div class="zej-reminder-list">' + noteCards(list, completed) + '</div>';
 
   window.zejReminderFilter = "pending";
   window.renderHome = function() {
@@ -95,9 +104,9 @@
       return da.localeCompare(db) || String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
     });
     const title = board.parentElement && board.parentElement.querySelector(".desk-title");
-    if (title) title.innerHTML = '<div class="zej-table-home-head"><h3>📋 جدول یادآورهای من</h3><small>کارها را مرتب و ساده پیگیری کن</small></div>';
-    board.className = "zej-reminder-home";
-    board.innerHTML = active.length ? table(active.slice(0,12), false) + '<div class="zej-table-summary">نمایش ' + (typeof faNum === "function" ? faNum(Math.min(active.length,12)) : Math.min(active.length,12)) + ' مورد از ' + (typeof faNum === "function" ? faNum(active.length) : active.length) + ' یادآور فعال</div>' : '<div class="zej-table-empty">امروز یادآوری فعالی نداری 🌷</div>';
+    if (title) title.innerHTML = '<div class="zej-table-home-head"><h3>📋 یادآورهای من</h3><small>برای دیدن جزئیات، فلش هر ردیف را بزن</small></div>';
+    board.classList.add("zej-reminder-home");
+    board.innerHTML = active.length ? cardList(active.slice(0,12), false) + '<div class="zej-table-summary">نمایش ' + (typeof faNum === "function" ? faNum(Math.min(active.length,12)) : Math.min(active.length,12)) + ' مورد از ' + (typeof faNum === "function" ? faNum(active.length) : active.length) + ' یادآور فعال</div>' : '<div class="zej-table-empty">امروز یادآوری فعالی نداری 🌷</div>';
   };
 
   window.renderNotes = function() {
@@ -121,12 +130,8 @@
     const done = list.filter(n => n.done);
     grid.style.display = "block";
     grid.innerHTML = tabs + '<div class="zej-table-summary">تعداد: ' + (typeof faNum === "function" ? faNum(list.length) : list.length) + '</div>' +
-      (active.length ? table(active, false) : (window.zejReminderFilter === "pending" ? '<div class="zej-table-empty">یادآور انجام‌نشده‌ای وجود ندارد 🌱</div>' : "")) +
-      (done.length ? '<h4 style="margin:16px 2px 8px;color:var(--ink)">انجام‌شده‌ها</h4>' + table(done, true) : (window.zejReminderFilter === "done" ? '<div class="zej-table-empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>' : ""));
-    grid.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
-      window.zejReminderFilter = button.dataset.filter;
-      window.renderNotes();
-    }));
+      (active.length ? cardList(active, false) : (window.zejReminderFilter === "pending" ? '<div class="zej-table-empty">یادآور انجام‌نشده‌ای وجود ندارد 🌱</div>' : "")) +
+      (done.length ? '<h4 class="zej-reminder-archive">انجام‌شده‌ها</h4>' + cardList(done, true) : (window.zejReminderFilter === "done" ? '<div class="zej-table-empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>' : ""));
   };
 
   window.renderArchive = function() {
@@ -135,7 +140,7 @@
     const done = notes.filter(n => n.done).slice().sort((a,b) => Number(b.doneAt || 0) - Number(a.doneAt || 0));
     grid.className = "zej-reminder-archive";
     grid.style.display = "block";
-    grid.innerHTML = done.length ? table(done, true) : '<div class="zej-table-empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>';
+    grid.innerHTML = done.length ? cardList(done, true) : '<div class="zej-table-empty">هنوز یادآور انجام‌شده‌ای نیست 🌱</div>';
   };
 
   window.zejToggleReminderNotification = function(id) {
@@ -220,6 +225,30 @@
     saveData(); scheduleReminders(); renderAll();
     if (typeof toast === "function") toast("یادآور حذف شد");
   };
+
+  if (!window.zejReminderCardEventsBound) {
+    window.zejReminderCardEventsBound = true;
+    document.addEventListener("click", function(event) {
+      const button = event.target && event.target.closest ? event.target.closest("[data-action]") : null;
+      if (!button) return;
+      const action = button.dataset.action, id = button.dataset.id;
+      if (!id) return;
+      if (action === "expand") {
+        const card = button.closest("[data-reminder-card]");
+        if (!card) return;
+        const expanded = card.classList.toggle("is-expanded");
+        button.setAttribute("aria-expanded", expanded ? "true" : "false");
+      } else if (action === "edit" && typeof editNote === "function") editNote(id);
+      else if (action === "snooze" && typeof snoozeNote === "function") snoozeNote(id, Number(button.dataset.minutes || 5));
+      else if (action === "notify") window.zejToggleReminderNotification(id);
+      else if (action === "delete") window.deleteNote(id);
+      else if (action === "restore") window.zejRestoreReminder(id);
+    });
+    document.addEventListener("change", function(event) {
+      const input = event.target;
+      if (input && input.matches && input.matches('input[data-action="complete"]') && input.checked) window.toggleDone(input.dataset.id);
+    });
+  }
 
   window.addEventListener("appmint:reminder", function(event) {
     const data = event && event.detail;
