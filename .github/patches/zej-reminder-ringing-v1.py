@@ -115,11 +115,11 @@ m=manifest.read_text(encoding='utf-8')
 if '.ReminderRingingActivity' not in m:
  anchor='        <activity android:name=".AlarmActivity"'
  if anchor not in m: raise SystemExit('Manifest AlarmActivity insertion point missing')
- m=m.replace(anchor,'        <activity android:name=".ReminderRingingActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:screenOrientation="portrait"/>\\n'+anchor,1)
+ m=m.replace(anchor,'        <activity android:name=".ReminderRingingActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:screenOrientation="portrait"/>\n'+anchor,1)
 if '.ReminderRingingService' not in m:
  anchor='        <service android:name=".AlarmService"'
  if anchor not in m: raise SystemExit('Manifest AlarmService insertion point missing')
- m=m.replace(anchor,'        <service android:name=".ReminderRingingService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>\\n'+anchor,1)
+ m=m.replace(anchor,'        <service android:name=".ReminderRingingService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>\n'+anchor,1)
 manifest.write_text(m,encoding='utf-8')
 alarm=java/'AlarmService.java'
 expected='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066'
