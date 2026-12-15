@@ -2803,7 +2803,7 @@ jobs:
               if 'ZEJ_HOLIDAY_REASON_FALLBACKS' not in html:
                   if marker not in html: raise SystemExit(f'Calendar insertion point missing in {path}')
                   # Override the holiday Set at a stable function boundary; avoid matching imported source formatting.
-                  block='OFFICIAL_HOLIDAY_DATES_1406=new Set('+repr(holiday_dates_1406)+');\nconst ZEJ_HOLIDAY_REASON_FALLBACKS='+repr(reasons)+''';
+                  block='const ZEJ_HOLIDAY_REASON_FALLBACKS='+repr(reasons)+''';
           const _zejOriginalOfficialEventsFor=officialEventsFor;
           officialEventsFor=function(key){
             const events=(_zejOriginalOfficialEventsFor(key)||[]).slice();
@@ -2843,6 +2843,11 @@ jobs:
               if 'id="zej-remove-extra-newline-token"' not in html:
                   if '</head>' not in html: raise SystemExit(f'HTML head missing in {path}')
                   html=html.replace('</head>',clean_script+'\n</head>',1)
+              # Final pass after every calendar insertion: remove only the literal backslash-n before this style tag.
+              html=html.replace(r'\\n<style id="zej-official-calendar-polish">','\n<style id="zej-official-calendar-polish">')
+              html=html.replace(r'\n<style id="zej-official-calendar-polish">','\n<style id="zej-official-calendar-polish">')
+              if r'\n<style id="zej-official-calendar-polish">' in html:
+                  raise SystemExit('Literal backslash-n remains before official calendar style')
               path.write_text(html,encoding='utf-8')
               check=path.read_text(encoding='utf-8')
               if '1406/03/15' not in check or 'قیام خونین ۱۵ خرداد' not in check:
