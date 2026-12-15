@@ -28,7 +28,17 @@
     ".zej-table-empty{padding:24px 10px;text-align:center;color:#8b7b69}",
     ".zej-table-home-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}",
     ".zej-table-home-head small{color:#887968;font-size:11px}",
-    "@media(max-width:600px){.zej-reminder-table{min-width:700px}.zej-table-tabs button{padding:7px 11px}}"
+    "@media(max-width:600px){.zej-reminder-table{min-width:700px}.zej-table-tabs button{padding:7px 11px}}",
+    "html,body{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}",
+    "body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}",
+    "#homeNotes{max-height:min(34vh,300px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+    ".zej-reminder-home{max-height:290px;overflow-y:auto;overflow-x:hidden;padding-bottom:4px}",
+    ".zej-reminder-table-wrap{max-height:260px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}",
+    ".zej-reminder-table th{padding:7px 6px}.zej-reminder-table td{padding:6px 5px;line-height:1.35}",
+    ".zej-reminder-table-title small{line-height:1.35}",
+    "#notesGrid,#archiveGrid{max-height:calc(100dvh - 190px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px}",
+    ".zej-table-tabs{position:sticky;top:0;z-index:4;background:var(--paper,#fff8ed);padding:5px 0}",
+    "@media(max-width:600px){.zej-reminder-table{min-width:640px;font-size:11px}.zej-reminder-table th{padding:6px 4px}.zej-reminder-table td{padding:5px 4px}.zej-table-tabs button{padding:6px 9px;font-size:11px}#homeNotes{max-height:260px}.zej-reminder-home{max-height:250px}}"
   ].join("");
   document.head.appendChild(style);
 
