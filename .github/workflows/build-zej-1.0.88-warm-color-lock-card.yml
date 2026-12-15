@@ -1572,6 +1572,10 @@ jobs:
               # Clean the literal backslash-n accidentally inserted by the previous HTML-only alarm patch.
               h = h.replace(r'\\\\n</head>', '\n</head>').replace(r'\\n</head>', '\n</head>')
               h = h.replace(r'\\\\n</body>', '\n</body>').replace(r'\\n</body>', '\n</body>')
+              # Remove only the stray literal backslash-n immediately before the calendar style block.
+              h = h.replace(r'\n<style id="zej-official-calendar-polish">', '\n<style id="zej-official-calendar-polish">')
+              if r'\n<style id="zej-official-calendar-polish">' in h:
+                  raise SystemExit('Literal backslash-n remains before official calendar style')
               if 'id="zej-alarm-visual-only-v1"' in h:
                   raise SystemExit('Old HTML-only alarm skin should not be carried forward')
               if '<option value="night">' in h or 'body[data-theme="night"]' in h:
