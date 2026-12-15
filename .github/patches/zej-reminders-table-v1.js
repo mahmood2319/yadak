@@ -53,7 +53,7 @@
       const date = dateText(n.date);
       const status = !completed && overdue(n) ? '<div class="zej-overdue">عقب‌افتاده</div>' : "";
       const notif = n.alarmEnabled === false ? "خاموش" : "روشن";
-      const sound = n.alarmEnabled === false ? "بی‌صدا" : "اعلان";
+      
       const doneAt = n.doneAt ? new Date(n.doneAt) : null;
       const doneStamp = doneAt ? (dateKey(doneAt) ? dateText(dateKey(doneAt)) : "") + " · " + timeText(String(doneAt.getHours()).padStart(2,"0")+":"+String(doneAt.getMinutes()).padStart(2,"0")) : "";
       let actions = "";
@@ -68,12 +68,12 @@
         '<td>' + priority(n) + status + '</td>' +
         '<td>' + date + '</td><td>' + timeText(n.time) + '</td>' +
         '<td>' + safe(repeatTextFor(n)) + '</td>' +
-        '<td>' + notif + ' · ' + sound + '</td>' +
+        '<td>' + notif + '</td>' +
         '<td>' + (completed ? safe(doneStamp || "ثبت نشده") : '<div class="zej-table-actions">' + actions + '</div>') + (completed ? '<div class="zej-table-actions">' + actions + '</div>' : '') + '</td>' +
         '</tr>';
     }).join("");
   };
-  const table = (list, completed) => '<div class="zej-reminder-table-wrap"><table class="zej-reminder-table"><thead><tr><th>انجام</th><th>عنوان یادآور</th><th>اهمیت</th><th>تاریخ شمسی</th><th>ساعت</th><th>تکرار</th><th>اعلان / صدا</th><th>' + (completed ? "زمان انجام / عملیات" : "عملیات") + '</th></tr></thead><tbody>' + noteRows(list, completed) + '</tbody></table></div>';
+  const table = (list, completed) => '<div class="zej-reminder-table-wrap"><table class="zej-reminder-table"><thead><tr><th>انجام</th><th>عنوان یادآور</th><th>اهمیت</th><th>تاریخ شمسی</th><th>ساعت</th><th>تکرار</th><th>اعلان</th><th>' + (completed ? "زمان انجام / عملیات" : "عملیات") + '</th></tr></thead><tbody>' + noteRows(list, completed) + '</tbody></table></div>';
 
   window.zejReminderFilter = "pending";
   window.renderHome = function() {
