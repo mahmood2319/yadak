@@ -1,4 +1,4 @@
-name: Build Zej 1.0.95 reminder fixes and independent sound
+name: Build Zej 1.0.96 independent ringing reminders
 
 on:
   workflow_dispatch:
@@ -2826,10 +2826,10 @@ jobs:
           lines=gradle.read_text(encoding='utf-8').splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 95'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.95"'
-          if not any(x.strip()=='versionCode 95' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.95"' for x in lines): raise SystemExit('versionName update failed')
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 96'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.96"'
+          if not any(x.strip()=='versionCode 96' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.96"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           print('ZEJ_REMINDER_TABLE_PATCH_INSTALLED')
           PY
@@ -2843,8 +2843,43 @@ jobs:
           for token in ['zejReminderTableV1','window.renderHome','window.renderNotes','window.renderArchive','window.zejRestoreReminder','window.toggleDone']:
               assert token in js, 'Missing reminder behavior: '+token
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'versionCode 95' in gradle and 'versionName "1.0.95"' in gradle
+          assert 'versionCode 96' in gradle and 'versionName "1.0.96"' in gradle
           print('ZEJ_REMINDER_TABLE_AND_VERSION_VALID')
+          PY
+      - name: Add independent reminder ringing, adjustable volume and five-minute snooze
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin feature/zej-reminder-ringing-1.0.96
+          git show FETCH_HEAD:.github/patches/zej-reminder-ringing-v1.py > /tmp/zej-reminder-ringing-v1.py
+          python3 /tmp/zej-reminder-ringing-v1.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          root=Path('project/native-android/app/src/main')
+          java=root/'java/ir/yadak/app'
+          gradle=Path('project/native-android/app/build.gradle')
+          lines=gradle.read_text(encoding='utf-8').splitlines()
+          for i,line in enumerate(lines):
+              indent=line[:len(line)-len(line.lstrip())]
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 96'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.96"'
+          gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+          assert 'versionCode 96' in gradle.read_text(encoding='utf-8')
+          assert 'versionName "1.0.96"' in gradle.read_text(encoding='utf-8')
+          assert hashlib.sha256((java/'AlarmService.java').read_bytes()).hexdigest()=='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066'
+          receiver=(java/'AlarmReceiver.java').read_text(encoding='utf-8')
+          service=(java/'ReminderRingingService.java').read_text(encoding='utf-8')
+          activity=(java/'ReminderRingingActivity.java').read_text(encoding='utf-8')
+          manifest=(root/'AndroidManifest.xml').read_text(encoding='utf-8')
+          for token in ['ReminderRingingService','ACTION_SNOOZE','ACTION_VOLUME','MediaPlayer','setLooping(true)','zej_reminder_volume']:
+              assert token in service, 'Missing service feature: '+token
+          for token in ['خاموش کردن','۵ دقیقه تأخیر','SeekBar','ACTION_VOLUME']:
+              assert token in activity, 'Missing screen feature: '+token
+          assert 'ReminderRingingService' in receiver and 'AlarmService' not in receiver[receiver.find('private void postReminder'):receiver.find('private void scheduleNextRepeat')]
+          assert manifest.count('.ReminderRingingActivity')==1 and manifest.count('.ReminderRingingService')==1
+          print('ZEJ_REMINDER_RINGING_V1_VALID')
+          print('ALARM_SERVICE_SHA256_UNCHANGED')
+          print('ZEJ_VERSION_1_0_96_READY')
           PY
       - name: Build debug APK
         working-directory: project/native-android
@@ -2852,7 +2887,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.95-Reminder-Fixes-Sound-debug-apk
+          name: Zej-1.0.96-Reminder-Ringing-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
