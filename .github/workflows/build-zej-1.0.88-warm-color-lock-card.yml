@@ -2903,8 +2903,8 @@ jobs:
               indent=line[:len(line)-len(line.lstrip())]
               if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 92'
               if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.92"'
-          if not any(x.strip()=='versionCode 91' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.91"' for x in lines): raise SystemExit('versionName update failed')
+          if not any(x.strip()=='versionCode 92' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.92"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           print('ZEJ_REMINDER_TABLE_PATCH_INSTALLED')
           PY
@@ -2918,7 +2918,7 @@ jobs:
           for token in ['zejReminderTableV1','window.renderHome','window.renderNotes','window.renderArchive','window.zejRestoreReminder','window.toggleDone']:
               assert token in js, 'Missing reminder behavior: '+token
           gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
-          assert 'versionCode 91' in gradle and 'versionName "1.0.91"' in gradle
+          assert 'versionCode 92' in gradle and 'versionName "1.0.92"' in gradle
           print('ZEJ_REMINDER_TABLE_AND_VERSION_VALID')
           PY
       - name: Build debug APK
