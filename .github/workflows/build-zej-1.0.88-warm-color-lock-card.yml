@@ -1,4 +1,4 @@
-name: Build Zej 1.0.92 compact reminders and sound preparation
+name: Build Zej 1.0.93 colorful expandable reminders
 
 on:
   workflow_dispatch:
@@ -2901,10 +2901,10 @@ jobs:
           lines=gradle.read_text(encoding='utf-8').splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 92'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.92"'
-          if not any(x.strip()=='versionCode 92' for x in lines): raise SystemExit('versionCode update failed')
-          if not any(x.strip()=='versionName "1.0.92"' for x in lines): raise SystemExit('versionName update failed')
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 93'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.93"'
+          if not any(x.strip()=='versionCode 93' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.93"' for x in lines): raise SystemExit('versionName update failed')
           gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           print('ZEJ_REMINDER_TABLE_PATCH_INSTALLED')
           PY
@@ -2927,7 +2927,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.92-Compact-Reminders-debug-apk
+          name: Zej-1.0.93-Expandable-Reminder-Cards-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
