@@ -96,17 +96,42 @@
 
   window.zejReminderFilter = "pending";
   window.renderHome = function() {
-    if (typeof oldRenderHome === "function") oldRenderHome();
-    const board = document.getElementById("homeNotes");
-    if (!board || typeof notes === "undefined") return;
     const active = notes.filter(n => !n.done).slice().sort((a,b) => {
       const da = a.date || "9999/99/99", db = b.date || "9999/99/99";
       return da.localeCompare(db) || String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
     });
+    const doneCount = notes.filter(n => n.done).length;
+    const todayCount = active.filter(n => n.date === todayKey()).length;
+    const pendingEl = document.getElementById("pendingCount");
+    const doneEl = document.getElementById("doneCount");
+    const todayEl = document.getElementById("todayCount");
+    if (pendingEl) pendingEl.textContent = faNum(active.length);
+    if (doneEl) doneEl.textContent = faNum(doneCount);
+    if (todayEl) todayEl.textContent = faNum(todayCount);
+    const board = document.getElementById("homeNotes");
+    if (!board) return;
     const title = board.parentElement && board.parentElement.querySelector(".desk-title");
     if (title) title.innerHTML = '<div class="zej-table-home-head"><h3>📋 یادآورهای من</h3><small>برای دیدن جزئیات، فلش هر ردیف را بزن</small></div>';
     board.classList.add("zej-reminder-home");
-    board.innerHTML = active.length ? cardList(active.slice(0,12), false) + '<div class="zej-table-summary">نمایش ' + (typeof faNum === "function" ? faNum(Math.min(active.length,12)) : Math.min(active.length,12)) + ' مورد از ' + (typeof faNum === "function" ? faNum(active.length) : active.length) + ' یادآور فعال</div>' : '<div class="zej-table-empty">امروز یادآوری فعالی نداری 🌷</div>';
+    board.innerHTML = active.length ? cardList(active.slice(0,8), false) + '<div class="zej-table-summary">نمایش ' + faNum(Math.min(active.length,8)) + ' مورد از ' + faNum(active.length) + ' یادآور فعال</div>' : '<div class="zej-table-empty">امروز یادآوری فعالی نداری 🌷</div>';
+    const stats = document.querySelectorAll(".stats .stat");
+    stats.forEach((el, index) => {
+      const labels = ["یادآورهای باقیمانده", "یادآورهای انجام‌شده", "یادآورهای امروز"];
+      el.setAttribute("role","button"); el.setAttribute("tabindex","0");
+      el.setAttribute("aria-label",labels[index] || "نمایش یادآورها");
+      el.style.cursor = "pointer";
+      const open = () => {
+        window.zejReminderFilter = index === 1 ? "done" : index === 2 ? "today" : "pending";
+        if (typeof yadakNavigate === "function") yadakNavigate("notes");
+        else { document.querySelectorAll(".view").forEach(v => v.classList.toggle("active",v.id==="notes")); }
+        window.renderNotes();
+      };
+      if (!el.dataset.zejStatBound) {
+        el.dataset.zejStatBound = "1";
+        el.addEventListener("click",open);
+        el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+      }
+    });
   };
 
   window.renderNotes = function() {
@@ -114,10 +139,12 @@
     const tabs = '<div class="zej-table-tabs" role="tablist" aria-label="فیلتر یادآورها">' +
       '<button type="button" data-filter="all" class="' + (window.zejReminderFilter === "all" ? "active" : "") + '">همه</button>' +
       '<button type="button" data-filter="pending" class="' + (window.zejReminderFilter === "pending" ? "active" : "") + '">انجام‌نشده</button>' +
-      '<button type="button" data-filter="done" class="' + (window.zejReminderFilter === "done" ? "active" : "") + '">انجام‌شده</button></div>';
+      '<button type="button" data-filter="done" class="' + (window.zejReminderFilter === "done" ? "active" : "") + '">انجام‌شده</button>' +
+      '<button type="button" data-filter="today" class="' + (window.zejReminderFilter === "today" ? "active" : "") + '">برای امروز</button></div>';
     let list = notes.filter(n => {
       if (window.zejReminderFilter === "pending" && n.done) return false;
       if (window.zejReminderFilter === "done" && !n.done) return false;
+      if (window.zejReminderFilter === "today" && (n.done || n.date !== todayKey())) return false;
       return !q || (String(n.title || "") + " " + String(n.text || "") + " " + String(n.category || "")).toLowerCase().includes(q);
     });
     list = list.slice().sort((a,b) => {
@@ -170,52 +197,31 @@
 
   window.toggleDone = function(id) {
     const n = notes.find(x => String(x.id) === String(id));
-    if (!n) return;
-    if (n.done) { window.zejRestoreReminder(id); return; }
+    if (!n) { console.warn("Zej reminder completion: item not found",id); return false; }
+    if (n.done) { window.zejRestoreReminder(id); return true; }
     const recurring = ["daily","weekly","monthly"].includes(n.repeat);
     if (recurring) {
       const occurrence = n.lastTriggeredAt ? new Date(n.lastTriggeredAt) : (typeof nextAlarmDateFor === "function" ? nextAlarmDateFor(n) : new Date());
       const occurrenceDate = occurrence && !isNaN(occurrence.getTime()) ? occurrence : new Date();
-      const stamp = Date.now();
-      const oldDate = dateKey(occurrenceDate);
-      const history = Object.assign({}, n, {
-        id: String(n.id) + "_done_" + stamp,
-        sourceId: String(n.id),
-        isOccurrenceRecord: true,
-        done: true,
-        doneAt: stamp,
-        date: oldDate,
-        repeat: "none",
-        snoozeUntil: null,
-        lastTriggeredAt: null
-      });
+      const stamp = Date.now(), oldDate = dateKey(occurrenceDate);
+      const history = Object.assign({}, n, {id:String(n.id)+"_done_"+stamp,sourceId:String(n.id),isOccurrenceRecord:true,done:true,doneAt:stamp,date:oldDate,repeat:"none",snoozeUntil:null,lastTriggeredAt:null});
       let next = new Date(occurrenceDate);
-      if (n.repeat === "daily") next.setDate(next.getDate() + 1);
+      if (n.repeat === "daily") next.setDate(next.getDate()+1);
       else if (n.repeat === "weekly") {
-        const selected = Array.isArray(n.weekdays) && n.weekdays.length ? n.weekdays : [(next.getDay()+1)%7];
-        for (let i=0;i<8;i++) {
-          next.setDate(next.getDate()+1);
-          if (selected.includes((next.getDay()+1)%7)) break;
-        }
+        const selected = Array.isArray(n.weekdays)&&n.weekdays.length ? n.weekdays : [(next.getDay()+1)%7];
+        for(let i=0;i<8;i++){next.setDate(next.getDate()+1);if(selected.includes((next.getDay()+1)%7))break;}
       } else {
-        const parts = keyParts(dateKey(next));
-        const shifted = shiftMonth(parts.y, parts.m, 1);
-        next = toDate(shifted.y, shifted.m, Math.min(parts.d, monthLength(shifted.y, shifted.m))) || next;
+        const parts=keyParts(dateKey(next)), shifted=shiftMonth(parts.y,parts.m,1);
+        next=toDate(shifted.y,shifted.m,Math.min(parts.d,monthLength(shifted.y,shifted.m)))||next;
       }
-      n.date = dateKey(next);
-      n.lastTriggeredAt = null;
-      n.snoozeUntil = null;
-      notes.unshift(history);
-      saveData(); scheduleReminders(); renderAll();
-      if (typeof toast === "function") toast("این نوبت انجام شد؛ نوبت بعدی یادآور فعال ماند 🌱");
-      return;
+      n.date=dateKey(next); n.lastTriggeredAt=null; n.snoozeUntil=null; notes.unshift(history);
+    } else {
+      n.done=true; n.doneAt=Date.now(); n.snoozeUntil=null;
     }
-    n.done = true;
-    n.doneAt = Date.now();
-    n.snoozeUntil = null;
-    saveData(); scheduleReminders(); renderAll();
-    if (typeof playSound === "function") playSound();
-    if (typeof toast === "function") toast("آفرین! یادآور انجام شد 🌟");
+    window.zejReminderFilter = "all";
+    saveData(); scheduleReminders(); window.renderAll();
+    if (typeof toast === "function") toast(recurring ? "این نوبت انجام شد؛ نوبت بعدی فعال ماند 🌱" : "یادآور به انجام‌شده‌ها منتقل شد 🌟");
+    return true;
   };
 
   const originalDeleteNote = window.deleteNote;
@@ -229,11 +235,14 @@
   if (!window.zejReminderCardEventsBound) {
     window.zejReminderCardEventsBound = true;
     document.addEventListener("click", function(event) {
+      const filterButton = event.target && event.target.closest ? event.target.closest("[data-filter]") : null;
+      if (filterButton) { window.zejReminderFilter = filterButton.dataset.filter || "pending"; window.renderNotes(); return; }
       const button = event.target && event.target.closest ? event.target.closest("[data-action]") : null;
       if (!button) return;
       const action = button.dataset.action, id = button.dataset.id;
       if (!id) return;
-      if (action === "expand") {
+      if (action === "filter") { window.zejReminderFilter = button.dataset.filter || "pending"; window.renderNotes(); }
+      else if (action === "expand") {
         const card = button.closest("[data-reminder-card]");
         if (!card) return;
         const expanded = card.classList.toggle("is-expanded");
@@ -257,8 +266,12 @@
     if (n && !n.done) { n.lastTriggeredAt = Date.now(); saveData(); }
   });
   window.renderAll = function() {
-    if (typeof oldRenderAll === "function") oldRenderAll();
-    else { renderHome(); renderNotes(); renderArchive(); }
+    window.renderHome();
+    window.renderNotes();
+    window.renderArchive();
+    if (typeof renderMiniCalendar === "function") renderMiniCalendar();
+    if (typeof renderFullCalendar === "function") renderFullCalendar();
+    if (typeof renderAlarmManager === "function") renderAlarmManager();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => renderAll(), {once:true});
   else renderAll();
