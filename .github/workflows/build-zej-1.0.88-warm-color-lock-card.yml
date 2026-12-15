@@ -1,4 +1,4 @@
-name: Build Zej 1.0.90 calendar JavaScript hotfix
+name: Build Zej 1.0.91 Persian reminder table
 
 on:
   workflow_dispatch:
@@ -2861,13 +2861,53 @@ jobs:
                   subprocess.run(['node','--check',str(tmp)],check=True)
               print('HOLIDAY_REASON_FALLBACKS_AND_NEWLINE_CLEANUP_VALID',path,'scripts=',len(scripts))
           PY
+      - name: Apply isolated Persian reminder table and validate recurrence
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin feature/zej-reminders-table-v1
+          git show FETCH_HEAD:.github/patches/zej-reminders-table-v1.js > /tmp/zej-reminders-table.js
+          cp /tmp/zej-reminders-table.js project/native-android/app/src/main/assets/zej-reminders-table.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html_path=Path('project/native-android/app/src/main/assets/index.html')
+          html=html_path.read_text(encoding='utf-8')
+          src='<script src="zej-reminders-table.js"></script>'
+          if src not in html:
+              if html.count('</body>') != 1: raise SystemExit('Expected exactly one closing body tag')
+              html=html.replace('</body>',src+'\\n</body>',1)
+          html_path.write_text(html,encoding='utf-8')
+          gradle=Path('project/native-android/app/build.gradle')
+          lines=gradle.read_text(encoding='utf-8').splitlines()
+          for i,line in enumerate(lines):
+              indent=line[:len(line)-len(line.lstrip())]
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 91'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.91"'
+          if not any(x.strip()=='versionCode 91' for x in lines): raise SystemExit('versionCode update failed')
+          if not any(x.strip()=='versionName "1.0.91"' for x in lines): raise SystemExit('versionName update failed')
+          gradle.write_text('\\n'.join(lines)+'\\n',encoding='utf-8')
+          print('ZEJ_REMINDER_TABLE_PATCH_INSTALLED')
+          PY
+          node --check /tmp/zej-reminders-table.js
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          assert '<script src="zej-reminders-table.js"></script>' in html
+          assert Path('project/native-android/app/src/main/assets/zej-reminders-table.js').is_file()
+          js=Path('project/native-android/app/src/main/assets/zej-reminders-table.js').read_text(encoding='utf-8')
+          for token in ['zejReminderTableV1','window.renderHome','window.renderNotes','window.renderArchive','window.zejRestoreReminder','window.toggleDone']:
+              assert token in js, 'Missing reminder behavior: '+token
+          gradle=Path('project/native-android/app/build.gradle').read_text(encoding='utf-8')
+          assert 'versionCode 91' in gradle and 'versionName "1.0.91"' in gradle
+          print('ZEJ_REMINDER_TABLE_AND_VERSION_VALID')
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.90-Calendar-JavaScript-Hotfix-debug-apk
+          name: Zej-1.0.91-Reminders-Table-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
