@@ -66,6 +66,27 @@ jobs:
           unzip -q Zej_1.0.40_Source.zip -d project
           test -f project/native-android/app/src/main/AndroidManifest.xml
           test -f project/native-android/app/src/main/assets/index.html
+      - name: Inspect notebook integration points without changing source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          h=p.read_text(encoding='utf-8')
+          print('NOTEBOOK_DIAG_HTML_BYTES',len(h))
+          for pat in [r'<nav[\\s\\S]{0,2500}</nav>',r'<header[\\s\\S]{0,1800}</header>']:
+              m=re.search(pat,h,re.I)
+              print('NOTEBOOK_DIAG_BLOCK',repr(m.group(0)[:2500] if m else 'NOT_FOUND'))
+          for m in re.finditer(r'<(button|a|div)[^>]*(?:id|onclick|class)=[^>]*>',h,re.I):
+              tag=m.group(0)
+              if any(x in tag.lower() for x in ['nav','menu','home','notes','reminder','calendar']):
+                  print('NOTEBOOK_DIAG_ELEMENT',tag[:700])
+          for term in ['function yadakNavigate','function showView','function renderHome','id="homeNotes"','id="notesGrid"','id="notes"','id="home"','id="nav']:
+              pos=h.find(term)
+              print('NOTEBOOK_DIAG_TERM',term,repr(h[max(0,pos-350):pos+1100] if pos>=0 else 'NOT_FOUND'))
+          print('NOTEBOOK_DIAG_VIEW_IDS',re.findall(r'<(?:section|div)[^>]*id=["\\']([^"\\']+)["\\'][^>]*class=["\\'][^"\\']*view',h,re.I)[:80])
+          PY
+
       - name: Inspect independent reminder notification implementation
         run: |
           python3 - <<'PY'
