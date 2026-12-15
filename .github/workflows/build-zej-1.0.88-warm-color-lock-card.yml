@@ -2875,7 +2875,7 @@ jobs:
           src='<script src="zej-reminders-table.js"></script>'
           if src not in html:
               if html.count('</body>') != 1: raise SystemExit('Expected exactly one closing body tag')
-              html=html.replace('</body>',src+'\\n</body>',1)
+              html=html.replace('</body>',src+'\n</body>',1)
           html_path.write_text(html,encoding='utf-8')
           gradle=Path('project/native-android/app/build.gradle')
           lines=gradle.read_text(encoding='utf-8').splitlines()
@@ -2885,7 +2885,7 @@ jobs:
               if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.91"'
           if not any(x.strip()=='versionCode 91' for x in lines): raise SystemExit('versionCode update failed')
           if not any(x.strip()=='versionName "1.0.91"' for x in lines): raise SystemExit('versionName update failed')
-          gradle.write_text('\\n'.join(lines)+'\\n',encoding='utf-8')
+          gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
           print('ZEJ_REMINDER_TABLE_PATCH_INSTALLED')
           PY
           node --check /tmp/zej-reminders-table.js
