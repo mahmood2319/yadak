@@ -3147,6 +3147,81 @@ jobs:
           PY
           node --check project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js
 
+      - name: Remove only standalone visible newline tokens (1.0.108)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          root=Path('project/native-android/app/src/main')
+          html_path=root/'assets/index.html'
+          html=html_path.read_text(encoding='utf-8')
+          # Remove the confirmed stray literal backslash-n immediately before </head> only.
+          stray=chr(92)+'n</head>'
+          count=html.count(stray)
+          if count:
+              html=html.replace(stray,'</head>')
+          # Sweep visible DOM text nodes only; never inspect script/style/code payloads.
+          script=r'''<script id="zej-remove-visible-newline-tokens-108">
+          (()=>{
+            const token='\\n';
+            const excluded='script,style,textarea,pre,code,svg,template,noscript';
+            const isToken=v=>String(v||'').replace(/\\u200b/g,'').trim()===token;
+            const clean=()=>{
+              const root=document.body||document.documentElement;
+              if(!root)return;
+              const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+              const remove=[];
+              let n;
+              while((n=walker.nextNode())){
+                const p=n.parentElement;
+                if(p&&p.closest(excluded))continue;
+                if(isToken(n.nodeValue))remove.push(n);
+              }
+              remove.forEach(n=>n.remove());
+              root.querySelectorAll('*').forEach(el=>{
+                if(el.closest(excluded))return;
+                for(const pseudo of ['::before','::after']){
+                  const value=getComputedStyle(el,pseudo).content;
+                  if(value&&isToken(value.replace(/^['"]|['"]$/g,'')))el.classList.add('zej-hide-newline-token-108');
+                }
+              });
+            };
+            const style=document.createElement('style');
+            style.textContent='.zej-hide-newline-token-108::before,.zej-hide-newline-token-108::after{content:none!important;display:none!important}';
+            (document.head||document.documentElement).appendChild(style);
+            clean();
+            new MutationObserver(()=>clean()).observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true});
+          })();
+          </script>'''
+          if 'id="zej-remove-visible-newline-tokens-108"' not in html:
+              if html.count('</body>')!=1: raise SystemExit('Expected exactly one closing body tag')
+              html=html.replace('</body>',script+'\\n</body>',1)
+          html_path.write_text(html,encoding='utf-8')
+          check=html_path.read_text(encoding='utf-8')
+          if stray in check: raise SystemExit('Stray token before </head> remains')
+          if 'id="zej-remove-visible-newline-tokens-108"' not in check: raise SystemExit('DOM cleanup script not installed')
+          gradle=root/'../..'/'build.gradle'
+          gradle=Path('project/native-android/app/build.gradle')
+          raw=gradle.read_text(encoding='utf-8').replace(chr(92)+'n',chr(10))
+          lines=raw.splitlines()
+          for i,line in enumerate(lines):
+              indent=line[:len(line)-len(line.lstrip())]
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 108'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.108"'
+          gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
+          g=gradle.read_text(encoding='utf-8')
+          if 'versionCode 108' not in g or 'versionName "1.0.108"' not in g: raise SystemExit('Version 1.0.108 not applied')
+          alarm=root/'java/ir/yadak/app/AlarmService.java'
+          digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
+          expected='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066'
+          if digest!=expected: raise SystemExit('AlarmService changed unexpectedly')
+          print('ZEJ_REMOVE_VISIBLE_NEWLINE_TOKENS_108')
+          print('STATIC_HEAD_TOKEN_OCCURRENCES_REMOVED',count)
+          print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
+          print('ZEJ_VERSION_1.0.108_READY')
+          PY
+
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
