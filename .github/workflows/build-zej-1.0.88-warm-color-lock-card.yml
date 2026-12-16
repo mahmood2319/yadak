@@ -3428,20 +3428,30 @@ jobs:
               p=layouts/name
               tree=ET.parse(p)
               root=tree.getroot()
-              # Insert the warm accent band as the first child of the card.
-              if not any(el.attrib.get(f'{{{android}}}background')=='@drawable/zej_lock_accent_bar' for el in root.iter()):
+              # Use direct solid colors in RemoteViews instead of gradient drawable backgrounds.
+              # Some lock-screen notification hosts flatten/replace drawable backgrounds.
+              root.set(f'{{{android}}}id','@+id/zej_lock_card_root')
+              root.set(f'{{{android}}}background','#FFF1DD')
+              # Accent strip: solid color, not a gradient drawable.
+              if not any(el.attrib.get(f'{{{android}}}id')=='@+id/zej_lock_accent_bar' for el in root.iter()):
                   band=ET.Element('View',{
+                    f'{{{android}}}id':'@+id/zej_lock_accent_bar',
                     f'{{{android}}}layout_width':'match_parent',
                     f'{{{android}}}layout_height':'5dp',
                     f'{{{android}}}layout_marginBottom':'10dp',
-                    f'{{{android}}}background':'@drawable/zej_lock_accent_bar'})
+                    f'{{{android}}}background':'#B85C3D'})
                   root.insert(0,band)
-              # Decorate the three reminder TextViews by their actual resource IDs.
+              # Apply a solid fill to the inner prayer panel as well.
+              prayer=next((el for el in root.iter() if el.attrib.get(f'{{{android}}}background')=='@drawable/zej_lock_prayer_bg'),None)
+              if prayer is None: raise SystemExit(f'{name}: prayer panel background target not found')
+              prayer.set(f'{{{android}}}id','@+id/zej_lock_prayer_panel')
+              prayer.set(f'{{{android}}}background','#F1D2B2')
+              # Decorate the three reminder TextViews with explicit solid fills.
               for i in range(1,4):
                   wanted=f'@+id/zej_lock_reminder_{i}'
                   node=next((el for el in root.iter() if el.attrib.get(f'{{{android}}}id')==wanted),None)
                   if node is None: raise SystemExit(f'{name}: reminder row {i} not found in parsed XML')
-                  node.set(f'{{{android}}}background','@drawable/zej_lock_reminder_bg')
+                  node.set(f'{{{android}}}background','#FFF0D8')
                   node.set(f'{{{android}}}padding','6dp')
                   node.set(f'{{{android}}}layout_marginTop','3dp')
               needed=['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1','zej_lock_reminder_2','zej_lock_reminder_3']
