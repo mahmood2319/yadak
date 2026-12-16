@@ -8,8 +8,13 @@
   const style = document.createElement("style");
   style.id = "zej-home-perf-theme-v1-style";
   style.textContent = [
-    "#zejHomeQuickAccess{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}",
+    "#zejHomeQuickAccess{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}",
     "#zejHomeQuickAccess .zej-home-shortcut{min-width:0;min-height:86px;padding:12px 8px;border:1px solid var(--calendar-line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:inherit}",
+    "#zejHomeQuickAccess [data-zej-view=\"notes\"]{grid-column:1/-1;min-height:132px;flex-direction:row;gap:16px;background:linear-gradient(125deg,#f7e2c9,#fff8eb 55%,#efd3b9);border:1px solid rgba(169,87,61,.28);box-shadow:0 7px 18px rgba(83,55,38,.10)}",
+    "#zejHomeQuickAccess [data-zej-view=\"notes\"] span{font-size:42px}",
+    "#zejHomeQuickAccess [data-zej-view=\"notes\"] b{font-size:21px}",
+    "#zejHomeQuickAccess [data-zej-view=\"notes\"] small{font-size:12px}",
+    "#zejHomeQuickAccess [data-zej-view=\"notebook\"],#zejHomeQuickAccess [data-zej-view=\"alarms\"]{min-height:82px}",
     "#zejHomeQuickAccess .zej-home-shortcut:active{transform:scale(.98)}",
     "#zejHomeQuickAccess .zej-home-shortcut span{font-size:25px;line-height:1.2}",
     "#zejHomeQuickAccess .zej-home-shortcut b{font-size:13px;font-weight:850}",
@@ -49,6 +54,10 @@
 
   function tidyMenus() {
     document.querySelectorAll('.header-actions button[onclick^="exportData("],.header-actions button[onclick^="importData("]').forEach(x => x.remove());
+    document.querySelectorAll(".header-actions button").forEach(button => {
+      const label = (button.innerText || button.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^خروج$/.test(label) || /^(↪|⎋)\s*خروج$/.test(label)) button.remove();
+    });
     const grid = document.querySelector("#more .more-grid");
     if (!grid) return;
     grid.querySelectorAll('[data-open-view="notes"],[data-open-view="alarms"],#zejNotebookMenuItem').forEach(x => x.remove());
