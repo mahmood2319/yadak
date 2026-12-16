@@ -1,4 +1,4 @@
-name: Build Zej 1.0.105 compact reminder form, theme and speed
+name: Build Zej 1.0.106 compact reminder form, theme and speed
 
 on:
   workflow_dispatch:
@@ -3009,11 +3009,11 @@ jobs:
           lines=raw.splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 105'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.105"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 106'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.106"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           check=gradle.read_text(encoding='utf-8')
-          if 'versionCode 105' not in check or 'versionName "1.0.105"' not in check:
+          if 'versionCode 106' not in check or 'versionName "1.0.106"' not in check:
               raise SystemExit('Zej version 1.0.105 was not applied')
           alarm=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmService.java')
           digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
@@ -3027,15 +3027,68 @@ jobs:
           print('ZEJ_DUA_LIBRARY_LAZY_LOADED')
           print('ZEJ_SEASON_EFFECTS_AND_TOUCH_PERFORMANCE_OPTIMIZED')
           print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
-          print('ZEJ_VERSION_1_0_105_READY')
+          print('ZEJ_VERSION_1_0_106_READY')
           PY
+      - name: Rebuild compact reminder rows and pin visible save action (1.0.106)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          html_path=Path('project/native-android/app/src/main/assets/index.html')
+          html=html_path.read_text(encoding='utf-8')
+          priority='<div class="field"><label>اهمیت</label><select id="notePriority"><option value="normal">عادی</option><option value="low">کم‌اهمیت</option><option value="important">مهم</option><option value="urgent">فوری</option></select></div>'
+          checklist='<div class="field"><label>چک‌لیست</label><div id="checklistRows"></div><button class="check-add" onclick="addChecklistRow()">＋ افزودن مورد</button></div>'
+          old=priority+'\n '+checklist
+          new='<div class="two priority-checklist-row">'+priority+checklist+'</div>'
+          if 'class="two priority-checklist-row"' not in html:
+              if old not in html: raise SystemExit('Could not locate exact priority/checklist fields; refusing risky form rewrite')
+              html=html.replace(old,new,1)
+          if '💾 ثبت یادآور</button>' not in html:
+              if '💾 ذخیره یادآور</button>' not in html: raise SystemExit('Save button markup not found')
+              html=html.replace('💾 ذخیره یادآور</button>','💾 ثبت یادآور</button>',1)
+          style='''<style id="zej-reminder-compact-106">
+          #editorOverlay .modal{max-height:min(88dvh,760px);max-height:min(88vh,760px);padding:12px 14px calc(8px + env(safe-area-inset-bottom));}
+          #editorOverlay .modal-top{margin:-12px -14px 8px;padding:9px 14px 8px;}
+          #editorOverlay .modal .field{margin-bottom:6px;min-width:0;}
+          #editorOverlay .modal .field>label{margin-bottom:4px;font-size:11px;line-height:1.35;}
+          #editorOverlay .modal input:not([type=checkbox]),#editorOverlay .modal textarea,#editorOverlay .modal select{min-height:38px;padding:7px 9px;border-radius:10px;font-size:13px;}
+          #editorOverlay .modal textarea{min-height:54px;max-height:76px;}
+          #editorOverlay .modal .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;}
+          #editorOverlay .modal .priority-checklist-row .check-add{width:100%;min-height:38px;padding:7px 5px;font-size:11px;white-space:nowrap;}
+          #editorOverlay .modal .actions{position:sticky;bottom:0;z-index:30;flex:0 0 auto;display:flex;gap:8px;margin:8px -14px -8px;padding:9px 14px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--calendar-line);box-shadow:0 -5px 16px #30201818;}
+          #editorOverlay .modal .actions .btn{min-height:46px;font-size:13px;}
+          #editorOverlay .modal .actions .btn.primary{flex:1.7;display:inline-flex;align-items:center;justify-content:center;visibility:visible;opacity:1;}
+          #editorOverlay .modal .actions .btn:not(.primary){flex:1;}
+          @media(max-width:360px){#editorOverlay .modal .two{gap:6px}#editorOverlay .modal .field>label{font-size:10px}}
+          </style>'''
+          if 'id="zej-reminder-compact-106"' not in html:
+              if html.count('</head>')!=1: raise SystemExit('Unexpected head structure')
+              html=html.replace('</head>',style+'\n</head>',1)
+          html_path.write_text(html,encoding='utf-8')
+          check=html_path.read_text(encoding='utf-8')
+          assert 'class="two priority-checklist-row"' in check
+          assert check.count('💾 ثبت یادآور</button>')==1
+          assert 'id="zej-reminder-compact-106"' in check
+          assert 'id="notePriority"' in check and 'id="checklistRows"' in check
+          alarm=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmService.java')
+          digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
+          expected='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066'
+          if digest!=expected: raise SystemExit('AlarmService changed unexpectedly')
+          print('ZEJ_REMINDER_FIELDS_COMPACT_TWO_COLUMN_LAYOUT_READY')
+          print('ZEJ_REMINDER_SAVE_BUTTON_VISIBLE_STICKY_FOOTER_READY')
+          print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
+          print('ZEJ_VERSION_1_0_106_FORM_PATCH_READY')
+          PY
+          node --check project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js
+
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.105-Compact-Reminder-debug-apk
+          name: Zej-1.0.106-Compact-Reminder-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
