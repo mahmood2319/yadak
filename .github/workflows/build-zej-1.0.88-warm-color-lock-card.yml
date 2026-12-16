@@ -1,4 +1,4 @@
-name: Build Zej 1.0.103 reliable themes, reminder form and speed
+name: Build Zej 1.0.104 compact reminder form, theme and speed
 
 on:
   workflow_dispatch:
@@ -2992,8 +2992,8 @@ jobs:
           lines=raw.splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 103'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.103"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 104'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.104"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           check=gradle.read_text(encoding='utf-8')
           if 'versionCode 103' not in check or 'versionName "1.0.103"' not in check:
@@ -3018,7 +3018,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.103-Theme-Reminder-Form-debug-apk
+          name: Zej-1.0.104-Compact-Reminder-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
