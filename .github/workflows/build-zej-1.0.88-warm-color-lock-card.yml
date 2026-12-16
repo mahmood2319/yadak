@@ -2953,7 +2953,9 @@ jobs:
           html=html_path.read_text(encoding='utf-8')
           import re
           # Defer the 1 MB prayer/dua text library until the user opens the Quran and dua section.
-          html, dua_script_count = re.subn(r'<script src="dua-library\\.js"></script>', '', html, count=1)
+          dua_script_tag = '<script src="dua-library.js"></script>'
+          dua_script_count = html.count(dua_script_tag)
+          html = html.replace(dua_script_tag, '', 1)
           if dua_script_count != 1:
               raise SystemExit('Expected exactly one eager dua-library script')
           # Disable only the floating owl animation that flies over the reminder editor.
