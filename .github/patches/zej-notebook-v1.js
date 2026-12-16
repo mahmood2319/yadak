@@ -16,6 +16,7 @@
     if (Array.isArray(saved)) entries = saved.filter(x=>x&&typeof x==="object").map(x=>({
       id:String(x.id||makeId()), title:String(x.title||""), body:String(x.body||""),
       category:categories.includes(x.category)?x.category:"سایر", pinned:x.pinned===true,
+      media:Array.isArray(x.media)?x.media:[], trashedAt:Number(x.trashedAt)||0,
       createdAt:Number(x.createdAt)||Date.now(), updatedAt:Number(x.updatedAt)||Number(x.createdAt)||Date.now()
     }));
   } catch(e) { console.warn("Zej notebook load failed",e); }
@@ -78,6 +79,7 @@
   };
   const closeEditor=()=>{editor().hidden=true;$("znbAdd").hidden=false;editingId=null;};
   const visible=()=>entries.filter(e=>{
+    if(e.trashedAt)return false;
     if(filter==="سنجاق‌شده"&&!e.pinned)return false;
     if($("znbCategoryFilter").value!=="همه"&&e.category!==$("znbCategoryFilter").value)return false;
     const q=query.trim().toLocaleLowerCase();return !q||(e.title+" "+e.body+" "+e.category).toLocaleLowerCase().includes(q);
@@ -109,5 +111,6 @@
   if(typeof originalNavigate==="function")window.yadakNavigate=function(view){originalNavigate.apply(this,arguments);if(view==="notebook"){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view==="more"));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="notebook"));render();}};
   const originalRenderAll=window.renderAll;
   if(typeof originalRenderAll==="function")window.renderAll=function(){originalRenderAll.apply(this,arguments);render();};
+  window.zejNotebookAPI={getEntries:()=>entries,setEntries:v=>{entries=v;persist();render();},refresh:render,persist};
   render();
 })();
