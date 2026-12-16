@@ -3416,8 +3416,9 @@ jobs:
                   x=x.replace('<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"', '<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"', 1)
                   # Add a stable id to the accent strip so validation can confirm it exists.
                   x=x.replace(accent, accent.replace('<View ', '<View android:tag="zej_lock_inner_accent" '), 0)
-                  root='android:orientation="vertical" android:layoutDirection="rtl"'
-                  x=x.replace(root, root+'\n           '+accent.replace('<View ', '<View android:tag="zej_lock_inner_accent" '), 1)
+                  root_pattern=r'(<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"[\s\S]*?android:background="@drawable/zej_lock_card_bg">)'
+                  x,n=re.subn(root_pattern, lambda m:m.group(1)+'\n           '+accent.replace('<View ', '<View android:tag="zej_lock_inner_accent" '), x, count=1)
+                  if n!=1: raise SystemExit('Could not insert the inner accent strip after the root opening tag')
               # The prayer title becomes a distinct warm-colored inset panel even when the OS paints the card surface white.
               x=re.sub(r'(<TextView android:id="@\+id/zej_lock_prayer"[^>]*)(/>)',
                        lambda m: m.group(1)+' android:background="@drawable/zej_lock_prayer_inner_bg" android:padding="9dp" android:layout_marginTop="4dp"'+m.group(2),
