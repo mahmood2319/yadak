@@ -3222,6 +3222,178 @@ jobs:
           print('ZEJ_VERSION_1.0.108_READY')
           PY
 
+      - name: Redesign lock-screen card with full-body owl (1.0.109)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re, xml.etree.ElementTree as ET
+
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app'
+          protected=['AlarmService.java','AlarmActivity.java','FajrReminderActivity.java','NativeBridge.java','MainActivity.java']
+          before={name:hashlib.sha256((java/name).read_bytes()).hexdigest() for name in protected}
+
+          compact='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+           android:layout_width="match_parent" android:layout_height="wrap_content"
+           android:orientation="vertical" android:layoutDirection="rtl"
+           android:padding="15dp" android:background="@drawable/zej_lock_card_bg">
+           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+             android:layout_weight="1" android:orientation="vertical" android:gravity="end">
+             <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content"
+              android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32"
+              android:textSize="22sp" android:textStyle="bold"/>
+             <TextView android:id="@+id/zej_lock_date" android:layout_width="wrap_content"
+              android:layout_height="wrap_content" android:text="تاریخ شمسی" android:textColor="#765B49"
+              android:textSize="12sp"/>
+             <TextView android:id="@+id/zej_lock_city" android:layout_width="wrap_content"
+              android:layout_height="wrap_content" android:text="شهر" android:textColor="#A05B45"
+              android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageView android:layout_width="76dp" android:layout_height="84dp"
+             android:src="@drawable/zej_lock_owl_full" android:contentDescription="جغد زیج"
+             android:scaleType="fitCenter"/>
+           </LinearLayout>
+           <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginTop="9dp" android:layout_marginBottom="9dp" android:background="#D6B48E"/>
+           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="10dp" android:background="@drawable/zej_lock_prayer_bg">
+            <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent"
+             android:layout_height="wrap_content" android:text="نوبت بعدی · نماز" android:textColor="#51372E"
+             android:textSize="16sp" android:textStyle="bold" android:gravity="center"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+             android:text="زمان باقی‌مانده" android:textColor="#806653" android:textSize="11sp"
+             android:gravity="center" android:layout_marginTop="2dp"/>
+            <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent"
+             android:layout_height="wrap_content" android:countDown="true" android:textColor="#A64F3D"
+             android:textSize="39sp" android:textStyle="bold" android:gravity="center"/>
+           </LinearLayout>
+           <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="یادآورهای پیشِ رو" android:textColor="#713D32" android:textSize="13sp"
+            android:textStyle="bold" android:gravity="end" android:layout_marginTop="10dp"
+            android:layout_marginBottom="3dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp"
+            android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="2dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp"
+            android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="2dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="12sp"
+            android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="2dp"/>
+          </LinearLayout>'''
+
+          expanded='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+           android:layout_width="match_parent" android:layout_height="wrap_content"
+           android:orientation="vertical" android:layoutDirection="rtl"
+           android:padding="17dp" android:background="@drawable/zej_lock_card_bg">
+           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+             android:layout_weight="1" android:orientation="vertical" android:gravity="end">
+             <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content"
+              android:layout_height="wrap_content" android:text="زیج" android:textColor="#713D32"
+              android:textSize="25sp" android:textStyle="bold"/>
+             <TextView android:id="@+id/zej_lock_date" android:layout_width="wrap_content"
+              android:layout_height="wrap_content" android:text="تاریخ شمسی" android:textColor="#765B49"
+              android:textSize="14sp"/>
+             <TextView android:id="@+id/zej_lock_city" android:layout_width="wrap_content"
+              android:layout_height="wrap_content" android:text="شهر" android:textColor="#A05B45"
+              android:textSize="14sp"/>
+            </LinearLayout>
+            <ImageView android:layout_width="94dp" android:layout_height="102dp"
+             android:src="@drawable/zej_lock_owl_full" android:contentDescription="جغد زیج"
+             android:scaleType="fitCenter"/>
+           </LinearLayout>
+           <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginTop="12dp" android:layout_marginBottom="12dp" android:background="#D6B48E"/>
+           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="14dp" android:background="@drawable/zej_lock_prayer_bg">
+            <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent"
+             android:layout_height="wrap_content" android:text="نوبت بعدی · نماز" android:textColor="#51372E"
+             android:textSize="19sp" android:textStyle="bold" android:gravity="center"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+             android:text="زمان باقی‌مانده" android:textColor="#806653" android:textSize="13sp"
+             android:gravity="center" android:layout_marginTop="3dp"/>
+            <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="match_parent"
+             android:layout_height="wrap_content" android:countDown="true" android:textColor="#A64F3D"
+             android:textSize="51sp" android:textStyle="bold" android:gravity="center"/>
+           </LinearLayout>
+           <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="یادآورهای پیشِ رو" android:textColor="#713D32" android:textSize="16sp"
+            android:textStyle="bold" android:gravity="end" android:layout_marginTop="14dp"
+            android:layout_marginBottom="5dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_1" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="14sp"
+            android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="5dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_2" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="14sp"
+            android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="5dp"/>
+           <TextView android:id="@+id/zej_lock_reminder_3" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#654C3D" android:textSize="14sp"
+            android:maxLines="1" android:ellipsize="end" android:gravity="end" android:padding="5dp"/>
+           <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="همراهِ لحظه‌های مهم" android:textColor="#A17C5B" android:textSize="11sp"
+            android:gravity="center" android:layout_marginTop="9dp"/>
+          </LinearLayout>'''
+
+          drawable=base/'res/drawable'
+          drawable.mkdir(parents=True,exist_ok=True)
+          owl='''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+           android:width="96dp" android:height="112dp" android:viewportWidth="120" android:viewportHeight="140">
+           <path android:fillColor="#9A6046" android:pathData="M18,48 L13,14 Q31,19 42,32 Q60,23 78,32 Q91,19 108,14 L102,51 Q111,66 108,91 Q104,122 60,130 Q16,122 12,91 Q9,66 18,48 Z"/>
+           <path android:fillColor="#B97953" android:pathData="M18,60 Q2,70 8,103 Q25,98 36,82 Z M102,60 Q118,70 112,103 Q95,98 84,82 Z"/>
+           <path android:fillColor="#F2D7AE" android:pathData="M25,76 Q60,58 95,76 Q100,116 60,122 Q20,116 25,76 Z"/>
+           <path android:fillColor="#F7E8D1" android:pathData="M25,53 Q27,34 47,39 Q57,43 57,60 Q43,75 27,64 Z M95,53 Q93,34 73,39 Q63,43 63,60 Q77,75 93,64 Z"/>
+           <path android:fillColor="#FFFFFF" android:pathData="M31,52 A13,13 0,1 0,57 52 A13,13 0,1 0,31 52 Z M63,52 A13,13 0,1 0,89 52 A13,13 0,1 0,63 52 Z"/>
+           <path android:fillColor="#4B352E" android:pathData="M39,52 A6,6 0,1 0,51 52 A6,6 0,1 0,39 52 Z M69,52 A6,6 0,1 0,81 52 A6,6 0,1 0,69 52 Z"/>
+           <path android:fillColor="#E7A63E" android:pathData="M55,66 L65,66 L60,77 Z"/>
+           <path android:fillColor="#9A6046" android:pathData="M43,121 L38,134 L51,130 L60,134 L69,130 L82,134 L77,121 Z"/>
+           <path android:fillColor="#D99B64" android:pathData="M38,88 Q60,78 82,88 Q78,111 60,114 Q42,111 38,88 Z"/>
+           <path android:fillColor="#F7E8D1" android:pathData="M45,94 L53,97 L49,103 Z M57,97 L65,97 L61,104 Z M69,94 L77,97 L71,103 Z"/>
+          </vector>'''
+          (drawable/'zej_lock_owl_full.xml').write_text(owl,encoding='utf-8')
+          (base/'res/layout/notification_zej_prayer_compact.xml').write_text(compact,encoding='utf-8')
+          (base/'res/layout/notification_zej_prayer_expanded.xml').write_text(expanded,encoding='utf-8')
+
+          (drawable/'zej_lock_card_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#FFFCF5" android:centerColor="#F7E8D4" android:endColor="#EFD4B7"/>
+           <corners android:radius="24dp"/><stroke android:width="1.2dp" android:color="#C18A61"/>
+          </shape>''',encoding='utf-8')
+          (drawable/'zej_lock_prayer_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#FFF2DE" android:endColor="#EBC69E"/>
+           <corners android:radius="18dp"/><stroke android:width="1dp" android:color="#D4A477"/>
+          </shape>''',encoding='utf-8')
+
+          required={'zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown',
+                    'zej_lock_reminder_1','zej_lock_reminder_2','zej_lock_reminder_3'}
+          for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
+              p=base/'res/layout'/name
+              root=ET.fromstring(p.read_text(encoding='utf-8'))
+              ids={el.attrib.get('{http://schemas.android.com/apk/res/android}id','').split('/')[-1] for el in root.iter()}
+              if required-ids: raise SystemExit(name+' missing IDs: '+str(sorted(required-ids)))
+              if not any(el.tag.endswith('ImageView') and el.attrib.get('{http://schemas.android.com/apk/res/android}src')=='@drawable/zej_lock_owl_full' for el in root.iter()):
+                  raise SystemExit(name+' missing full-body owl')
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>109',g)
+          g=re.sub(r'(?m)^(\\s*versionName\\s+)[\\'"][^\\'"]+[\\'"]',r'\\g<1>"1.0.109"',g)
+          if 'versionCode 109' not in g or 'versionName "1.0.109"' not in g:
+              raise SystemExit('Could not set version 1.0.109')
+          gradle.write_text(g,encoding='utf-8')
+          after={name:hashlib.sha256((java/name).read_bytes()).hexdigest() for name in protected}
+          if before!=after: raise SystemExit('Alarm/adhan/bridge source changed during lock-card redesign')
+          print('ZEJ_LOCK_CARD_REDESIGN_109')
+          print('FULL_BODY_OWL_VECTOR_READY')
+          print('COMPACT_AND_EXPANDED_LAYOUTS_VALIDATED')
+          print('ALARM_ADHAN_AND_BRIDGE_FILES_UNCHANGED')
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
