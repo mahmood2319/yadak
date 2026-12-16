@@ -2942,7 +2942,7 @@ jobs:
       - name: Apply home shortcuts, remove top exit and enlarge reminder shortcut (1.0.101)
         run: |
           set -euo pipefail
-          git fetch --no-tags origin feature/zej-1.0.101-touch-performance-fix
+          git fetch --no-tags origin feature/zej-1.0.100-touch-performance-fix
           git show FETCH_HEAD:.github/patches/zej-home-performance-theme-v1.js > /tmp/zej-home-performance-theme-v1.js
           node --check /tmp/zej-home-performance-theme-v1.js
           cp /tmp/zej-home-performance-theme-v1.js project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js
