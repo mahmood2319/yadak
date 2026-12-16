@@ -1370,6 +1370,12 @@ jobs:
             android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.notification_zej_prayer_expanded);
             android.widget.RemoteViews[] views={compact,expanded};
             for(android.widget.RemoteViews rv:views){
+             // Apply colors at RemoteViews runtime because some notification hosts ignore XML backgrounds.
+             rv.setInt(R.id.zej_lock_card_root,"setBackgroundColor",android.graphics.Color.rgb(255,241,221));
+             rv.setInt(R.id.zej_lock_prayer_panel,"setBackgroundColor",android.graphics.Color.rgb(241,210,178));
+             rv.setInt(R.id.zej_lock_reminder_1,"setBackgroundColor",android.graphics.Color.rgb(255,240,216));
+             rv.setInt(R.id.zej_lock_reminder_2,"setBackgroundColor",android.graphics.Color.rgb(255,240,216));
+             rv.setInt(R.id.zej_lock_reminder_3,"setBackgroundColor",android.graphics.Color.rgb(255,240,216));
              rv.setTextViewText(R.id.zej_lock_brand,"زیج");
              rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
              rv.setTextViewText(R.id.zej_lock_city,city);
