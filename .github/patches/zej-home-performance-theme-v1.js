@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   if (window.zejHomePerfThemeV3) return;
-  window.zejHomePerfThemeV3 = true;
+  window.zejHomePerfThemeV2 = true;
   const $ = id => document.getElementById(id);
   const nav = view => { if (typeof window.yadakNavigate === "function") window.yadakNavigate(view); };
 
@@ -253,108 +253,6 @@
     wrappedNavigate.__zejLazyDua = true;
     window.yadakNavigate = wrappedNavigate;
   }
-
-
-  // Compact reminder editor: preserve a clear strip of the app header and keep save visible.
-  const reminderPolishStyle = document.createElement("style");
-  reminderPolishStyle.id = "zej-reminder-form-compact-v2";
-  reminderPolishStyle.textContent = [
-    "#editorOverlay{align-items:flex-end!important;padding:0 6px 0!important;background:linear-gradient(to bottom,transparent 0,transparent 22%,rgba(42,31,27,.34) 22%,rgba(42,31,27,.34) 100%)!important}",
-    "#editorOverlay .modal{width:min(540px,100%)!important;max-height:78vh!important;max-height:78dvh!important;overflow-y:auto!important;overscroll-behavior:contain;display:flex;flex-direction:column;padding:12px 14px calc(8px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;background:var(--surface)!important;color:var(--ink)!important}",
-    "#editorOverlay .modal-top{position:sticky;top:-12px;z-index:12;flex:0 0 auto;margin:-12px -14px 8px!important;padding:10px 14px 8px!important;background:var(--surface)!important;border-bottom:1px solid var(--calendar-line)}",
-    "#editorOverlay .field{margin:0 0 7px!important;min-width:0}",
-    "#editorOverlay .field>label{display:block;margin:0 0 4px!important;font-size:11px!important;font-weight:800;color:var(--ink)}",
-    "#editorOverlay input:not([type=checkbox]),#editorOverlay textarea,#editorOverlay select{min-height:38px!important;padding:7px 10px!important;border-radius:10px!important;background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--calendar-line)!important}",
-    "#editorOverlay textarea{min-height:54px!important;max-height:78px;resize:vertical}",
-    "#editorOverlay .two{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;align-items:start}",
-    "#editorOverlay .date-field{display:flex;gap:5px;min-width:0}",
-    "#editorOverlay .date-field input{min-width:0;flex:1}",
-    "#editorOverlay .date-field button{min-width:38px;min-height:38px}",
-    "#editorOverlay .zej-priority-check-row{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:8px;align-items:start}",
-    "#editorOverlay .zej-priority-check-row .field{min-width:0}",
-    "#editorOverlay .zej-priority-check-row #checklistRows{max-height:88px;overflow:auto}",
-    "#editorOverlay .zej-priority-check-row .check-add{display:block;width:100%;min-height:36px;margin-top:4px;padding:6px 8px;border-radius:10px}",
-    "#editorOverlay .zej-appearance-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}",
-    "#editorOverlay .color-picker,#editorOverlay .sticker-picker{min-height:36px;display:flex;align-items:center;flex-wrap:wrap;gap:5px}",
-    "#editorOverlay .actions{position:sticky!important;bottom:0!important;z-index:20;flex:0 0 auto;display:flex!important;flex-wrap:nowrap;gap:8px;margin:8px -14px -8px!important;padding:9px 14px calc(8px + env(safe-area-inset-bottom))!important;background:var(--surface)!important;border-top:1px solid var(--calendar-line);box-shadow:0 -5px 16px #30201812}",
-    "#editorOverlay .actions .btn{min-height:44px!important;border-radius:12px!important}",
-    "#editorOverlay .actions .btn.primary{flex:2.2;background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;font-weight:900}",
-    "#editorOverlay .actions .btn:not(.primary){flex:1;background:var(--accent-soft)!important;color:var(--ink)!important}",
-    "body[data-theme]{background-color:var(--bg)!important;color:var(--ink)!important}",
-    "body[data-theme] .panel,body[data-theme] .stat,body[data-theme] .archive-item,body[data-theme] .more-item,body[data-theme] .note,body[data-theme] .alarm-card,body[data-theme] .zikr-card,body[data-theme] .quran-panel,body[data-theme] .knowledge-article,body[data-theme] .reminder-box{background-color:var(--surface)!important;color:var(--ink)!important;border-color:var(--calendar-line)!important}",
-    "#seasonSlider{position:relative;isolation:isolate}",
-    "#seasonUserImage,#seasonWeather,#seasonWeather *,.season-slider:before,.season-slider:after,.season-slide:before,.season-slide:after{pointer-events:none!important}",
-    "#seasonSlider .season-dots{position:relative;z-index:3}",
-    "@media(max-width:520px){#editorOverlay{padding:0!important}#editorOverlay .modal{width:100%!important;max-height:78vh!important;max-height:78dvh!important;border-radius:22px 22px 0 0!important;padding-left:12px!important;padding-right:12px!important}#editorOverlay .modal-top{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}#editorOverlay .actions{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}}",
-    "@media(max-width:350px){#editorOverlay .zej-priority-check-row{grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);gap:6px}#editorOverlay .field>label{font-size:10px!important}}"
-  ].join("\n");
-  document.head.appendChild(reminderPolishStyle);
-
-  function installReminderEditorPolish() {
-    const overlay = $("editorOverlay");
-    const modal = overlay && overlay.querySelector(".modal");
-    if (!modal) return;
-    const directFields = Array.from(modal.children).filter(node => node.classList && node.classList.contains("field"));
-    const fieldByLabel = text => directFields.find(field => (field.querySelector("label")?.textContent || "").trim().startsWith(text));
-    const priority = fieldByLabel("اهمیت");
-    const checklist = fieldByLabel("چک‌لیست");
-    if (priority && checklist && !modal.querySelector(".zej-priority-check-row")) {
-      const row = document.createElement("div");
-      row.className = "zej-priority-check-row";
-      priority.parentNode.insertBefore(row, priority);
-      row.append(priority, checklist);
-    }
-    const color = fieldByLabel("رنگ یادآور");
-    const sticker = fieldByLabel("استیکر");
-    if (color && sticker && !modal.querySelector(".zej-appearance-row")) {
-      const row = document.createElement("div");
-      row.className = "zej-appearance-row";
-      color.parentNode.insertBefore(row, color);
-      row.append(color, sticker);
-    }
-    let actions = modal.querySelector(":scope > .actions");
-    if (!actions) {
-      actions = document.createElement("div");
-      actions.className = "actions";
-      modal.appendChild(actions);
-    }
-    let save = actions.querySelector('button[onclick*="saveNote"]') || actions.querySelector(".btn.primary");
-    if (!save) {
-      save = document.createElement("button");
-      save.type = "button";
-      save.className = "btn primary";
-      save.setAttribute("onclick", "saveNote()");
-      actions.prepend(save);
-    }
-    save.type = "button";
-    save.textContent = "ثبت یادآور";
-    save.setAttribute("aria-label", "ثبت یادآور");
-    save.style.display = "inline-flex";
-    save.style.visibility = "visible";
-    save.style.opacity = "1";
-  }
-  installReminderEditorPolish();
-  const editorObserver = new MutationObserver(() => installReminderEditorPolish());
-  const editorOverlay = $("editorOverlay");
-  if (editorOverlay) editorObserver.observe(editorOverlay, {childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
-
-  // Remove only standalone visible literal backslash-n tokens; do not touch user text or code.
-  function removeStrayNewlineTokens() {
-    const body = document.body;
-    if (!body) return;
-    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(node => {
-      const parent = node.parentElement;
-      if (!parent || parent.closest("script,style,textarea,input,code,pre")) return;
-      const value = String(node.nodeValue || "").replace(/\u200b/g, "").trim();
-      if (/^(?:\\n)+$/.test(value)) node.remove();
-    });
-  }
-  removeStrayNewlineTokens();
-  const strayTextObserver = new MutationObserver(() => removeStrayNewlineTokens());
-  if (document.body) strayTextObserver.observe(document.body, {childList:true,subtree:true});
 
   installHomeActions();
   installHomeShortcuts();
