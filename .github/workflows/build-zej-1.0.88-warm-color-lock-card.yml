@@ -2886,7 +2886,7 @@ jobs:
       - name: Add professional Zej notebook features and validate isolation (1.0.98)
         run: |
           set -euo pipefail
-          git fetch --no-tags origin feature/zej-notebook-v1.0.96
+          git fetch --no-tags origin feature/zej-notebook-pro-1.0.98
           git show FETCH_HEAD:.github/patches/zej-notebook-v1.js > /tmp/zej-notebook-v1.js
           node --check /tmp/zej-notebook-v1.js
           cp /tmp/zej-notebook-v1.js project/native-android/app/src/main/assets/zej-notebook-v1.js
@@ -2931,7 +2931,7 @@ jobs:
               if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.98"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           check=gradle.read_text(encoding='utf-8')
-          assert 'versionCode 97' in check and 'versionName "1.0.97"' in check
+          assert 'versionCode 98' in check and 'versionName "1.0.98"' in check
           assert src in html_path.read_text(encoding='utf-8')
           print('ZEJ_NOTEBOOK_V1_INSTALLED')
           print('NOTEBOOK_STORAGE_ISOLATED')
