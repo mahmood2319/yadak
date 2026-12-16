@@ -1,4 +1,4 @@
-name: Build Zej 1.0.106 compact reminder form, theme and speed
+name: Build Zej 1.0.107 persistent reminder save and real themes
 
 on:
   workflow_dispatch:
@@ -3082,13 +3082,78 @@ jobs:
           PY
           node --check project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js
 
+      - name: Make warm visual layer theme-aware and pin reminder save button (1.0.107)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, hashlib
+          html_path=Path('project/native-android/app/src/main/assets/index.html')
+          html=html_path.read_text(encoding='utf-8')
+          css='''<style id="zej-warm-visual-polish">
+          body{background-color:var(--bg)!important;background-image:var(--page-pattern,radial-gradient(rgba(191,151,105,.13) 1px,transparent 1px))!important;background-size:22px 22px!important;color:var(--ink)!important;}
+          .app{color:var(--ink)!important}
+          .panel,.stat,.desk-board,.reminder-box,.archive-item,.global-result,.global-empty,.official-events,.modal,.more-item,.dua-card,.zikr-card,.season-slide,.about-hero,.knowledge-article,.knowledge-note,.quran-panel,.welcome{border:1px solid var(--calendar-line)!important;border-radius:20px!important;box-shadow:var(--shadow)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+          .panel,.stat,.archive-item,.modal,.more-item,.dua-card,.zikr-card,.knowledge-article,.knowledge-note,.quran-panel,.season-custom-tools{background:var(--surface)!important;color:var(--ink)!important;}
+          .welcome{background:var(--surface)!important;color:var(--ink)!important;}
+          .desk-board{background:var(--surface)!important;color:var(--ink)!important;}
+          .reminder-box,.global-result,.global-empty,.official-events{background:var(--surface)!important;color:var(--ink)!important;}
+          .btn,.tab,.calendar-head button,.date-picker-head button,.close,.check-add{border:1px solid var(--calendar-line)!important;border-radius:14px!important;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease!important;}
+          .btn{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 3px 10px rgba(83,55,38,.08)!important;}
+          .btn.primary,.tab.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;}
+          .btn.danger{background:#f6d9d0!important;color:#873e31!important;}
+          .tab{background:var(--surface)!important;color:var(--ink)!important;}
+          .field input,.field textarea,.field select,.search,.global-search-input{background:var(--surface)!important;border-color:var(--calendar-line)!important;color:var(--ink)!important;}
+          .field input:focus,.field textarea:focus,.field select:focus,.global-search-input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)!important;}
+          .calendar-grid .day,.date-picker-grid .date-day{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--calendar-line)!important;}
+          .calendar-grid .day.selected,.date-picker-grid .date-day.selected{background:var(--accent)!important;color:#fff!important;}
+          .calendar-grid .day.today,.date-picker-grid .date-day.today{outline-color:var(--ornament)!important;}
+          .calendar-grid .day.friday,.calendar-grid .day.holiday,.calendar-grid .day.official-holiday{color:#bd302c!important;}
+          .header-clock{color:var(--accent)!important;}
+          button svg,.icon svg,.nav-icon svg,.tab-icon svg{stroke-linecap:round;stroke-linejoin:round;}
+          button,.panel,.stat,.archive-item,.global-result{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;}
+          @media(hover:hover){button:hover{box-shadow:0 5px 14px rgba(83,55,38,.13)!important;}}
+          button:active{transform:translateY(1px);}
+          @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}}
+          </style>'''
+          html,count=re.subn(r'<style id="zej-warm-visual-polish">.*?</style>',lambda m:css,html,count=1,flags=re.S)
+          if count!=1: raise SystemExit('Expected exactly one warm visual layer to replace')
+          if '💾 ثبت یادآور</button>' not in html: raise SystemExit('Visible save action markup is missing')
+          if 'id="themeSelect" onchange="previewTheme(this.value)"' not in html: raise SystemExit('Theme selector hook missing')
+          html_path.write_text(html,encoding='utf-8')
+          js=Path('project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js').read_text(encoding='utf-8')
+          for theme in ['season-spring','season-summer','season-autumn','season-winter']:
+              if '"'+theme+'":{' not in js: raise SystemExit('Missing seasonal palette: '+theme)
+          for token in ['position:fixed!important','visibility:visible!important','opacity:1!important']:
+              if token not in js: raise SystemExit('Persistent reminder footer rule missing: '+token)
+          gradle=Path('project/native-android/app/build.gradle')
+          raw=gradle.read_text(encoding='utf-8').replace(chr(92)+'n',chr(10))
+          lines=raw.splitlines()
+          for i,line in enumerate(lines):
+              indent=line[:len(line)-len(line.lstrip())]
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 107'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.107"'
+          gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
+          check=gradle.read_text(encoding='utf-8')
+          if 'versionCode 107' not in check or 'versionName "1.0.107"' not in check: raise SystemExit('Version 1.0.107 not applied')
+          alarm=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmService.java')
+          digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
+          if digest!='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066': raise SystemExit('AlarmService changed unexpectedly')
+          print('ZEJ_THEME_BLOCKING_IMPORTANT_COLORS_REPLACED_WITH_DYNAMIC_THEME_VARIABLES')
+          print('ZEJ_ALL_SEASONAL_THEMES_HAVE_PALETTES')
+          print('ZEJ_REMINDER_SAVE_FOOTER_ALWAYS_VISIBLE')
+          print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
+          print('ZEJ_VERSION_1_0_107_READY')
+          PY
+          node --check project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js
+
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.106-Compact-Reminder-debug-apk
+          name: Zej-1.0.107-Reminder-Theme-Fix-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
