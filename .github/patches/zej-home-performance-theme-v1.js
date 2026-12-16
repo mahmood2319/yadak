@@ -214,6 +214,46 @@
     if (layer) layer.dataset.renderedEffect = "";
   }
 
+  let duaLibraryLoading = null;
+  function loadDuaLibraryOnDemand() {
+    if (window.YADAK_DUA_LIBRARY_READY) return Promise.resolve(true);
+    if (duaLibraryLoading) return duaLibraryLoading;
+    duaLibraryLoading = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "dua-library.js";
+      script.async = true;
+      script.onload = () => {
+        try {
+          const library = window.YADAK_DUA_LIBRARY;
+          if (Array.isArray(library) && typeof YADAK_DUAS !== "undefined") {
+            const seen = new Set(YADAK_DUAS.map(item => item.title));
+            const additions = library.filter(item => !seen.has(item.title));
+            YADAK_DUAS.unshift(...additions);
+            if (typeof window.yadakDuaRender === "function") window.yadakDuaRender("all");
+          }
+          window.YADAK_DUA_LIBRARY_READY = true;
+          resolve(true);
+        } catch (error) {
+          duaLibraryLoading = null;
+          resolve(false);
+        }
+      };
+      script.onerror = () => { duaLibraryLoading = null; resolve(false); };
+      document.head.appendChild(script);
+    });
+    return duaLibraryLoading;
+  }
+  const originalNavigateForDua = window.yadakNavigate;
+  if (typeof originalNavigateForDua === "function" && !originalNavigateForDua.__zejLazyDua) {
+    const wrappedNavigate = function(view) {
+      const result = originalNavigateForDua.apply(this,arguments);
+      if (view === "quran") loadDuaLibraryOnDemand();
+      return result;
+    };
+    wrappedNavigate.__zejLazyDua = true;
+    window.yadakNavigate = wrappedNavigate;
+  }
+
   installHomeActions();
   installHomeShortcuts();
   tidyMenus();

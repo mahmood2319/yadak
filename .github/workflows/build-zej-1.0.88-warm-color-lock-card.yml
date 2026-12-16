@@ -2952,6 +2952,10 @@ jobs:
           html_path=Path('project/native-android/app/src/main/assets/index.html')
           html=html_path.read_text(encoding='utf-8')
           import re
+          # Defer the 1 MB prayer/dua text library until the user opens the Quran and dua section.
+          html, dua_script_count = re.subn(r'<script src="dua-library\\.js"></script>', '', html, count=1)
+          if dua_script_count != 1:
+              raise SystemExit('Expected exactly one eager dua-library script')
           # Disable only the floating owl animation that flies over the reminder editor.
           html, owl_script_count = re.subn(r'<script id="zej-reminder-owl-flight-script">.*?</script>', '<script id="zej-reminder-owl-flight-script">window.zejReminderOwlFlightReady=true;</script>', html, count=1, flags=re.S)
           if owl_script_count != 1:
@@ -2978,7 +2982,7 @@ jobs:
               html=html.replace('</body>',src+chr(10)+'</body>',1)
           html_path.write_text(html,encoding='utf-8')
           js=Path('project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js').read_text(encoding='utf-8')
-          for token in ['zejHomePerfThemeV3','applyThemePalette','PALETTES','zejHomeTopActions','zejHomeQuickAccess','editorOverlay .actions','renderedEffect']:
+          for token in ['zejHomePerfThemeV3','applyThemePalette','PALETTES','loadDuaLibraryOnDemand','zejHomeTopActions','zejHomeQuickAccess','editorOverlay .actions','renderedEffect']:
               if token not in js:
                   raise SystemExit('Missing 1.0.102 feature: '+token)
           gradle=Path('project/native-android/app/build.gradle')
@@ -2990,8 +2994,8 @@ jobs:
               if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.103"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           check=gradle.read_text(encoding='utf-8')
-          if 'versionCode 102' not in check or 'versionName "1.0.102"' not in check:
-              raise SystemExit('Zej version 1.0.102 was not applied')
+          if 'versionCode 103' not in check or 'versionName "1.0.103"' not in check:
+              raise SystemExit('Zej version 1.0.103 was not applied')
           alarm=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmService.java')
           digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
           if digest!='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066':
@@ -3001,6 +3005,7 @@ jobs:
           print('ZEJ_THEME_PALETTE_FORCE_APPLY_INSTALLED')
           print('ZEJ_REMINDER_FLYING_OWL_DISABLED')
           print('ZEJ_REMINDER_FORM_STICKY_SAVE_INSTALLED')
+          print('ZEJ_DUA_LIBRARY_LAZY_LOADED')
           print('ZEJ_SEASON_EFFECTS_AND_TOUCH_PERFORMANCE_OPTIMIZED')
           print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
           print('ZEJ_VERSION_1_0_103_READY')
