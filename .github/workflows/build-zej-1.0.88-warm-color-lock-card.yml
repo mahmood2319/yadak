@@ -3435,7 +3435,7 @@ jobs:
                   s=s.replace(root,root+'\n <View android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginBottom="10dp" android:background="@drawable/zej_lock_accent_bar"/>',1)
               # Put each active reminder on its own softly colored pill.
               for i in range(1,4):
-                  pat=r'(<TextView[^>]*android:id="@\+id/zej_lock_reminder_'+str(i)+r'"[^>]*)(/?>)'
+                  pat=r'(<TextView(?=[^>]*android:id="@\\+id/zej_lock_reminder_'+str(i)+r'")[^>]*?)(\\s*/>)'
                   def decorate(m):
                       tag=m.group(1)
                       if 'zej_lock_reminder_bg' not in tag:
