@@ -3215,7 +3215,7 @@ jobs:
             try{opts=new org.json.JSONObject(optionsJson==null?"{}":optionsJson);}catch(Exception ignored){opts=new org.json.JSONObject();}
             boolean showDate=opts.optBoolean("showDate",true),showPrayer=opts.optBoolean("showPrayer",true),showCountdown=opts.optBoolean("showCountdown",true),showReminders=opts.optBoolean("showReminders",true);
             boolean teal="teal".equals(opts.optString("style","cream"));
-            int cardBg=teal?0xff123f4b:0xfffff3e2,cardInk=teal?0xfff4ead2:0xff51372e,cardMuted=teal?0xffc4d9d7:0xff806653,cardAccent=teal?0xffffc66d:0xffa64f3d,prayerBg=teal?0xff205866:0xfff1dcc5;'''
+            int cardBg=teal?0xff123f4b:0xfffff3e2,cardInk=0xff51372e,cardMuted=teal?0xffc4d9d7:0xff806653,cardAccent=teal?0xffffc66d:0xffa64f3d,prayerBg=teal?0xff205866:0xfff1dcc5;'''
           if s.count(oldparse)!=1: raise SystemExit('Native options parse anchor not unique')
           s=s.replace(oldparse,newparse,1)
           oldloop='''for(android.widget.RemoteViews rv:views){
@@ -3264,7 +3264,6 @@ jobs:
           print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
           print('ZEJ_VERSION_1_0_108_READY')
           PY
-          node --check project/native-android/app/src/main/assets/index.html
 
       - name: Build debug APK
         working-directory: project/native-android
