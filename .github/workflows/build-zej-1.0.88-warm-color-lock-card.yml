@@ -3196,10 +3196,11 @@ jobs:
            if($("lockCardStyle"))$("lockCardStyle").value=settings.lockCardStyle;'''
           if html.count(anchor)!=1: raise SystemExit('loadSettingsUI anchor is not unique')
           html=html.replace(anchor,inject,1)
-          oldcall='YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));'
-          newcall='''if(settings.showLockCard!==false)YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming),JSON.stringify({showDate:settings.showLockDate!==false,showPrayer:settings.showLockPrayer!==false,showCountdown:settings.showLockCountdown!==false,showReminders:settings.showRemindersOnLock!==false,style:settings.lockCardStyle||"cream"}));else YadakNative.cancelPrayerStatus();'''
-          if html.count(oldcall)<1: raise SystemExit('Prayer status call anchor is missing')
-          html=html.replace(oldcall,newcall)
+          import re
+          pattern=r'YadakNative\\.updatePrayerStatus\\(cityName,next\\[0\\],nextAt,JSON\\.stringify\\(upcoming\\)\\)'
+          newcall='''(YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming),JSON.stringify({showDate:settings.showLockDate!==false,showPrayer:settings.showLockPrayer!==false,showCountdown:settings.showLockCountdown!==false,showReminders:settings.showRemindersOnLock!==false,style:settings.lockCardStyle||"cream"})))'''
+          html,n=re.subn(pattern,newcall,html)
+          if n<1: raise SystemExit('Prayer status update call pattern missing')
           html_path.write_text(html,encoding='utf-8')
 
           java=base/'java/ir/yadak/app/NativeBridge.java'
