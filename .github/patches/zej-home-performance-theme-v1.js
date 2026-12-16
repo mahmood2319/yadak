@@ -18,7 +18,18 @@
     "body[data-theme] .panel,body[data-theme] .stat,body[data-theme] .archive-item,body[data-theme] .more-item,body[data-theme] .note,body[data-theme] .alarm-card,body[data-theme] .zikr-card,body[data-theme] .quran-panel,body[data-theme] .knowledge-article{background-color:var(--surface);color:var(--ink);border-color:var(--calendar-line)}",
     "body[data-theme] input:not([type=checkbox]):not([type=radio]),body[data-theme] textarea,body[data-theme] select,body[data-theme] .search,body[data-theme] .global-search-input{background-color:var(--surface);color:var(--ink);border-color:var(--calendar-line)}",
     "body[data-theme] .btn.primary,body[data-theme] .tab.active{background-color:var(--accent-soft);color:var(--ink);border-color:var(--accent)}",
-    "@media(max-width:360px){#zejHomeQuickAccess{gap:7px}#zejHomeQuickAccess .zej-home-shortcut{min-height:78px;padding:9px 5px}}"
+    "@media(max-width:360px){#zejHomeQuickAccess{gap:7px}#zejHomeQuickAccess .zej-home-shortcut{min-height:78px;padding:9px 5px}}",
+    "/* 1.0.100: decorative layers must never intercept taps */",
+    ".zej-reminder-owl-flight{pointer-events:none!important;touch-action:auto!important;cursor:default!important}",
+    ".zej-reminder-owl-flight *{pointer-events:none!important}",
+    "#seasonWeather{pointer-events:none!important}",
+    "/* Replace expensive glass compositing with opaque, lightweight surfaces */",
+    ".panel,.stat,.desk-board,.reminder-box,.archive-item,.global-result,.global-empty,.official-events,.modal,.more-item,.dua-card,.zikr-card,.season-slide,.about-hero,.knowledge-article,.knowledge-note,.quran-panel,.welcome{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
+    ".panel,.stat,.archive-item,.global-result,.global-empty,.official-events,.modal,.more-item,.dua-card,.zikr-card,.season-slide,.about-hero,.knowledge-article,.knowledge-note,.quran-panel{background-color:#fffaf1!important}",
+    ".reminder-box{background-color:#fff8eb!important}",
+    ".btn,.tab,.calendar-head button,.date-picker-head button,.close,.check-add{transition-duration:.12s!important}",
+    "@media(prefers-reduced-motion:reduce){.zej-reminder-owl-flight,.zej-reminder-owl-flight *{animation:none!important;transition:none!important}}"
+
   ].join("\n");
   document.head.appendChild(style);
 
