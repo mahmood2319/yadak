@@ -30,7 +30,7 @@
     "#seasonSlider{contain:layout paint}",
     ".panel,.stat,.desk-board,.reminder-box,.archive-item,.global-result,.global-empty,.official-events,.modal,.more-item,.dua-card,.zikr-card,.season-slide,.about-hero,.knowledge-article,.knowledge-note,.quran-panel,.welcome{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
     ".btn,.tab,.calendar-head button,.date-picker-head button,.close,.check-add{transition-duration:.12s!important;touch-action:manipulation}",
-    "#editorOverlay{align-items:flex-end;padding:6px;}",
+    "#editorOverlay{align-items:flex-end;padding:6px;z-index:6000!important;}",
     "#editorOverlay .modal{width:min(540px,100%);max-height:min(94dvh,900px);max-height:min(94vh,900px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:16px 16px calc(10px + env(safe-area-inset-bottom));border-radius:24px 24px 18px 18px;background:var(--surface);color:var(--ink);}",
     "#editorOverlay .modal-top{position:sticky;top:-16px;z-index:12;flex:0 0 auto;margin:-16px -16px 12px;padding:12px 16px 10px;background:var(--surface);border-bottom:1px solid var(--calendar-line);}",
     "#editorOverlay .modal-top h3{color:var(--ink);font-size:17px;margin:0;}",
