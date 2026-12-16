@@ -3403,7 +3403,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re, hashlib, xml.etree.ElementTree as ET
+          import hashlib, xml.etree.ElementTree as ET
           base=Path('project/native-android/app/src/main')
           java=base/'java/ir/yadak/app'
           protected=['AlarmService.java','AlarmActivity.java','FajrReminderActivity.java','NativeBridge.java','MainActivity.java']
@@ -3422,40 +3422,37 @@ jobs:
             <corners android:radius="9dp"/>
             <stroke android:width="0.7dp" android:color="#DFC09A"/>
           </shape>''',encoding='utf-8')
+          android='http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android',android)
           for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
               p=layouts/name
-              s=p.read_text(encoding='utf-8')
-              # Add a distinct warm accent band at the very top of the card.
-              root='android:padding="15dp" android:background="@drawable/zej_lock_card_bg">'
-              if root not in s:
-                  root='android:padding="17dp" android:background="@drawable/zej_lock_card_bg">'
-              if root not in s:
-                  root=re.search(r'android:background="@drawable/zej_lock_card_bg">',s).group(0)
-              if 'zej_lock_accent_bar' not in s:
-                  s=s.replace(root,root+'\n <View android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginBottom="10dp" android:background="@drawable/zej_lock_accent_bar"/>',1)
-              # Put each active reminder on its own softly colored pill.
+              tree=ET.parse(p)
+              root=tree.getroot()
+              # Insert the warm accent band as the first child of the card.
+              if not any(el.attrib.get(f'{{{android}}}background')=='@drawable/zej_lock_accent_bar' for el in root.iter()):
+                  band=ET.Element('View',{
+                    f'{{{android}}}layout_width':'match_parent',
+                    f'{{{android}}}layout_height':'5dp',
+                    f'{{{android}}}layout_marginBottom':'10dp',
+                    f'{{{android}}}background':'@drawable/zej_lock_accent_bar'})
+                  root.insert(0,band)
+              # Decorate the three reminder TextViews by their actual resource IDs.
               for i in range(1,4):
-                  pat=r'(<TextView(?=[^>]*android:id="@\+id/zej_lock_reminder_'+str(i)+r'")[^>]*?)(\\s*/>)'
-                  def decorate(m):
-                      tag=m.group(1)
-                      if 'zej_lock_reminder_bg' not in tag:
-                          tag+=' android:background="@drawable/zej_lock_reminder_bg"'
-                      if 'android:padding=' not in tag:
-                          tag+=' android:padding="6dp"'
-                      if 'android:layout_marginTop=' not in tag:
-                          tag+=' android:layout_marginTop="3dp"'
-                      return tag+m.group(2)
-                  s,n=re.subn(pat,decorate,s,count=1)
-                  if n!=1: raise SystemExit(f'{name}: reminder row {i} not found')
-              p.write_text(s,encoding='utf-8')
+                  wanted=f'@+id/zej_lock_reminder_{i}'
+                  node=next((el for el in root.iter() if el.attrib.get(f'{{{android}}}id')==wanted),None)
+                  if node is None: raise SystemExit(f'{name}: reminder row {i} not found in parsed XML')
+                  node.set(f'{{{android}}}background','@drawable/zej_lock_reminder_bg')
+                  node.set(f'{{{android}}}padding','6dp')
+                  node.set(f'{{{android}}}layout_marginTop','3dp')
               needed=['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1','zej_lock_reminder_2','zej_lock_reminder_3']
-              for ident in needed:
-                  if f'@+id/{ident}' not in s: raise SystemExit(f'{name}: missing card ID {ident}')
-              if 'zej_lock_accent_bar' not in s or 'zej_lock_reminder_bg' not in s or '@drawable/zej_lock_owl_full' not in s:
-                  raise SystemExit(f'{name}: color or full-body owl asset missing')
+              ids={el.attrib.get(f'{{{android}}}id','').split('/')[-1] for el in root.iter()}
+              if set(needed)-ids: raise SystemExit(f'{name}: missing card IDs {sorted(set(needed)-ids)}')
+              if not any(el.tag.endswith('ImageView') and el.attrib.get(f'{{{android}}}src')=='@drawable/zej_lock_owl_full' for el in root.iter()):
+                  raise SystemExit(f'{name}: full-body owl missing')
+              tree.write(p,encoding='utf-8',xml_declaration=True)
           after={n:hashlib.sha256((java/n).read_bytes()).hexdigest() for n in protected}
           if before!=after: raise SystemExit('Protected alarm/adhan/bridge Java files changed')
-          print('COLOR_BANDS_AND_REMINDER_PILLS_ADDED')
+          print('XML_PARSED_AND_COLOR_BLOCKS_ADDED')
           print('FULL_BODY_OWL_AND_CARD_DATA_IDS_PRESERVED')
           print('ALARM_ADHAN_MAINACTIVITY_AND_BRIDGE_UNCHANGED')
           PY
