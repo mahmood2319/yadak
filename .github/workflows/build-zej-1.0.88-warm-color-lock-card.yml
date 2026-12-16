@@ -2957,10 +2957,10 @@ jobs:
           if removed != 1:
               raise SystemExit('Expected exactly one dark-nature theme group')
           for theme in ['forest-night','moon-garden','lake-night','autumn-night']:
-              html, css_count = re.subn(r'body\\[data-theme="' + re.escape(theme) + r'"\\]\\{[^}]*\\}', '', html, count=1)
+              html, css_count = re.subn(r'body\[data-theme="' + re.escape(theme) + r'"\]\{[^}]*\}', '', html, count=1)
               if css_count != 1:
                   raise SystemExit('Could not remove theme CSS: ' + theme)
-              html, registry_count = re.subn(r'(?m)^\\s*"' + re.escape(theme) + r'":\\{[^\\n]*\\},?\\s*\\n', '', html, count=1)
+              html, registry_count = re.subn(r'(?m)^\s*"' + re.escape(theme) + r'":\{[^\n]*\},?\s*\n', '', html, count=1)
               if registry_count != 1:
                   raise SystemExit('Could not remove theme registry entry: ' + theme)
           for theme in ['forest-night','moon-garden','lake-night','autumn-night']:
@@ -2969,13 +2969,13 @@ jobs:
           src='<script src="zej-home-performance-theme-v1.js"></script>'
           if src not in html:
               if html.count('</body>') != 1:
-                  raise SystemExit('Expected exactly one closing body tag for Zej 1.0.101 integration')
-              html=html.replace('</body>',src+'\\n</body>',1)
+                  raise SystemExit('Expected exactly one closing body tag for Zej 1.0.102 integration')
+              html=html.replace('</body>',src+chr(10)+'</body>',1)
           html_path.write_text(html,encoding='utf-8')
           js=Path('project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js').read_text(encoding='utf-8')
-          for token in ['zejHomePerfThemeV1','zejHomeQuickAccess','exportData','importData','syncTheme','renderedEffect']:
+          for token in ['zejHomePerfThemeV2','zejHomeTopActions','zejHomeQuickAccess','showExitDialog','renderedEffect']:
               if token not in js:
-                  raise SystemExit('Missing 1.0.101 feature: '+token)
+                  raise SystemExit('Missing 1.0.102 feature: '+token)
           gradle=Path('project/native-android/app/build.gradle')
           raw=gradle.read_text(encoding='utf-8').replace(chr(92)+'n',chr(10))
           lines=raw.splitlines()
@@ -2986,7 +2986,7 @@ jobs:
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           check=gradle.read_text(encoding='utf-8')
           if 'versionCode 102' not in check or 'versionName "1.0.102"' not in check:
-              raise SystemExit('Zej version 1.0.101 was not applied')
+              raise SystemExit('Zej version 1.0.102 was not applied')
           alarm=Path('project/native-android/app/src/main/java/ir/yadak/app/AlarmService.java')
           digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
           if digest!='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066':
