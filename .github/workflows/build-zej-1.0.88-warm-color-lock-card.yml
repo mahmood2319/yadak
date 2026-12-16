@@ -2939,7 +2939,7 @@ jobs:
           print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
           print('ZEJ_VERSION_1_0_98_READY')
           PY
-      - name: Restore stable reminder editor after 1.0.104 freeze (1.0.105)
+      - name: Restore stable reminder editor after 1.0.104 regression (1.0.105)
         run: |
           set -euo pipefail
           git fetch --no-tags origin feature/zej-1.0.103-theme-reminder-form-performance
@@ -3010,7 +3010,7 @@ jobs:
           print('ZEJ_DUA_LIBRARY_LAZY_LOADED')
           print('ZEJ_SEASON_EFFECTS_AND_TOUCH_PERFORMANCE_OPTIMIZED')
           print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
-          print('ZEJ_VERSION_1_0_104_READY')
+          print('ZEJ_VERSION_1_0_105_READY')
           PY
       - name: Build debug APK
         working-directory: project/native-android
