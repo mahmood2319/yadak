@@ -1,1 +1,1 @@
-Retry isolated Zej 1.0.109 lock-card color test after validation fix.
+Retry Zej 1.0.109 card color test after XML tag fix.
