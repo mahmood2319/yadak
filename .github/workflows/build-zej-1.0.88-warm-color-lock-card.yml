@@ -1,4 +1,4 @@
-name: Build Zej 1.0.107 persistent reminder save and real themes
+name: Build Zej 1.0.108 configurable lock-screen card
 
 on:
   workflow_dispatch:
@@ -3147,13 +3147,132 @@ jobs:
           PY
           node --check project/native-android/app/src/main/assets/zej-home-performance-theme-v1.js
 
+      - name: Add lock-screen card controls and selectable card styles (1.0.108)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, hashlib
+          base=Path('project/native-android/app/src/main')
+          html_path=base/'assets/index.html'
+          html=html_path.read_text(encoding='utf-8')
+          old='<div class="switch-row"><span>🔒 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" checked onchange="toggleLockReminders(this.checked)"></div>'
+          new=old+'''
+          <div style="margin-top:16px;padding:14px;border:1px solid var(--calendar-line);border-radius:16px;background:var(--surface)">
+            <h4 style="margin:0 0 10px;color:var(--ink)">🔐 مدیریت کارت صفحهٔ قفل</h4>
+            <div class="switch-row"><span>نمایش کارت زیج روی صفحهٔ قفل</span><input type="checkbox" id="lockCardSwitch" checked onchange="saveLockCardOptions()"></div>
+            <div class="switch-row"><span>نمایش تاریخ و ساعت</span><input type="checkbox" id="lockDateSwitch" checked onchange="saveLockCardOptions()"></div>
+            <div class="switch-row"><span>نمایش اذان بعدی</span><input type="checkbox" id="lockPrayerSwitch" checked onchange="saveLockCardOptions()"></div>
+            <div class="switch-row"><span>نمایش شمارش معکوس</span><input type="checkbox" id="lockCountdownSwitch" checked onchange="saveLockCardOptions()"></div>
+            <div class="field" style="margin-top:10px"><label for="lockCardStyle">طرح کارت صفحهٔ قفل</label><select id="lockCardStyle" onchange="saveLockCardOptions()"><option value="cream">کرم و طلایی زیج</option><option value="teal">فیروزه‌ای و طلایی</option></select></div>
+            <small style="display:block;color:var(--muted);line-height:1.8">نمایش نهایی اعلان روی صفحهٔ قفل به اجازه‌های اندروید و تنظیمات حریم خصوصی گوشی هم بستگی دارد.</small>
+          </div>'''
+          if html.count(old)!=1: raise SystemExit('Lock reminder settings anchor is not unique')
+          html=html.replace(old,new,1)
+          fn='''function saveLockCardOptions(){
+            settings.showLockCard=$("lockCardSwitch")?.checked!==false;
+            settings.showLockDate=$("lockDateSwitch")?.checked!==false;
+            settings.showLockPrayer=$("lockPrayerSwitch")?.checked!==false;
+            settings.showLockCountdown=$("lockCountdownSwitch")?.checked!==false;
+            settings.lockCardStyle=$("lockCardStyle")?.value||"cream";
+            saveData();
+            if(!settings.showLockCard&&window.YadakNative&&typeof YadakNative.cancelPrayerStatus==="function")YadakNative.cancelPrayerStatus();
+          }
+          '''
+          anchor='function toggleLockReminders(checked){'
+          if html.count(anchor)!=1: raise SystemExit('toggleLockReminders anchor is not unique')
+          html=html.replace(anchor,fn+anchor,1)
+          anchor=' if($("lockReminderSwitch"))$("lockReminderSwitch").checked=settings.showRemindersOnLock;'
+          inject=anchor+'''
+           settings.showLockCard=settings.showLockCard!==false;
+           settings.showLockDate=settings.showLockDate!==false;
+           settings.showLockPrayer=settings.showLockPrayer!==false;
+           settings.showLockCountdown=settings.showLockCountdown!==false;
+           settings.lockCardStyle=settings.lockCardStyle||"cream";
+           if($("lockCardSwitch"))$("lockCardSwitch").checked=settings.showLockCard;
+           if($("lockDateSwitch"))$("lockDateSwitch").checked=settings.showLockDate;
+           if($("lockPrayerSwitch"))$("lockPrayerSwitch").checked=settings.showLockPrayer;
+           if($("lockCountdownSwitch"))$("lockCountdownSwitch").checked=settings.showLockCountdown;
+           if($("lockCardStyle"))$("lockCardStyle").value=settings.lockCardStyle;'''
+          if html.count(anchor)!=1: raise SystemExit('loadSettingsUI anchor is not unique')
+          html=html.replace(anchor,inject,1)
+          oldcall='YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));'
+          newcall='''if(settings.showLockCard!==false)YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming),JSON.stringify({showDate:settings.showLockDate!==false,showPrayer:settings.showLockPrayer!==false,showCountdown:settings.showLockCountdown!==false,showReminders:settings.showRemindersOnLock!==false,style:settings.lockCardStyle||"cream"}));else YadakNative.cancelPrayerStatus();'''
+          if html.count(oldcall)!=1: raise SystemExit('Prayer status call anchor is not unique')
+          html=html.replace(oldcall,newcall,1)
+          html_path.write_text(html,encoding='utf-8')
+
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          s=java.read_text(encoding='utf-8')
+          oldsig='updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson)'
+          newsig='updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson,String optionsJson)'
+          if s.count(oldsig)!=1: raise SystemExit('Native prayer status signature not unique')
+          s=s.replace(oldsig,newsig,1)
+          oldparse='''org.json.JSONArray reminders;
+            try{reminders=new org.json.JSONArray(remindersJson==null?"[]":remindersJson);}catch(Exception ignored){reminders=new org.json.JSONArray();}'''
+          newparse=oldparse+'''
+            org.json.JSONObject opts;
+            try{opts=new org.json.JSONObject(optionsJson==null?"{}":optionsJson);}catch(Exception ignored){opts=new org.json.JSONObject();}
+            boolean showDate=opts.optBoolean("showDate",true),showPrayer=opts.optBoolean("showPrayer",true),showCountdown=opts.optBoolean("showCountdown",true),showReminders=opts.optBoolean("showReminders",true);
+            boolean teal="teal".equals(opts.optString("style","cream"));
+            int cardBg=teal?0xff123f4b:0xfffff3e2,cardInk=teal?0xfff4ead2:0xff51372e,cardMuted=teal?0xffc4d9d7:0xff806653,cardAccent=teal?0xffffc66d:0xffa64f3d,prayerBg=teal?0xff205866:0xfff1dcc5;'''
+          if s.count(oldparse)!=1: raise SystemExit('Native options parse anchor not unique')
+          s=s.replace(oldparse,newparse,1)
+          oldloop='''for(android.widget.RemoteViews rv:views){
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
+          newloop='''for(android.widget.RemoteViews rv:views){
+             rv.setInt(R.id.zej_lock_root,"setBackgroundColor",cardBg);
+             rv.setTextColor(R.id.zej_lock_brand,cardAccent);
+             rv.setTextColor(R.id.zej_lock_date,cardMuted);
+             rv.setTextColor(R.id.zej_lock_city,cardMuted);
+             rv.setTextColor(R.id.zej_lock_prayer,cardInk);
+             rv.setTextColor(R.id.zej_lock_countdown,cardAccent);
+             rv.setViewVisibility(R.id.zej_lock_date,showDate?android.view.View.VISIBLE:android.view.View.GONE);
+             rv.setViewVisibility(R.id.zej_lock_prayer,showPrayer?android.view.View.VISIBLE:android.view.View.GONE);
+             rv.setViewVisibility(R.id.zej_lock_countdown,showCountdown?android.view.View.VISIBLE:android.view.View.GONE);
+             rv.setViewVisibility(R.id.zej_lock_reminder_1,showReminders?android.view.View.VISIBLE:android.view.View.GONE);
+             rv.setViewVisibility(R.id.zej_lock_reminder_2,showReminders?android.view.View.VISIBLE:android.view.View.GONE);
+             rv.setViewVisibility(R.id.zej_lock_reminder_3,showReminders?android.view.View.VISIBLE:android.view.View.GONE);
+             rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
+          if s.count(oldloop)!=1: raise SystemExit('RemoteViews loop anchor not unique')
+          s=s.replace(oldloop,newloop,1)
+          oldrem='''rv.setViewVisibility(ids[i],line.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);'''
+          newrem='''rv.setViewVisibility(ids[i],(!showReminders||line.isEmpty())?android.view.View.GONE:android.view.View.VISIBLE);'''
+          if s.count(oldrem)!=1: raise SystemExit('Reminder visibility anchor not unique')
+          s=s.replace(oldrem,newrem,1)
+          java.write_text(s,encoding='utf-8')
+
+          for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
+            p=base/'res/layout'/name
+            x=p.read_text(encoding='utf-8')
+            root='<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"'
+            if x.count(root)!=1: raise SystemExit('Layout root not unique: '+name)
+            x=x.replace(root,root+' android:id="@+id/zej_lock_root"',1)
+            p.write_text(x,encoding='utf-8')
+
+          gradle=Path('project/native-android/app/build.gradle')
+          lines=gradle.read_text(encoding='utf-8').splitlines()
+          for i,line in enumerate(lines):
+            indent=line[:len(line)-len(line.lstrip())]
+            if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 108'
+            if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.108"'
+          gradle.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+          alarm=base/'java/ir/yadak/app/AlarmService.java'
+          digest=hashlib.sha256(alarm.read_bytes()).hexdigest()
+          if digest!='7ecec2c5d268b74e9df53c900324eae6140a4678cf739fa682f6438abc2cd066': raise SystemExit('AlarmService changed unexpectedly')
+          print('ZEJ_LOCK_CARD_OPTIONS_AND_STYLES_INSTALLED')
+          print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
+          print('ZEJ_VERSION_1_0_108_READY')
+          PY
+          node --check project/native-android/app/src/main/assets/index.html
+
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.107-Reminder-Theme-Fix-debug-apk
+          name: Zej-1.0.108-Lock-Screen-Card-Controls-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
