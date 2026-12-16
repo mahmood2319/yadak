@@ -1,4 +1,4 @@
-name: Build Zej 1.0.96 independent ringing reminders
+name: Build Zej 1.0.98 professional notebook
 
 on:
   workflow_dispatch:
@@ -11,6 +11,7 @@ on:
       - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
       - '.github/patches/zej-reminders-table-v1.js'
       - '.github/patches/zej-notebook-v1.js'
+      - '.github/patches/zej-notebook-pro-v1.js'
 
 permissions:
   contents: read
@@ -2882,26 +2883,37 @@ jobs:
           print('ALARM_SERVICE_SHA256_UNCHANGED')
           print('ZEJ_VERSION_1_0_96_READY')
           PY
-      - name: Add independent Zej notebook and validate isolation (1.0.97)
+      - name: Add professional Zej notebook features and validate isolation (1.0.98)
         run: |
           set -euo pipefail
           git fetch --no-tags origin feature/zej-notebook-v1.0.96
           git show FETCH_HEAD:.github/patches/zej-notebook-v1.js > /tmp/zej-notebook-v1.js
           node --check /tmp/zej-notebook-v1.js
           cp /tmp/zej-notebook-v1.js project/native-android/app/src/main/assets/zej-notebook-v1.js
+          git show FETCH_HEAD:.github/patches/zej-notebook-pro-v1.js > /tmp/zej-notebook-pro-v1.js
+          node --check /tmp/zej-notebook-pro-v1.js
+          cp /tmp/zej-notebook-pro-v1.js project/native-android/app/src/main/assets/zej-notebook-pro-v1.js
           python3 - <<'PY'
           from pathlib import Path
           import hashlib
           html_path=Path('project/native-android/app/src/main/assets/index.html')
           html=html_path.read_text(encoding='utf-8')
           src='<script src="zej-notebook-v1.js"></script>'
+          pro_src='<script src="zej-notebook-pro-v1.js"></script>'
           if src not in html:
               if html.count('</body>') != 1: raise SystemExit('Expected exactly one closing body tag for notebook integration')
               html=html.replace('</body>',src+'\\n</body>',1)
+          if pro_src not in html:
+              if html.count('</body>') != 1: raise SystemExit('Expected exactly one closing body tag for notebook pro integration')
+              html=html.replace('</body>',pro_src+'\\n</body>',1)
           html_path.write_text(html,encoding='utf-8')
           js=Path('project/native-android/app/src/main/assets/zej-notebook-v1.js').read_text(encoding='utf-8')
+          pro=Path('project/native-android/app/src/main/assets/zej-notebook-pro-v1.js').read_text(encoding='utf-8')
           for token in ['zejNotebookV1','zej_notebook_entries_v1','id="notebook"','دفترچه یادداشت','data-znb-action']:
               if token not in js: raise SystemExit('Missing notebook feature: '+token)
+          for token in ['MediaRecorder','indexedDB','TRASH_DAYS=30','navigator.share','window.print','znpRemind','znpLock']:
+              if token not in pro: raise SystemExit('Missing professional notebook feature: '+token)
+          if pro_src not in html: raise SystemExit('Notebook pro script not integrated')
           if 'window.renderNotes' in js or 'notes =' in js: raise SystemExit('Notebook must not replace or share reminder storage')
           root=Path('project/native-android/app/src/main')
           alarm=root/'java/ir/yadak/app/AlarmService.java'
@@ -2915,8 +2927,8 @@ jobs:
           lines=raw.splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 97'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.97"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 98'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.98"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           check=gradle.read_text(encoding='utf-8')
           assert 'versionCode 97' in check and 'versionName "1.0.97"' in check
@@ -2924,7 +2936,7 @@ jobs:
           print('ZEJ_NOTEBOOK_V1_INSTALLED')
           print('NOTEBOOK_STORAGE_ISOLATED')
           print('ALARM_SERVICE_SHA256_UNCHANGED',digest)
-          print('ZEJ_VERSION_1_0_97_READY')
+          print('ZEJ_VERSION_1_0_98_READY')
           PY
       - name: Build debug APK
         working-directory: project/native-android
@@ -2932,7 +2944,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.97-Notebook-debug-apk
+          name: Zej-1.0.98-Notebook-Pro-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
