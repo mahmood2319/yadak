@@ -18,7 +18,6 @@
     "body[data-theme] .panel,body[data-theme] .stat,body[data-theme] .archive-item,body[data-theme] .more-item,body[data-theme] .note,body[data-theme] .alarm-card,body[data-theme] .zikr-card,body[data-theme] .quran-panel,body[data-theme] .knowledge-article{background-color:var(--surface);color:var(--ink);border-color:var(--calendar-line)}",
     "body[data-theme] input:not([type=checkbox]):not([type=radio]),body[data-theme] textarea,body[data-theme] select,body[data-theme] .search,body[data-theme] .global-search-input{background-color:var(--surface);color:var(--ink);border-color:var(--calendar-line)}",
     "body[data-theme] .btn.primary,body[data-theme] .tab.active{background-color:var(--accent-soft);color:var(--ink);border-color:var(--accent)}",
-    "body[data-theme] .muted,body[data-theme] small{color:var(--muted)}",
     "@media(max-width:360px){#zejHomeQuickAccess{gap:7px}#zejHomeQuickAccess .zej-home-shortcut{min-height:78px;padding:9px 5px}}"
   ].join("\n");
   document.head.appendChild(style);
