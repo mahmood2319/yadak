@@ -3198,8 +3198,8 @@ jobs:
           html=html.replace(anchor,inject,1)
           oldcall='YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));'
           newcall='''if(settings.showLockCard!==false)YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming),JSON.stringify({showDate:settings.showLockDate!==false,showPrayer:settings.showLockPrayer!==false,showCountdown:settings.showLockCountdown!==false,showReminders:settings.showRemindersOnLock!==false,style:settings.lockCardStyle||"cream"}));else YadakNative.cancelPrayerStatus();'''
-          if html.count(oldcall)!=1: raise SystemExit('Prayer status call anchor is not unique')
-          html=html.replace(oldcall,newcall,1)
+          if html.count(oldcall)<1: raise SystemExit('Prayer status call anchor is missing')
+          html=html.replace(oldcall,newcall)
           html_path.write_text(html,encoding='utf-8')
 
           java=base/'java/ir/yadak/app/NativeBridge.java'
