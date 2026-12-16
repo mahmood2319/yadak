@@ -1,1 +1,1 @@
-Trigger only the isolated Zej 1.0.109 lock-card color test workflow.
+Retry isolated Zej 1.0.109 lock-card color test after validation fix.
