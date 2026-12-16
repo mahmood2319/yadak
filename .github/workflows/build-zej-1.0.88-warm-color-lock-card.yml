@@ -3398,6 +3398,68 @@ jobs:
           print('COMPACT_AND_EXPANDED_LAYOUTS_VALIDATED')
           print('ALARM_ADHAN_AND_BRIDGE_FILES_UNCHANGED')
           PY
+      - name: Strengthen lock-card color blocks only (1.0.109 test)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, hashlib, xml.etree.ElementTree as ET
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app'
+          protected=['AlarmService.java','AlarmActivity.java','FajrReminderActivity.java','NativeBridge.java','MainActivity.java']
+          before={n:hashlib.sha256((java/n).read_bytes()).hexdigest() for n in protected}
+          layouts=base/'res/layout'
+          draw=base/'res/drawable'
+          draw.mkdir(parents=True,exist_ok=True)
+          (draw/'zej_lock_accent_bar.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#A94F36" android:centerColor="#D58A43" android:endColor="#E8B85F"/>
+            <corners android:radius="8dp"/>
+          </shape>''',encoding='utf-8')
+          (draw/'zej_lock_reminder_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#FFF8ED" android:endColor="#F4DFC4"/>
+            <corners android:radius="9dp"/>
+            <stroke android:width="0.7dp" android:color="#DFC09A"/>
+          </shape>''',encoding='utf-8')
+          for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
+              p=layouts/name
+              s=p.read_text(encoding='utf-8')
+              # Add a distinct warm accent band at the very top of the card.
+              root='android:padding="15dp" android:background="@drawable/zej_lock_card_bg">'
+              if root not in s:
+                  root='android:padding="17dp" android:background="@drawable/zej_lock_card_bg">'
+              if root not in s:
+                  root=re.search(r'android:background="@drawable/zej_lock_card_bg">',s).group(0)
+              if 'zej_lock_accent_bar' not in s:
+                  s=s.replace(root,root+'\n <View android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginBottom="10dp" android:background="@drawable/zej_lock_accent_bar"/>',1)
+              # Put each active reminder on its own softly colored pill.
+              for i in range(1,4):
+                  pat=r'(<TextView[^>]*android:id="@\+id/zej_lock_reminder_'+str(i)+r'"[^>]*)(/?>)'
+                  def decorate(m):
+                      tag=m.group(1)
+                      if 'zej_lock_reminder_bg' not in tag:
+                          tag+=' android:background="@drawable/zej_lock_reminder_bg"'
+                      if 'android:padding=' not in tag:
+                          tag+=' android:padding="6dp"'
+                      if 'android:layout_marginTop=' not in tag:
+                          tag+=' android:layout_marginTop="3dp"'
+                      return tag+m.group(2)
+                  s,n=re.subn(pat,decorate,s,count=1)
+                  if n!=1: raise SystemExit(f'{name}: reminder row {i} not found')
+              p.write_text(s,encoding='utf-8')
+              root=ET.fromstring(s)
+              ids={e.attrib.get('{http://schemas.android.com/apk/res/android}id','').split('/')[-1] for e in root.iter()}
+              needed={'zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1','zej_lock_reminder_2','zej_lock_reminder_3'}
+              if not needed.issubset(ids): raise SystemExit(f'{name}: missing required card IDs')
+              if 'zej_lock_accent_bar' not in s or 'zej_lock_reminder_bg' not in s or '@drawable/zej_lock_owl_full' not in s:
+                  raise SystemExit(f'{name}: color or full-body owl asset missing')
+          after={n:hashlib.sha256((java/n).read_bytes()).hexdigest() for n in protected}
+          if before!=after: raise SystemExit('Protected alarm/adhan/bridge Java files changed')
+          print('COLOR_BANDS_AND_REMINDER_PILLS_ADDED')
+          print('FULL_BODY_OWL_AND_CARD_DATA_IDS_PRESERVED')
+          print('ALARM_ADHAN_MAINACTIVITY_AND_BRIDGE_UNCHANGED')
+          PY
+
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
