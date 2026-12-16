@@ -3385,8 +3385,8 @@ jobs:
           lines=g.splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 110'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.110"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 109'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.109"'
           g=chr(10).join(lines)+chr(10)
           if 'versionCode 110' not in g or 'versionName "1.0.110"' not in g:
               raise SystemExit('Could not set version 1.0.109')
@@ -3404,7 +3404,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.110-Lock-Card-Redesign-debug-apk
+          name: Zej-1.0.109-Lock-Card-Redesign-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
