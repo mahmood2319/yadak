@@ -89,6 +89,23 @@ jobs:
                   if pos>=0: print('BRIDGE_CONTEXT',term,repr(s[max(0,pos-500):pos+1500]))
           PY
           test -f project/native-android/app/build.gradle
+      - name: Inspect actual reminder editor markup before compact redesign
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          print('REMINDER_EDITOR_SOURCE_LENGTH',len(s))
+          for term in ['id="editorOverlay"','function openEditor','function saveEditor','ثبت یادآور','ذخیره یادآور','class="actions"']:
+              hits=[m.start() for m in re.finditer(re.escape(term),s)]
+              print('REMINDER_TERM',term,'COUNT',len(hits))
+              for pos in hits[:3]:
+                  print('REMINDER_CONTEXT',term,repr(s[max(0,pos-1800):min(len(s),pos+5200)]))
+          for m in re.finditer(r'<div[^>]+class="[^"]*field[^"]*"[^>]*>',s,re.I):
+              print('REMINDER_FIELD_OPEN',repr(s[m.start():m.start()+700]))
+          PY
+
       - name: Diagnose calendar event source and duplicate mapping
         run: |
           python3 - <<'PY'
