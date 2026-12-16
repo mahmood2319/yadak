@@ -870,7 +870,7 @@ jobs:
              .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
              .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
              .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
-            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).;
             else builder.setContent(compact);
             nm.notify(39040,builder.build());
            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}
@@ -1393,7 +1393,7 @@ jobs:
              .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
              .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
              .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
-            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
+            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).;
             else builder.setContent(compact);
             nm.notify(39040,builder.build());
             android.util.Log.i("ZejPrayerStatus","LOCK_CARD_POSTED channel="+channelId+" targetAt="+targetAt);
@@ -3385,10 +3385,10 @@ jobs:
           lines=g.splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 109'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.109"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 110'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.110"'
           g=chr(10).join(lines)+chr(10)
-          if 'versionCode 109' not in g or 'versionName "1.0.109"' not in g:
+          if 'versionCode 110' not in g or 'versionName "1.0.110"' not in g:
               raise SystemExit('Could not set version 1.0.109')
           gradle.write_text(g,encoding='utf-8')
           after={name:hashlib.sha256((java/name).read_bytes()).hexdigest() for name in protected}
@@ -3404,7 +3404,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.107-Reminder-Theme-Fix-debug-apk
+          name: Zej-1.0.110-Lock-Card-Redesign-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
