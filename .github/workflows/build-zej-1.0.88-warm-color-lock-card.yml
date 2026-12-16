@@ -870,7 +870,7 @@ jobs:
              .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
              .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
              .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
-            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).;
+            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded);
             else builder.setContent(compact);
             nm.notify(39040,builder.build());
            }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not update lock-screen card",e);}
@@ -1393,7 +1393,7 @@ jobs:
              .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)
              .setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_DEFAULT)
              .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);
-            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded).;
+            if(Build.VERSION.SDK_INT>=24)builder.setCustomContentView(compact).setCustomBigContentView(expanded);
             else builder.setContent(compact);
             nm.notify(39040,builder.build());
             android.util.Log.i("ZejPrayerStatus","LOCK_CARD_POSTED channel="+channelId+" targetAt="+targetAt);
