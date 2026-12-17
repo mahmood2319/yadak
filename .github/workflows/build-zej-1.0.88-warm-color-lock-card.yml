@@ -1,4 +1,4 @@
-name: Build Zej 1.0.111 adhan volume and weather animation
+name: Build Zej 1.0.112 adhan volume and weather animation
 
 on:
   workflow_dispatch:
@@ -3208,7 +3208,7 @@ jobs:
           elif 'adhanVolume:Math.max' not in html: raise SystemExit('Native adhan scheduling options anchor missing')
           # Load saved setting and wire the slider without changing existing selection logic.
           initneedle='yadakAdhanRenderMuezzins();["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach'
-          initrepl='yadakAdhanRenderMuezzins();const volumeControl=$("adhanVolume"),savedVolume=Math.max(5,Math.min(100,Math.round(Number(s.volume??0.35)*100)));if(volumeControl){volumeControl.value=String(savedVolume);const valueLabel=$("adhanVolumeValue");if(valueLabel)valueLabel.textContent=new Intl.NumberFormat("fa-IR").format(savedVolume)+"٪";volumeControl.addEventListener("change",()=>yadakAdhanNativeSchedule(false));volumeControl.addEventListener("input",()=>{const v=Math.max(5,Math.min(100,Number(volumeControl.value)||35));const label=$("adhanVolumeValue");if(label)label.textContent=new Intl.NumberFormat("fa-IR").format(v)+"٪";const audio=$("yadakAdhanAudio");if(audio)audio.volume=v/100;yadakAdhanSaveSettings()});}["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach'
+          initrepl='yadakAdhanRenderMuezzins();const volumeControl=$("adhanVolume"),savedVolume=Math.max(5,Math.min(100,Math.round(Number(s.volume??0.35)*100)));if(volumeControl){volumeControl.value=String(savedVolume);const previewAudio=$("yadakAdhanAudio");if(previewAudio)previewAudio.volume=savedVolume/100;const valueLabel=$("adhanVolumeValue");if(valueLabel)valueLabel.textContent=new Intl.NumberFormat("fa-IR").format(savedVolume)+"٪";volumeControl.addEventListener("change",()=>yadakAdhanNativeSchedule(false));volumeControl.addEventListener("input",()=>{const v=Math.max(5,Math.min(100,Number(volumeControl.value)||35));const label=$("adhanVolumeValue");if(label)label.textContent=new Intl.NumberFormat("fa-IR").format(v)+"٪";const audio=$("yadakAdhanAudio");if(audio)audio.volume=v/100;yadakAdhanSaveSettings()});}["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach'
           if initneedle in html: html=html.replace(initneedle,initrepl,1)
           elif 'const volumeControl=$("adhanVolume")' not in html: raise SystemExit('Adhan initialization anchor missing')
           # Add minimal CSS-only animation to the current-weather panel; one scene, no particle DOM.
@@ -3260,15 +3260,15 @@ jobs:
           lines=g.splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 111'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.111"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 112'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.112"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           assert 'versionCode 111' in gradle.read_text() and 'versionName "1.0.111"' in gradle.read_text()
           assert 'AlarmService.SET_VOLUME' in (root/'java/ir/yadak/app/AlarmService.java').read_text() or 'SET_VOLUME' in src
           print('ZEJ_ADHAN_VOLUME_SAVED_AND_NATIVE_ADHAN_ONLY')
           print('ZEJ_WAKE_ALARM_VOLUME_PATH_PRESERVED')
           print('ZEJ_WEATHER_MOTION_EFFECTS_READY')
-          print('ZEJ_VERSION_1_0_111_READY')
+          print('ZEJ_VERSION_1_0_112_READY')
           PY
 
       - name: Build debug APK
@@ -3277,7 +3277,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.111-Adhan-Volume-Weather-Motion-debug-apk
+          name: Zej-1.0.112-Adhan-Volume-Weather-Motion-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
