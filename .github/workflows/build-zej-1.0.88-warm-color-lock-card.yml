@@ -1,4 +1,4 @@
-name: Build Zej 1.0.112 adhan volume and weather animation
+name: Build Zej 1.0.113 colorful lock card and static weather
 
 on:
   workflow_dispatch:
