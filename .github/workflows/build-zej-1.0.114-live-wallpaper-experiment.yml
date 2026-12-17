@@ -3411,21 +3411,8 @@ jobs:
           gradle=base.parents[1]/'build.gradle'
           g=gradle.read_text(encoding='utf-8')
           import re
-          g=re.sub(r'(?m)^(\\s*versionCode\\s+)\\d+',r'\\g<1>115',g)
-          g=re.sub(r'(?m)^(\\s*versionName\\s+).*
-          print('PRAYER_ALARM_AND_REMINDER_LOGIC_UNCHANGED')
-          PY
-      - name: Build debug APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.114-Live-Wallpaper-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,r'\\g<1>"1.0.115"',g)
+          g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>115',g)
+          g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.115"',g)
           gradle.write_text(g,encoding='utf-8')
           assert 'versionCode 115' in g and 'versionName "1.0.115"' in g
           print('LOCK_CARD_ART_ONLY_PATCH_OK')
@@ -3437,7 +3424,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.114-Live-Wallpaper-debug-apk
+          name: Zej-1.0.115-Lock-Card-Owl-Experiment-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
