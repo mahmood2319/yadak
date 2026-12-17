@@ -125,7 +125,7 @@ if 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage' not in s:
     s = s.replace(weather_error, 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage("دریافت اطلاعات این منطقه ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");' + weather_error, 1)
 # Weather effect mapping follows Open-Meteo weather codes; wind is an additional overlay.
 effect_helper = 'function yadakWeatherEffect(code,isDay,wind){if([95,96,99].includes(Number(code)))return "storm";if([71,73,75,77,85,86].includes(Number(code)))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(Number(code)))return "rain";if([45,48].includes(Number(code)))return "fog";if(Number(wind)>=30)return "wind";if([2,3].includes(Number(code)))return "cloud";return isDay?"sun":"cloud"}'
-if "function yadakWeatherEffect(" not in s:
+if "function yadakWeatherEffect(code,isDay,wind)" not in s:
     marker = "function yadakWeatherNum(n)"
     if marker not in s: raise SystemExit("Weather effect helper insertion point missing")
     s = s.replace(marker, effect_helper + "\n" + marker, 1)
