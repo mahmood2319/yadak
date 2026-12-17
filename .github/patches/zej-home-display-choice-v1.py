@@ -48,7 +48,7 @@ const ZEJ_HOME_DISPLAY_KEY="zej_home_display_mode_v1";
 function yadakHomeDisplayMode(){try{return localStorage.getItem(ZEJ_HOME_DISPLAY_KEY)==="weather"?"weather":"seasons"}catch(e){return "seasons"}}
 function yadakHomeWeatherMessage(message){
  const card=$("homeWeatherCard");if(!card)return;
- card.innerHTML='<div class="home-weather-empty"><strong>🌤 هواشناسی منطقهٔ انتخاب‌شده</strong><span>'+message+'</span><button class="btn small" type="button" onclick="yadakNavigate(\\'weather\\')">انتخاب شهر و مشاهدهٔ هوا</button></div>';
+ card.innerHTML='<div class="home-weather-empty"><strong>🌤 هواشناسی منطقهٔ انتخاب‌شده</strong><span>'+message+'</span><button class="btn small" type="button" onclick="yadakNavigate(&quot;weather&quot;)">انتخاب شهر و مشاهدهٔ هوا</button></div>';
 }
 function yadakHomeWeatherRender(loc,cur,desc,days){
  const card=$("homeWeatherCard");if(!card)return;
