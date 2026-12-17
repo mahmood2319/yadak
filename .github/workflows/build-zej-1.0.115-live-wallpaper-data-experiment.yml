@@ -3382,7 +3382,7 @@ jobs:
           if method_start<0 or method_end<0: raise SystemExit('Prayer status bridge bounds missing')
           segment=bs[method_start:method_end]
           notify='nm.notify(39040,builder.build());'
-          persist='activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_wp_city",city).putString("zej_wp_prayer",prayer).putLong("zej_wp_target",targetAt).apply();\\n            '+notify
+          persist='activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putString("zej_wp_city",city).putString("zej_wp_prayer",prayer).putLong("zej_wp_target",targetAt).apply();\n            '+notify
           if notify in segment: segment=segment.replace(notify,persist,1)
           elif 'zej_wp_target' not in segment: raise SystemExit('Prayer status notification insertion point missing')
           bs=bs[:method_start]+segment+bs[method_end:]
