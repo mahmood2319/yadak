@@ -3263,7 +3263,7 @@ jobs:
               if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 112'
               if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.112"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
-          assert 'versionCode 111' in gradle.read_text() and 'versionName "1.0.111"' in gradle.read_text()
+          assert 'versionCode 112' in gradle.read_text() and 'versionName "1.0.112"' in gradle.read_text()
           assert 'AlarmService.SET_VOLUME' in (root/'java/ir/yadak/app/AlarmService.java').read_text() or 'SET_VOLUME' in src
           print('ZEJ_ADHAN_VOLUME_SAVED_AND_NATIVE_ADHAN_ONLY')
           print('ZEJ_WAKE_ALARM_VOLUME_PATH_PRESERVED')
