@@ -13,6 +13,7 @@ on:
       - '.github/patches/zej-notebook-v1.js'
       - '.github/patches/zej-notebook-pro-v1.js'
       - '.github/patches/zej-home-performance-theme-v1.js'
+      - '.github/patches/zej-home-display-choice-v1.py'
 
 permissions:
   contents: read
@@ -3269,6 +3270,21 @@ jobs:
           print('ZEJ_WAKE_ALARM_VOLUME_PATH_PRESERVED')
           print('ZEJ_WEATHER_MOTION_EFFECTS_READY')
           print('ZEJ_VERSION_1_0_112_READY')
+          PY
+
+      - name: Apply selectable home weather or four-season display
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-home-display-choice-v1.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          required=['id="homeDisplayMode"','id="homeWeatherCard"','ZEJ_HOME_DISPLAY_KEY','yadakHomeWeatherRender(loc,cur,desc,days)','yadakSeasonTimerSync();']
+          missing=[x for x in required if x not in s]
+          if missing: raise SystemExit('Home display validation failed: '+repr(missing))
+          if 'function yadakWeatherRefresh()' not in s: raise SystemExit('Existing weather service missing')
+          print('ZEJ_HOME_DISPLAY_CHOICE_VALIDATED')
           PY
 
       - name: Build debug APK
