@@ -116,7 +116,7 @@ nav_match = nav_matches[0]
 s = s[:nav_match.end()] + '\n yadakSeasonTimerSync();' + s[nav_match.end():]
 # Connect successful weather fetches and failures to the home card.
 weather_success = '  status.textContent="پیش‌بینی به‌روز شد.";yadakWeatherHasData=true;'
-if "yadakHomeWeatherRender(loc,cur,desc,days)" not in s:
+if 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherRender(loc,cur,desc,days);' not in s:
     if weather_success not in s: raise SystemExit("Weather success anchor missing")
     s = s.replace(weather_success, '  if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherRender(loc,cur,desc,days);\n' + weather_success, 1)
 weather_error = 'status.textContent="ارتباط با سرویس هواشناسی برقرار نشد."}'
