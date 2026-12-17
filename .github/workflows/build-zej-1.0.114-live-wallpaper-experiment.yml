@@ -1,9 +1,10 @@
-name: Build Zej 1.0.112 adhan volume and weather animation
+name: Build Zej 1.0.114 Live Wallpaper Experiment
 
 on:
   workflow_dispatch:
   push:
     paths:
+      - '.github/workflows/build-zej-1.0.114-live-wallpaper-experiment.yml'
       - '.github/workflows/build-zej-1.0.78-large-countdown-lock-card.yml'
       - '.github/workflows/build-zej-1.0.79-lock-card-reliable-diagnostics.yml'
       - '.github/workflows/build-zej-1.0.88-warm-color-lock-card.yml'
@@ -3360,7 +3361,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.112-Adhan-Volume-Weather-Motion-debug-apk
+          name: Zej-1.0.114-Live-Wallpaper-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
