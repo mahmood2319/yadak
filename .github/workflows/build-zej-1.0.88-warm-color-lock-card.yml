@@ -1,4 +1,4 @@
-name: Build Zej 1.0.113 adhan volume and weather animation
+name: Build Zej 1.0.114 adhan volume and weather animation
 
 on:
   workflow_dispatch:
@@ -1005,15 +1005,16 @@ jobs:
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="88dp" android:height="104dp"
               android:viewportWidth="120" android:viewportHeight="140">
-            <path android:fillColor="#805039" android:pathData="M36,29 C27,19 25,11 29,5 C39,8 45,14 48,21 C56,18 64,18 72,21 C75,14 81,8 91,5 C95,11 93,19 84,29 C95,39 101,53 99,73 C97,98 80,115 60,117 C40,115 23,98 21,73 C19,53 25,39 36,29 Z"/>
-            <path android:fillColor="#B97843" android:pathData="M27,61 C11,62 8,79 17,94 C22,103 31,107 40,103 C35,91 33,76 36,66 Z M93,61 C109,62 112,79 103,94 C98,103 89,107 80,103 C85,91 87,76 84,66 Z"/>
-            <path android:fillColor="#F2DFC2" android:pathData="M35,72 C38,59 48,54 60,54 C72,54 82,59 85,72 C84,96 73,109 60,110 C47,109 36,96 35,72 Z"/>
-            <path android:fillColor="#FFF6E8" android:pathData="M31,43 C32,31 43,27 52,33 C60,39 59,54 50,60 C40,66 29,56 31,43 Z M89,43 C88,31 77,27 68,33 C60,39 61,54 70,60 C80,66 91,56 89,43 Z"/>
+            <path android:fillColor="#C65B32" android:pathData="M36,29 C27,19 25,11 29,5 C39,8 45,14 48,21 C56,18 64,18 72,21 C75,14 81,8 91,5 C95,11 93,19 84,29 C95,39 101,53 99,73 C97,98 80,115 60,117 C40,115 23,98 21,73 C19,53 25,39 36,29 Z"/>
+            <path android:fillColor="#218F89" android:pathData="M27,61 C11,62 8,79 17,94 C22,103 31,107 40,103 C35,91 33,76 36,66 Z M93,61 C109,62 112,79 103,94 C98,103 89,107 80,103 C85,91 87,76 84,66 Z"/>
+            <path android:fillColor="#FFE2A8" android:pathData="M35,72 C38,59 48,54 60,54 C72,54 82,59 85,72 C84,96 73,109 60,110 C47,109 36,96 35,72 Z"/>
+            <path android:fillColor="#FFD166" android:pathData="M31,43 C32,31 43,27 52,33 C60,39 59,54 50,60 C40,66 29,56 31,43 Z M89,43 C88,31 77,27 68,33 C60,39 61,54 70,60 C80,66 91,56 89,43 Z"/>
             <path android:fillColor="#FFFFFF" android:pathData="M39,43 C39,37 44,34 49,37 C54,40 54,48 49,51 C44,54 39,49 39,43 Z M81,43 C81,37 76,34 71,37 C66,40 66,48 71,51 C76,54 81,49 81,43 Z"/>
-            <path android:fillColor="#382820" android:pathData="M43,43 C43,39 46,37 49,39 C52,41 52,46 49,48 C46,50 43,47 43,43 Z M77,43 C77,39 74,37 71,39 C68,41 68,46 71,48 C74,50 77,47 77,43 Z"/>
-            <path android:fillColor="#E9A13C" android:pathData="M54,55 L66,55 L60,65 Z"/>
-            <path android:fillColor="#D7833E" android:pathData="M43,113 C44,108 49,107 53,111 L58,116 L54,120 L48,117 L43,120 L39,117 Z M77,113 C76,108 71,107 67,111 L62,116 L66,120 L72,117 L77,120 L81,117 Z"/>
-            <path android:fillColor="#C58A5E" android:pathData="M47,76 C50,73 54,73 57,76 L54,80 Z M63,76 C66,73 70,73 73,76 L66,80 Z M48,87 C52,84 56,84 59,87 L55,91 Z M61,87 C64,84 68,84 72,87 L65,91 Z"/>
+            <path android:fillColor="#263238" android:pathData="M43,43 C43,39 46,37 49,39 C52,41 52,46 49,48 C46,50 43,47 43,43 Z M77,43 C77,39 74,37 71,39 C68,41 68,46 71,48 C74,50 77,47 77,43 Z"/>
+            <path android:fillColor="#F28C28" android:pathData="M54,55 L66,55 L60,67 Z"/>
+            <path android:fillColor="#F4B942" android:pathData="M43,113 C44,108 49,107 53,111 L58,116 L54,120 L48,117 L43,120 L39,117 Z M77,113 C76,108 71,107 67,111 L62,116 L66,120 L72,117 L77,120 L81,117 Z"/>
+            <path android:fillColor="#D58B45" android:pathData="M48,76 C52,73 56,73 59,76 L55,81 Z M61,76 C64,73 68,73 72,76 L65,81 Z M48,87 C52,84 56,84 59,87 L55,92 Z M61,87 C64,84 68,84 72,87 L65,92 Z"/>
+            <path android:fillColor="#F6C453" android:pathData="M35,20 C40,17 44,19 47,24 C42,24 38,23 35,20 Z M85,20 C80,17 76,19 73,24 C78,24 82,23 85,20 Z"/>
           </vector>'''
           drawable.write_text(vector,encoding='utf-8')
           ET.parse(drawable)
@@ -2209,11 +2210,11 @@ jobs:
             android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888);
             android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);
             android.graphics.Paint medallion=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            medallion.setColor(0x2ED58A4A);
+            medallion.setColor(0x55F4B942);
             canvas.drawCircle(size/2f,size/2f,size*0.48f,medallion);
             medallion.setStyle(android.graphics.Paint.Style.STROKE);
             medallion.setStrokeWidth(Math.max(1f,size*0.018f));
-            medallion.setColor(0x66D58A4A);
+            medallion.setColor(0xCC218F89);
             canvas.drawCircle(size/2f,size/2f,size*0.46f,medallion);
             android.graphics.drawable.Drawable owl=activity.getDrawable(R.drawable.zej_lock_owl_full);
             if(owl!=null){
@@ -3234,15 +3235,15 @@ jobs:
           lines=g.splitlines()
           for i,line in enumerate(lines):
               indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 113'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.113"'
+              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 114'
+              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.114"'
           gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           assert 'versionCode 112' in gradle.read_text() and 'versionName "1.0.112"' in gradle.read_text()
           assert 'AlarmService.SET_VOLUME' in (root/'java/ir/yadak/app/AlarmService.java').read_text() or 'SET_VOLUME' in src
           print('ZEJ_ADHAN_VOLUME_SAVED_AND_NATIVE_ADHAN_ONLY')
           print('ZEJ_WAKE_ALARM_VOLUME_PATH_PRESERVED')
           print('ZEJ_WEATHER_MOTION_EFFECTS_READY')
-          print('ZEJ_VERSION_1_0_113_READY')
+          print('ZEJ_VERSION_1_0_114_READY')
           PY
 
       - name: Build debug APK
@@ -3251,7 +3252,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.113-Static-Weather-Performance-debug-apk
+          name: Zej-1.0.114-Colorful-Owl-Static-Weather-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
