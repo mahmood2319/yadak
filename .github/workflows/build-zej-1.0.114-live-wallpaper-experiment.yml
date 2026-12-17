@@ -1,4 +1,4 @@
-name: Build Zej 1.0.114 Live Wallpaper Experiment
+name: Build Zej 1.0.115 Colorful Lock Card Owl Experiment
 
 on:
   workflow_dispatch:
@@ -3272,122 +3272,30 @@ jobs:
           print('ZEJ_VERSION_1_0_112_READY')
           PY
 
-      - name: Add isolated Zij live wallpaper prototype (1.0.114)
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          root=Path('project/native-android/app/src/main')
-          java=root/'java/ir/yadak/app'
-          res=root/'res'
-          manifest=root/'AndroidManifest.xml'
-          s=manifest.read_text(encoding='utf-8')
-          service='''\n        <service android:name=".ZejLiveWallpaperService" android:label="زیج · تصویر زمینه زنده" android:permission="android.permission.BIND_WALLPAPER" android:exported="true">\n            <intent-filter><action android:name="android.service.wallpaper.WallpaperService"/></intent-filter>\n            <meta-data android:name="android.service.wallpaper" android:resource="@xml/zej_live_wallpaper"/>\n        </service>\n'''
-          if '.ZejLiveWallpaperService' not in s:
-              s=s.replace('</application>',service+'    </application>',1)
-          manifest.write_text(s,encoding='utf-8')
-          (res/'xml').mkdir(parents=True,exist_ok=True)
-          (res/'xml/zej_live_wallpaper.xml').write_text('''<wallpaper xmlns:android="http://schemas.android.com/apk/res/android" android:description="@string/zej_live_wallpaper_description" android:thumbnail="@drawable/zej_lock_card_bg" android:settingsActivity="ir.yadak.app.MainActivity"/>''',encoding='utf-8')
-          strings=res/'values/strings.xml'
-          ss=strings.read_text(encoding='utf-8') if strings.exists() else '<resources></resources>'
-          if 'zej_live_wallpaper_description' not in ss:
-              ss=ss.replace('</resources>','<string name="zej_live_wallpaper_description">ساعت و تاریخ زنده با ظاهر زیج</string></resources>')
-          strings.write_text(ss,encoding='utf-8')
-          cls=r'''package ir.yadak.app;
-          import android.service.wallpaper.WallpaperService;
-          import android.view.SurfaceHolder;
-          import android.graphics.Canvas;
-          import android.graphics.Paint;
-          import android.graphics.Typeface;
-          import android.graphics.LinearGradient;
-          import android.graphics.Shader;
-          import android.graphics.Color;
-          import android.graphics.Rect;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.text.format.DateFormat;
-          import java.util.Calendar;
-          import java.util.Date;
-          import java.util.Locale;
-          public class ZejLiveWallpaperService extends WallpaperService {
-            @Override public Engine onCreateEngine(){return new ZejEngine();}
-            private final class ZejEngine extends Engine {
-              private final Handler handler=new Handler(Looper.getMainLooper());
-              private final Paint p=new Paint(3);
-              private boolean visible;
-              private final Runnable drawTask=new Runnable(){public void run(){drawFrame();}};
-              @Override public void onVisibilityChanged(boolean v){visible=v;if(v)drawFrame();else handler.removeCallbacks(drawTask);}
-              @Override public void onSurfaceChanged(SurfaceHolder h,int f,int w,int he){super.onSurfaceChanged(h,f,w,he);drawFrame();}
-              @Override public void onSurfaceDestroyed(SurfaceHolder h){visible=false;handler.removeCallbacks(drawTask);super.onSurfaceDestroyed(h);}
-              private void center(Canvas c,String t,float x,float y,float size,int color,boolean bold){p.setShader(null);p.setColor(color);p.setTextSize(size);p.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));p.setTextAlign(Paint.Align.CENTER);c.drawText(t,x,y,p);}
-              private int[] toJalali(int gy,int gm,int gd){
-                int[] md={0,31,59,90,120,151,181,212,243,273,304,334};
-                int y=gy-1600,m=gm-1,d=gd-1;
-                int day=365*y+(y+3)/4-(y+99)/100+(y+399)/400+md[m]+d;
-                if(m>1&&((gy%4==0&&gy%100!=0)||gy%400==0))day++;
-                int jday=day-79,jnp=jday/12053;jday%=12053;
-                int jy=979+33*jnp+4*(jday/1461);jday%=1461;
-                if(jday>=366){jy+=(jday-1)/365;jday=(jday-1)%365;}
-                int jm,jd;
-                if(jday<186){jm=1+jday/31;jd=1+jday%31;}
-                else{jm=7+(jday-186)/30;jd=1+(jday-186)%30;}
-                return new int[]{jy,jm,jd};
-              }
-              private void drawFrame(){SurfaceHolder h=getSurfaceHolder();Canvas c=null;try{c=h.lockCanvas();if(c==null)return;int w=c.getWidth(),he=c.getHeight();p.setShader(new LinearGradient(0,0,w,he,new int[]{Color.rgb(35,54,61),Color.rgb(71,75,62),Color.rgb(105,65,49)},null,Shader.TileMode.CLAMP));c.drawRect(0,0,w,he,p);p.setShader(null);
-                float cx=w/2f,scale=Math.min(w/420f,he/820f);center(c,"زیج",cx,he*.13f,42*scale,Color.rgb(255,194,119),true);
-                // Simple original owl emblem, drawn locally without external assets.
-                p.setColor(Color.rgb(244,218,177));c.drawCircle(cx-35*scale,he*.29f,32*scale,p);c.drawCircle(cx+35*scale,he*.29f,32*scale,p);
-                p.setColor(Color.rgb(48,49,46));c.drawCircle(cx-35*scale,he*.29f,17*scale,p);c.drawCircle(cx+35*scale,he*.29f,17*scale,p);
-                p.setColor(Color.WHITE);c.drawCircle(cx-40*scale,he*.285f,5*scale,p);c.drawCircle(cx+30*scale,he*.285f,5*scale,p);
-                p.setColor(Color.rgb(231,157,76));float[] beak={cx,he*.315f,cx-9*scale,he*.34f,cx+9*scale,he*.34f};c.drawVertices(Canvas.VertexMode.TRIANGLES,6,beak,0,null,0,null,0,null,0,0,p);
-                String clock=DateFormat.is24HourFormat(ZejLiveWallpaperService.this)?new java.text.SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()):new java.text.SimpleDateFormat("hh:mm",Locale.getDefault()).format(new Date());
-                center(c,clock,cx,he*.48f,76*scale,Color.WHITE,true);
-                Calendar gc=Calendar.getInstance();int[] j=toJalali(gc.get(Calendar.YEAR),gc.get(Calendar.MONTH)+1,gc.get(Calendar.DAY_OF_MONTH));String date=j[0]+"/"+String.format(Locale.US,"%02d",j[1])+"/"+String.format(Locale.US,"%02d",j[2]);
-                center(c,date,cx,he*.55f,24*scale,Color.rgb(255,220,177),true);
-                p.setColor(Color.argb(55,255,255,255));c.drawRoundRect(w*.09f,he*.65f,w*.91f,he*.82f,24*scale,24*scale,p);
-                center(c,"اوقات شرعی زیج",cx,he*.71f,25*scale,Color.WHITE,true);
-                center(c,"برای مشاهدهٔ اذان بعدی، زیج را باز کنید",cx,he*.76f,16*scale,Color.rgb(255,224,190),false);
-              }catch(Exception ignored){}finally{if(c!=null)h.unlockCanvasAndPost(c);}handler.removeCallbacks(drawTask);if(visible)handler.postDelayed(drawTask,60000);}
-            }
-          }
-          '''
-          (java/'ZejLiveWallpaperService.java').write_text(cls,encoding='utf-8')
-          gradle=root.parents[1]/'build.gradle'
-          g=gradle.read_text(encoding='utf-8').replace(chr(92)+'n',chr(10))
-          lines=g.splitlines()
-          for i,line in enumerate(lines):
-              indent=line[:len(line)-len(line.lstrip())]
-              if line.strip().startswith('versionCode '): lines[i]=indent+'versionCode 114'
-              if line.strip().startswith('versionName '): lines[i]=indent+'versionName "1.0.114"'
-          gradle.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
-          assert '.ZejLiveWallpaperService' in manifest.read_text(encoding='utf-8')
-          assert (java/'ZejLiveWallpaperService.java').exists()
-          print('ZEJ_LIVE_WALLPAPER_SERVICE_ADDED')
-          print('EXISTING_ADHAN_ALARM_REMINDER_CLASSES_UNMODIFIED')
-          print('ZEJ_VERSION_1_0_114_READY')
-          PY
-
       - name: Apply colorful full-body owl artwork to lock-screen card only
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
+          import re
           base=Path('project/native-android/app/src/main')
           layout=base/'res/layout'
           drawable=base/'res/drawable'
-          compact=layout/'notification_zej_prayer_compact.xml'
-          expanded=layout/'notification_zej_prayer_expanded.xml'
-          import re
-          for path,size in [(compact,'58dp'),(expanded,'78dp')]:
-            content=path.read_text(encoding='utf-8')
-            content=re.sub(r'<TextView(?=[^>]*(?:android:text="🦉"|zej_lock_owl_bg|zej_lock_owl)).*?/>','',content,count=1,flags=re.S)
-            marker='</LinearLayout>\n           </LinearLayout>'
-            image='<ImageView android:layout_width="'+size+'" android:layout_height="'+size+'" android:src="@drawable/zej_lock_owl_full" android:scaleType="fitCenter" android:contentDescription="جغد زیج"/>'
-            if '@drawable/zej_lock_owl_full' not in content:
-              if marker not in content: raise SystemExit('Card header insertion point missing: '+str(path))
-              content=content.replace(marker,'</LinearLayout>\n            '+image+'\n           </LinearLayout>',1)
-            path.write_text(content,encoding='utf-8')
+          for path,size in [
+              (layout/'notification_zej_prayer_compact.xml','58dp'),
+              (layout/'notification_zej_prayer_expanded.xml','78dp')
+          ]:
+              content=path.read_text(encoding='utf-8')
+              pattern=r'<TextView(?=[^>]*android:text="🦉")[^>]*/>'
+              matches=list(re.finditer(pattern,content,re.S))
+              if len(matches)!=1:
+                  raise SystemExit(f'Expected exactly one owl placeholder in {path}; found {len(matches)}')
+              image=(f'<ImageView android:layout_width="{size}" android:layout_height="{size}" '
+                     'android:src="@drawable/zej_lock_owl_full" android:scaleType="fitCenter" '
+                     'android:contentDescription="جغد زیج"/>')
+              content=content[:matches[0].start()]+image+content[matches[0].end():]
+              path.write_text(content,encoding='utf-8')
+          drawable.mkdir(parents=True,exist_ok=True)
           (drawable/'zej_lock_owl_full.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
@@ -3401,24 +3309,25 @@ jobs:
               <path android:fillColor="#E5A34F" android:pathData="M48,47 L40,57 L48,63 L56,57Z"/>
               <path android:fillColor="#D78D45" android:pathData="M35,83 L32,90 L43,88 L46,83Z M61,83 L64,90 L53,88 L50,83Z"/>
           </vector>''',encoding='utf-8')
-          bg=drawable/'zej_lock_card_bg.xml'
-          bg.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          (drawable/'zej_lock_card_bg.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
            <gradient android:angle="0" android:startColor="#FFF0D8" android:centerColor="#F6D5B5" android:endColor="#EAB99A"/>
            <corners android:radius="22dp"/><stroke android:width="1dp" android:color="#C98961"/>
           </shape>''',encoding='utf-8')
-          assert '@drawable/zej_lock_owl_full' in compact.read_text(encoding='utf-8')
-          assert '@drawable/zej_lock_owl_full' in expanded.read_text(encoding='utf-8')
-          assert (drawable/'zej_lock_owl_full.xml').exists()
+          for p in [layout/'notification_zej_prayer_compact.xml',layout/'notification_zej_prayer_expanded.xml']:
+              s=p.read_text(encoding='utf-8')
+              assert '@drawable/zej_lock_owl_full' in s
+              assert 'android:text="🦉"' not in s
           gradle=base.parents[1]/'build.gradle'
           g=gradle.read_text(encoding='utf-8')
-          import re
           g=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>115',g)
           g=re.sub(r'(?m)^(\s*versionName\s+).*$',r'\g<1>"1.0.115"',g)
           gradle.write_text(g,encoding='utf-8')
           assert 'versionCode 115' in g and 'versionName "1.0.115"' in g
-          print('LOCK_CARD_ART_ONLY_PATCH_OK')
-          print('PRAYER_ALARM_AND_REMINDER_LOGIC_UNCHANGED')
+          print('LOCK_CARD_OWL_REPLACED_IN_PLACE')
+          print('COLORFUL_CARD_BACKGROUND_UPDATED')
+          print('NO_ADHAN_ALARM_OR_REMINDER_SOURCE_TOUCHED')
+          print('ZEJ_VERSION_1_0_115_READY')
           PY
       - name: Build debug APK
         working-directory: project/native-android
