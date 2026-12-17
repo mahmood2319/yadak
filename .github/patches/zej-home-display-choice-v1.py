@@ -52,9 +52,10 @@ function yadakHomeWeatherMessage(message){
 }
 function yadakHomeWeatherRender(loc,cur,desc,days){
  const card=$("homeWeatherCard");if(!card)return;
- const effect="weather";
+ const effect=yadakWeatherEffect(cur.weather_code,cur.is_day===1,cur.wind_speed_10m);
+ const windy=Number(cur.wind_speed_10m)>=30?"1":"0";
  const max=days?.temperature_2m_max?.[0],min=days?.temperature_2m_min?.[0];
- card.innerHTML='<div class="weather-current" data-effect="'+effect+'"><div><div style="font-size:11px;font-weight:800;opacity:.78">هوای '+loc.name+'</div><div class="weather-temp">'+yadakWeatherNum(cur.temperature_2m)+'°</div><b>'+desc[0]+'</b><div style="font-size:11px;margin-top:5px">احساس‌شده '+yadakWeatherNum(cur.apparent_temperature)+'°</div></div><div style="font-size:55px;line-height:1">'+desc[1]+'</div></div><div class="home-weather-meta"><span>بیشینه '+yadakWeatherNum(max)+'°</span><span>کمینه '+yadakWeatherNum(min)+'°</span><span>رطوبت '+yadakWeatherNum(cur.relative_humidity_2m)+'٪</span><span>باد '+yadakWeatherNum(cur.wind_speed_10m)+' km/h</span></div>';
+ card.innerHTML='<div class="weather-current" data-effect="'+effect+'" data-windy="'+windy+'"><div><div style="font-size:11px;font-weight:800;opacity:.78">هوای '+loc.name+'</div><div class="weather-temp">'+yadakWeatherNum(cur.temperature_2m)+'°</div><b>'+desc[0]+'</b><div style="font-size:11px;margin-top:5px">احساس‌شده '+yadakWeatherNum(cur.apparent_temperature)+'°</div></div><div style="font-size:55px;line-height:1">'+desc[1]+'</div></div><div class="home-weather-meta"><span>بیشینه '+yadakWeatherNum(max)+'°</span><span>کمینه '+yadakWeatherNum(min)+'°</span><span>رطوبت '+yadakWeatherNum(cur.relative_humidity_2m)+'٪</span><span>باد '+yadakWeatherNum(cur.wind_speed_10m)+' km/h</span></div>';
 }
 function yadakHomeDisplayApply(){
  const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),weather=$("homeWeatherCard"),select=$("homeDisplayMode");
@@ -69,7 +70,7 @@ function yadakHomeDisplaySet(mode){
  yadakHomeDisplayApply();
  if(chosen==="weather"){
   const loc=typeof yadakWeatherReadLocation==="function"?yadakWeatherReadLocation():null;
-  if(loc&&!yadakWeatherHasData)yadakWeatherRefresh();
+  if(loc)yadakWeatherRefresh();
   else if(!loc)yadakHomeWeatherMessage("هنوز شهری انتخاب نشده است. ابتدا شهر یا منطقهٔ موردنظرت را در هواشناسی انتخاب کن.");
  }
 }
@@ -94,6 +95,7 @@ if s.count(anchor) != 1:
 s = s.replace(anchor, helpers + '\n' + anchor, 1)
 
 new_init = '''function yadakSeasonInit(){
+ yadakHomeDisplayInit();
  const p=jParts(new Date()),m=Number(p?.m||1),seasonIndex=m<=3?0:m<=6?1:m<=9?2:3;
  yadakSeasonShow(seasonIndex);
  document.querySelectorAll("#seasonDots button").forEach(b=>b.addEventListener("click",()=>{yadakSeasonShow(Number(b.dataset.seasonIndex)||0);yadakSeasonTimerSync()}));
@@ -112,6 +114,23 @@ if len(nav_matches) != 1:
     raise SystemExit(f"Navigation lifecycle anchor expected once, found {len(nav_matches)}")
 nav_match = nav_matches[0]
 s = s[:nav_match.end()] + '\n yadakSeasonTimerSync();' + s[nav_match.end():]
+# Connect successful weather fetches and failures to the home card.
+weather_success = '  status.textContent="پیش‌بینی به‌روز شد.";yadakWeatherHasData=true;'
+if "yadakHomeWeatherRender(loc,cur,desc,days)" not in s:
+    if weather_success not in s: raise SystemExit("Weather success anchor missing")
+    s = s.replace(weather_success, '  if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherRender(loc,cur,desc,days);\\n' + weather_success, 1)
+weather_error = 'status.textContent="ارتباط با سرویس هواشناسی برقرار نشد."}'
+if "yadakHomeWeatherMessage(" not in s:
+    if weather_error not in s: raise SystemExit("Weather error anchor missing")
+    s = s.replace(weather_error, 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage("دریافت اطلاعات این منطقه ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");' + weather_error, 1)
+# Weather effect mapping follows Open-Meteo weather codes; wind is an additional overlay.
+effect_helper = 'function yadakWeatherEffect(code,isDay,wind){if([95,96,99].includes(Number(code)))return "storm";if([71,73,75,77,85,86].includes(Number(code)))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(Number(code)))return "rain";if([45,48].includes(Number(code)))return "fog";if(Number(wind)>=30)return "wind";if([2,3].includes(Number(code)))return "cloud";return isDay?"sun":"cloud"}'
+if "function yadakWeatherEffect(" not in s:
+    marker = "function yadakWeatherNum(n)"
+    if marker not in s: raise SystemExit("Weather effect helper insertion point missing")
+    s = s.replace(marker, effect_helper + "\\n" + marker, 1)
+if "ZEJ_WEATHER_HOME_RENDER_CONNECTED" not in s:
+    s += "\\n/* ZEJ_WEATHER_HOME_RENDER_CONNECTED */\\n"
 p.write_text(s, encoding="utf-8")
 print("ZEJ_HOME_DISPLAY_CHOICE_APPLIED")
 print("DEFAULT_FOUR_SEASONS_AND_USER_SELECTABLE_WEATHER")
