@@ -3275,7 +3275,9 @@ jobs:
       - name: Apply selectable home weather or four-season display
         run: |
           set -euo pipefail
-          python3 .github/patches/zej-home-display-choice-v1.py
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:.github/patches/zej-home-display-choice-v1.py" > /tmp/zej-home-display-choice-v1.py
+          python3 /tmp/zej-home-display-choice-v1.py
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/src/main/assets/index.html')
