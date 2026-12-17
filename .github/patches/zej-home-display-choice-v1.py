@@ -106,10 +106,12 @@ if len(season_init_matches) != 1:
 m = season_init_matches[0]
 s = s[:m.start()] + new_init + s[m.end():]
 
-nav_anchor = 'document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));\n renderAll();'
-if s.count(nav_anchor) != 1:
-    raise SystemExit("Navigation lifecycle anchor missing or ambiguous")
-s = s.replace(nav_anchor, 'document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));\n yadakSeasonTimerSync();\n renderAll();', 1)
+nav_pattern = re.compile(r'(document\\.querySelectorAll\\("\\.view"\\)\\.forEach\\(x=>x\\.classList\\.toggle\\("active",x\\.id===view\\)\\);)')
+nav_matches = list(nav_pattern.finditer(s))
+if len(nav_matches) != 1:
+    raise SystemExit(f"Navigation lifecycle anchor expected once, found {len(nav_matches)}")
+nav_match = nav_matches[0]
+s = s[:nav_match.end()] + '\\n yadakSeasonTimerSync();' + s[nav_match.end():]
 
 success_anchor = 'status.textContent="پیش‌بینی به‌روز شد.";yadakWeatherHasData=true;'
 if s.count(success_anchor) != 1:
