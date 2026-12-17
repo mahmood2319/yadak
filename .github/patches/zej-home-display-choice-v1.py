@@ -120,7 +120,7 @@ if "yadakHomeWeatherRender(loc,cur,desc,days)" not in s:
     if weather_success not in s: raise SystemExit("Weather success anchor missing")
     s = s.replace(weather_success, '  if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherRender(loc,cur,desc,days);\\n' + weather_success, 1)
 weather_error = 'status.textContent="ارتباط با سرویس هواشناسی برقرار نشد."}'
-if "yadakHomeWeatherMessage(" not in s:
+if 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage' not in s:
     if weather_error not in s: raise SystemExit("Weather error anchor missing")
     s = s.replace(weather_error, 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage("دریافت اطلاعات این منطقه ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");' + weather_error, 1)
 # Weather effect mapping follows Open-Meteo weather codes; wind is an additional overlay.
