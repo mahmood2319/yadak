@@ -118,7 +118,7 @@ s = s[:nav_match.end()] + '\n yadakSeasonTimerSync();' + s[nav_match.end():]
 weather_success = '  status.textContent="پیش‌بینی به‌روز شد.";yadakWeatherHasData=true;'
 if "yadakHomeWeatherRender(loc,cur,desc,days)" not in s:
     if weather_success not in s: raise SystemExit("Weather success anchor missing")
-    s = s.replace(weather_success, '  if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherRender(loc,cur,desc,days);\\n' + weather_success, 1)
+    s = s.replace(weather_success, '  if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherRender(loc,cur,desc,days);\n' + weather_success, 1)
 weather_error = 'status.textContent="ارتباط با سرویس هواشناسی برقرار نشد."}'
 if 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage' not in s:
     if weather_error not in s: raise SystemExit("Weather error anchor missing")
@@ -128,9 +128,9 @@ effect_helper = 'function yadakWeatherEffect(code,isDay,wind){if([95,96,99].incl
 if "function yadakWeatherEffect(" not in s:
     marker = "function yadakWeatherNum(n)"
     if marker not in s: raise SystemExit("Weather effect helper insertion point missing")
-    s = s.replace(marker, effect_helper + "\\n" + marker, 1)
+    s = s.replace(marker, effect_helper + "\n" + marker, 1)
 if "ZEJ_WEATHER_HOME_RENDER_CONNECTED" not in s:
-    s += "\\n/* ZEJ_WEATHER_HOME_RENDER_CONNECTED */\\n"
+    s += "\n/* ZEJ_WEATHER_HOME_RENDER_CONNECTED */\n"
 weather_css = r'''<style id="zej-weather-motion-v2">
 .weather-current{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:18px 14px;background:linear-gradient(135deg,#dcecf2,#f8f0df);min-height:112px}
 .weather-current>*{position:relative;z-index:3}
@@ -164,7 +164,7 @@ weather_css = r'''<style id="zej-weather-motion-v2">
 </style>'''
 if 'id="zej-weather-motion-v2"' not in s:
     if "</head>" not in s: raise SystemExit("HTML head insertion point missing")
-    s = s.replace("</head>", weather_css + "\\n</head>", 1)
+    s = s.replace("</head>", weather_css + "\n</head>", 1)
 p.write_text(s, encoding="utf-8")
 print("ZEJ_HOME_DISPLAY_CHOICE_APPLIED")
 print("DEFAULT_FOUR_SEASONS_AND_USER_SELECTABLE_WEATHER")
