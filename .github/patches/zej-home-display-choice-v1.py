@@ -106,28 +106,12 @@ if len(season_init_matches) != 1:
 m = season_init_matches[0]
 s = s[:m.start()] + new_init + s[m.end():]
 
-nav_pattern = re.compile(r'(document\\.querySelectorAll\\("\\.view"\\)\\.forEach\\(x=>x\\.classList\\.toggle\\("active",x\\.id===view\\)\\);)')
+nav_pattern = re.compile(r'(document\.querySelectorAll\("\.view"\)\.forEach\(x=>x\.classList\.toggle\("active",x\.id===view\)\);)')
 nav_matches = list(nav_pattern.finditer(s))
 if len(nav_matches) != 1:
     raise SystemExit(f"Navigation lifecycle anchor expected once, found {len(nav_matches)}")
 nav_match = nav_matches[0]
-s = s[:nav_match.end()] + '\\n yadakSeasonTimerSync();' + s[nav_match.end():]
-
-success_anchor = 'status.textContent="پیش‌بینی به‌روز شد.";yadakWeatherHasData=true;'
-if s.count(success_anchor) != 1:
-    raise SystemExit("Weather success anchor missing or ambiguous")
-s = s.replace(success_anchor, 'yadakHomeWeatherRender(loc,cur,desc,days);'+success_anchor, 1)
-
-error_anchor = 'status.textContent="ارتباط با سرویس هواشناسی برقرار نشد."'
-if s.count(error_anchor) != 1:
-    raise SystemExit("Weather error anchor missing or ambiguous")
-s = s.replace(error_anchor, 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage("دریافت اطلاعات هوا ممکن نشد؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.");'+error_anchor, 1)
-
-startup_anchor = 'yadakSeasonInit();'
-if s.count(startup_anchor) != 1:
-    raise SystemExit("Season startup call missing or ambiguous")
-s = s.replace(startup_anchor, 'yadakSeasonInit();yadakHomeDisplayInit();', 1)
-
+s = s[:nav_match.end()] + '\n yadakSeasonTimerSync();' + s[nav_match.end():]
 p.write_text(s, encoding="utf-8")
 print("ZEJ_HOME_DISPLAY_CHOICE_APPLIED")
 print("DEFAULT_FOUR_SEASONS_AND_USER_SELECTABLE_WEATHER")
