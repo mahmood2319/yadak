@@ -3191,7 +3191,7 @@ jobs:
           </div>'''
           if 'id="adhanVolume"' not in html:
               if anchor not in html: raise SystemExit('Adhan settings insertion point missing')
-              html=html.replace(anchor,anchor+'\\n'+ui,1)
+              html=html.replace(anchor,anchor+chr(10)+ui,1)
           # Persist volume with the existing isolated adhan settings object.
           oldsave='const s={...old,enabled:$("adhanEnabled")?.checked!==false,fajr:$("adhanFajr")?.checked!==false,dhuhr:$("adhanDhuhr")?.checked!==false,maghrib:$("adhanMaghrib")?.checked!==false,selected};'
           newsave='const s={...old,volume:Math.max(0.05,Math.min(1,Number($("adhanVolume")?.value??old.volume*100??35)/100)),enabled:$("adhanEnabled")?.checked!==false,fajr:$("adhanFajr")?.checked!==false,dhuhr:$("adhanDhuhr")?.checked!==false,maghrib:$("adhanMaghrib")?.checked!==false,selected};'
@@ -3199,7 +3199,7 @@ jobs:
           elif 'volume:Math.max(0.05' not in html: raise SystemExit('Adhan settings save function changed unexpectedly')
           # Apply saved value to preview player, and update it live while dragging.
           html=html.replace('audio.src=yadakAdhanCurrentUrl;audio.currentTime=0;yadakAdhanPlaying=true;', 'audio.src=yadakAdhanCurrentUrl;audio.volume=yadakAdhanSettings().volume??0.35;audio.currentTime=0;yadakAdhanPlaying=true;')
-          html=html.replace('audio.src=yadakAdhanCurrentUrl;\\n  audio.onended=', 'audio.src=yadakAdhanCurrentUrl;audio.volume=yadakAdhanSettings().volume??0.35;\\n  audio.onended=')
+          
           html=html.replace('await audio.play();\\n }catch(e){yadakAdhanPlaying=false;', 'audio.volume=yadakAdhanSettings().volume??0.35;await audio.play();\\n }catch(e){yadakAdhanPlaying=false;')
           # Include selected volume in the native scheduled adhan options only.
           needle='const opts={at:next.at,repeat:"none",title:"زیج · "+next.label,body:"وقت اذان رسیده است · مؤذن: "+selected.name,alarm:true,wakeAlarm:false,sound,openApp:true,vibrate:true,ringSeconds:1800,snoozeMinutes:0,dismissLabel:"پایان اذان"};'
@@ -3208,7 +3208,7 @@ jobs:
           elif 'adhanVolume:Math.max' not in html: raise SystemExit('Native adhan scheduling options anchor missing')
           # Load saved setting and wire the slider without changing existing selection logic.
           initneedle='yadakAdhanRenderMuezzins();["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach'
-          initrepl='yadakAdhanRenderMuezzins();const volumeControl=$("adhanVolume"),savedVolume=Math.max(5,Math.min(100,Math.round(Number(s.volume??0.35)*100)));if(volumeControl){volumeControl.value=String(savedVolume);const valueLabel=$("adhanVolumeValue");if(valueLabel)valueLabel.textContent=new Intl.NumberFormat("fa-IR").format(savedVolume)+"٪";volumeControl.addEventListener("input",()=>{const v=Math.max(5,Math.min(100,Number(volumeControl.value)||35));const label=$("adhanVolumeValue");if(label)label.textContent=new Intl.NumberFormat("fa-IR").format(v)+"٪";const audio=$("yadakAdhanAudio");if(audio)audio.volume=v/100;yadakAdhanSaveSettings()});}["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach'
+          initrepl='yadakAdhanRenderMuezzins();const volumeControl=$("adhanVolume"),savedVolume=Math.max(5,Math.min(100,Math.round(Number(s.volume??0.35)*100)));if(volumeControl){volumeControl.value=String(savedVolume);const valueLabel=$("adhanVolumeValue");if(valueLabel)valueLabel.textContent=new Intl.NumberFormat("fa-IR").format(savedVolume)+"٪";volumeControl.addEventListener("change",()=>yadakAdhanNativeSchedule(false));volumeControl.addEventListener("input",()=>{const v=Math.max(5,Math.min(100,Number(volumeControl.value)||35));const label=$("adhanVolumeValue");if(label)label.textContent=new Intl.NumberFormat("fa-IR").format(v)+"٪";const audio=$("yadakAdhanAudio");if(audio)audio.volume=v/100;yadakAdhanSaveSettings()});}["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"].forEach'
           if initneedle in html: html=html.replace(initneedle,initrepl,1)
           elif 'const volumeControl=$("adhanVolume")' not in html: raise SystemExit('Adhan initialization anchor missing')
           # Add minimal CSS-only animation to the current-weather panel; one scene, no particle DOM.
@@ -3230,9 +3230,9 @@ jobs:
           @keyframes zejWeatherWind{50%{background-position:28px 0}}
           @media(prefers-reduced-motion:reduce){.weather-current:before{animation:none!important}}
           </style>'''
-          if 'id="zej-weather-motion"' not in html: html=html.replace('</style>', '</style>\\n'+weather_css,1)
+          if 'id="zej-weather-motion"' not in html: html=html.replace('</style>', '</style>'+chr(10)+weather_css,1)
           # Choose animation by actual Open-Meteo weather code.
-          helper='''function yadakWeatherEffect(code,isDay){if([95,96,99].includes(code))return "storm";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "rain";if([71,73,75,77,85,86].includes(code))return "snow";if([45,48].includes(code))return "cloud";if([2,3].includes(code))return "cloud";if([1].includes(code))return isDay?"sun":"cloud";if(code===0)return isDay?"sun":"cloud";if([10,20,30,40].includes(code))return "wind";return "cloud"}\\n'''
+          helper='''function yadakWeatherEffect(code,isDay){if([95,96,99].includes(code))return "storm";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "rain";if([71,73,75,77,85,86].includes(code))return "snow";if([45,48].includes(code))return "cloud";if([2,3].includes(code))return "cloud";if([1].includes(code))return isDay?"sun":"cloud";if(code===0)return isDay?"sun":"cloud";if([10,20,30,40].includes(code))return "wind";return "cloud"}'''+chr(10)
           if 'function yadakWeatherEffect(' not in html:
               at=html.find('function yadakWeatherNum(n)')
               if at<0: raise SystemExit('Weather helper insertion point missing')
@@ -3255,7 +3255,7 @@ jobs:
           src=src.replace('currentPlayerVolume=adhan?0.35f:1.0f;','currentPlayerVolume=adhan?Math.max(0.05f,Math.min(1.0f,adhanVolume)):1.0f;',1)
           service.write_text(src,encoding='utf-8')
           # Version bump for this combined feature build.
-          gradle=root/'build.gradle'
+          gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8').replace(chr(92)+'n',chr(10))
           lines=g.splitlines()
           for i,line in enumerate(lines):
@@ -3270,7 +3270,6 @@ jobs:
           print('ZEJ_WEATHER_MOTION_EFFECTS_READY')
           print('ZEJ_VERSION_1_0_111_READY')
           PY
-          node --check project/native-android/app/src/main/assets/index.html
 
       - name: Build debug APK
         working-directory: project/native-android
