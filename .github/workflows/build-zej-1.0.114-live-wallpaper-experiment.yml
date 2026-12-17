@@ -3307,7 +3307,7 @@ jobs:
           import android.os.Handler;
           import android.os.Looper;
           import android.text.format.DateFormat;
-          import android.icu.util.PersianCalendar;
+          import java.util.Calendar;
           import java.util.Date;
           import java.util.Locale;
           public class ZejLiveWallpaperService extends WallpaperService {
@@ -3321,6 +3321,19 @@ jobs:
               @Override public void onSurfaceChanged(SurfaceHolder h,int f,int w,int he){super.onSurfaceChanged(h,f,w,he);drawFrame();}
               @Override public void onSurfaceDestroyed(SurfaceHolder h){visible=false;handler.removeCallbacks(drawTask);super.onSurfaceDestroyed(h);}
               private void center(Canvas c,String t,float x,float y,float size,int color,boolean bold){p.setShader(null);p.setColor(color);p.setTextSize(size);p.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));p.setTextAlign(Paint.Align.CENTER);c.drawText(t,x,y,p);}
+              private int[] toJalali(int gy,int gm,int gd){
+                int[] md={0,31,59,90,120,151,181,212,243,273,304,334};
+                int y=gy-1600,m=gm-1,d=gd-1;
+                int day=365*y+(y+3)/4-(y+99)/100+(y+399)/400+md[m]+d;
+                if(m>1&&((gy%4==0&&gy%100!=0)||gy%400==0))day++;
+                int jday=day-79,jnp=jday/12053;jday%=12053;
+                int jy=979+33*jnp+4*(jday/1461);jday%=1461;
+                if(jday>=366){jy+=(jday-1)/365;jday=(jday-1)%365;}
+                int jm,jd;
+                if(jday<186){jm=1+jday/31;jd=1+jday%31;}
+                else{jm=7+(jday-186)/30;jd=1+(jday-186)%30;}
+                return new int[]{jy,jm,jd};
+              }
               private void drawFrame(){SurfaceHolder h=getSurfaceHolder();Canvas c=null;try{c=h.lockCanvas();if(c==null)return;int w=c.getWidth(),he=c.getHeight();p.setShader(new LinearGradient(0,0,w,he,new int[]{Color.rgb(35,54,61),Color.rgb(71,75,62),Color.rgb(105,65,49)},null,Shader.TileMode.CLAMP));c.drawRect(0,0,w,he,p);p.setShader(null);
                 float cx=w/2f,scale=Math.min(w/420f,he/820f);center(c,"زیج",cx,he*.13f,42*scale,Color.rgb(255,194,119),true);
                 // Simple original owl emblem, drawn locally without external assets.
@@ -3330,7 +3343,7 @@ jobs:
                 p.setColor(Color.rgb(231,157,76));float[] beak={cx,he*.315f,cx-9*scale,he*.34f,cx+9*scale,he*.34f};c.drawVertices(Canvas.VertexMode.TRIANGLES,6,beak,0,null,0,null,0,null,0,0,p);
                 String clock=DateFormat.is24HourFormat(ZejLiveWallpaperService.this)?new java.text.SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()):new java.text.SimpleDateFormat("hh:mm",Locale.getDefault()).format(new Date());
                 center(c,clock,cx,he*.48f,76*scale,Color.WHITE,true);
-                PersianCalendar pc=new PersianCalendar();String date=pc.get(PersianCalendar.YEAR)+"/"+String.format(Locale.US,"%02d",pc.get(PersianCalendar.MONTH)+1)+"/"+String.format(Locale.US,"%02d",pc.get(PersianCalendar.DAY_OF_MONTH));
+                Calendar gc=Calendar.getInstance();int[] j=toJalali(gc.get(Calendar.YEAR),gc.get(Calendar.MONTH)+1,gc.get(Calendar.DAY_OF_MONTH));String date=j[0]+"/"+String.format(Locale.US,"%02d",j[1])+"/"+String.format(Locale.US,"%02d",j[2]);
                 center(c,date,cx,he*.55f,24*scale,Color.rgb(255,220,177),true);
                 p.setColor(Color.argb(55,255,255,255));c.drawRoundRect(w*.09f,he*.65f,w*.91f,he*.82f,24*scale,24*scale,p);
                 center(c,"اوقات شرعی زیج",cx,he*.71f,25*scale,Color.WHITE,true);
