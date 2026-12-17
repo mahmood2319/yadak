@@ -3368,6 +3368,49 @@ jobs:
           print('ZEJ_VERSION_1_0_114_READY')
           PY
 
+      - name: Apply colorful full-body owl artwork to lock-screen card only
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          layout=base/'res/layout'
+          drawable=base/'res/drawable'
+          compact=layout/'notification_zej_prayer_compact.xml'
+          expanded=layout/'notification_zej_prayer_expanded.xml'
+          for path,old,new in [
+            (compact,'<TextView android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:text="🦉" android:textSize="34sp" android:background="@drawable/zej_lock_owl_bg"/>','<ImageView android:layout_width="58dp" android:layout_height="58dp" android:src="@drawable/zej_lock_owl_full" android:scaleType="fitCenter" android:contentDescription="جغد زیج"/>'),
+            (expanded,'<TextView android:layout_width="64dp" android:layout_height="64dp" android:gravity="center" android:text="🦉" android:textSize="47sp" android:background="@drawable/zej_lock_owl_bg"/>','<ImageView android:layout_width="78dp" android:layout_height="78dp" android:src="@drawable/zej_lock_owl_full" android:scaleType="fitCenter" android:contentDescription="جغد زیج"/>')
+          ]:
+            s=path.read_text(encoding='utf-8')
+            if old in s: s=s.replace(old,new,1)
+            elif new not in s: raise SystemExit('Expected owl placeholder not found: '+str(path))
+            path.write_text(s,encoding='utf-8')
+          (drawable/'zej_lock_owl_full.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+              <path android:fillColor="#6D4035" android:pathData="M15,35 L10,12 Q24,14 34,26 Q48,19 62,26 Q73,14 86,12 L81,42 Q89,55 82,72 Q72,88 48,90 Q24,88 14,72 Q7,54 15,35Z"/>
+              <path android:fillColor="#B96E4C" android:pathData="M18,39 Q20,27 31,30 Q38,33 39,47 L33,69 Q20,67 16,56Z M78,39 Q76,27 65,30 Q58,33 57,47 L63,69 Q76,67 80,56Z"/>
+              <path android:fillColor="#F2D7B5" android:pathData="M22,50 Q25,34 40,39 Q48,42 48,56 Q48,79 31,79 Q18,75 22,50Z M74,50 Q71,34 56,39 Q48,42 48,56 Q48,79 65,79 Q78,75 74,50Z"/>
+              <path android:fillColor="#F7E8D2" android:pathData="M28,64 Q48,48 68,64 Q66,83 48,84 Q30,83 28,64Z"/>
+              <path android:fillColor="#FFF8EC" android:pathData="M25,37 C25,28 33,24 40,29 C47,34 46,45 39,49 C31,53 25,46 25,37Z M71,37 C71,28 63,24 56,29 C49,34 50,45 57,49 C65,53 71,46 71,37Z"/>
+              <path android:fillColor="#342B29" android:pathData="M31,38 C31,33 35,31 39,34 C43,37 42,43 38,45 C34,47 31,43 31,38Z M65,38 C65,33 61,31 57,34 C53,37 54,43 58,45 C62,47 65,43 65,38Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M34,35 C34,33 36,33 37,35 C38,37 36,38 35,37Z M60,35 C60,33 62,33 63,35 C64,37 62,38 61,37Z"/>
+              <path android:fillColor="#E5A34F" android:pathData="M48,47 L40,57 L48,63 L56,57Z"/>
+              <path android:fillColor="#D78D45" android:pathData="M35,83 L32,90 L43,88 L46,83Z M61,83 L64,90 L53,88 L50,83Z"/>
+          </vector>''',encoding='utf-8')
+          bg=drawable/'zej_lock_card_bg.xml'
+          bg.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+           <gradient android:angle="0" android:startColor="#FFF0D8" android:centerColor="#F6D5B5" android:endColor="#EAB99A"/>
+           <corners android:radius="22dp"/><stroke android:width="1dp" android:color="#C98961"/>
+          </shape>''',encoding='utf-8')
+          assert '@drawable/zej_lock_owl_full' in compact.read_text(encoding='utf-8')
+          assert '@drawable/zej_lock_owl_full' in expanded.read_text(encoding='utf-8')
+          assert (drawable/'zej_lock_owl_full.xml').exists()
+          print('LOCK_CARD_ART_ONLY_PATCH_OK')
+          print('PRAYER_ALARM_AND_REMINDER_LOGIC_UNCHANGED')
+          PY
       - name: Build debug APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
