@@ -3378,14 +3378,16 @@ jobs:
           drawable=base/'res/drawable'
           compact=layout/'notification_zej_prayer_compact.xml'
           expanded=layout/'notification_zej_prayer_expanded.xml'
-          for path,old,new in [
-            (compact,'<TextView android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:text="🦉" android:textSize="34sp" android:background="@drawable/zej_lock_owl_bg"/>','<ImageView android:layout_width="58dp" android:layout_height="58dp" android:src="@drawable/zej_lock_owl_full" android:scaleType="fitCenter" android:contentDescription="جغد زیج"/>'),
-            (expanded,'<TextView android:layout_width="64dp" android:layout_height="64dp" android:gravity="center" android:text="🦉" android:textSize="47sp" android:background="@drawable/zej_lock_owl_bg"/>','<ImageView android:layout_width="78dp" android:layout_height="78dp" android:src="@drawable/zej_lock_owl_full" android:scaleType="fitCenter" android:contentDescription="جغد زیج"/>')
-          ]:
-            s=path.read_text(encoding='utf-8')
-            if old in s: s=s.replace(old,new,1)
-            elif new not in s: raise SystemExit('Expected owl placeholder not found: '+str(path))
-            path.write_text(s,encoding='utf-8')
+          import re
+          for path,size in [(compact,'58dp'),(expanded,'78dp')]:
+            content=path.read_text(encoding='utf-8')
+            content=re.sub(r'<TextView(?=[^>]*(?:android:text="🦉"|zej_lock_owl_bg|zej_lock_owl)).*?/>','',content,count=1,flags=re.S)
+            marker='</LinearLayout>\n           </LinearLayout>'
+            image='<ImageView android:layout_width="'+size+'" android:layout_height="'+size+'" android:src="@drawable/zej_lock_owl_full" android:scaleType="fitCenter" android:contentDescription="جغد زیج"/>'
+            if '@drawable/zej_lock_owl_full' not in content:
+              if marker not in content: raise SystemExit('Card header insertion point missing: '+str(path))
+              content=content.replace(marker,'</LinearLayout>\n            '+image+'\n           </LinearLayout>',1)
+            path.write_text(content,encoding='utf-8')
           (drawable/'zej_lock_owl_full.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
