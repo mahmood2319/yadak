@@ -93,22 +93,18 @@ if s.count(anchor) != 1:
     raise SystemExit("Season timer declaration missing or ambiguous")
 s = s.replace(anchor, helpers + '\n' + anchor, 1)
 
-old_init = '''function yadakSeasonInit(){
- const p=jParts(new Date()),m=Number(p?.m||1),seasonIndex=m<=3?0:m<=6?1:m<=9?2:3;
- yadakSeasonShow(seasonIndex);
- document.querySelectorAll("#seasonDots button").forEach(b=>b.addEventListener("click",()=>{yadakSeasonShow(Number(b.dataset.seasonIndex)||0);if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000)}));
- if(yadakSeasonTimer)clearInterval(yadakSeasonTimer);
- yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000);
-}'''
 new_init = '''function yadakSeasonInit(){
  const p=jParts(new Date()),m=Number(p?.m||1),seasonIndex=m<=3?0:m<=6?1:m<=9?2:3;
  yadakSeasonShow(seasonIndex);
  document.querySelectorAll("#seasonDots button").forEach(b=>b.addEventListener("click",()=>{yadakSeasonShow(Number(b.dataset.seasonIndex)||0);yadakSeasonTimerSync()}));
  yadakSeasonTimerSync();
 }'''
-if s.count(old_init) != 1:
-    raise SystemExit("Season init block changed; refusing unsafe replacement")
-s = s.replace(old_init, new_init, 1)
+season_init_pattern = re.compile(r"function yadakSeasonInit\\(\\)\\s*\\{.*?\\n\\}", re.S)
+season_init_matches = list(season_init_pattern.finditer(s))
+if len(season_init_matches) != 1:
+    raise SystemExit(f"Expected one season init function, found {len(season_init_matches)}")
+m = season_init_matches[0]
+s = s[:m.start()] + new_init + s[m.end():]
 
 nav_anchor = 'document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===view));\n renderAll();'
 if s.count(nav_anchor) != 1:
