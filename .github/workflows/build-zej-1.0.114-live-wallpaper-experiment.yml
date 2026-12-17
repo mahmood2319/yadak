@@ -3339,7 +3339,7 @@ jobs:
           }
           '''
           (java/'ZejLiveWallpaperService.java').write_text(cls,encoding='utf-8')
-          gradle=root.parents[2]/'build.gradle'
+          gradle=root.parents[1]/'build.gradle'
           g=gradle.read_text(encoding='utf-8').replace(chr(92)+'n',chr(10))
           lines=g.splitlines()
           for i,line in enumerate(lines):
