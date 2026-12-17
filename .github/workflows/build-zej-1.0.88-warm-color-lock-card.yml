@@ -992,23 +992,13 @@ jobs:
           html.write_text(h,encoding="utf-8")
           print("LOCK_CARD_REMINDERS_PATCH_OK_VERSION_1_0_51")
           PY
-      - name: Replace lock-card owl emoji with full-body vector mascot (1.0.110)
+      - name: Create full-body owl vector for the lock-card notification (1.0.110)
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
           base=Path('project/native-android/app/src/main')
-          compact=base/'res/layout/notification_zej_prayer_compact.xml'
-          expanded=base/'res/layout/notification_zej_prayer_expanded.xml'
-          replacements=[
-            (compact,'<TextView android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:text="🦉" android:textSize="34sp" android:background="@drawable/zej_lock_owl_bg"/>','<ImageView android:layout_width="62dp" android:layout_height="74dp" android:padding="2dp" android:scaleType="fitCenter" android:contentDescription="جغد تمام‌قد زیج" android:src="@drawable/zej_lock_owl_full" android:background="@drawable/zej_lock_owl_bg"/>'),
-            (expanded,'<TextView android:layout_width="64dp" android:layout_height="64dp" android:gravity="center" android:text="🦉" android:textSize="47sp" android:background="@drawable/zej_lock_owl_bg"/>','<ImageView android:layout_width="82dp" android:layout_height="98dp" android:padding="2dp" android:scaleType="fitCenter" android:contentDescription="جغد تمام‌قد زیج" android:src="@drawable/zej_lock_owl_full" android:background="@drawable/zej_lock_owl_bg"/>')
-          ]
-          for path,old,new in replacements:
-            s=path.read_text(encoding='utf-8')
-            if s.count(old)!=1: raise SystemExit(f'Expected one owl placeholder in {path.name}; found {s.count(old)}')
-            path.write_text(s.replace(old,new,1),encoding='utf-8')
           drawable=base/'res/drawable/zej_lock_owl_full.xml'
           drawable.parent.mkdir(parents=True,exist_ok=True)
           vector='''<?xml version="1.0" encoding="utf-8"?>
@@ -1027,12 +1017,9 @@ jobs:
           </vector>'''
           drawable.write_text(vector,encoding='utf-8')
           ET.parse(drawable)
-          for path,_,_ in replacements:
-            s=path.read_text(encoding='utf-8')
-            if 'zej_lock_owl_full' not in s or '🦉' in s: raise SystemExit(f'Full-body owl layout validation failed: {path.name}')
-          print('FULL_BODY_OWL_VECTOR_CREATED')
-          print('COMPACT_AND_EXPANDED_LOCK_CARD_LAYOUTS_UPDATED')
-          print('NO_ADHAN_ALARM_OR_REMINDER_LOGIC_CHANGED')
+          if 'android:viewportWidth="120"' not in drawable.read_text(encoding='utf-8'):
+            raise SystemExit('Full-body owl vector validation failed')
+          print('FULL_BODY_OWL_VECTOR_READY_FOR_STANDARD_NOTIFICATION_LARGE_ICON')
           PY
 
       - name: Upload extracted Zej source for widget inspection
@@ -2218,7 +2205,7 @@ jobs:
           if 'جغد زیج' in segment: raise SystemExit('Owl label remains in notification method')
           s=s[:start]+segment+s[end:]
           helper='''private android.graphics.Bitmap createZejOwlLargeIcon(){
-            int size=(int)(96*activity.getResources().getDisplayMetrics().density);
+            int size=(int)(112*activity.getResources().getDisplayMetrics().density);
             android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888);
             android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);
             android.graphics.Paint medallion=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -2228,17 +2215,14 @@ jobs:
             medallion.setStrokeWidth(Math.max(1f,size*0.018f));
             medallion.setColor(0x66D58A4A);
             canvas.drawCircle(size/2f,size/2f,size*0.46f,medallion);
-            android.text.TextPaint paint=new android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG|android.graphics.Paint.SUBPIXEL_TEXT_FLAG);
-            paint.setTextAlign(android.graphics.Paint.Align.CENTER);
-            paint.setTextSize(size*0.78f);
-            android.graphics.Rect bounds=new android.graphics.Rect();
-            paint.getTextBounds("🦉",0,2,bounds);
-            float x=size/2f;
-            float y=(size-(bounds.top+bounds.bottom))/2f;
-            canvas.drawText("🦉",x,y,paint);
+            android.graphics.drawable.Drawable owl=activity.getDrawable(R.drawable.zej_lock_owl_full);
+            if(owl!=null){
+              int inset=(int)(size*0.09f);
+              owl.setBounds(inset,inset,size-inset,size-inset);
+              owl.draw(canvas);
+            }
             return bitmap;
-          }
-          '''
+          }          '''
           if 'createZejOwlLargeIcon()' not in s: raise SystemExit('Large owl icon call missing')
           if 'private android.graphics.Bitmap createZejOwlLargeIcon()' not in s:
             marker='@JavascriptInterface public boolean updatePrayerStatus('
