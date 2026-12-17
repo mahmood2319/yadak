@@ -1,4 +1,4 @@
-name: Build Zej 1.0.110 full-body owl lock card
+name: Build Zej 1.0.111 adhan volume and weather animation
 
 on:
   workflow_dispatch:
@@ -3240,7 +3240,7 @@ jobs:
           oldpanel='''<div class="weather-current"><div><div class="weather-temp">'''
           newpanel='''<div class="weather-current" data-effect="'+yadakWeatherEffect(cur.weather_code,cur.is_day===1)+'"><div><div class="weather-temp">'''
           if oldpanel in html: html=html.replace(oldpanel,newpanel,1)
-          elif 'data-effect="'+yadakWeatherEffect(cur.weather_code' not in html: raise SystemExit('Current weather panel markup changed unexpectedly')
+          elif 'data-effect="' not in html or 'yadakWeatherEffect(cur.weather_code' not in html: raise SystemExit('Current weather panel markup changed unexpectedly')
           html_path.write_text(html,encoding='utf-8')
           # Native service consumes volume only for adhan; wake alarms retain their existing full-volume behavior.
           service=root/'java/ir/yadak/app/AlarmService.java'
