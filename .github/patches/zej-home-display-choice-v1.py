@@ -131,6 +131,40 @@ if "function yadakWeatherEffect(" not in s:
     s = s.replace(marker, effect_helper + "\\n" + marker, 1)
 if "ZEJ_WEATHER_HOME_RENDER_CONNECTED" not in s:
     s += "\\n/* ZEJ_WEATHER_HOME_RENDER_CONNECTED */\\n"
+weather_css = r'''<style id="zej-weather-motion-v2">
+.weather-current{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:18px 14px;background:linear-gradient(135deg,#dcecf2,#f8f0df);min-height:112px}
+.weather-current>*{position:relative;z-index:3}
+.weather-current:before,.weather-current:after{content:"";position:absolute;inset:-8%;z-index:1;pointer-events:none;opacity:.7}
+.weather-current:before{background-repeat:repeat;mix-blend-mode:screen}
+.weather-current[data-effect="sun"]{background:linear-gradient(125deg,#f9d98e,#f6efcf 62%,#dcebf0)}
+.weather-current[data-effect="sun"]:before{background:radial-gradient(circle at 82% 28%,#fff5b8 0 24px,#ffd36a88 25px,transparent 76px);animation:zejWeatherGlow 7s ease-in-out infinite alternate}
+.weather-current[data-effect="cloud"]{background:linear-gradient(125deg,#cbdbe3,#edf0e9)}
+.weather-current[data-effect="cloud"]:before{background:radial-gradient(ellipse at 78% 38%,#fff 0 35px,transparent 65px),radial-gradient(ellipse at 91% 55%,#d8e4eb 0 36px,transparent 66px),radial-gradient(ellipse at 62% 66%,#f8fbfc 0 26px,transparent 56px);animation:zejWeatherCloud 18s ease-in-out infinite alternate}
+.weather-current[data-effect="rain"]{background:linear-gradient(125deg,#607f91,#b9cbd0)}
+.weather-current[data-effect="rain"]:before{background:repeating-linear-gradient(108deg,transparent 0 18px,#d8f1fa99 19px 20px,transparent 21px 37px),repeating-linear-gradient(108deg,transparent 0 41px,#8ec4d566 42px 43px,transparent 44px 68px);animation:zejWeatherRain 1.65s linear infinite}
+.weather-current[data-effect="snow"]{background:linear-gradient(125deg,#9bbbc9,#e7f0f0)}
+.weather-current[data-effect="snow"]:before{background-image:radial-gradient(circle,#fff 0 2px,transparent 2.8px),radial-gradient(circle,#fff9 0 1.4px,transparent 2.2px),radial-gradient(circle,#e8f7ff 0 2.4px,transparent 3px);background-size:39px 47px,57px 63px,83px 91px;animation:zejWeatherSnow 10s linear infinite}
+.weather-current[data-effect="storm"]{background:linear-gradient(125deg,#26394e,#586d7d 65%,#8d9da2)}
+.weather-current[data-effect="storm"]:before{background:radial-gradient(ellipse at 76% 32%,#d9e3ea66 0 36px,transparent 69px),linear-gradient(110deg,transparent 30%,#c7d7e255 52%,transparent 68%);animation:zejWeatherStormCloud 8s ease-in-out infinite alternate}
+.weather-current[data-effect="storm"]:after{inset:0;background:#fff;opacity:0;clip-path:polygon(71% 8%,65% 43%,73% 43%,59% 91%,63% 55%,55% 55%,66% 8%);animation:zejWeatherLightning 7.5s linear infinite}
+.weather-current[data-effect="fog"]{background:linear-gradient(125deg,#9baeb3,#dce3df)}
+.weather-current[data-effect="fog"]:before{background:repeating-linear-gradient(0deg,transparent 0 18px,#ffffff88 19px 25px,transparent 26px 43px);filter:blur(5px);animation:zejWeatherFog 13s ease-in-out infinite alternate}
+.weather-current[data-effect="wind"]{background:linear-gradient(125deg,#c3d9d9,#eef0df)}
+.weather-current[data-effect="wind"]:before{background:repeating-linear-gradient(0deg,transparent 0 17px,#fff9 18px 20px,transparent 21px 39px);animation:zejWeatherWind 5s ease-in-out infinite}
+.weather-current[data-windy="1"]:after{background:repeating-linear-gradient(0deg,transparent 0 25px,#ffffff55 26px 27px,transparent 28px 54px);opacity:.55;animation:zejWeatherWind 4s ease-in-out infinite}
+@keyframes zejWeatherGlow{to{opacity:.95;transform:scale(1.035)}}
+@keyframes zejWeatherCloud{to{background-position:22px 4px,-18px 8px,12px -4px}}
+@keyframes zejWeatherRain{to{background-position:35px 52px,-24px 70px}}
+@keyframes zejWeatherSnow{to{background-position:20px 90px,-15px 105px,32px 120px}}
+@keyframes zejWeatherStormCloud{to{background-position:24px 0,-12px 0}}
+@keyframes zejWeatherLightning{0%,88%,90%,100%{opacity:0}88.5%,89%{opacity:.8}89.3%{opacity:.12}89.6%{opacity:.65}}
+@keyframes zejWeatherFog{to{background-position:65px 0;opacity:.38}}
+@keyframes zejWeatherWind{to{background-position:70px 0}}
+@media(prefers-reduced-motion:reduce){.weather-current:before,.weather-current:after{animation:none!important}}
+</style>'''
+if 'id="zej-weather-motion-v2"' not in s:
+    if "</head>" not in s: raise SystemExit("HTML head insertion point missing")
+    s = s.replace("</head>", weather_css + "\\n</head>", 1)
 p.write_text(s, encoding="utf-8")
 print("ZEJ_HOME_DISPLAY_CHOICE_APPLIED")
 print("DEFAULT_FOUR_SEASONS_AND_USER_SELECTABLE_WEATHER")
