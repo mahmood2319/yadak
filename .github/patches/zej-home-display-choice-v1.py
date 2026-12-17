@@ -52,7 +52,7 @@ function yadakHomeWeatherMessage(message){
 }
 function yadakHomeWeatherRender(loc,cur,desc,days){
  const card=$("homeWeatherCard");if(!card)return;
- const effect=typeof yadakWeatherEffect==="function"?yadakWeatherEffect(cur.weather_code,cur.is_day===1):"cloud";
+ const effect="weather";
  const max=days?.temperature_2m_max?.[0],min=days?.temperature_2m_min?.[0];
  card.innerHTML='<div class="weather-current" data-effect="'+effect+'"><div><div style="font-size:11px;font-weight:800;opacity:.78">هوای '+loc.name+'</div><div class="weather-temp">'+yadakWeatherNum(cur.temperature_2m)+'°</div><b>'+desc[0]+'</b><div style="font-size:11px;margin-top:5px">احساس‌شده '+yadakWeatherNum(cur.apparent_temperature)+'°</div></div><div style="font-size:55px;line-height:1">'+desc[1]+'</div></div><div class="home-weather-meta"><span>بیشینه '+yadakWeatherNum(max)+'°</span><span>کمینه '+yadakWeatherNum(min)+'°</span><span>رطوبت '+yadakWeatherNum(cur.relative_humidity_2m)+'٪</span><span>باد '+yadakWeatherNum(cur.wind_speed_10m)+' km/h</span></div>';
 }
@@ -99,7 +99,7 @@ new_init = '''function yadakSeasonInit(){
  document.querySelectorAll("#seasonDots button").forEach(b=>b.addEventListener("click",()=>{yadakSeasonShow(Number(b.dataset.seasonIndex)||0);yadakSeasonTimerSync()}));
  yadakSeasonTimerSync();
 }'''
-season_init_pattern = re.compile(r"function yadakSeasonInit\\(\\)\\s*\\{.*?\\n\\}", re.S)
+season_init_pattern = re.compile(r"function yadakSeasonInit\(\)\s*\{.*?\n\}", re.S)
 season_init_matches = list(season_init_pattern.finditer(s))
 if len(season_init_matches) != 1:
     raise SystemExit(f"Expected one season init function, found {len(season_init_matches)}")
