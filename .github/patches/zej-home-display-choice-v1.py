@@ -129,8 +129,6 @@ if "function yadakWeatherEffect(code,isDay,wind)" not in s:
     marker = "function yadakWeatherNum(n)"
     if marker not in s: raise SystemExit("Weather effect helper insertion point missing")
     s = s.replace(marker, effect_helper + "\n" + marker, 1)
-if "ZEJ_WEATHER_HOME_RENDER_CONNECTED" not in s:
-    s += "\n/* ZEJ_WEATHER_HOME_RENDER_CONNECTED */\n"
 weather_css = r'''<style id="zej-weather-motion-v2">
 .weather-current{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:18px 14px;background:linear-gradient(135deg,#dcecf2,#f8f0df);min-height:112px}
 .weather-current>*{position:relative;z-index:3}
