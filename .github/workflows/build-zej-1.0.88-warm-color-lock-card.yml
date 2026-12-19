@@ -375,7 +375,7 @@ jobs:
   try{scheduleReminders()}catch(scheduleError){console.error("Zej reminder notification scheduling failed",scheduleError);toast("یادآور ذخیره شد؛ اما زمان‌بندی اعلان با خطا روبه‌رو شد.");return}
   toast("یادآور ذخیره شد 💖");
  }catch(error){console.error("Zej saveNote failed",error);toast("ثبت یادآور انجام نشد؛ دوباره تلاش کن.")}
-}"""
+            }"""
             import re
             h, replaced = re.subn(r'(?ms)^function saveNote\(\)\s*\{.*?^\}', lambda _: new_save, h, count=1)
             if replaced != 1: raise SystemExit('saveNote function not found or could not be safely replaced in ' + str(p))
