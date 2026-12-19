@@ -3324,7 +3324,7 @@ jobs:
           missing=[x for x in required if x not in s]
           if missing: raise SystemExit('Home display validation failed: '+repr(missing))
           if 'function yadakWeatherRefresh()' not in s: raise SystemExit('Existing weather service missing')
-          required_weather=['function yadakWeatherEffect(code,isDay,wind)','yadakHomeWeatherRender(loc,cur,desc,days)','id="zej-weather-motion-v2"']
+          required_weather=['function yadakWeatherIcon(code,isDay)','function yadakWeatherEffect(code,isDay,wind)','yadakHomeWeatherRender(loc,cur,desc,days)','id="zej-weather-motion-v2"']
           missing_weather=[x for x in required_weather if x not in s]
           if missing_weather: raise SystemExit('Home weather behavior validation failed: '+repr(missing_weather))
           if 'yadakHomeDisplayInit();' not in s: raise SystemExit('Home weather startup refresh missing')
