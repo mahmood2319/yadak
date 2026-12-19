@@ -3342,39 +3342,21 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          bs=chr(92)
           paths=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
           for p in paths:
               if not p.exists(): continue
               h=p.read_text(encoding='utf-8')
-              # A comment appended after </html> is parsed by WebView as visible body text.
-              h=re.sub(r'(?is)\\s*/\\*\\s*ZEJ_WEATHER_HOME_RENDER_CONNECTED\\s*\\*/\\s*
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.115-Reminder-And-HTML-Fix-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-, '', h)
-              # Earlier patching accidentally wrote the two characters backslash+n
-              # into script tags. Restore real line breaks before HTML parsing.
-              h=h.replace(r'\\n<script', '\\n<script')
-              h=h.replace(r'</script>\\n<script', '</script>\\n<script')
-              h=h.replace(r'</script>\\n', '</script>\\n')
-              # Remove any remaining standalone weather marker, wherever it landed.
-              h=h.replace('/* ZEJ_WEATHER_HOME_RENDER_CONNECTED */','')
-              # Ensure there is no non-whitespace content after the document close.
-              m=re.search(r'(?is)</html>',h)
-              if m and h[m.end():].strip():
-                  tail=h[m.end():].strip()
-                  if tail.startswith('/*') and 'ZEJ_WEATHER_HOME_RENDER_CONNECTED' in tail:
-                      h=h[:m.end()]+'\\n'
-                  else:
-                      raise SystemExit('Unexpected content after </html> in '+str(p)+': '+repr(tail[:120]))
-              if 'ZEJ_WEATHER_HOME_RENDER_CONNECTED' in h:
-                  raise SystemExit('Weather marker still present in '+str(p))
+              marker='/* ZEJ_WEATHER_HOME_RENDER_CONNECTED */'
+              h=h.replace(marker,'')
+              # Repair literal backslash+n sequences before script tags.
+              h=h.replace(bs+'n<script','\n<script')
+              h=h.replace('</script>'+bs+'n<script','</script>\n<script')
+              h=h.replace('</script>'+bs+'n','</script>\n')
+              end=h.lower().rfind('</html>')
+              if end>=0 and h[end+7:].strip():
+                  raise SystemExit('Unexpected text after </html> in '+str(p)+': '+repr(h[end+7:end+140]))
+              if marker in h: raise SystemExit('Weather marker remains in '+str(p))
               p.write_text(h,encoding='utf-8')
               print('HTML_TAIL_CLEANED',p)
           gradle=Path('project/native-android/app/build.gradle')
