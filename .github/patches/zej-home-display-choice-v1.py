@@ -55,7 +55,7 @@ function yadakHomeWeatherRender(loc,cur,desc,days){
  const effect=yadakWeatherEffect(cur.weather_code,cur.is_day===1,cur.wind_speed_10m);
  const windy=Number(cur.wind_speed_10m)>=30?"1":"0";
  const max=days?.temperature_2m_max?.[0],min=days?.temperature_2m_min?.[0];
- card.innerHTML='<div class="weather-current" data-effect="'+effect+'" data-windy="'+windy+'"><div><div style="font-size:11px;font-weight:800;opacity:.78">هوای '+loc.name+'</div><div class="weather-temp">'+yadakWeatherNum(cur.temperature_2m)+'°</div><b>'+desc[0]+'</b><div style="font-size:11px;margin-top:5px">احساس‌شده '+yadakWeatherNum(cur.apparent_temperature)+'°</div></div><div style="font-size:55px;line-height:1">'+desc[1]+'</div></div><div class="home-weather-meta"><span>بیشینه '+yadakWeatherNum(max)+'°</span><span>کمینه '+yadakWeatherNum(min)+'°</span><span>رطوبت '+yadakWeatherNum(cur.relative_humidity_2m)+'٪</span><span>باد '+yadakWeatherNum(cur.wind_speed_10m)+' km/h</span></div>';
+ card.innerHTML='<div class="weather-current" data-effect="'+effect+'" data-night="'+(cur.is_day===1?"0":"1")+'" data-windy="'+windy+'"><div><div style="font-size:11px;font-weight:800;opacity:.78">هوای '+loc.name+'</div><div class="weather-temp">'+yadakWeatherNum(cur.temperature_2m)+'°</div><b>'+desc[0]+'</b><div style="font-size:11px;margin-top:5px">احساس‌شده '+yadakWeatherNum(cur.apparent_temperature)+'°</div></div><div style="font-size:55px;line-height:1">'+desc[1]+'</div></div><div class="home-weather-meta"><span>بیشینه '+yadakWeatherNum(max)+'°</span><span>کمینه '+yadakWeatherNum(min)+'°</span><span>رطوبت '+yadakWeatherNum(cur.relative_humidity_2m)+'٪</span><span>باد '+yadakWeatherNum(cur.wind_speed_10m)+' km/h</span></div>';
 }
 function yadakHomeDisplayApply(){
  const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),weather=$("homeWeatherCard"),select=$("homeDisplayMode");
@@ -124,7 +124,7 @@ if 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage' not in s:
     if weather_error not in s: raise SystemExit("Weather error anchor missing")
     s = s.replace(weather_error, 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage("دریافت اطلاعات این منطقه ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");' + weather_error, 1)
 # Weather effect mapping follows Open-Meteo weather codes; wind is an additional overlay.
-effect_helper = 'function yadakWeatherEffect(code,isDay,wind){if([95,96,99].includes(Number(code)))return "storm";if([71,73,75,77,85,86].includes(Number(code)))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(Number(code)))return "rain";if([45,48].includes(Number(code)))return "fog";if(Number(wind)>=30)return "wind";if([2,3].includes(Number(code)))return "cloud";return isDay?"sun":"cloud"}'
+effect_helper = 'function yadakWeatherEffect(code,isDay,wind){if([95,96,99].includes(Number(code)))return "storm";if([71,73,75,77,85,86].includes(Number(code)))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(Number(code)))return "rain";if([45,48].includes(Number(code)))return "fog";if(Number(wind)>=30)return "wind";if([2,3].includes(Number(code)))return "cloud";return isDay?"sun":"night"}'
 if "function yadakWeatherEffect(code,isDay,wind)" not in s:
     marker = "function yadakWeatherNum(n)"
     if marker not in s: raise SystemExit("Weather effect helper insertion point missing")
@@ -134,6 +134,12 @@ weather_css = r'''<style id="zej-weather-motion-v2">
 .weather-current>*{position:relative;z-index:3}
 .weather-current:before,.weather-current:after{content:"";position:absolute;inset:-8%;z-index:1;pointer-events:none;opacity:.7}
 .weather-current:before{background-repeat:repeat;mix-blend-mode:screen}
+.weather-current[data-night="1"]{background:linear-gradient(145deg,#071426 0%,#142b49 52%,#263d5a 100%)!important;color:#f5f2df}
+.weather-current[data-night="1"]:before{background-image:radial-gradient(circle at 82% 28%,#f8f0c9 0 15px,#e6dca8 16px 17px,transparent 18px),radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#dceaff 0 1px,transparent 1.8px),radial-gradient(circle,#fff 0 1.3px,transparent 2px);background-size:auto,47px 43px,71px 61px,103px 89px;background-position:center,5px 8px,26px 19px,44px 2px;background-repeat:no-repeat,repeat,repeat,repeat;opacity:.95;mix-blend-mode:screen;animation:zejNightStars 9s ease-in-out infinite alternate}
+.weather-current[data-night="1"][data-effect="rain"]:before{background-image:radial-gradient(circle at 82% 28%,#f8f0c9 0 15px,transparent 16px),repeating-linear-gradient(108deg,transparent 0 18px,#b9d8ee88 19px 20px,transparent 21px 37px),radial-gradient(circle,#fff 0 1px,transparent 1.8px);background-size:auto,auto,47px 43px;background-repeat:no-repeat,repeat,repeat}
+.weather-current[data-night="1"][data-effect="snow"]:before{background-image:radial-gradient(circle at 82% 28%,#f8f0c9 0 15px,transparent 16px),radial-gradient(circle,#fff 0 2px,transparent 2.8px),radial-gradient(circle,#e8f7ff 0 1.4px,transparent 2px);background-size:auto,39px 47px,57px 63px;background-repeat:no-repeat,repeat,repeat}
+.weather-current[data-night="1"][data-effect="storm"]{background:linear-gradient(145deg,#050b18,#18263c 58%,#34465b)!important}
+@keyframes zejNightStars{to{opacity:.68;background-position:center,14px 14px,18px 26px,51px 9px}}
 .weather-current[data-effect="sun"]{background:linear-gradient(125deg,#f9d98e,#f6efcf 62%,#dcebf0)}
 .weather-current[data-effect="sun"]:before{background:radial-gradient(circle at 82% 28%,#fff5b8 0 24px,#ffd36a88 25px,transparent 76px);animation:zejWeatherGlow 7s ease-in-out infinite alternate}
 .weather-current[data-effect="cloud"]{background:linear-gradient(125deg,#cbdbe3,#edf0e9)}
