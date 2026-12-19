@@ -173,3 +173,5 @@ print("EXISTING_ALARM_ADHAN_AND_REMINDER_CODE_NOT_TOUCHED")
 # Trigger a rebuild for the isolated reminder-save correction; no weather logic changed.
 
 # Rebuild trigger: reminder editor fix lives in the workflow and does not change weather behavior.
+
+# Rebuild with the corrected HTML tail cleanup step.
