@@ -229,3 +229,84 @@ p.write_text(html, encoding="utf-8")
 print("ZEJ_WEATHER_HELPERS_REPLACED_AND_DATA_DRIVEN_SKY_APPLIED")
 if "function yadakWeatherIcon(code,isDay)" not in html or "data-cloud-cover" not in html or "id=\"zej-weather-data-driven-v1\"" not in html:
     raise SystemExit("Data-driven weather validation failed")
+
+# 1.0.115: cloud cover is authoritative at night; remove duplicate helper declarations.
+html = p.read_text(encoding="utf-8")
+icon_fn = 'function yadakWeatherIcon(code,isDay,cloudCover){code=Number(code);const c=Number(cloudCover),known=Number.isFinite(c);if(!isDay&&known&&c>=30)return "☁️";if(code===0)return isDay?"☀️":"🌙";if(code===1)return isDay?"🌤️":(known&&c<30?"🌙":"☁️");if(code===2)return isDay?"⛅":"☁️";if(code===3)return "☁️";if([45,48].includes(code))return "🌫️";if([51,53,55,56,57].includes(code))return isDay?"🌦️":"🌧️";if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";if([71,73,75,77,85,86].includes(code))return "❄️";if([95,96,99].includes(code))return "⛈️";return isDay?"🌤️":"☁️"}'
+effect_fn = 'function yadakWeatherEffect(code,isDay,wind,cloudCover){code=Number(code);const c=Number(cloudCover),known=Number.isFinite(c);if([95,96,99].includes(code))return "storm";if([71,73,75,77,85,86].includes(code))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "rain";if([45,48].includes(code))return "fog";if(known&&c>=35)return "cloud";if([2,3].includes(code))return "cloud";if(Number(wind)>=30)return "wind";return isDay?"sun":"night"}'
+for name, replacement in (("yadakWeatherIcon", icon_fn), ("yadakWeatherEffect", effect_fn)):
+    pattern = re.compile(r"function " + name + r"\([^)]*\)\s*\{[^{}]*\}")
+    matches = list(pattern.finditer(html))
+    if not matches:
+        raise SystemExit("Weather helper missing during authoritative cloud-cover repair: " + name)
+    pieces = []
+    cursor = 0
+    for i, match in enumerate(matches):
+        pieces.append(html[cursor:match.start()])
+        pieces.append(replacement if i == 0 else "")
+        cursor = match.end()
+    pieces.append(html[cursor:])
+    html = "".join(pieces)
+
+old_effect = 'const effect=yadakWeatherEffect(cur.weather_code,cur.is_day===1,cur.wind_speed_10m);'
+new_effect = 'const effect=yadakWeatherEffect(cur.weather_code,cur.is_day===1,cur.wind_speed_10m,cur.cloud_cover);'
+if old_effect in html:
+    html = html.replace(old_effect, new_effect, 1)
+old_icon = 'yadakWeatherIcon(cur.weather_code,cur.is_day===1)'
+new_icon = 'yadakWeatherIcon(cur.weather_code,cur.is_day===1,cur.cloud_cover)'
+html = html.replace(old_icon, new_icon)
+
+old_main = ''''<div class="weather-current" data-effect="'+yadakWeatherEffect(cur.weather_code,cur.is_day===1)+'"><div>'''
+new_main = ''''<div class="weather-current" data-effect="'+yadakWeatherEffect(cur.weather_code,cur.is_day===1,cur.wind_speed_10m,cur.cloud_cover)+'" data-night="'+(cur.is_day===1?"0":"1")+'" data-cloud-cover="'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,Math.min(100,Number(cur.cloud_cover))):"unknown")+'" style="--zej-star-opacity:'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,1-Number(cur.cloud_cover)/100):0)+'"><div>'''
+if old_main in html:
+    html = html.replace(old_main, new_main, 1)
+old_main_icon = ''''<div style="font-size:62px">'+desc[1]+'</div></div><div class="stats">'''
+new_main_icon = ''''<div style="font-size:62px">'+yadakWeatherIcon(cur.weather_code,cur.is_day===1,cur.cloud_cover)+'</div></div><div class="stats">'''
+if old_main_icon in html:
+    html = html.replace(old_main_icon, new_main_icon, 1)
+
+satellite_helpers = r"""
+function yadakSatelliteImageUrl(loc){
+ const lat=Number(loc.lat),lon=Number(loc.lon);
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -77||lat > 77||lon < -77||lon > 77)return "";
+ const p=new URLSearchParams({SERVICE:"WMS",VERSION:"1.1.1",REQUEST:"GetMap",LAYERS:"mtg_fd:rgb_geocolour",STYLES:"",SRS:"EPSG:4326",BBOX:(lon-2.0)+","+(lat-1.4)+","+(lon+2.0)+","+(lat+1.4),WIDTH:"640",HEIGHT:"420",FORMAT:"image/png"});
+ return "https://view.eumetsat.int/geoserver/wms?"+p.toString();
+}
+function yadakSatelliteCard(loc){
+ const url=yadakSatelliteImageUrl(loc);
+ if(!url)return '<div class="zej-satellite-note">تصویر ماهواره‌ای برای این محدوده در سرویس انتخاب‌شده پوشش ندارد.</div>';
+ return '<section class="zej-satellite-card"><div class="zej-satellite-head"><strong>تصویر ماهواره‌ای منطقه</strong><span>EUMETSAT · Meteosat</span></div><a href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd:rgb_geocolour?v=default" target="_blank" rel="noopener"><img src="'+url+'" loading="lazy" alt="آخرین تصویر ماهواره‌ای در دسترس از منطقهٔ انتخاب‌شده" onerror="this.parentNode.parentNode.innerHTML=\\'<div class=&quot;zej-satellite-note&quot;>تصویر ماهواره‌ای در حال حاضر در دسترس نیست؛ دوباره کمی بعد تلاش کن.</div>\\'"></a><div class="zej-satellite-foot">آخرین تصویر قابل ارائه از ماهوارهٔ Meteosat · با تأخیر پردازش ماهواره</div></section>';
+}
+"""
+if "function yadakSatelliteImageUrl(loc)" not in html:
+    marker = "async function yadakWeatherRefresh(){"
+    if marker not in html:
+        raise SystemExit("Weather refresh insertion point missing for satellite layer")
+    html = html.replace(marker, satellite_helpers + "\n" + marker, 1)
+
+sat_marker = '''<div class="stats"><div class="stat"><strong>'+yadakWeatherNum(cur.relative_humidity_2m)+'٪</strong><span>رطوبت</span></div><div class="stat"><strong>'+yadakWeatherNum(cur.wind_speed_10m)+'</strong><span>سرعت باد (km/h)</span></div><div class="stat"><strong>'+yadakWeatherNum(cur.precipitation)+'</strong><span>بارش (mm)</span></div></div><h3>پیش‌بینی هفت روز آینده</h3>'''
+sat_replacement = '''<div class="stats"><div class="stat"><strong>'+yadakWeatherNum(cur.relative_humidity_2m)+'٪</strong><span>رطوبت</span></div><div class="stat"><strong>'+yadakWeatherNum(cur.wind_speed_10m)+'</strong><span>سرعت باد (km/h)</span></div><div class="stat"><strong>'+yadakWeatherNum(cur.precipitation)+'</strong><span>بارش (mm)</span></div></div>'+yadakSatelliteCard(loc)+'<h3>پیش‌بینی هفت روز آینده</h3>'''
+if sat_marker not in html:
+    raise SystemExit("Could not locate weather detail summary to attach satellite image")
+html = html.replace(sat_marker, sat_replacement, 1)
+
+satellite_css = r'''<style id="zej-eumetsat-satellite-v1">
+.zej-satellite-card{margin:18px 0;padding:12px;border-radius:18px;background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.zej-satellite-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.zej-satellite-head strong{font-size:13px}.zej-satellite-head span,.zej-satellite-foot{font-size:10px;color:var(--muted)}
+.zej-satellite-card img{display:block;width:100%;height:auto;min-height:145px;max-height:230px;object-fit:cover;border-radius:12px;background:#172536}
+.zej-satellite-foot{margin-top:8px;line-height:1.7}.zej-satellite-note{margin:14px 0;padding:13px;border-radius:14px;background:var(--surface);font-size:11px;color:var(--muted);line-height:1.8}
+</style>'''
+if 'id="zej-eumetsat-satellite-v1"' not in html:
+    html = html.replace("</head>", satellite_css + "\n</head>", 1)
+
+p.write_text(html, encoding="utf-8")
+print("ZEJ_CLOUD_COVER_NOW_OVERRIDES_CLEAR_SKY_AND_DUPLICATE_HELPERS_REMOVED")
+print("ZEJ_WEATHER_DETAIL_AND_HOME_SHARE_CLOUD_AWARE_ICON_AND_SKY")
+print("ZEJ_EUMETSAT_METEOSAT_GEOCOLOR_SATELLITE_PREVIEW_ADDED")
+if html.count("function yadakWeatherEffect(") != 1 or html.count("function yadakWeatherIcon(") != 1:
+    raise SystemExit("Duplicate weather helpers remain after repair")
+if "yadakSatelliteImageUrl(loc)" not in html or "mtg_fd:rgb_geocolour" not in html:
+    raise SystemExit("EUMETSAT satellite preview validation failed")
+if 'data-cloud-cover="'+(Number.isFinite(Number(cur.cloud_cover))' not in html:
+    raise SystemExit("Cloud cover is not bound to weather card")
