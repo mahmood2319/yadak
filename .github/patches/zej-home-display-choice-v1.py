@@ -204,7 +204,11 @@ html2, request_count = re.subn(r"(current=)([^&\"']+)", lambda m: m.group(1) + (
 if request_count == 1:
     html = html2
 # Surface cloud cover from the live response; absent values remain explicitly unknown (not fabricated).
-html = html.replace('data-windy="\'+windy+'"><div>', 'data-windy="\'+windy+'" data-cloud-cover="\'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,Math.min(100,Number(cur.cloud_cover))):"unknown")+'"><div>', 1)
+old_attr = """data-windy="'+windy+'"><div>"""
+new_attr = """data-windy="'+windy+'" data-cloud-cover="'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,Math.min(100,Number(cur.cloud_cover))):"unknown")+'" style="--zej-star-opacity:'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,1-Number(cur.cloud_cover)/100):0)+'"><div>"""
+if old_attr not in html:
+    raise SystemExit("Weather card attribute anchor missing; refusing partial cloud-cover update")
+html = html.replace(old_attr, new_attr, 1)
 # Override decorative sky layers: stars fade with observed cloud cover; no starfield on cloudy/rain/snow/fog/storm conditions.
 serious_css = r'''<style id="zej-weather-data-driven-v1">
 .weather-current[data-night="1"]{background:linear-gradient(180deg,#071321 0%,#101f32 58%,#1b2b40 100%)!important;color:#f3f5fa}
