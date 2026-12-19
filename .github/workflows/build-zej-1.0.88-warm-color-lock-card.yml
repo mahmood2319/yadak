@@ -318,25 +318,20 @@ jobs:
           <script>
           (() => {
             const clean = () => {
-              const buttons = [...document.querySelectorAll('button')];
-              const save = buttons.find(b => /ثبت\s*یادآور/.test((b.innerText || b.textContent || '').trim()));
-              if (!save) return;
-              const form = save.closest('form') || save.parentElement?.parentElement?.parentElement;
-              if (!form) return;
-              form.querySelectorAll('[class*="sticker"],[id*="sticker"],[class*="emoji-picker"],[id*="emoji-picker"]').forEach(el => el.remove());
-              const emojiOnly = el => {
-                const t = (el.innerText || el.textContent || '').trim();
-                return t.length > 0 && /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(t);
-              };
-              [...form.querySelectorAll('*')].forEach(parent => {
-                const kids = [...parent.children];
-                if (kids.length >= 3 && kids.filter(emojiOnly).length >= 3 &&
-                    kids.every(k => emojiOnly(k) || !((k.innerText || k.textContent || '').trim()))) parent.remove();
+              const save = document.querySelector('#editorOverlay .actions button[onclick*="saveNote"]');
+              if (save) save.type = 'button';
+              const picker = document.getElementById('stickerPicker');
+              if (picker) picker.hidden = true;
+              document.querySelectorAll('#editorOverlay [class*="emoji-picker"],#editorOverlay [id*="emoji-picker"]').forEach(el => {
+                if (el.id !== 'colorPicker') el.hidden = true;
               });
             };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean, {once:true});
             else clean();
-            document.addEventListener('click', () => setTimeout(clean, 80), true);
+            const overlay = document.getElementById('editorOverlay');
+            if (overlay && typeof MutationObserver !== 'undefined') {
+              new MutationObserver(clean).observe(overlay, {childList:true,subtree:true});
+            }
           })();
           </script>
           """
@@ -344,8 +339,51 @@ jobs:
               if '</head>' in h: h = h.replace('</head>', cleanup + '\n</head>', 1)
               elif '</body>' in h: h = h.replace('</body>', cleanup + '\n</body>', 1)
               else: raise SystemExit('HTML insertion point missing in ' + str(p))
+            new_save = r"""function saveNote(){
+ try{
+  const title=$("noteTitle").value.trim();
+  if(!title){toast("عنوان یادآور را بنویس 🌷");$("noteTitle").focus();return}
+  const dateText=$("noteDate").value.trim();
+  const date=parseDateInput(dateText);
+  if(dateText&&!date){toast("تاریخ یادآور معتبر نیست؛ دوباره انتخابش کن.");return}
+  const rows=$("checklistRows")?[...$("checklistRows").children]:[];
+  const checklist=rows.map(row=>{
+   const input=row.querySelector('input:not([type="checkbox"])');
+   const check=row.querySelector('[type="checkbox"]');
+   return {text:input?input.value.trim():"",checked:!!(check&&check.checked)};
+  }).filter(x=>x.text);
+  const id=$("noteId").value||String(Date.now());
+  const old=notes.find(n=>String(n.id)===String(id));
+  const item={
+   id,title,text:$("noteText").value.trim(),date,
+   time:$("noteTime").value,category:$("noteCategory").value,
+   repeat:$("noteRepeat").value,
+   weekdays:[...document.querySelectorAll("#weekdayPicker input:checked")].map(cb=>Number(cb.value)),
+   priority:$("notePriority").value,color:selectedColor,sticker:selectedSticker,
+   alarmEnabled:old?.alarmEnabled!==false,checklist,done:old?.done||false,
+   created:old?.created||Date.now(),position:old?.position||null
+  };
+  const nextNotes=old?notes.map(n=>String(n.id)===String(id)?item:n):[item,...notes];
+  const serialized=JSON.stringify({notes:nextNotes,alarms,settings});
+  try{localStorage.setItem(STORAGE_KEY,serialized)}
+  catch(storageError){console.error("Zej reminder storage failed",storageError);toast("ذخیره‌سازی انجام نشد؛ فضای حافظه را بررسی کن.");return}
+  notes=nextNotes;
+  closeEditor();
+  try{renderAll()}catch(renderError){console.error("Zej reminder render failed after save",renderError)}
+  if(typeof zejLastLockPrayerSignature!=="undefined")zejLastLockPrayerSignature="";
+  if(typeof yadakPrayerTickCountdown==="function")try{yadakPrayerTickCountdown()}catch(tickError){console.warn(tickError)}
+  try{scheduleReminders()}catch(scheduleError){console.error("Zej reminder notification scheduling failed",scheduleError);toast("یادآور ذخیره شد؛ اما زمان‌بندی اعلان با خطا روبه‌رو شد.");return}
+  toast("یادآور ذخیره شد 💖");
+ }catch(error){console.error("Zej saveNote failed",error);toast("ثبت یادآور انجام نشد؛ دوباره تلاش کن.")}
+}"""
+            import re
+            h, replaced = re.subn(r'(?ms)^function saveNote\(\)\s*\{.*?^\}', lambda _: new_save, h, count=1)
+            if replaced != 1: raise SystemExit('saveNote function not found or could not be safely replaced in ' + str(p))
+            h = h.replace('<button class="btn primary" onclick="saveNote()">', '<button type="button" class="btn primary" onclick="saveNote()">', 1)
+            if 'function saveNote(){' not in h or 'type="button" class="btn primary" onclick="saveNote()"' not in h:
+              raise SystemExit('Reminder save-button validation failed in ' + str(p))
             p.write_text(h, encoding='utf-8')
-          print('REMINDER_FORM_COMPACTED_NO_OWL_SPEECH')
+          print('REMINDER_FORM_SCOPED_AND_SAVE_HANDLER_HARDENED')
           PY
 
       - name: Create expressive multi-pose Zej owl
@@ -3294,6 +3332,7 @@ jobs:
           g=gradle.read_text(encoding='utf-8')
           if 'versionCode 112' not in g or 'versionName "1.0.112"' not in g: raise SystemExit('Unexpected source version; refusing experimental version bump')
           g=g.replace('versionCode 112','versionCode 113',1).replace('versionName "1.0.112"','versionName "1.0.113"',1)
+          g=g.replace('versionCode 113','versionCode 114',1).replace('versionName "1.0.113"','versionName "1.0.114"',1)
           gradle.write_text(g,encoding='utf-8')
           print('ZEJ_HOME_WEATHER_FIX_AND_ALL_WEATHER_EFFECTS_VALIDATED')
           print('ZEJ_EXPERIMENTAL_VERSION_1_0_113')
@@ -3305,7 +3344,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.113-Home-Weather-Fix-All-Weather-Motion-debug-apk
+          name: Zej-1.0.114-Reminder-Save-Fix-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
