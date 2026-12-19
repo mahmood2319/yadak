@@ -189,3 +189,39 @@ print("EXISTING_ALARM_ADHAN_AND_REMINDER_CODE_NOT_TOUCHED")
 # Rebuild trigger: reminder editor fix lives in the workflow and does not change weather behavior.
 
 # Rebuild with the corrected HTML tail cleanup step.
+
+# ZEJ data-driven weather correction: replace pre-existing helpers as well as inserted helpers.
+html = p.read_text(encoding="utf-8")
+icon_fn = 'function yadakWeatherIcon(code,isDay){code=Number(code);if(code===0)return isDay?"☀️":"🌙";if(code===1)return isDay?"🌤️":"☁️";if(code===2)return isDay?"⛅":"☁️";if(code===3)return "☁️";if([45,48].includes(code))return "🌫️";if([51,53,55,56,57].includes(code))return isDay?"🌦️":"🌧️";if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";if([71,73,75,77,85,86].includes(code))return "❄️";if([95,96,99].includes(code))return "⛈️";return isDay?"🌤️":"☁️"}'
+effect_fn = 'function yadakWeatherEffect(code,isDay,wind){code=Number(code);if([95,96,99].includes(code))return "storm";if([71,73,75,77,85,86].includes(code))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "rain";if([45,48].includes(code))return "fog";if(Number(wind)>=30)return "wind";if([1,2,3].includes(code))return "cloud";return isDay?"sun":"night"}'
+for name, replacement in (("yadakWeatherIcon", icon_fn), ("yadakWeatherEffect", effect_fn)):
+    pattern = re.compile(r"function " + name + r"\([^)]*\)\s*\{[^{}]*\}")
+    html, count = pattern.subn(replacement, html, count=1)
+    if count != 1:
+        raise SystemExit("Could not safely replace existing weather helper: " + name)
+# Add observed cloud cover to the Open-Meteo current request, if it uses an explicit current= field list.
+html2, request_count = re.subn(r"(current=)([^&\"']+)", lambda m: m.group(1) + (m.group(2) if "cloud_cover" in m.group(2) else m.group(2) + ",cloud_cover"), html, count=1)
+if request_count == 1:
+    html = html2
+# Surface cloud cover from the live response; absent values remain explicitly unknown (not fabricated).
+html = html.replace('data-windy="\'+windy+'"><div>', 'data-windy="\'+windy+'" data-cloud-cover="\'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,Math.min(100,Number(cur.cloud_cover))):"unknown")+'"><div>', 1)
+# Override decorative sky layers: stars fade with observed cloud cover; no starfield on cloudy/rain/snow/fog/storm conditions.
+serious_css = r'''<style id="zej-weather-data-driven-v1">
+.weather-current[data-night="1"]{background:linear-gradient(180deg,#071321 0%,#101f32 58%,#1b2b40 100%)!important;color:#f3f5fa}
+.weather-current[data-night="1"][data-effect="storm"]{background:linear-gradient(180deg,#030812 0%,#101b2c 65%,#26364a 100%)!important}
+.weather-current[data-night="1"][data-effect="rain"],.weather-current[data-night="1"][data-effect="snow"]{background:linear-gradient(180deg,#081321 0%,#17283a 100%)!important}
+.weather-current[data-night="1"][data-effect="cloud"]{background:linear-gradient(180deg,#111d2b 0%,#273748 100%)!important}
+.weather-current[data-night="1"][data-effect="night"]:before{background-image:radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#dceaff 0 1px,transparent 1.8px);background-size:47px 43px,71px 61px;opacity:var(--zej-star-opacity,.9)!important}
+.weather-current[data-night="1"][data-cloud-cover="unknown"]:before{opacity:0!important}
+.weather-current[data-night="1"][data-cloud-cover="unknown"][data-effect="night"]:before{opacity:.35!important}
+.weather-current[data-night="1"][data-effect="cloud"]:before{background-image:radial-gradient(ellipse at 75% 42%,#9fb0c5aa 0 34px,transparent 65px),radial-gradient(ellipse at 91% 57%,#647b95aa 0 34px,transparent 67px)!important;opacity:.85!important}
+.weather-current[data-night="1"][data-effect="rain"]:before,.weather-current[data-night="1"][data-effect="snow"]:before,.weather-current[data-night="1"][data-effect="storm"]:before,.weather-current[data-night="1"][data-effect="fog"]:before{opacity:.7}
+.weather-current[data-effect="storm"]:after{animation:zejWeatherLightning 7.5s linear infinite}
+.weather-current[data-night="1"] .weather-temp{color:#fff}
+</style>'''
+if 'id="zej-weather-data-driven-v1"' not in html:
+    html = html.replace("</head>", serious_css + "\\n</head>", 1)
+p.write_text(html, encoding="utf-8")
+print("ZEJ_WEATHER_HELPERS_REPLACED_AND_DATA_DRIVEN_SKY_APPLIED")
+if "function yadakWeatherIcon(code,isDay)" not in html or "data-cloud-cover" not in html or "id=\"zej-weather-data-driven-v1\"" not in html:
+    raise SystemExit("Data-driven weather validation failed")
