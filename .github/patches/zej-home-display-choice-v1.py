@@ -126,6 +126,10 @@ if 'if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage' not in s:
 # Weather effect mapping follows Open-Meteo weather codes; wind is an additional overlay.
 icon_helper = 'function yadakWeatherIcon(code,isDay){code=Number(code);if(code===0)return isDay?"☀️":"🌙";if(code===1)return isDay?"🌤️":"🌙";if(code===2)return isDay?"⛅":"☁️🌙";if(code===3)return "☁️";if([45,48].includes(code))return "🌫️";if([51,53,55,56,57].includes(code))return isDay?"🌦️":"🌧️";if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";if([71,73,75,77,85,86].includes(code))return "❄️";if([95,96,99].includes(code))return "⛈️";return isDay?"🌤️":"☁️🌙"}'
 effect_helper = 'function yadakWeatherEffect(code,isDay,wind){if([95,96,99].includes(Number(code)))return "storm";if([71,73,75,77,85,86].includes(Number(code)))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(Number(code)))return "rain";if([45,48].includes(Number(code)))return "fog";if(Number(wind)>=30)return "wind";if([2,3].includes(Number(code)))return "cloud";return isDay?"sun":"night"}'
+if "function yadakWeatherIcon(code,isDay)" not in s:
+    at=s.find("function yadakWeatherNum(n)")
+    if at<0: raise SystemExit("Weather icon helper insertion point missing")
+    s=s[:at]+icon_helper+"\n"+s[at:]
 if "function yadakWeatherEffect(code,isDay,wind)" not in s:
     marker = "function yadakWeatherNum(n)"
     if marker not in s: raise SystemExit("Weather effect helper insertion point missing")
