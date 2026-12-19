@@ -340,41 +340,41 @@ jobs:
               elif '</body>' in h: h = h.replace('</body>', cleanup + '\n</body>', 1)
               else: raise SystemExit('HTML insertion point missing in ' + str(p))
             new_save = r"""function saveNote(){
- try{
-  const title=$("noteTitle").value.trim();
-  if(!title){toast("عنوان یادآور را بنویس 🌷");$("noteTitle").focus();return}
-  const dateText=$("noteDate").value.trim();
-  const date=parseDateInput(dateText);
-  if(dateText&&!date){toast("تاریخ یادآور معتبر نیست؛ دوباره انتخابش کن.");return}
-  const rows=$("checklistRows")?[...$("checklistRows").children]:[];
-  const checklist=rows.map(row=>{
-   const input=row.querySelector('input:not([type="checkbox"])');
-   const check=row.querySelector('[type="checkbox"]');
-   return {text:input?input.value.trim():"",checked:!!(check&&check.checked)};
-  }).filter(x=>x.text);
-  const id=$("noteId").value||String(Date.now());
-  const old=notes.find(n=>String(n.id)===String(id));
-  const item={
-   id,title,text:$("noteText").value.trim(),date,
-   time:$("noteTime").value,category:$("noteCategory").value,
-   repeat:$("noteRepeat").value,
-   weekdays:[...document.querySelectorAll("#weekdayPicker input:checked")].map(cb=>Number(cb.value)),
-   priority:$("notePriority").value,color:selectedColor,sticker:selectedSticker,
-   alarmEnabled:old?.alarmEnabled!==false,checklist,done:old?.done||false,
-   created:old?.created||Date.now(),position:old?.position||null
-  };
-  const nextNotes=old?notes.map(n=>String(n.id)===String(id)?item:n):[item,...notes];
-  const serialized=JSON.stringify({notes:nextNotes,alarms,settings});
-  try{localStorage.setItem(STORAGE_KEY,serialized)}
-  catch(storageError){console.error("Zej reminder storage failed",storageError);toast("ذخیره‌سازی انجام نشد؛ فضای حافظه را بررسی کن.");return}
-  notes=nextNotes;
-  closeEditor();
-  try{renderAll()}catch(renderError){console.error("Zej reminder render failed after save",renderError)}
-  if(typeof zejLastLockPrayerSignature!=="undefined")zejLastLockPrayerSignature="";
-  if(typeof yadakPrayerTickCountdown==="function")try{yadakPrayerTickCountdown()}catch(tickError){console.warn(tickError)}
-  try{scheduleReminders()}catch(scheduleError){console.error("Zej reminder notification scheduling failed",scheduleError);toast("یادآور ذخیره شد؛ اما زمان‌بندی اعلان با خطا روبه‌رو شد.");return}
-  toast("یادآور ذخیره شد 💖");
- }catch(error){console.error("Zej saveNote failed",error);toast("ثبت یادآور انجام نشد؛ دوباره تلاش کن.")}
+            try{
+             const title=$("noteTitle").value.trim();
+             if(!title){toast("عنوان یادآور را بنویس 🌷");$("noteTitle").focus();return}
+             const dateText=$("noteDate").value.trim();
+             const date=parseDateInput(dateText);
+             if(dateText&&!date){toast("تاریخ یادآور معتبر نیست؛ دوباره انتخابش کن.");return}
+             const rows=$("checklistRows")?[...$("checklistRows").children]:[];
+             const checklist=rows.map(row=>{
+              const input=row.querySelector('input:not([type="checkbox"])');
+              const check=row.querySelector('[type="checkbox"]');
+              return {text:input?input.value.trim():"",checked:!!(check&&check.checked)};
+             }).filter(x=>x.text);
+             const id=$("noteId").value||String(Date.now());
+             const old=notes.find(n=>String(n.id)===String(id));
+             const item={
+              id,title,text:$("noteText").value.trim(),date,
+              time:$("noteTime").value,category:$("noteCategory").value,
+              repeat:$("noteRepeat").value,
+              weekdays:[...document.querySelectorAll("#weekdayPicker input:checked")].map(cb=>Number(cb.value)),
+              priority:$("notePriority").value,color:selectedColor,sticker:selectedSticker,
+              alarmEnabled:old?.alarmEnabled!==false,checklist,done:old?.done||false,
+              created:old?.created||Date.now(),position:old?.position||null
+             };
+             const nextNotes=old?notes.map(n=>String(n.id)===String(id)?item:n):[item,...notes];
+             const serialized=JSON.stringify({notes:nextNotes,alarms,settings});
+             try{localStorage.setItem(STORAGE_KEY,serialized)}
+             catch(storageError){console.error("Zej reminder storage failed",storageError);toast("ذخیره‌سازی انجام نشد؛ فضای حافظه را بررسی کن.");return}
+             notes=nextNotes;
+             closeEditor();
+             try{renderAll()}catch(renderError){console.error("Zej reminder render failed after save",renderError)}
+             if(typeof zejLastLockPrayerSignature!=="undefined")zejLastLockPrayerSignature="";
+             if(typeof yadakPrayerTickCountdown==="function")try{yadakPrayerTickCountdown()}catch(tickError){console.warn(tickError)}
+             try{scheduleReminders()}catch(scheduleError){console.error("Zej reminder notification scheduling failed",scheduleError);toast("یادآور ذخیره شد؛ اما زمان‌بندی اعلان با خطا روبه‌رو شد.");return}
+             toast("یادآور ذخیره شد 💖");
+            }catch(error){console.error("Zej saveNote failed",error);toast("ثبت یادآور انجام نشد؛ دوباره تلاش کن.")}
             }"""
             import re
             h, replaced = re.subn(r'(?ms)^function saveNote\(\)\s*\{.*?^\}', lambda _: new_save, h, count=1)
