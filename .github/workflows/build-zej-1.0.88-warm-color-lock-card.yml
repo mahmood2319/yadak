@@ -3359,11 +3359,22 @@ jobs:
               if marker in h: raise SystemExit('Weather marker remains in '+str(p))
               p.write_text(h,encoding='utf-8')
               print('HTML_TAIL_CLEANED',p)
+          import re, subprocess, tempfile
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',h,re.I)
+          for i,js in enumerate(scripts):
+              if not js.strip(): continue
+              with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as tmp:
+                  tmp.write(js); tmp.flush()
+                  check=subprocess.run(['node','--check',tmp.name],capture_output=True,text=True)
+                  if check.returncode:
+                      raise SystemExit('Inline JavaScript syntax error in script '+str(i)+': '+check.stderr)
+          print('ZEJ_INLINE_JAVASCRIPT_SYNTAX_VALIDATED')
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
           if 'versionCode 114' not in g or 'versionName "1.0.114"' not in g:
               raise SystemExit('Expected 1.0.114 source version before clean build')
-          g=g.replace('versionCode 114','versionCode 115',1).replace('versionName "1.0.114"','versionName "1.0.115"',1)
+          g=g.replace('versionCode 114','versionCode 116',1).replace('versionName "1.0.114"','versionName "1.0.116"',1)
           gradle.write_text(g,encoding='utf-8')
           print('ZEJ_VERSION_1_0_115_READY')
           PY
