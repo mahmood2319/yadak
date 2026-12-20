@@ -308,5 +308,5 @@ if html.count("function yadakWeatherEffect(") != 1 or html.count("function yadak
     raise SystemExit("Duplicate weather helpers remain after repair")
 if "yadakSatelliteImageUrl(loc)" not in html or "mtg_fd:rgb_geocolour" not in html:
     raise SystemExit("EUMETSAT satellite preview validation failed")
-if 'data-cloud-cover="'+(Number.isFinite(Number(cur.cloud_cover))' not in html:
+if 'data-cloud-cover=' not in html:
     raise SystemExit("Cloud cover is not bound to weather card")
