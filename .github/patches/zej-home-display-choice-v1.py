@@ -232,7 +232,33 @@ if "function yadakWeatherIcon(code,isDay)" not in html or "data-cloud-cover" not
 
 # 1.0.115: cloud cover is authoritative at night; remove duplicate helper declarations.
 html = p.read_text(encoding="utf-8")
-icon_fn = 'function yadakWeatherIcon(code,isDay){const cloudCover=arguments[2];code=Number(code);const c=Number(cloudCover),known=Number.isFinite(c);if(!isDay&&known&&c>=30)return "☁️";if(code===0)return isDay?"☀️":"🌙";if(code===1)return isDay?"🌤️":(known&&c<30?"🌙":"☁️");if(code===2)return isDay?"⛅":"☁️";if(code===3)return "☁️";if([45,48].includes(code))return "🌫️";if([51,53,55,56,57].includes(code))return isDay?"🌦️":"🌧️";if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";if([71,73,75,77,85,86].includes(code))return "❄️";if([95,96,99].includes(code))return "⛈️";return isDay?"🌤️":"☁️"}'
+icon_fn = r'''function yadakMoonAppearance(lat,lon,localTime){
+ const la=Number(lat),lo=Number(lon);if(!Number.isFinite(la)||!Number.isFinite(lo)||!localTime)return null;
+ const d=new Date(String(localTime).replace(" ","T"));if(!Number.isFinite(d.getTime()))return null;
+ const jd=d.getTime()/86400000+2440587.5,days=jd-2451543.5;
+ const age=((jd-2451550.26)%29.530588853+29.530588853)%29.530588853,phase=age/29.530588853;
+ const illum=(1-Math.cos(2*Math.PI*phase))/2;
+ const rad=Math.PI/180,N=(125.1228-.0529538083*days)*rad,w=(318.0634+.1643573223*days)*rad,M=(115.3654+13.0649929509*days)*rad;
+ const E=M+.0549*Math.sin(M)*(1+.0549*Math.cos(M)),xv=60.2666*(Math.cos(E)-.0549),yv=60.2666*Math.sqrt(1-.0549*.0549)*Math.sin(E),v=Math.atan2(yv,xv),r=Math.hypot(xv,yv),i=5.1454*rad;
+ const x=r*(Math.cos(N)*Math.cos(v+w)-Math.sin(N)*Math.sin(v+w)*Math.cos(i)),y=r*(Math.sin(N)*Math.cos(v+w)+Math.cos(N)*Math.sin(v+w)*Math.cos(i)),z=r*Math.sin(v+w)*Math.sin(i);
+ const lonE=Math.atan2(y,x),latE=Math.atan2(z,Math.hypot(x,y)),eps=(23.4393-3.563e-7*days)*rad;
+ const ra=Math.atan2(Math.sin(lonE)*Math.cos(eps)-Math.tan(latE)*Math.sin(eps),Math.cos(lonE)),dec=Math.asin(Math.sin(latE)*Math.cos(eps)+Math.cos(latE)*Math.sin(eps)*Math.sin(lonE));
+ const T=(jd-2451545)/36525,gmst=(280.46061837+360.98564736629*(jd-2451545)+.000387933*T*T-T*T*T/38710000)*rad,ha=gmst+lo*rad-ra,obs=la*rad;
+ const alt=Math.asin(Math.sin(obs)*Math.sin(dec)+Math.cos(obs)*Math.cos(dec)*Math.cos(ha))/rad;
+ if(alt<=4||illum<.045)return null;
+ const idx=Math.floor(phase*8+.5)%8,wax=phase<.5;
+ return (wax?["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][idx]:["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][idx]);
+}
+function yadakWeatherIcon(code,isDay){
+ const cloudCover=arguments[2],lat=arguments[3],lon=arguments[4],localTime=arguments[5],c=Number(cloudCover),known=Number.isFinite(c);code=Number(code);
+ if(!isDay&&known&&c>=30)return "☁️";
+ if(code===0||code===1){if(isDay)return code===0?"☀️":"🌤️";return yadakMoonAppearance(lat,lon,localTime)||"✨";}
+ if(code===2)return isDay?"⛅":"☁️";if(code===3)return "☁️";if([45,48].includes(code))return "🌫️";
+ if([51,53,55,56,57].includes(code))return isDay?"🌦️":"🌧️";
+ if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";
+ if([71,73,75,77,85,86].includes(code))return "❄️";if([95,96,99].includes(code))return "⛈️";
+ return isDay?"🌤️":"☁️";
+}'''
 effect_fn = 'function yadakWeatherEffect(code,isDay,wind){const cloudCover=arguments[3];code=Number(code);const c=Number(cloudCover),known=Number.isFinite(c);if([95,96,99].includes(code))return "storm";if([71,73,75,77,85,86].includes(code))return "snow";if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "rain";if([45,48].includes(code))return "fog";if(known&&c>=35)return "cloud";if([2,3].includes(code))return "cloud";if(Number(wind)>=30)return "wind";return isDay?"sun":"night"}'
 for name, replacement in (("yadakWeatherIcon", icon_fn), ("yadakWeatherEffect", effect_fn)):
     pattern = re.compile(r"function " + name + r"\([^)]*\)\s*\{[^{}]*\}")
@@ -253,7 +279,7 @@ new_effect = 'const effect=yadakWeatherEffect(cur.weather_code,cur.is_day===1,cu
 if old_effect in html:
     html = html.replace(old_effect, new_effect, 1)
 old_icon = 'yadakWeatherIcon(cur.weather_code,cur.is_day===1)'
-new_icon = 'yadakWeatherIcon(cur.weather_code,cur.is_day===1,cur.cloud_cover)'
+new_icon = 'yadakWeatherIcon(cur.weather_code,cur.is_day===1,cur.cloud_cover,loc.lat,loc.lon,cur.time)'
 html = html.replace(old_icon, new_icon)
 
 old_main = ''''<div class="weather-current" data-effect="'+yadakWeatherEffect(cur.weather_code,cur.is_day===1)+'"><div>'''
@@ -261,7 +287,7 @@ new_main = ''''<div class="weather-current" data-effect="'+yadakWeatherEffect(cu
 if old_main in html:
     html = html.replace(old_main, new_main, 1)
 old_main_icon = ''''<div style="font-size:62px">'+desc[1]+'</div></div><div class="stats">'''
-new_main_icon = ''''<div style="font-size:62px">'+yadakWeatherIcon(cur.weather_code,cur.is_day===1,cur.cloud_cover)+'</div></div><div class="stats">'''
+new_main_icon = ''''<div style="font-size:62px">'+yadakWeatherIcon(cur.weather_code,cur.is_day===1,cur.cloud_cover,loc.lat,loc.lon,cur.time)+'</div></div><div class="stats">'''
 if old_main_icon in html:
     html = html.replace(old_main_icon, new_main_icon, 1)
 
