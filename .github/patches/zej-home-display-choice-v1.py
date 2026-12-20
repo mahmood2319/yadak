@@ -326,6 +326,17 @@ satellite_css = r'''<style id="zej-eumetsat-satellite-v1">
 if 'id="zej-eumetsat-satellite-v1"' not in html:
     html = html.replace("</head>", satellite_css + "\n</head>", 1)
 
+# The detailed weather page has its own hero panel; bind it to the same live sky and lunar visibility logic.
+detail_old = '''<div class="weather-current" data-effect="'+yadakWeatherEffect(cur.weather_code,cur.is_day===1)+'"><div><div class="weather-temp">'''
+detail_new = '''<div class="weather-current" data-effect="'+yadakWeatherEffect(cur.weather_code,cur.is_day===1,cur.wind_speed_10m,cur.cloud_cover)+'" data-night="'+(cur.is_day===1?"0":"1")+'" data-cloud-cover="'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,Math.min(100,Number(cur.cloud_cover))):"unknown")+'" style="--zej-star-opacity:'+(Number.isFinite(Number(cur.cloud_cover))?Math.max(0,1-Number(cur.cloud_cover)/100):0)+'"><div><div class="weather-temp">'''
+if detail_old not in html:
+    raise SystemExit("Detailed weather hero panel anchor missing")
+html = html.replace(detail_old, detail_new, 1)
+detail_icon_old = '''<div style="font-size:62px">'+desc[1]+'</div></div><div class="stats">'''
+detail_icon_new = '''<div style="font-size:62px">'+yadakWeatherIcon(cur.weather_code,cur.is_day===1,cur.cloud_cover,loc.lat,loc.lon,cur.time)+'</div></div><div class="stats">'''
+if detail_icon_old not in html:
+    raise SystemExit("Detailed weather hero icon anchor missing")
+html = html.replace(detail_icon_old, detail_icon_new, 1)
 p.write_text(html, encoding="utf-8")
 print("ZEJ_CLOUD_COVER_NOW_OVERRIDES_CLEAR_SKY_AND_DUPLICATE_HELPERS_REMOVED")
 print("ZEJ_WEATHER_DETAIL_AND_HOME_SHARE_CLOUD_AWARE_ICON_AND_SKY")
