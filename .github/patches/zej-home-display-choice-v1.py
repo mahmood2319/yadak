@@ -224,7 +224,7 @@ serious_css = r'''<style id="zej-weather-data-driven-v1">
 .weather-current[data-night="1"] .weather-temp{color:#fff}
 </style>'''
 if 'id="zej-weather-data-driven-v1"' not in html:
-    html = html.replace("</head>", serious_css + "\\n</head>", 1)
+    html = html.replace("</head>", serious_css + "\n</head>", 1)
 p.write_text(html, encoding="utf-8")
 print("ZEJ_WEATHER_HELPERS_REPLACED_AND_DATA_DRIVEN_SKY_APPLIED")
 if "function yadakWeatherIcon(code,isDay)" not in html or "data-cloud-cover" not in html or "id=\"zej-weather-data-driven-v1\"" not in html:
@@ -301,7 +301,7 @@ function yadakSatelliteImageUrl(loc){
 function yadakSatelliteCard(loc){
  const url=yadakSatelliteImageUrl(loc);
  if(!url)return '<div class="zej-satellite-note">تصویر ماهواره‌ای برای این محدوده در سرویس انتخاب‌شده پوشش ندارد.</div>';
- return '<section class="zej-satellite-card"><div class="zej-satellite-head"><strong>تصویر ماهواره‌ای منطقه</strong><span>EUMETSAT · Meteosat</span></div><a href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd:rgb_geocolour?v=default" target="_blank" rel="noopener"><img src="'+url+'" loading="lazy" alt="آخرین تصویر ماهواره‌ای در دسترس از منطقهٔ انتخاب‌شده" onerror="this.parentNode.parentNode.innerHTML=\\'<div class=&quot;zej-satellite-note&quot;>تصویر ماهواره‌ای در حال حاضر در دسترس نیست؛ دوباره کمی بعد تلاش کن.</div>\\'"></a><div class="zej-satellite-foot">آخرین تصویر قابل ارائه از ماهوارهٔ Meteosat · با تأخیر پردازش ماهواره</div></section>';
+ return '<section class="zej-satellite-card"><div class="zej-satellite-head"><strong>تصویر ماهواره‌ای منطقه</strong><span>EUMETSAT · Meteosat</span></div><a href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd:rgb_geocolour?v=default" target="_blank" rel="noopener"><img src="'+url+'" loading="lazy" alt="آخرین تصویر ماهواره‌ای در دسترس از منطقهٔ انتخاب‌شده" onerror="this.parentNode.parentNode.innerHTML=\'<div class=&quot;zej-satellite-note&quot;>تصویر ماهواره‌ای در حال حاضر در دسترس نیست؛ دوباره کمی بعد تلاش کن.</div>\'"></a><div class="zej-satellite-foot">آخرین تصویر قابل ارائه از ماهوارهٔ Meteosat · با تأخیر پردازش ماهواره</div></section>';
 }
 """
 if "function yadakSatelliteImageUrl(loc)" not in html:
