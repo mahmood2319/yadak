@@ -3534,6 +3534,28 @@ jobs:
           print('ZEJ_VERSION_1_0_118_READY')
           PY
 
+      - name: Give the test build a separate app identity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          m=re.search(r'(?m)^([ \\t]*)buildTypes\\s*\\{',s)
+          if not m: raise SystemExit('buildTypes block not found')
+          start=m.end()
+          d=re.search(r'(?m)^([ \\t]*)debug\\s*\\{',s[start:])
+          if d:
+              at=start+d.end()
+              s=s[:at]+'\\n            applicationIdSuffix ".test"'+s[at:]
+          else:
+              indent=m.group(1)+'    '
+              s=s[:start]+'\\n'+indent+'debug {\\n'+indent+'    applicationIdSuffix ".test"\\n'+indent+'}'+s[start:]
+          p.write_text(s,encoding='utf-8')
+          if 'applicationIdSuffix ".test"' not in s: raise SystemExit('Test application ID suffix missing')
+          print('ISOLATED_TEST_PACKAGE_CONFIGURED')
+          PY
+
       - name: Build unsigned debug APK for isolated installation test
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
@@ -3543,7 +3565,7 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app'.*versionCode='118'.*versionName='1.0.118'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='118'.*versionName='1.0.118'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
