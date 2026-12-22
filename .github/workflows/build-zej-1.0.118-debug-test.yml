@@ -3687,6 +3687,61 @@ jobs:
           print('CLOCK_AND_SHAMSI_WEEKDAY_DATE_ADDED')
           print('CHRONOMETER_USES_ELAPSED_REALTIME_BASE')
           PY
+      - name: Refine lock card layout and keep a single countdown (1.0.121)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('project/native-android/app/src/main')
+          layouts=base/'res/layout'
+          for name,height in [('zej_lock_card_compact.xml','174dp'),('zej_lock_card_expanded.xml','194dp')]:
+              p=layouts/name
+              x='''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/zej_lock_root" android:layout_width="match_parent" android:layout_height="HEIGHT_PLACEHOLDER"
+            android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical"
+            android:padding="14dp" android:background="@drawable/zej_lock_card_bg">
+            <ImageView android:id="@+id/zej_lock_owl" android:layout_width="76dp" android:layout_height="76dp"
+              android:layout_marginStart="10dp" android:scaleType="fitCenter" android:contentDescription="جغد زیج"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+              android:orientation="vertical" android:gravity="center_vertical">
+              <TextView android:id="@+id/zej_lock_clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="۰۰:۰۰" android:textColor="#FFF1D8" android:textSize="25sp" android:textStyle="bold"/>
+              <TextView android:id="@+id/zej_lock_date" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="دوشنبه\n۱ دی ۱۴۰۵" android:textColor="#F6D9A7" android:textSize="14sp"
+                android:maxLines="2" android:lineSpacingExtra="1dp"/>
+              <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="تهران" android:textColor="#FFF8EC" android:textSize="12sp" android:maxLines="1"/>
+              <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="مانده تا اذان مغرب" android:textColor="#F4D6B2" android:textSize="14sp"
+                android:textStyle="bold" android:maxLines="1"/>
+              <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="27sp" android:textStyle="bold" android:format="%s"/>
+            </LinearLayout>
+          </LinearLayout>'''
+              p.write_text(x.replace('HEIGHT_PLACEHOLDER',height),encoding='utf-8')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          src=java.read_text(encoding='utf-8')
+          src=src.replace('.setWhen(targetAt).setUsesChronometer(true)','')
+          src=src.replace('if(Build.VERSION.SDK_INT>=24)builder.setChronometerCountDown(true);','')
+          src=src.replace('card.setTextViewText(R.id.zej_lock_prayer,prayer);',
+              'String prayerLabel=prayer.startsWith("اذان ")?prayer:"اذان "+prayer;\n            card.setTextViewText(R.id.zej_lock_prayer,"مانده تا "+prayerLabel);')
+          src=src.replace('weekday+" · "+persianDate','weekday+"\\n"+persianDate')
+          if 'card.setChronometer(R.id.zej_lock_countdown,countdownBase,null,true)' not in src:
+              raise SystemExit('RemoteViews countdown missing')
+          if 'setUsesChronometer(true)' in src or 'builder.setChronometerCountDown(true)' in src:
+              raise SystemExit('Duplicate system countdown still present')
+          java.write_text(src,encoding='utf-8')
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          if 'versionCode 120' not in g or 'versionName "1.0.120"' not in g:
+              raise SystemExit('Expected v120 before v121 refinement')
+          g=g.replace('versionCode 120','versionCode 121',1).replace('versionName "1.0.120"','versionName "1.0.121"',1)
+          gradle.write_text(g,encoding='utf-8')
+          print('ZEJ_LOCK_CARD_REFINED_V121')
+          print('ONLY_ONE_REMOTE_VIEWS_COUNTDOWN')
+          print('PERSIAN_DATE_TWO_LINES_AND_PRAYER_LABEL')
+          PY
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -3717,14 +3772,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='120'.*versionName='1.0.120'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='121'.*versionName='1.0.121'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.120-debug-test-apk
+          name: Zej-1.0.121-debug-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
