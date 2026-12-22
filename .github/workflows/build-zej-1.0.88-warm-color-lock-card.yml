@@ -3379,71 +3379,70 @@ jobs:
           print('ZEJ_VERSION_1_0_115_READY')
           PY
 
-      - name: Add live phone clock and refined navy-gold lock card (1.0.117)
+      - name: Refine Zej lock card with navy and gold theme (1.0.117)
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
           root=Path('project/native-android/app/src/main')
-          layouts=[root/'res/layout/notification_zej_prayer_compact.xml',root/'res/layout/notification_zej_prayer_expanded.xml']
-          clock='''   <TextClock android:id="@+id/zej_lock_live_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="hh:mm" android:format24Hour="HH:mm" android:textColor="#F6D58C" android:textSize="34sp" android:textStyle="bold" android:gravity="end"/>\n'''
+          layouts=[
+              root/'res/layout/notification_zej_prayer_compact.xml',
+              root/'res/layout/notification_zej_prayer_expanded.xml'
+          ]
+          replacements={
+              '#713D32':'#F6D58C',
+              '#806653':'#E5D6BC',
+              '#A05B45':'#E7B96F',
+              '#51372E':'#FFF1D2',
+              '#A64F3D':'#F6C56E',
+              '#654C3D':'#E8DDC9',
+              '#D9B995':'#A88A5C',
+          }
           for p in layouts:
               s=p.read_text(encoding='utf-8')
-              if 'id="@+id/zej_lock_live_clock"' not in s:
-                  anchor='   <TextView android:id="@+id/zej_lock_brand"'
-                  if anchor not in s: raise SystemExit('Lock-card header anchor missing: '+str(p))
-                  s=s.replace(anchor,clock+anchor,1)
-              replacements={
-                  '#713D32':'#F6D58C',
-                  '#806653':'#E5D6BC',
-                  '#A05B45':'#E7B96F',
-                  '#51372E':'#FFF1D2',
-                  '#A64F3D':'#F6C56E',
-                  '#654C3D':'#E8DDC9',
-                  '#D9B995':'#A88A5C',
-              }
-              for old,new in replacements.items(): s=s.replace(old,new)
+              for old,new in replacements.items():
+                  s=s.replace(old,new)
               p.write_text(s,encoding='utf-8')
           drawables={
-            'zej_lock_card_bg.xml':('''<?xml version="1.0" encoding="utf-8"?>
+            'zej_lock_card_bg.xml':'''<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
            <gradient android:angle="0" android:startColor="#142238" android:centerColor="#1D304A" android:endColor="#263D59"/>
            <corners android:radius="22dp"/><stroke android:width="1dp" android:color="#C9A76B"/>
-          </shape>'''),
-            'zej_lock_owl_bg.xml':('''<?xml version="1.0" encoding="utf-8"?>
+          </shape>''',
+            'zej_lock_owl_bg.xml':'''<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
            <solid android:color="#304966"/><stroke android:width="1dp" android:color="#C9A76B"/>
-          </shape>'''),
-            'zej_lock_prayer_bg.xml':('''<?xml version="1.0" encoding="utf-8"?>
+          </shape>''',
+            'zej_lock_prayer_bg.xml':'''<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
            <gradient android:angle="0" android:startColor="#263E5B" android:endColor="#304966"/>
            <corners android:radius="16dp"/><stroke android:width="1dp" android:color="#B9975E"/>
-          </shape>''')
+          </shape>'''
           }
           for name,content in drawables.items():
-              (root/'res/drawable'/name).write_text(content+'\n',encoding='utf-8')
+              (root/'res/drawable'/name).write_text(content+'\\n',encoding='utf-8')
           bridge=root/'java/ir/yadak/app/NativeBridge.java'
-          s=bridge.read_text(encoding='utf-8')
-          old='  String time=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date());\n'
-          s=s.replace(old,'')
-          old='rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);'
-          if old not in s and 'rv.setTextViewText(R.id.zej_lock_date,date);' not in s:
-              raise SystemExit('Lock-card date/time binding anchor missing')
-          s=s.replace(old,'rv.setTextViewText(R.id.zej_lock_date,date);')
-          s=s.replace('کارت زیج با ساعت، اذان بعدی و یادآورهای فعال','کارت زیج با ساعت زنده گوشی، اذان بعدی و یادآورهای فعال')
-          bridge.write_text(s,encoding='utf-8')
+          bs=bridge.read_text(encoding='utf-8')
+          required=[
+              'rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);',
+              'rv.setTextViewText(R.id.zej_lock_city,city);',
+              'rv.setTextViewText(R.id.zej_lock_prayer,"اذان بعدی: "+prayer);',
+              'rv.setChronometer(R.id.zej_lock_countdown,base,"%s",true);'
+          ]
+          missing=[x for x in required if x not in bs]
+          if missing:
+              raise SystemExit('Existing lock-card data binding changed unexpectedly: '+repr(missing))
           for p in layouts:
-              s=p.read_text(encoding='utf-8')
-              if 'id="@+id/zej_lock_live_clock"' not in s or 'android:format24Hour="HH:mm"' not in s:
-                  raise SystemExit('Live device clock missing from '+str(p))
-          if 'rv.setTextViewText(R.id.zej_lock_date,date);' not in bridge.read_text(encoding='utf-8'):
-              raise SystemExit('Date binding validation failed')
-          if 'DateFormat.getTimeInstance' in bridge.read_text(encoding='utf-8'):
-              raise SystemExit('Old static time binding remains')
-          print('ZEJ_LIVE_DEVICE_CLOCK_ADDED_TO_COMPACT_AND_EXPANDED_LOCK_CARD')
-          print('ZEJ_LOCK_CARD_NAVY_GOLD_THEME_APPLIED')
-          print('ZEJ_DATE_CITY_PRAYER_COUNTDOWN_AND_REMINDER_BINDINGS_PRESERVED')
-          print('ZEJ_ALARM_AND_ADHAN_IMPLEMENTATIONS_UNCHANGED')
+              ls=p.read_text(encoding='utf-8')
+              for view_id in ['zej_lock_brand','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown','zej_lock_reminder_1','zej_lock_reminder_2','zej_lock_reminder_3']:
+                  if 'id="@+id/'+view_id+'"' not in ls:
+                      raise SystemExit('Required lock-card view missing: '+view_id+' in '+str(p))
+          if 'TextClock' in ''.join(p.read_text(encoding='utf-8') for p in layouts):
+              raise SystemExit('Unexpected clock widget found; this build must not add a clock')
+          print('ZEJ_NAVY_GOLD_LOCK_CARD_THEME_APPLIED')
+          print('ZEJ_EXISTING_DATE_TIME_CITY_PRAYER_COUNTDOWN_AND_REMINDERS_PRESERVED')
+          print('ZEJ_NO_NEW_CLOCK_WIDGET_OR_CLOCK_BINDING')
+          print('ZEJ_ALARM_AND_ADHAN_SOURCE_UNCHANGED')
           PY
 
       - name: Configure permanent release signing and bump to 1.0.117
