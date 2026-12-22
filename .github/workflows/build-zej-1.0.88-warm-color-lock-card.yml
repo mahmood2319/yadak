@@ -3397,7 +3397,7 @@ jobs:
           import base64, os, re
           raw = os.environ["KEYSTORE_BASE64"]
           encoded = re.sub(r"[^A-Za-z0-9+/=_-]", "", raw).replace("-", "+").replace("_", "/")
-          encoded = encoded.rstrip("=")
+          encoded = encoded.replace("=", "")  # Ignore misplaced/excess padding; restore it below
           encoded += "=" * ((4 - len(encoded) % 4) % 4)
           try:
               data = base64.b64decode(encoded, validate=True)
