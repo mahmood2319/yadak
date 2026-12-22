@@ -3777,14 +3777,18 @@ jobs:
                   tag=re.sub(r'\s+android:textDirection="[^"]*"','',tag)
                   tag=re.sub(r'\s+android:gravity="[^"]*"','',tag)
                   fam='sans-serif-medium' if any(k in tag for k in ('zej_lock_clock','zej_lock_date','zej_lock_prayer')) else 'sans-serif'
-                  return tag[:-1]+' android:fontFamily="'+fam+'" android:textDirection="rtl" android:gravity="end|center_vertical">'
+                  suffix=' />' if tag.rstrip().endswith('/>') else '>'
+                  body=tag.rstrip()[:-2] if suffix==' />' else tag.rstrip()[:-1]
+                  return body+' android:fontFamily="'+fam+'" android:textDirection="rtl" android:gravity="end|center_vertical"'+suffix
               x=re.sub(r'<TextView\b[^>]*>',style_textview,x)
               def style_chrono(m):
                   tag=m.group(0)
                   tag=re.sub(r'\s+android:fontFamily="[^"]*"','',tag)
                   tag=re.sub(r'\s+android:textDirection="[^"]*"','',tag)
                   tag=re.sub(r'\s+android:gravity="[^"]*"','',tag)
-                  return tag[:-1]+' android:fontFamily="sans-serif-medium" android:textDirection="ltr" android:gravity="end|center_vertical">'
+                  suffix=' />' if tag.rstrip().endswith('/>') else '>'
+                  body=tag.rstrip()[:-2] if suffix==' />' else tag.rstrip()[:-1]
+                  return body+' android:fontFamily="sans-serif-medium" android:textDirection="ltr" android:gravity="end|center_vertical"'+suffix
               x=re.sub(r'<Chronometer\b[^>]*>',style_chrono,x)
               x=x.replace('android:textSize="12sp" android:maxLines="1"','android:textSize="13sp" android:maxLines="1"')
               x=x.replace('android:textSize="14sp"\n                android:maxLines="2"','android:textSize="15sp"\n                android:maxLines="2"')
