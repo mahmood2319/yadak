@@ -3392,8 +3392,12 @@ jobs:
           test -n "$KEYSTORE_PASSWORD"
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          # GitHub secret may contain line breaks or whitespace from copy/paste.
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode --ignore-garbage > "$KEYSTORE_FILE"
           test -s "$KEYSTORE_FILE"
+          # Reject damaged or incorrect input before Gradle starts.
+          keytool -list -v -storetype PKCS12 -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "ZEJ_KEYSTORE_DECODED_AND_ALIAS_VERIFIED"
           python3 - <<'PY'
           from pathlib import Path
           import re
