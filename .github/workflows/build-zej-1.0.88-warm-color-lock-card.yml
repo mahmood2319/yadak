@@ -1,4 +1,4 @@
-name: Build Zej 1.0.112 adhan volume and weather animation
+name: Build Zej 1.0.118 colored lock-card countdown
 
 on:
   workflow_dispatch:
@@ -3471,7 +3471,69 @@ jobs:
           print('ZEJ_VERSION_1_0_117_READY')
           PY
 
-      - name: Configure permanent release signing and bump to 1.0.117
+      - name: Improve colored lock card with live prayer countdown (1.0.118)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app'
+          bridge=java/'NativeBridge.java'
+          protected=[java/'AlarmService.java',java/'AlarmActivity.java',java/'FajrReminderActivity.java']
+          before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+          src=bridge.read_text(encoding='utf-8')
+          sig='@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson){'
+          start=src.find(sig)
+          if start<0: raise SystemExit('Final lock-card method not found')
+          brace=src.find('{',start); depth=0; end=None
+          for i in range(brace,len(src)):
+              if src[i]=='{': depth+=1
+              elif src[i]=='}':
+                  depth-=1
+                  if depth==0: end=i+1; break
+          if end is None: raise SystemExit('Lock-card method bounds invalid')
+          method=src[start:end]
+          if 'setLargeIcon(createZejOwlLargeIcon())' not in method: raise SystemExit('Existing full-color owl artwork binding missing')
+          if 'setColor(0xFFD58A4A)' not in method: raise SystemExit('Warm notification accent missing')
+          if 'setUsesChronometer(true)' not in method:
+              anchor='.setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)'
+              if anchor not in method: raise SystemExit('Notification builder insertion point missing')
+              method=method.replace(anchor,'.setWhen(targetAt).setUsesChronometer(true)\\n                .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)',1)
+          if 'setChronometerCountDown(true)' not in method:
+              anchor='nm.notify(39040,builder.build());'
+              method=method.replace(anchor,'if(Build.VERSION.SDK_INT>=24)builder.setChronometerCountDown(true);\\n              nm.notify(39040,builder.build());',1)
+          method=method.replace('.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);',
+                                '.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(true);',1)
+          src=src[:start]+method+src[end:]
+          old='medallion.setColor(0x2ED58A4A);'
+          new='medallion.setShader(new android.graphics.RadialGradient(size*0.36f,size*0.28f,size*0.78f,new int[]{0xFFFFF3DD,0xFFEBC79B,0xFFB8754F},null,android.graphics.Shader.TileMode.CLAMP));'
+          if old in src: src=src.replace(old,new,1)
+          elif 'new int[]{0xFFFFF3DD,0xFFEBC79B,0xFFB8754F}' not in src: raise SystemExit('Owl medallion paint anchor missing')
+          draw='canvas.drawCircle(size/2f,size/2f,size*0.48f,medallion);'
+          if draw not in src: raise SystemExit('Owl medallion draw call missing')
+          if 'medallion.setShader(null);' not in src:
+              src=src.replace(draw,draw+'\\n            medallion.setShader(null);',1)
+          bridge.write_text(src,encoding='utf-8')
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          if 'versionCode 117' not in g or 'versionName "1.0.117"' not in g:
+              raise SystemExit('Expected 1.0.117 baseline before lock-card update')
+          g=g.replace('versionCode 117','versionCode 118',1).replace('versionName "1.0.117"','versionName "1.0.118"',1)
+          gradle.write_text(g,encoding='utf-8')
+          after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+          if before!=after: raise SystemExit('Alarm or reminder activity source changed unexpectedly')
+          check=bridge.read_text(encoding='utf-8')
+          assert 'setWhen(targetAt).setUsesChronometer(true)' in check
+          assert 'setChronometerCountDown(true)' in check
+          assert 'setLargeIcon(createZejOwlLargeIcon())' in check
+          assert 'setColor(0xFFD58A4A)' in check
+          print('ZEJ_LOCK_CARD_LIVE_COUNTDOWN_AND_RICH_WARM_OWL_READY')
+          print('ALARM_ADHAN_AND_REMINDER_ACTIVITY_SOURCES_UNCHANGED')
+          print('ZEJ_VERSION_1_0_118_READY')
+          PY
+
+      - name: Configure permanent release signing and bump to 1.0.118
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -3528,12 +3590,12 @@ jobs:
               at=pos+m.end()
               s=s[:at]+'\n'+m.group(1)+'    signingConfig signingConfigs.release'+s[at:]
           codes=re.findall(r'(?m)^\s*versionCode\s+(\d+)',s)
-          if not codes or int(codes[-1]) < 116: raise SystemExit('Source version is older than installed 1.0.116')
+          if not codes or int(codes[-1]) < 117: raise SystemExit('Source version is older than installed 1.0.116')
           # versionName 1.0.117 was set and validated by the preceding version step.
           if 'signingConfig signingConfigs.release' not in s or 'versionCode 117' not in s or 'versionName "1.0.117"' not in s:
               raise SystemExit('Release signing/version patch validation failed')
           p.write_text(s,encoding='utf-8')
-          print('RELEASE_SIGNING_CONFIGURED; VERSION_1_0_117')
+          print('RELEASE_SIGNING_CONFIGURED; VERSION_1_0_118')
           PY
 
       - name: Build signed release APK
@@ -3545,7 +3607,7 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app'.*versionCode='117'.*versionName='1.0.117'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app'.*versionCode='118'.*versionName='1.0.118'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/zej-cert.txt
           grep -F "9cb942fee39eb893188ac50a6709ae1b5ae6a2736319b91395ba034dd4c95fbe" /tmp/zej-cert.txt
           echo "ZEJ_RELEASE_APK_ID_VERSION_AND_CERTIFICATE_VERIFIED"
@@ -3553,7 +3615,7 @@ jobs:
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.117-release-signed-apk
+          name: Zej-1.0.118-release-signed-apk
           path: project/native-android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
