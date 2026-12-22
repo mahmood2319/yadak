@@ -3851,7 +3851,7 @@ jobs:
           ET.parse(drawable)
           java=base/'java/ir/yadak/app/NativeBridge.java'
           src=java.read_text(encoding='utf-8')
-          pattern=r'private android\\.graphics\\.Bitmap createZejOwlLargeIcon\\(\\)\\s*\\{[\\s\\S]*?return bitmap;\\s*\\}'
+          pattern=r'private android\.graphics\.Bitmap createZejOwlLargeIcon\(\)\s*\{[\s\S]*?return bitmap;\s*\}'
           replacement='''private android.graphics.Bitmap createZejOwlLargeIcon(){
             int size=(int)(112*activity.getResources().getDisplayMetrics().density);
             android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888);
