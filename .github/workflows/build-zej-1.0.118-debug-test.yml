@@ -3538,17 +3538,19 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p=Path('project/native-android/app/build.gradle')
-          s=p.read_text(encoding='utf-8')
-          pattern=r'(?m)^(\\s*applicationId\\s*(?:=\\s*)?)["\\'][^"\\']+["\\']'
-          matches=list(re.finditer(pattern,s))
-          if len(matches)!=1:
-              raise SystemExit('Expected exactly one applicationId declaration; found '+str(len(matches)))
-          m=matches[0]
-          s=s[:m.start()]+m.group(1)+'"ir.yadak.app.test"'+s[m.end():]
-          p.write_text(s,encoding='utf-8')
-          if 'applicationId "ir.yadak.app.test"' not in s and "applicationId 'ir.yadak.app.test'" not in s and 'applicationId = "ir.yadak.app.test"' not in s:
+          lines=p.read_text(encoding='utf-8').splitlines()
+          found=[]
+          for i,line in enumerate(lines):
+              if line.strip().startswith('applicationId ' ) or line.strip().startswith('applicationId='):
+                  found.append(i)
+          if len(found)!=1:
+              raise SystemExit('Expected exactly one applicationId declaration; found '+str(len(found)))
+          i=found[0]
+          indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
+          lines[i]=indent+'applicationId "ir.yadak.app.test"'
+          p.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+          if not any('applicationId "ir.yadak.app.test"' in line for line in lines):
               raise SystemExit('Isolated test application ID was not applied')
           print('ISOLATED_TEST_PACKAGE_CONFIGURED')
           PY
