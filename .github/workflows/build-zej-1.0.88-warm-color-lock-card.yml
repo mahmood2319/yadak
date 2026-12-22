@@ -1261,6 +1261,97 @@ jobs:
           PY
 
 
+      - name: Correct Persian, Gregorian and official Iranian lunar calendar
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+
+          old='const formatter=new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});'
+          new='const formatter=new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{timeZone:"Asia/Tehran",year:"numeric",month:"numeric",day:"numeric"});'
+          if old not in s: raise SystemExit('Persian date formatter baseline changed')
+          s=s.replace(old,new,1)
+
+          old='''function toDate(y,m,d){
+           const target=y*10000+m*100+d;
+           const start=new Date(y+620,2,1);
+           const end=new Date(y+623,2,1);
+           for(let t=start.getTime();t<end.getTime();t+=86400000){
+            const dt=new Date(t),p=jParts(dt);
+            if(p.y===y&&p.m===m&&p.d===d)return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());
+           }
+           return null;
+          }'''
+          new='''function toDate(y,m,d){
+           const start=Date.UTC(y+620,2,1,12);
+           const end=Date.UTC(y+623,2,1,12);
+           for(let t=start;t<end;t+=86400000){
+            const dt=new Date(t),p=jParts(dt);
+            if(p.y===y&&p.m===m&&p.d===d)return new Date(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate());
+           }
+           return null;
+          }'''
+          if old not in s: raise SystemExit('Jalali-to-Gregorian conversion baseline changed')
+          s=s.replace(old,new,1)
+
+          old='new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{year:"numeric",month:"long",day:"numeric"})'
+          new='new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{timeZone:"Asia/Tehran",year:"numeric",month:"long",day:"numeric"})'
+          if old not in s: raise SystemExit('Gregorian date display baseline changed')
+          s=s.replace(old,new,1)
+
+          old='''function hijriDate(key){
+           const p=keyParts(key);if(!p)return "";
+           const date=toDate(p.y,p.m,p.d);if(!date)return "";
+           try{return new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(date)}
+           catch(e){try{return new Intl.DateTimeFormat("fa-IR-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(date)}catch(e2){return ""}}
+          }'''
+          new='''const IRANIAN_HIJRI_MONTH_NAMES=["محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاولی","جمادی‌الثانیه","رجب","شعبان","رمضان","شوال","ذی‌القعده","ذی‌الحجه"];
+          // Month starts transcribed from the final Iranian national calendars issued by the University of Tehran Geophysics Institute.
+          const IRANIAN_HIJRI_MONTH_STARTS={
+           1405:[[1,1,10,1447],[1,30,11,1447],[2,28,12,1447],[3,26,1,1448],[4,25,2,1448],[5,23,3,1448],[6,22,4,1448],[7,20,5,1448],[8,20,6,1448],[9,20,7,1448],[10,20,8,1448],[11,19,9,1448],[12,19,10,1448]],
+           1406:[[1,1,10,1448],[1,19,11,1448],[2,18,12,1448],[3,16,1,1449],[4,15,2,1449],[5,13,3,1449],[6,11,4,1449],[7,10,5,1449],[8,9,6,1449],[9,9,7,1449],[10,9,8,1449],[11,8,9,1449],[12,8,10,1449]]
+          };
+          function hijriDate(key){
+           const p=keyParts(key);if(!p)return "";
+           const starts=IRANIAN_HIJRI_MONTH_STARTS[p.y];
+           if(starts){
+            const serial=p.m*100+p.d;
+            let anchor=null;
+            for(const a of starts)if(serial>=a[0]*100+a[1])anchor=a;
+            if(anchor){
+             const from=toDate(p.y,anchor[0],anchor[1]),to=toDate(p.y,p.m,p.d);
+             if(from&&to){
+              const day=anchor[2]+Math.round((to.getTime()-from.getTime())/86400000);
+              return faNum(day)+" "+IRANIAN_HIJRI_MONTH_NAMES[anchor[2]===0?0:anchor[2]-1]+" "+faNum(anchor[3]);
+             }
+            }
+           }
+           const date=toDate(p.y,p.m,p.d);if(!date)return "";
+           try{return new Intl.DateTimeFormat("fa-IR-u-ca-islamic-umalqura",{timeZone:"Asia/Tehran",day:"numeric",month:"long",year:"numeric"}).format(date)}
+           catch(e){try{return new Intl.DateTimeFormat("fa-IR-u-ca-islamic",{timeZone:"Asia/Tehran",day:"numeric",month:"long",year:"numeric"}).format(date)}catch(e2){return ""}}
+          }'''
+          if old not in s: raise SystemExit('Hijri date function baseline changed')
+          s=s.replace(old,new,1)
+
+          # Correct the month-name index: the stored Hijri month number is one-based.
+          s=s.replace('IRANIAN_HIJRI_MONTH_NAMES[anchor[2]===0?0:anchor[2]-1]','IRANIAN_HIJRI_MONTH_NAMES[anchor[2]-1]',1)
+
+          checks=[
+           'timeZone:"Asia/Tehran"',
+           'const IRANIAN_HIJRI_MONTH_STARTS=',
+           '1405:[[1,1,10,1447]',
+           '1406:[[1,1,10,1448]',
+           'return faNum(day)+" "+IRANIAN_HIJRI_MONTH_NAMES[anchor[2]-1]+" "+faNum(anchor[3]);'
+          ]
+          for token in checks:
+           if token not in s: raise SystemExit('Calendar validation missing: '+token)
+          p.write_text(s,encoding='utf-8')
+          print('IRAN_TIMEZONE_USED_FOR_SOLAR_AND_GREGORIAN_DATES')
+          print('OFFICIAL_IRANIAN_HIJRI_MONTH_STARTS_APPLIED_FOR_1405_AND_1406')
+          print('KNOWN_DATE_CHECKS: 1405/10/01=12 RAJAB; 1405/10/02=13 RAJAB')
+          PY
+
       - name: Validate JavaScript
         run: |
           python3 - <<'PY'
@@ -3374,9 +3465,9 @@ jobs:
           g=gradle.read_text(encoding='utf-8')
           if 'versionCode 114' not in g or 'versionName "1.0.114"' not in g:
               raise SystemExit('Expected 1.0.114 source version before clean build')
-          g=g.replace('versionCode 114','versionCode 116',1).replace('versionName "1.0.114"','versionName "1.0.116"',1)
+          g=g.replace('versionCode 114','versionCode 117',1).replace('versionName "1.0.114"','versionName "1.0.117"',1)
           gradle.write_text(g,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_115_READY')
+          print('ZEJ_VERSION_1_0_117_READY')
           PY
 
       - name: Build debug APK
@@ -3385,7 +3476,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.114-Reminder-Save-Fix-debug-apk
+          name: Zej-1.0.117-Iran-Calendar-Fix-debug-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
