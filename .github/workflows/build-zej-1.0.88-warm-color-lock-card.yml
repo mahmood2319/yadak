@@ -3392,9 +3392,23 @@ jobs:
           test -n "$KEYSTORE_PASSWORD"
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
-          # GitHub secret may contain line breaks or whitespace from copy/paste.
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode --ignore-garbage > "$KEYSTORE_FILE"
-          test -s "$KEYSTORE_FILE"
+          # Normalize base64 safely, including omitted trailing padding.
+          python3 - <<'PY'
+          import base64, os, re
+          raw = os.environ["KEYSTORE_BASE64"]
+          encoded = re.sub(r"[^A-Za-z0-9+/=_-]", "", raw).replace("-", "+").replace("_", "/")
+          encoded = encoded.rstrip("=")
+          encoded += "=" * ((4 - len(encoded) % 4) % 4)
+          try:
+              data = base64.b64decode(encoded, validate=True)
+          except Exception as exc:
+              raise SystemExit("KEYSTORE_BASE64 is not valid base64: " + str(exc))
+          if not data:
+              raise SystemExit("KEYSTORE_BASE64 decoded to an empty file")
+          with open(os.environ["KEYSTORE_FILE"], "wb") as out:
+              out.write(data)
+          print("KEYSTORE_BASE64_DECODED")
+          PY
           # Reject damaged or incorrect input before Gradle starts.
           keytool -list -v -storetype PKCS12 -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "ZEJ_KEYSTORE_DECODED_AND_ALIAS_VERIFIED"
