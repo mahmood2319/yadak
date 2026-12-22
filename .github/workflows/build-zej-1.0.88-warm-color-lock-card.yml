@@ -3499,10 +3499,10 @@ jobs:
           if 'setUsesChronometer(true)' not in method:
               anchor='.setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)'
               if anchor not in method: raise SystemExit('Notification builder insertion point missing')
-              method=method.replace(anchor,'.setWhen(targetAt).setUsesChronometer(true)\\n                .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)',1)
+              method=method.replace(anchor,'.setWhen(targetAt).setUsesChronometer(true)'+chr(10)+'                .setContentIntent(content).setCategory(Notification.CATEGORY_STATUS)',1)
           if 'setChronometerCountDown(true)' not in method:
               anchor='nm.notify(39040,builder.build());'
-              method=method.replace(anchor,'if(Build.VERSION.SDK_INT>=24)builder.setChronometerCountDown(true);\\n              nm.notify(39040,builder.build());',1)
+              method=method.replace(anchor,'if(Build.VERSION.SDK_INT>=24)builder.setChronometerCountDown(true);'+chr(10)+'              nm.notify(39040,builder.build());',1)
           method=method.replace('.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false);',
                                 '.setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(true);',1)
           src=src[:start]+method+src[end:]
@@ -3513,7 +3513,7 @@ jobs:
           draw='canvas.drawCircle(size/2f,size/2f,size*0.48f,medallion);'
           if draw not in src: raise SystemExit('Owl medallion draw call missing')
           if 'medallion.setShader(null);' not in src:
-              src=src.replace(draw,draw+'\\n            medallion.setShader(null);',1)
+              src=src.replace(draw,draw+chr(10)+'            medallion.setShader(null);',1)
           bridge.write_text(src,encoding='utf-8')
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
