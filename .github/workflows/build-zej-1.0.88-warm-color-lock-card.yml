@@ -3379,13 +3379,73 @@ jobs:
           print('ZEJ_VERSION_1_0_115_READY')
           PY
 
-      - name: Build debug APK
+      - name: Configure permanent release signing and bump to 1.0.117
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_FILE: ${{ runner.temp }}/zej-release-key.p12
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8').replace(chr(92)+'n',chr(10))
+          if 'android {' not in s: raise SystemExit('Android Gradle block not found')
+          if 'signingConfigs {' not in s:
+              s=s.replace('android {','''android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("KEYSTORE_FILE"))
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }''',1)
+          if 'signingConfig signingConfigs.release' not in s:
+              pos=s.find('buildTypes')
+              if pos<0: raise SystemExit('buildTypes block not found')
+              m=re.search(r'(?m)^(\s*)release\s*\{',s[pos:])
+              if not m: raise SystemExit('release build type not found; refusing to guess Gradle structure')
+              at=pos+m.end()
+              s=s[:at]+'\n'+m.group(1)+'    signingConfig signingConfigs.release'+s[at:]
+          codes=re.findall(r'(?m)^\s*versionCode\s+(\d+)',s)
+          if not codes or int(codes[-1]) < 116: raise SystemExit('Source version is older than installed 1.0.116')
+          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>117',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+).*
+,r'\g<1>"1.0.117"',s)
+          if 'signingConfig signingConfigs.release' not in s or 'versionCode 117' not in s or 'versionName "1.0.117"' not in s:
+              raise SystemExit('Release signing/version patch validation failed')
+          p.write_text(s,encoding='utf-8')
+          print('RELEASE_SIGNING_CONFIGURED; VERSION_1_0_117')
+          PY
+
+      - name: Build signed release APK
         working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
+        run: gradle --no-daemon assembleRelease
+
+      - name: Verify release APK identity and permanent certificate
+        run: |
+          set -euo pipefail
+          APK="project/native-android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app'.*versionCode='117'.*versionName='1.0.117'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/zej-cert.txt
+          grep -F "9C:B9:42:FE:E3:9E:B8:93:18:8A:C5:0A:67:09:AE:1B:5A:E6:A2:73:63:19:B9:13:95:BA:03:4D:D4:C9:5F:BE" /tmp/zej-cert.txt
+          echo "ZEJ_RELEASE_APK_ID_VERSION_AND_CERTIFICATE_VERIFIED"
+
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.114-Reminder-Save-Fix-debug-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          name: Zej-1.0.117-release-signed-apk
+          path: project/native-android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
