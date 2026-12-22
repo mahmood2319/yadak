@@ -3541,18 +3541,15 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          m=re.search(r'(?m)^([ \\t]*)buildTypes\\s*\\{',s)
-          if not m: raise SystemExit('buildTypes block not found')
-          start=m.end()
-          d=re.search(r'(?m)^([ \\t]*)debug\\s*\\{',s[start:])
-          if d:
-              at=start+d.end()
-              s=s[:at]+'\\n            applicationIdSuffix ".test"'+s[at:]
-          else:
-              indent=m.group(1)+'    '
-              s=s[:start]+'\\n'+indent+'debug {\\n'+indent+'    applicationIdSuffix ".test"\\n'+indent+'}'+s[start:]
+          pattern=r'(?m)^(\\s*applicationId\\s*(?:=\\s*)?)["\\'][^"\\']+["\\']'
+          matches=list(re.finditer(pattern,s))
+          if len(matches)!=1:
+              raise SystemExit('Expected exactly one applicationId declaration; found '+str(len(matches)))
+          m=matches[0]
+          s=s[:m.start()]+m.group(1)+'"ir.yadak.app.test"'+s[m.end():]
           p.write_text(s,encoding='utf-8')
-          if 'applicationIdSuffix ".test"' not in s: raise SystemExit('Test application ID suffix missing')
+          if 'applicationId "ir.yadak.app.test"' not in s and "applicationId 'ir.yadak.app.test'" not in s and 'applicationId = "ir.yadak.app.test"' not in s:
+              raise SystemExit('Isolated test application ID was not applied')
           print('ISOLATED_TEST_PACKAGE_CONFIGURED')
           PY
 
