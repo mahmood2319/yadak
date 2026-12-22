@@ -1309,8 +1309,9 @@ jobs:
           new='''const IRANIAN_HIJRI_MONTH_NAMES=["محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاولی","جمادی‌الثانیه","رجب","شعبان","رمضان","شوال","ذی‌القعده","ذی‌الحجه"];
           // Month starts transcribed from the final Iranian national calendars issued by the University of Tehran Geophysics Institute.
           const IRANIAN_HIJRI_MONTH_STARTS={
-           1405:[[1,1,10,1447],[1,30,11,1447],[2,28,12,1447],[3,26,1,1448],[4,25,2,1448],[5,23,3,1448],[6,22,4,1448],[7,20,5,1448],[8,20,6,1448],[9,20,7,1448],[10,20,8,1448],[11,19,9,1448],[12,19,10,1448]],
-           1406:[[1,1,10,1448],[1,19,11,1448],[2,18,12,1448],[3,16,1,1449],[4,15,2,1449],[5,13,3,1449],[6,11,4,1449],[7,10,5,1449],[8,9,6,1449],[9,9,7,1449],[10,9,8,1449],[11,8,9,1449],[12,8,10,1449]]
+           // Each row: [Solar month, Solar day, Hijri month, Hijri day, Hijri year]
+           1405:[[1,1,10,1,1447],[1,30,11,1,1447],[2,28,12,1,1447],[3,26,1,1,1448],[4,25,2,1,1448],[5,23,3,1,1448],[6,22,4,1,1448],[7,20,5,1,1448],[8,20,6,1,1448],[9,20,7,1,1448],[10,20,8,1,1448],[11,19,9,1,1448],[12,19,10,1,1448]],
+           1406:[[1,1,10,12,1448],[1,19,11,1,1448],[2,18,12,1,1448],[3,16,1,1,1449],[4,15,2,1,1449],[5,13,3,1,1449],[6,11,4,1,1449],[7,10,5,1,1449],[8,9,6,1,1449],[9,9,7,1,1449],[10,9,8,1,1449],[11,8,9,1,1449],[12,8,10,1,1449]]
           };
           function hijriDate(key){
            const p=keyParts(key);if(!p)return "";
@@ -1322,8 +1323,8 @@ jobs:
             if(anchor){
              const from=toDate(p.y,anchor[0],anchor[1]),to=toDate(p.y,p.m,p.d);
              if(from&&to){
-              const day=anchor[2]+Math.round((to.getTime()-from.getTime())/86400000);
-              return faNum(day)+" "+IRANIAN_HIJRI_MONTH_NAMES[anchor[2]===0?0:anchor[2]-1]+" "+faNum(anchor[3]);
+              const day=anchor[3]+Math.round((to.getTime()-from.getTime())/86400000);
+              return faNum(day)+" "+IRANIAN_HIJRI_MONTH_NAMES[anchor[2]-1]+" "+faNum(anchor[4]);
              }
             }
            }
@@ -1340,9 +1341,9 @@ jobs:
           checks=[
            'timeZone:"Asia/Tehran"',
            'const IRANIAN_HIJRI_MONTH_STARTS=',
-           '1405:[[1,1,10,1447]',
-           '1406:[[1,1,10,1448]',
-           'return faNum(day)+" "+IRANIAN_HIJRI_MONTH_NAMES[anchor[2]-1]+" "+faNum(anchor[3]);'
+           '1405:[[1,1,10,1,1447]',
+           '1406:[[1,1,10,12,1448]',
+           'return faNum(day)+" "+IRANIAN_HIJRI_MONTH_NAMES[anchor[2]-1]+" "+faNum(anchor[4]);'
           ]
           for token in checks:
            if token not in s: raise SystemExit('Calendar validation missing: '+token)
