@@ -3659,10 +3659,10 @@ jobs:
           old='''if(Build.VERSION.SDK_INT>=24)card.setChronometer(R.id.zej_lock_countdown,targetAt,null,true);'''
           new='''long countdownBase=android.os.SystemClock.elapsedRealtime()+Math.max(0L,targetAt-System.currentTimeMillis());
               if(Build.VERSION.SDK_INT>=24)card.setChronometer(R.id.zej_lock_countdown,countdownBase,null,true);
-              java.util.Locale fa=new java.util.Locale("fa","IR");
-              String clock=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,fa).format(new java.util.Date());
+              java.util.Locale faLocale=new java.util.Locale("fa","IR");
+              String clock=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,faLocale).format(new java.util.Date());
               String persianDate=zejPersianDate(new java.util.Date());
-              String weekday=new java.text.SimpleDateFormat("EEEE",fa).format(new java.util.Date());
+              String weekday=new java.text.SimpleDateFormat("EEEE",faLocale).format(new java.util.Date());
               card.setTextViewText(R.id.zej_lock_clock,clock);
               card.setTextViewText(R.id.zej_lock_date,weekday+" · "+persianDate);
               card.setImageViewBitmap(R.id.zej_lock_owl,createZejOwlLargeIcon());
