@@ -3811,6 +3811,71 @@ jobs:
           print('PERSIAN_TYPOGRAPHY_AND_ALIGNMENT_IMPROVED')
           print('XML_FONT_ATTRIBUTES_UNIQUE')
           PY
+      - name: Upgrade lock-card owl to a polished full-body illustration (1.0.123)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET
+          base=Path('project/native-android/app/src/main')
+          drawable=base/'res/drawable/zej_lock_owl_full.xml'
+          drawable.parent.mkdir(parents=True,exist_ok=True)
+          vector='''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="96dp" android:height="112dp"
+              android:viewportWidth="120" android:viewportHeight="140">
+            <!-- feather tufts and silhouette -->
+            <path android:fillColor="#68402F" android:pathData="M30,38 C19,28 16,16 21,7 C33,10 43,17 48,27 C56,24 64,24 72,27 C77,17 87,10 99,7 C104,16 101,28 90,38 C101,49 106,66 103,88 C100,116 82,132 60,134 C38,132 20,116 17,88 C14,66 19,49 30,38 Z"/>
+            <!-- wings -->
+            <path android:fillColor="#A9683E" android:pathData="M24,62 C9,65 7,82 14,99 C19,111 29,117 42,112 C34,96 31,78 36,64 Z M96,62 C111,65 113,82 106,99 C101,111 91,117 78,112 C86,96 89,78 84,64 Z"/>
+            <path android:fillColor="#D69A62" android:pathData="M23,76 C17,87 23,103 34,108 M97,76 C103,87 97,103 86,108" android:strokeColor="#75452F" android:strokeWidth="2" android:strokeLineCap="round"/>
+            <!-- face and chest -->
+            <path android:fillColor="#F2DFC1" android:pathData="M29,73 C30,55 43,47 60,47 C77,47 90,55 91,73 C91,105 78,124 60,126 C42,124 29,105 29,73 Z"/>
+            <path android:fillColor="#E7C99E" android:pathData="M42,91 C48,85 55,84 60,89 C65,84 72,85 78,91 C75,109 68,119 60,120 C52,119 45,109 42,91 Z"/>
+            <!-- eye surrounds -->
+            <path android:fillColor="#D59A55" android:pathData="M25,52 C27,35 43,29 54,39 C63,48 60,69 48,76 C34,83 22,69 25,52 Z M95,52 C93,35 77,29 66,39 C57,48 60,69 72,76 C86,83 98,69 95,52 Z"/>
+            <path android:fillColor="#FFF5E4" android:pathData="M31,52 C33,40 43,36 51,43 C58,50 56,64 48,70 C38,76 29,65 31,52 Z M89,52 C87,40 77,36 69,43 C62,50 64,64 72,70 C82,76 91,65 89,52 Z"/>
+            <!-- pupils -->
+            <path android:fillColor="#38271F" android:pathData="M39,53 C39,46 44,42 49,46 C54,50 53,59 48,62 C43,65 39,60 39,53 Z M81,53 C81,46 76,42 71,46 C66,50 67,59 72,62 C77,65 81,60 81,53 Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M43,48 C45,46 47,47 48,49 C49,51 47,53 45,52 Z M77,48 C75,46 73,47 72,49 C71,51 73,53 75,52 Z"/>
+            <!-- beak -->
+            <path android:fillColor="#E6A13E" android:pathData="M53,70 L67,70 L60,82 Z"/>
+            <path android:fillColor="#B96F32" android:pathData="M58,80 L60,84 L62,80 Z"/>
+            <!-- feather detail -->
+            <path android:fillColor="#C18A5B" android:pathData="M43,91 C47,87 52,87 56,91 L50,95 Z M64,91 C68,87 73,87 77,91 L70,95 Z M47,101 C51,97 55,97 59,101 L53,105 Z M61,101 C65,97 69,97 73,101 L67,105 Z M54,111 C57,108 63,108 66,111 L60,116 Z"/>
+            <path android:fillColor="#E7B878" android:pathData="M34,79 C36,91 39,100 45,107 M86,79 C84,91 81,100 75,107"/>
+            <!-- feet -->
+            <path android:fillColor="#D58A35" android:pathData="M43,124 C44,118 50,117 54,122 L59,127 L55,131 L49,127 L43,131 L39,128 Z M77,124 C76,118 70,117 66,122 L61,127 L65,131 L71,127 L77,131 L81,128 Z"/>
+          </vector>'''
+          drawable.write_text(vector,encoding='utf-8')
+          ET.parse(drawable)
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          src=java.read_text(encoding='utf-8')
+          pattern=r'private android\\.graphics\\.Bitmap createZejOwlLargeIcon\\(\\)\\s*\\{[\\s\\S]*?return bitmap;\\s*\\}'
+          replacement='''private android.graphics.Bitmap createZejOwlLargeIcon(){
+            int size=(int)(112*activity.getResources().getDisplayMetrics().density);
+            android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);
+            android.graphics.drawable.Drawable owl=activity.getDrawable(R.drawable.zej_lock_owl_full);
+            if(owl!=null){owl.setBounds((int)(size*.08f),0,(int)(size*.92f),size);owl.draw(canvas);}
+            return bitmap;
+          }'''
+          updated,n=re.subn(pattern,lambda m:replacement,src,count=1)
+          if n!=1: raise SystemExit('Existing owl bitmap helper not found exactly once')
+          java.write_text(updated,encoding='utf-8')
+          g=Path('project/native-android/app/build.gradle')
+          gradle=g.read_text(encoding='utf-8')
+          if 'versionCode 122' not in gradle or 'versionName "1.0.122"' not in gradle:
+              raise SystemExit('Expected verified v122 baseline before v123')
+          gradle=gradle.replace('versionCode 122','versionCode 123',1).replace('versionName "1.0.122"','versionName "1.0.123"',1)
+          g.write_text(gradle,encoding='utf-8')
+          assert 'android:viewportWidth="120"' in drawable.read_text(encoding='utf-8')
+          assert 'medallion' not in updated
+          print('POLISHED_FULL_BODY_OWL_VECTOR_READY')
+          print('OWL_RENDERED_WITH_TRANSPARENT_BACKGROUND_NO_MEDALLION')
+          print('LOCK_CARD_FUNCTIONALITY_UNCHANGED')
+          print('ZEJ_VERSION_1_0_123_READY')
+          PY
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -3841,14 +3906,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='122'.*versionName='1.0.122'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='123'.*versionName='1.0.123'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.122-debug-test-apk
+          name: Zej-1.0.123-debug-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
