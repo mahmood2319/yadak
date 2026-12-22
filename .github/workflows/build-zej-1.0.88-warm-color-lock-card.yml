@@ -3591,8 +3591,8 @@ jobs:
               s=s[:at]+'\n'+m.group(1)+'    signingConfig signingConfigs.release'+s[at:]
           codes=re.findall(r'(?m)^\s*versionCode\s+(\d+)',s)
           if not codes or int(codes[-1]) < 117: raise SystemExit('Source version is older than installed 1.0.116')
-          # versionName 1.0.117 was set and validated by the preceding version step.
-          if 'signingConfig signingConfigs.release' not in s or 'versionCode 117' not in s or 'versionName "1.0.117"' not in s:
+          # versionName 1.0.118 was set and validated by the preceding lock-card step.
+          if 'signingConfig signingConfigs.release' not in s or 'versionCode 118' not in s or 'versionName "1.0.118"' not in s:
               raise SystemExit('Release signing/version patch validation failed')
           p.write_text(s,encoding='utf-8')
           print('RELEASE_SIGNING_CONFIGURED; VERSION_1_0_118')
