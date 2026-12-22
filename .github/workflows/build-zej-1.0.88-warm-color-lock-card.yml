@@ -3439,7 +3439,7 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app'.*versionCode='117'.*versionName='1.0.117'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/zej-cert.txt
-          grep -F "9C:B9:42:FE:E3:9E:B8:93:18:8A:C5:0A:67:09:AE:1B:5A:E6:A2:73:63:19:B9:13:95:BA:03:4D:D4:C9:5F:BE" /tmp/zej-cert.txt
+          grep -F "9cb942fee39eb893188ac50a6709ae1b5ae6a2736319b91395ba034dd4c95fbe" /tmp/zej-cert.txt
           echo "ZEJ_RELEASE_APK_ID_VERSION_AND_CERTIFICATE_VERIFIED"
 
       - name: Upload signed release APK
