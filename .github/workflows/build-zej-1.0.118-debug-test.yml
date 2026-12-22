@@ -1,4 +1,4 @@
-name: Build Zej 1.0.118 debug test APK (no release signing)
+name: Build Zej 1.0.119 custom colored lock card (no release signing)
 
 on:
   workflow_dispatch:
@@ -3515,12 +3515,89 @@ jobs:
           if draw not in src: raise SystemExit('Owl medallion draw call missing')
           if 'medallion.setShader(null);' not in src:
               src=src.replace(draw,draw+chr(10)+'            medallion.setShader(null);',1)
+          # Add real custom notification layouts: Android/HyperOS controls the system card shell,
+          # but RemoteViews lets Zej own the card content and its warm background.
+          res=base/'res'
+          (res/'layout').mkdir(parents=True,exist_ok=True)
+          (res/'drawable').mkdir(parents=True,exist_ok=True)
+          (res/'drawable/zej_lock_card_bg.xml').write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <corners android:radius="18dp"/>
+            <gradient android:angle="0" android:startColor="#49352F" android:centerColor="#76513D" android:endColor="#A96D45"/>
+            <stroke android:width="1dp" android:color="#D9B47D"/>
+          </shape>""",encoding='utf-8')
+          (res/'layout/zej_lock_card_compact.xml').write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/zej_lock_root" android:layout_width="match_parent" android:layout_height="112dp"
+            android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp"
+            android:background="@drawable/zej_lock_card_bg">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+              android:orientation="vertical" android:gravity="center_vertical">
+              <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="زیج  ✦  اوقات شرعی" android:textColor="#F6D9A7" android:textSize="12sp" android:textStyle="bold"/>
+              <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="تهران" android:textColor="#FFF8EC" android:textSize="17sp" android:textStyle="bold"
+                android:maxLines="1" android:ellipsize="end"/>
+              <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="اذان مغرب" android:textColor="#F4D6B2" android:textSize="13sp" android:maxLines="1"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent"
+              android:orientation="vertical" android:gravity="center">
+              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="زمان باقی‌مانده" android:textColor="#F6D9A7" android:textSize="11sp"/>
+              <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="25sp" android:textStyle="bold" android:format="%s"/>
+            </LinearLayout>
+          </LinearLayout>""",encoding='utf-8')
+          (res/'layout/zej_lock_card_expanded.xml').write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/zej_lock_root" android:layout_width="match_parent" android:layout_height="148dp"
+            android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp"
+            android:background="@drawable/zej_lock_card_bg">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+              android:orientation="vertical" android:gravity="center_vertical">
+              <TextView android:id="@+id/zej_lock_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="زیج  ✦  تقویم و اوقات شرعی" android:textColor="#F6D9A7" android:textSize="13sp" android:textStyle="bold"/>
+              <TextView android:id="@+id/zej_lock_city" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="تهران" android:textColor="#FFF8EC" android:textSize="19sp" android:textStyle="bold"
+                android:maxLines="1" android:ellipsize="end"/>
+              <TextView android:id="@+id/zej_lock_prayer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="اذان مغرب" android:textColor="#F4D6B2" android:textSize="14sp" android:maxLines="1"/>
+              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="نماز و عبادتتان قبول" android:textColor="#EBC99C" android:textSize="11sp"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent"
+              android:orientation="vertical" android:gravity="center">
+              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="شمارش معکوس" android:textColor="#F6D9A7" android:textSize="12sp"/>
+              <Chronometer android:id="@+id/zej_lock_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="29sp" android:textStyle="bold" android:format="%s"/>
+            </LinearLayout>
+          </LinearLayout>""",encoding='utf-8')
+          bridge.write_text(src,encoding='utf-8')
+          # Attach both compact and expanded RemoteViews to the existing notification.
+          src=bridge.read_text(encoding='utf-8')
+          notify='nm.notify(39040,builder.build());'
+          attach='''android.widget.RemoteViews compact=new android.widget.RemoteViews(activity.getPackageName(),R.layout.zej_lock_card_compact);
+          android.widget.RemoteViews expanded=new android.widget.RemoteViews(activity.getPackageName(),R.layout.zej_lock_card_expanded);
+          for(android.widget.RemoteViews card:new android.widget.RemoteViews[]{compact,expanded}){
+            card.setTextViewText(R.id.zej_lock_city,city);
+            card.setTextViewText(R.id.zej_lock_prayer,prayer);
+            if(Build.VERSION.SDK_INT>=24)card.setChronometer(R.id.zej_lock_countdown,targetAt,null,true);
+            card.setOnClickPendingIntent(R.id.zej_lock_root,content);
+          }
+          builder.setCustomContentView(compact).setCustomBigContentView(expanded);
+          '''
+          if notify in src:
+            src=src.replace(notify,attach+notify,1)
+          elif 'setCustomBigContentView(expanded)' not in src:
+            raise SystemExit('Notification notify anchor missing for RemoteViews')
           bridge.write_text(src,encoding='utf-8')
           gradle=Path('project/native-android/app/build.gradle')
           g=gradle.read_text(encoding='utf-8')
           if 'versionCode 117' not in g or 'versionName "1.0.117"' not in g:
               raise SystemExit('Expected 1.0.117 baseline before lock-card update')
-          g=g.replace('versionCode 117','versionCode 118',1).replace('versionName "1.0.117"','versionName "1.0.118"',1)
+          g=g.replace('versionCode 117','versionCode 119',1).replace('versionName "1.0.117"','versionName "1.0.119"',1)
           gradle.write_text(g,encoding='utf-8')
           after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
           if before!=after: raise SystemExit('Alarm or reminder activity source changed unexpectedly')
@@ -3529,9 +3606,9 @@ jobs:
           assert 'setChronometerCountDown(true)' in check
           assert 'setLargeIcon(createZejOwlLargeIcon())' in check
           assert 'setColor(0xFFD58A4A)' in check
-          print('ZEJ_LOCK_CARD_LIVE_COUNTDOWN_AND_RICH_WARM_OWL_READY')
+          print('ZEJ_LOCK_CARD_CUSTOM_REMOTE_VIEWS_READY')
           print('ALARM_ADHAN_AND_REMINDER_ACTIVITY_SOURCES_UNCHANGED')
-          print('ZEJ_VERSION_1_0_118_READY')
+          print('ZEJ_VERSION_1_0_119_READY')
           PY
 
       - name: Give the test build a separate app identity
@@ -3564,14 +3641,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='118'.*versionName='1.0.118'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='119'.*versionName='1.0.119'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.118-debug-test-apk
+          name: Zej-1.0.119-debug-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
