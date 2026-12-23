@@ -1,4 +1,4 @@
-name: Build Zej 1.0.119 custom colored lock card (no release signing)
+name: Build Zej 1.0.127 live clock lock card (no release signing)
 
 on:
   workflow_dispatch:
@@ -4058,6 +4058,63 @@ jobs:
           print('OWL_POSITIONED_AT_RIGHT_EDGE')
           print('ZEJ_VERSION_1_0_126_READY')
           PY
+      - name: Make lock-card clock live and synchronized (1.0.127)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          base=Path('project/native-android/app/src/main')
+          ns='{http://schemas.android.com/apk/res/android}'
+          ET.register_namespace('android',ns)
+          for name in ('zej_lock_card_compact.xml','zej_lock_card_expanded.xml'):
+            p=base/'res/layout'/name
+            tree=ET.parse(p)
+            root=tree.getroot()
+            matches=[e for e in root.iter() if e.get(ns+'id')=='@+id/zej_lock_clock']
+            if len(matches)!=1: raise SystemExit('Expected exactly one lock clock in '+name)
+            clock=matches[0]
+            if clock.tag.endswith('TextView'): clock.tag='Chronometer'
+            elif not clock.tag.endswith('Chronometer'): raise SystemExit('Unexpected clock widget type in '+name)
+            clock.set(ns+'textDirection','ltr')
+            clock.set(ns+'gravity','end|center_vertical')
+            clock.set(ns+'textSize','20sp')
+            clock.set(ns+'textStyle','bold')
+            tree.write(p,encoding='utf-8',xml_declaration=True)
+            ET.parse(p)
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          src=java.read_text(encoding='utf-8')
+          old='''String clock=java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,faLocale).format(new java.util.Date());
+              String persianDate=zejPersianDate(new java.util.Date());'''
+          new='''long wallNow=System.currentTimeMillis();
+              java.util.Calendar clockMidnight=java.util.Calendar.getInstance();
+              clockMidnight.setTimeInMillis(wallNow);
+              clockMidnight.set(java.util.Calendar.HOUR_OF_DAY,0);
+              clockMidnight.set(java.util.Calendar.MINUTE,0);
+              clockMidnight.set(java.util.Calendar.SECOND,0);
+              clockMidnight.set(java.util.Calendar.MILLISECOND,0);
+              long clockBase=android.os.SystemClock.elapsedRealtime()-(wallNow-clockMidnight.getTimeInMillis());
+              String persianDate=zejPersianDate(new java.util.Date(wallNow));'''
+          if old in src: src=src.replace(old,new,1)
+          elif 'long clockBase=android.os.SystemClock.elapsedRealtime()' not in src:
+            raise SystemExit('Lock-card clock source anchor not found')
+          old_bind='card.setTextViewText(R.id.zej_lock_clock,clock);'
+          new_bind='card.setChronometer(R.id.zej_lock_clock,clockBase,"%s",true);'
+          if old_bind in src: src=src.replace(old_bind,new_bind,1)
+          elif new_bind not in src: raise SystemExit('Lock-card clock binding not found')
+          java.write_text(src,encoding='utf-8')
+          gradle=base.parents[1]/'build.gradle'
+          g=gradle.read_text(encoding='utf-8')
+          if 'versionCode 126' not in g or 'versionName "1.0.126"' not in g:
+            raise SystemExit('Expected v1.0.126 baseline before v127')
+          g=g.replace('versionCode 126','versionCode 127',1).replace('versionName "1.0.126"','versionName "1.0.127"',1)
+          gradle.write_text(g,encoding='utf-8')
+          assert 'card.setChronometer(R.id.zej_lock_clock,clockBase,"%s",true);' in java.read_text(encoding='utf-8')
+          print('LOCK_CARD_CLOCK_NOW_TICKS_LIVE_FROM_LOCAL_MIDNIGHT')
+          print('CLOCK_USES_MONOTONIC_CHRONOMETER_WITHOUT_MINUTE_ALARMS')
+          print('ZEJ_VERSION_1.0.127_READY')
+          PY
+
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -4095,7 +4152,7 @@ jobs:
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.126-debug-test-apk
+          name: Zej-1.0.127-debug-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
