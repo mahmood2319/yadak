@@ -599,7 +599,8 @@ jobs:
           from pathlib import Path
           import re
           paths=[Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]
-          pupil_pattern = re.compile(r'(<ellipse cx="44" cy="58" rx="6\\.8" ry="9" fill="#382b3b"\\s*/>)(\\s*)(<ellipse cx="76" cy="58" rx="6\\.8" ry="9" fill="#382b3b"\\s*/>)(\\s*)(<circle cx="46" cy="53\\.5" r="2\\.4" fill="#fff"\\s*/>)(\\s*)(<circle cx="78" cy="53\\.5" r="2\\.4" fill="#fff"\\s*/>)')
+          open_tag='<g class="owl-open-eyes">'
+          pupils_start='<g class="owl-pupils">'
           wrapped_start='<g class="owl-pupils">'
           wrapped_end='</g>'
           css=r"""
@@ -633,8 +634,12 @@ jobs:
             if not p.exists(): raise SystemExit('Missing expected page: '+str(p))
             h=p.read_text(encoding='utf-8')
             if 'class="owl-pupils"' not in h:
-              h,n=pupil_pattern.subn(lambda m: wrapped_start+''.join(m.groups())+wrapped_end,h,count=1)
-              if n!=1: raise SystemExit('Could not locate owl pupil artwork (whitespace-tolerant) in '+str(p))
+              start=h.find(open_tag)
+              if start<0: raise SystemExit('Could not locate owl-open-eyes group in '+str(p))
+              content_start=start+len(open_tag)
+              close=h.find('</g>',content_start)
+              if close<0: raise SystemExit('Could not close owl-open-eyes group in '+str(p))
+              h=h[:content_start]+pupils_start+h[content_start:close]+'</g>'+h[close:]
             if '.owl-mascot[data-look="left"] .owl-pupils' not in h:
               if '</style>' not in h: raise SystemExit('Style closing tag missing in '+str(p))
               h=h.replace('</style>',css+'\n</style>',1)
