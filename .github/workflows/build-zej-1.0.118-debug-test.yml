@@ -4209,7 +4209,7 @@ jobs:
               src=src.replace('activity.getDrawable(R.drawable.zej_lock_owl_full)','context.getDrawable(R.drawable.zej_lock_owl_full)',1)
           elif helper_new not in src:
               raise SystemExit('Large owl bitmap helper not found')
-          src=src.replace('.setLargeIcon(createZejOwlLargeIcon())','.setLargeIcon(createZejOwlLargeIcon(context))',1)
+          src=src.replace('createZejOwlLargeIcon()','createZejOwlLargeIcon(context)')
           sig='@JavascriptInterface public boolean updatePrayerStatus('
           start,end=method_bounds(src,sig)
           old_method=src[start:end]
