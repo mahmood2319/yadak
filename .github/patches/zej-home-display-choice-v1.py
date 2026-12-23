@@ -347,3 +347,5 @@ if "yadakSatelliteImageUrl(loc)" not in html or "mtg_fd:rgb_geocolour" not in ht
     raise SystemExit("EUMETSAT satellite preview validation failed")
 if 'data-cloud-cover=' not in html:
     raise SystemExit("Cloud cover is not bound to weather card")
+
+# Trigger isolated Zej 1.0.128 owl-eye animation build; no functional change.
