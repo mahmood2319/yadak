@@ -4300,12 +4300,12 @@ jobs:
           h=html.read_text(encoding='utf-8')
           old='const nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||\'موقعیت انتخاب‌شده\''
           new='const schedule=(()=>{const all=[];for(let d=0;d<30;d++){const date=new Date(base.getTime()+d*86400000),daily=d===0?today:yadakPrayerComputeForDate(loc,date,tz);for(const [name,mins] of [[\'اذان صبح\',daily.fajr],[\'اذان ظهر\',daily.noon],[\'اذان مغرب\',daily.maghrib]]){const at=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())+(mins-tz*60)*60000;if(at>Date.now())all.push({name,at});}}return all;})(),nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||\'موقعیت انتخاب‌شده\''
-          if(h.count(old)!=1)throw new Error('Prayer countdown schedule insertion anchor not unique; found '+h.count(old));
+          if h.count(old)!=1: raise SystemExit('Prayer countdown schedule insertion anchor not unique; found '+str(h.count(old)))
           h=h.replace(old,new,1);
-          const oldCall="YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))";
-          const newCall="YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming),JSON.stringify(schedule))";
-          if(h.count(oldCall)!=1)throw new Error('Native prayer status call not unique; found '+h.count(oldCall));
-          h=h.replace(oldCall,newCall,1);
+          old_call="YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))"
+          new_call="YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming),JSON.stringify(schedule))"
+          if h.count(old_call)!=1: raise SystemExit('Native prayer status call not unique; found '+str(h.count(old_call)))
+          h=h.replace(old_call,new_call,1)
           html.write_text(h,encoding='utf-8')
 
           gradle=Path('project/native-android/app/build.gradle')
