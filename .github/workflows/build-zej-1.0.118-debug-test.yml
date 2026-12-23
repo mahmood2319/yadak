@@ -3946,6 +3946,49 @@ jobs:
           print('OWL_CLOCK_DATE_AND_COUNTDOWN_PRESERVED')
           print('ZEJ_VERSION_1_0_124_READY')
           PY
+      - name: Make lock-card text compact and keep important lines bold (1.0.125)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          src=java.read_text(encoding='utf-8')
+          old='card.setTextViewText(R.id.zej_lock_date,weekday+"\\n"+persianDate);'
+          new='card.setTextViewText(R.id.zej_lock_date,weekday+" · "+persianDate);'
+          if old in src:
+              src=src.replace(old,new,1)
+          elif new not in src:
+              raise SystemExit('Expected lock-card weekday/date binding not found')
+          java.write_text(src,encoding='utf-8')
+          layouts=base/'res/layout'
+          for name in ('zej_lock_card_compact.xml','zej_lock_card_expanded.xml'):
+              p=layouts/name
+              x=p.read_text(encoding='utf-8')
+              x=x.replace('android:padding="14dp"','android:padding="9dp"',1)
+              x=x.replace('android:layout_width="76dp" android:layout_height="76dp"','android:layout_width="66dp" android:layout_height="66dp"',1)
+              x=x.replace('android:layout_marginStart="10dp"','android:layout_marginStart="7dp"',1)
+              x=re.sub(r'(android:id="@\+id/zej_lock_date"[^>]*)(?:android:maxLines="2")',r'\1android:maxLines="1" android:singleLine="true" android:ellipsize="end"',x,count=1)
+              x=x.replace('android:textSize="25sp"','android:textSize="24sp"',1)
+              x=x.replace('android:textSize="29sp" android:textStyle="bold"','android:textSize="27sp" android:textStyle="bold"',1)
+              p.write_text(x,encoding='utf-8')
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          if 'versionCode 124' not in g or 'versionName "1.0.124"' not in g:
+              raise SystemExit('Expected tested v1.0.124 baseline')
+          g=g.replace('versionCode 124','versionCode 125',1).replace('versionName "1.0.124"','versionName "1.0.125"',1)
+          gradle.write_text(g,encoding='utf-8')
+          assert 'weekday+" · "+persianDate' in java.read_text(encoding='utf-8')
+          for name in ('zej_lock_card_compact.xml','zej_lock_card_expanded.xml'):
+              x=(layouts/name).read_text(encoding='utf-8')
+              assert 'android:singleLine="true"' in x
+              assert 'android:textStyle="bold"' in x
+          print('WEEKDAY_AND_SHAMSI_DATE_ON_ONE_LINE')
+          print('COMPACTER_PADDING_AND_OWL_FOOTPRINT')
+          print('IMPORTANT_TEXT_REMAINS_BOLD_AND_READABLE')
+          print('ZEJ_VERSION_1_0_125_READY')
+          PY
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -3976,14 +4019,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='124'.*versionName='1.0.124'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='125'.*versionName='1.0.125'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.124-debug-test-apk
+          name: Zej-1.0.125-debug-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
