@@ -4179,6 +4179,153 @@ jobs:
           print('ZEJ_VERSION_1.0.128_READY')
           PY
 
+      - name: Refresh lock card automatically at every prayer time (1.0.129)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          src=java.read_text(encoding='utf-8')
+
+          def method_bounds(text, signature):
+              start=text.find(signature)
+              if start<0: raise SystemExit('Method signature not found: '+signature)
+              brace=text.find('{',start)
+              depth=0
+              for i in range(brace,len(text)):
+                  if text[i]=='{': depth+=1
+                  elif text[i]=='}':
+                      depth-=1
+                      if depth==0: return start,i+1
+              raise SystemExit('Unbalanced method: '+signature)
+
+          sig='@JavascriptInterface public boolean updatePrayerStatus('
+          start,end=method_bounds(src,sig)
+          old_method=src[start:end]
+          if 'zejPersianDate' not in old_method or 'nm.notify(39040,builder.build())' not in old_method:
+              raise SystemExit('Current lock-card renderer is not the expected verified implementation')
+          renderer=old_method.replace(sig,'static boolean postPrayerCard(Context context,',1)
+          renderer=re.sub(r'\bactivity\b','context',renderer)
+          renderer=renderer.replace('@JavascriptInterface ','',1)
+          wrapper=r'''@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson,String scheduleJson){
+           try{
+            if(city==null||city.trim().isEmpty()||prayer==null||prayer.trim().isEmpty()||targetAt<=System.currentTimeMillis())return false;
+            android.content.SharedPreferences prefs=activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);
+            prefs.edit().putString("zej_prayer_city",city).putString("zej_prayer_reminders",remindersJson==null?"[]":remindersJson).putString("zej_prayer_schedule",scheduleJson==null?"[]":scheduleJson).apply();
+            refreshPrayerCard((Context)activity);
+            return true;
+           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not save prayer schedule",e);return false;}
+          }
+          static void schedulePrayerCardRefresh(Context c,long at){
+           if(at<=System.currentTimeMillis())return;
+           Intent intent=new Intent(c,PrayerCardReceiver.class);
+           PendingIntent pi=PendingIntent.getBroadcast(c,39042,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+           AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+           if(Build.VERSION.SDK_INT>=31&&am.canScheduleExactAlarms())am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+           else if(Build.VERSION.SDK_INT>=23)am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+           else am.set(AlarmManager.RTC_WAKEUP,at,pi);
+          }
+          static void cancelPrayerCardRefresh(Context c){
+           Intent intent=new Intent(c,PrayerCardReceiver.class);
+           PendingIntent pi=PendingIntent.getBroadcast(c,39042,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+           ((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(pi);pi.cancel();
+          }
+          static void refreshPrayerCard(Context c){
+           try{
+            android.content.SharedPreferences prefs=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);
+            String raw=prefs.getString("zej_prayer_schedule","[]");
+            org.json.JSONArray events=new org.json.JSONArray(raw);
+            org.json.JSONObject next=null;
+            long now=System.currentTimeMillis(),best=Long.MAX_VALUE;
+            for(int i=0;i<events.length();i++){
+             org.json.JSONObject item=events.optJSONObject(i);
+             if(item==null)continue;
+             long at=item.optLong("at",0);
+             if(at>now&&at<best){best=at;next=item;}
+            }
+            if(next==null){
+             NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+             if(nm!=null)nm.cancel(39040);
+             cancelPrayerCardRefresh(c);
+             return;
+            }
+            String city=prefs.getString("zej_prayer_city","موقعیت انتخاب‌شده");
+            String reminders=prefs.getString("zej_prayer_reminders","[]");
+            if(postPrayerCard(c,city,next.optString("name","اذان"),best,reminders))schedulePrayerCardRefresh(c,best);
+           }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Background card refresh failed",e);}
+          }
+          '''
+          src=src[:start]+wrapper+'\n'+renderer+src[end:]
+          cancel_sig='@JavascriptInterface public void cancelPrayerStatus()'
+          a,b=method_bounds(src,cancel_sig)
+          cancel=r'''@JavascriptInterface public void cancelPrayerStatus(){
+           try{
+            ((NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(39040);
+            cancelPrayerCardRefresh((Context)activity);
+            activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().remove("zej_prayer_city").remove("zej_prayer_reminders").remove("zej_prayer_schedule").apply();
+           }catch(Exception ignored){}
+          }'''
+          src=src[:a]+cancel+src[b:]
+          java.write_text(src,encoding='utf-8')
+
+          receiver=base/'java/ir/yadak/app/PrayerCardReceiver.java'
+          receiver.write_text('''package ir.yadak.app;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          public class PrayerCardReceiver extends BroadcastReceiver {
+           @Override public void onReceive(Context context,Intent intent){NativeBridge.refreshPrayerCard(context);}
+          }
+          ''',encoding='utf-8')
+
+          manifest=base/'AndroidManifest.xml'
+          m=manifest.read_text(encoding='utf-8')
+          if '.PrayerCardReceiver' not in m:
+           anchor='<receiver android:name=".AlarmReceiver"'
+           if anchor not in m: raise SystemExit('Manifest receiver insertion point missing')
+           m=m.replace(anchor,'<receiver android:name=".PrayerCardReceiver" android:exported="false"/>\n        '+anchor,1)
+          manifest.write_text(m,encoding='utf-8')
+
+          boot=base/'java/ir/yadak/app/BootReceiver.java'
+          bsrc=boot.read_text(encoding='utf-8')
+          anchor='Map<String,?> all=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).getAll();'
+          if 'NativeBridge.refreshPrayerCard(c);' not in bsrc:
+           if anchor not in bsrc: raise SystemExit('BootReceiver refresh insertion point missing')
+           bsrc=bsrc.replace(anchor,anchor+'NativeBridge.refreshPrayerCard(c);',1)
+          boot.write_text(bsrc,encoding='utf-8')
+
+          html=base/'assets/index.html'
+          h=html.read_text(encoding='utf-8')
+          old='const nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||\'موقعیت انتخاب‌شده\''
+          new='const schedule=(()=>{const all=[];for(let d=0;d<30;d++){const date=new Date(base.getTime()+d*86400000),daily=d===0?today:yadakPrayerComputeForDate(loc,date,tz);for(const [name,mins] of [[\'اذان صبح\',daily.fajr],[\'اذان ظهر\',daily.noon],[\'اذان مغرب\',daily.maghrib]]){const at=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())+(mins-tz*60)*60000;if(at>Date.now())all.push({name,at});}}return all;})(),nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||\'موقعیت انتخاب‌شده\''
+          if(h.count(old)!==1)throw new Error('Prayer countdown schedule insertion anchor not unique; found '+h.count(old));
+          h=h.replace(old,new,1);
+          const oldCall="YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))";
+          const newCall="YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming),JSON.stringify(schedule))";
+          if(h.count(oldCall)!==1)throw new Error('Native prayer status call not unique; found '+h.count(oldCall));
+          h=h.replace(oldCall,newCall,1);
+          html.write_text(h,encoding='utf-8')
+
+          gradle=Path('project/native-android/app/build.gradle')
+          g=gradle.read_text(encoding='utf-8')
+          if 'versionCode 128' not in g or 'versionName "1.0.128"' not in g:
+           raise SystemExit('Expected v1.0.128 before automatic prayer-card refresh v129')
+          g=g.replace('versionCode 128','versionCode 129',1).replace('versionName "1.0.128"','versionName "1.0.129"',1)
+          gradle.write_text(g,encoding='utf-8')
+
+          # Structural checks before Android compilation.
+          check=java.read_text(encoding='utf-8')
+          assert '@JavascriptInterface public boolean updatePrayerStatus(String city,String prayer,long targetAt,String remindersJson,String scheduleJson)' in check
+          assert 'static boolean postPrayerCard(Context context,' in check
+          assert 'zejPersianDate' in check and 'nm.notify(39040,builder.build())' in check
+          assert 'static void refreshPrayerCard(Context c)' in check
+          assert '.PrayerCardReceiver' in manifest.read_text(encoding='utf-8')
+          assert 'NativeBridge.refreshPrayerCard(c);' in boot.read_text(encoding='utf-8')
+          assert 'JSON.stringify(schedule)' in html.read_text(encoding='utf-8')
+          print('BACKGROUND_PRAYER_CARD_REFRESH_READY_30_DAYS')
+          PY
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -4209,14 +4356,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='128'.*versionName='1.0.128'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='129'.*versionName='1.0.129'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.128-debug-test-apk
+          name: Zej-1.0.129-debug-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
