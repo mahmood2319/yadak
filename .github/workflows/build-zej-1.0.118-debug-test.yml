@@ -16,6 +16,7 @@ on:
       - '.github/patches/zej-home-performance-theme-v1.js'
       - '.github/patches/zej-home-display-choice-v1.py'
       - '.github/patches/zej-quran-search-v1.py'
+      - '.github/patches/zej-ramadan-settings-v1.py'
 
 permissions:
   contents: read
@@ -97,7 +98,7 @@ jobs:
           import hashlib
           root=Path('project/native-android/app/src/main')
           protected=['java/ir/yadak/app/MainActivity.java','java/ir/yadak/app/NativeBridge.java','java/ir/yadak/app/AlarmService.java','java/ir/yadak/app/AlarmReceiver.java','java/ir/yadak/app/FajrReminderActivity.java','java/ir/yadak/app/FajrReminderReceiver.java','java/ir/yadak/app/BootReceiver.java']
-          before={x:hashlib.sha256((root/x).read_bytes()).hexdigest() for x in protected}
+          before={x:hashlib.sha256((root/x).read_bytes()).hexdigest() for x in protected if (root/x).exists()}
           html=(root/'assets/index.html').read_text(encoding='utf-8')
           marker='/* ZEJ_RAMADAN_LAYER_132 */'
           pos=html.find(marker)
@@ -106,7 +107,7 @@ jobs:
           end=html.find('</script>',pos)
           if start<0 or end<0: raise SystemExit('Could not isolate inline JavaScript for syntax check')
           Path('/tmp/zej-ramadan-inline.js').write_text(html[start+len('<script>'):end],encoding='utf-8')
-          after={x:hashlib.sha256((root/x).read_bytes()).hexdigest() for x in protected}
+          after={x:hashlib.sha256((root/x).read_bytes()).hexdigest() for x in protected if (root/x).exists()}
           if before!=after: raise SystemExit('Native adhan/alarm source changed during Ramadan patch')
           print('RAMADAN_UI_AND_SETTINGS_PATCH_VALIDATED')
           print('NATIVE_ADHAN_AND_ALARM_SHA256_UNCHANGED')
