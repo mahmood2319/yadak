@@ -18,9 +18,9 @@ if s.count(needle)!=1: raise SystemExit("NativeBridge update anchor mismatch")
 s=s.replace(needle,repl,1)
 needle2='''  for(android.widget.RemoteViews rv:views){
    rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
-repl2='''  int cardColor=PrayerCardColorReceiver.colorFor(System.currentTimeMillis());
+repl2='''  int cardDrawable=PrayerCardColorReceiver.drawableFor(System.currentTimeMillis());
   for(android.widget.RemoteViews rv:views){
-   rv.setInt(R.id.zej_lock_root,"setBackgroundColor",cardColor);
+   rv.setInt(R.id.zej_lock_root,"setBackgroundResource",cardDrawable);
    rv.setTextViewText(R.id.zej_lock_brand,"زیج");'''
 if s.count(needle2)!=1: raise SystemExit("RemoteViews anchor mismatch")
 s=s.replace(needle2,repl2,1)
@@ -31,6 +31,10 @@ for name in ["notification_zej_prayer_compact.xml","notification_zej_prayer_expa
     x=p.read_text(encoding="utf-8")
     x=x.replace('<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"','<LinearLayout android:id="@+id/zej_lock_root" xmlns:android="http://schemas.android.com/apk/res/android"',1)
     p.write_text(x,encoding="utf-8")
+
+for i,color in enumerate(["#FFE6D6","#E0F0E8","#DCEBFA","#EAE1F5","#FFF0C9","#D9EEF0","#F3DFE8","#E8E8DC"]):
+    drawable=root/"res/drawable"/f"zej_lock_color_{i}.xml"
+    drawable.write_text("""<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n <solid android:color="%s"/>\n <corners android:radius="22dp"/>\n <stroke android:width="1dp" android:color="#D7B48D"/>\n</shape>\n""" % color,encoding="utf-8")
 
 receiver=root/"java/ir/yadak/app/PrayerCardColorReceiver.java"
 receiver.write_text(r'''package ir.yadak.app;
@@ -53,6 +57,12 @@ public class PrayerCardColorReceiver extends BroadcastReceiver {
   private static final int[] COLORS={0xFFFFE6D6,0xFFE0F0E8,0xFFDCEBFA,0xFFEAE1F5,0xFFFFF0C9,0xFFD9EEF0,0xFFF3DFE8,0xFFE8E8DC};
 
   public static int colorFor(long now){long slot=Math.floorDiv(now,THREE_HOURS);return COLORS[(int)Math.floorMod(slot,COLORS.length)];}
+  public static int drawableFor(long now){long slot=Math.floorDiv(now,THREE_HOURS);int i=(int)Math.floorMod(slot,COLORS.length);switch(i){
+    case 0:return R.drawable.zej_lock_color_0;case 1:return R.drawable.zej_lock_color_1;
+    case 2:return R.drawable.zej_lock_color_2;case 3:return R.drawable.zej_lock_color_3;
+    case 4:return R.drawable.zej_lock_color_4;case 5:return R.drawable.zej_lock_color_5;
+    case 6:return R.drawable.zej_lock_color_6;default:return R.drawable.zej_lock_color_7;
+  }}
   public static void schedule(Context c){
     long now=System.currentTimeMillis(),next=(Math.floorDiv(now,THREE_HOURS)+1)*THREE_HOURS;
     Intent i=new Intent(c,PrayerCardColorReceiver.class);
@@ -86,7 +96,7 @@ public class PrayerCardColorReceiver extends BroadcastReceiver {
       RemoteViews compact=new RemoteViews(c.getPackageName(),R.layout.notification_zej_prayer_compact);
       RemoteViews expanded=new RemoteViews(c.getPackageName(),R.layout.notification_zej_prayer_expanded);
       for(RemoteViews rv:new RemoteViews[]{compact,expanded}){
-        rv.setInt(R.id.zej_lock_root,"setBackgroundColor",colorFor(System.currentTimeMillis()));
+        rv.setInt(R.id.zej_lock_root,"setBackgroundResource",drawableFor(System.currentTimeMillis()));
         rv.setTextViewText(R.id.zej_lock_brand,"زیج");
         rv.setTextViewText(R.id.zej_lock_date,date+"  ·  "+time);
         rv.setTextViewText(R.id.zej_lock_city,city);
