@@ -94,7 +94,10 @@ old="if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='fu
 new="if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();if(window.YadakNative&&typeof YadakNative.cancelPrayerCountdowns==='function')YadakNative.cancelPrayerCountdowns();return;}"
 if old in s:s=s.replace(old,new,1)
 elif "cancelPrayerCountdowns()" not in s: raise SystemExit("Prayer location clear branch changed")
-clearOld="function yadakPrayerClearLocation(){try{localStorage.removeItem(YADAK_PRAYER_LOCATION_KEY)}catch(e){}";clearNew=clearOld+"if(window.YadakNative&&typeof YadakNative.cancelPrayerCountdowns==='function')YadakNative.cancelPrayerCountdowns();";if(s.includes(clearOld))s=s.replace(clearOld,clearNew,1);else if(!s.includes("function yadakPrayerClearLocation(){try{localStorage.removeItem(YADAK_PRAYER_LOCATION_KEY)}catch(e){}if(window.YadakNative&&typeof YadakNative.cancelPrayerCountdowns==='function')"))throw new Error("Clear-location anchor changed");
+clear_old="function yadakPrayerClearLocation(){try{localStorage.removeItem(YADAK_PRAYER_LOCATION_KEY)}catch(e){}"
+clear_new=clear_old+"if(window.YadakNative&&typeof YadakNative.cancelPrayerCountdowns==='function')YadakNative.cancelPrayerCountdowns();"
+if clear_old in s:s=s.replace(clear_old,clear_new,1)
+elif "cancelPrayerCountdowns()" not in s:raise SystemExit("Clear-location anchor changed")
 
 anchor="const grid=$('prayerTimesGrid');grid.innerHTML=items.map"
 insert="const countdownEvents=[];for(let offset=0;offset<60;offset++){const d=new Date(day.getTime()+offset*86400000),daily=offset===0?times:yadakPrayerComputeForDate(loc,d,tz);for(const [name,mins] of [['اذان صبح',daily.fajr],['اذان ظهر',daily.noon],['اذان مغرب',daily.maghrib]]){if(!Number.isFinite(mins))continue;const at=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+(mins-tz*60)*60000;if(at>Date.now())countdownEvents.push({name,at});}}if(window.YadakNative&&typeof YadakNative.schedulePrayerCountdowns==='function')YadakNative.schedulePrayerCountdowns(loc.cityName||loc.name||'موقعیت انتخاب‌شده',JSON.stringify(countdownEvents));const grid=$('prayerTimesGrid');grid.innerHTML=items.map"
