@@ -15,6 +15,7 @@ on:
       - '.github/patches/zej-notebook-pro-v1.js'
       - '.github/patches/zej-home-performance-theme-v1.js'
       - '.github/patches/zej-home-display-choice-v1.py'
+      - '.github/patches/zej-quran-search-v1.py'
 
 permissions:
   contents: read
@@ -29,7 +30,7 @@ jobs:
       - name: Checkout 1.0.72 source baseline
         uses: actions/checkout@v4
         with:
-          ref: feat/zej-1.0.72-native-alarm-theme-cleanup
+          ref: feature/zej-ramadan-quran-search-settings
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -71,6 +72,22 @@ jobs:
           unzip -q Zej_1.0.40_Source.zip -d project
           test -f project/native-android/app/src/main/AndroidManifest.xml
           test -f project/native-android/app/src/main/assets/index.html
+      - name: Add Quran surah and ayah search with sourced surah notes
+        run: |
+          python3 .github/patches/zej-quran-search-v1.py
+          python3 - <<'PY'
+          from pathlib import Path
+          for p in [Path('project/index.html'),Path('project/native-android/app/src/main/assets/index.html')]:
+              if not p.exists(): continue
+              h=p.read_text(encoding='utf-8')
+              assert 'id="quranSearchPanel"' in h
+              assert 'id="quranSurahSearch"' in h
+              assert 'id="quranAyahSearch"' in h
+              assert 'id="quranSurahInfo"' in h
+              assert 'ZEJ_QURAN_SEARCH_V1' in h
+              assert 'yadakQuranOpenSearchHit' in h
+          print('ZEJ_QURAN_SEARCH_AND_SURAH_INFO_VALIDATED')
+          PY
       - name: Inspect independent reminder notification implementation
         run: |
           python3 - <<'PY'
