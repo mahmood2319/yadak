@@ -54,21 +54,26 @@ if rcv.exists() and "class PrayerCountdownReceiver" not in rcv.read_text(encodin
 rcv.write_text(receiver,encoding="utf-8")
 
 s=main.read_text(encoding="utf-8")
+if "import android.app.NotificationManager;" not in s:
+    s=s.replace("import android.app.Activity;","import android.app.Activity;import android.app.NotificationManager;",1)
 if "static volatile MainActivity foregroundActivity;" not in s:
-    old="public class MainActivity extends Activity {\n private WebView web;"
-    if old not in s: raise SystemExit("MainActivity class anchor missing")
-    s=s.replace(old,"public class MainActivity extends Activity {\n private static volatile MainActivity foregroundActivity;\n private WebView web;",1)
-old="@Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);"
-new="@Override public void onCreate(Bundle b){super.onCreate(b);if(getIntent()!=null&&getIntent().getBooleanExtra(\"zej_prayer_countdown\",false)){if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}web=new WebView(this);"
-if old in s:s=s.replace(old,new,1)
-elif 'getIntent().getBooleanExtra("zej_prayer_countdown"' not in s: raise SystemExit("MainActivity onCreate anchor missing")
-old="v.postDelayed(()->v.evaluateJavascript(\"if(typeof scheduleReminders==='function')scheduleReminders();if(typeof yadakAdhanSchedule==='function')yadakAdhanSchedule();\",null),500);dispatchPendingEvent();"
-new="v.postDelayed(()->{v.evaluateJavascript(\"if(typeof scheduleReminders==='function')scheduleReminders();if(typeof yadakAdhanSchedule==='function')yadakAdhanSchedule();\",null);showPrayerCountdownFromIntent();},500);dispatchPendingEvent();"
-if old in s:s=s.replace(old,new,1)
-elif "showPrayerCountdownFromIntent();" not in s: raise SystemExit("MainActivity page-finished anchor missing")
-old="@Override protected void onResume(){super.onResume();if(web!=null){"
-if old in s:s=s.replace(old,"@Override protected void onResume(){super.onResume();foregroundActivity=this;if(web!=null){",1)
-elif "foregroundActivity=this;" not in s: raise SystemExit("MainActivity onResume anchor missing")
+    cm=re.search(r"public class MainActivity extends Activity\s*\{",s)
+    if not cm: raise SystemExit("MainActivity class declaration missing")
+    s=s[:cm.end()]+"\n private static volatile MainActivity foregroundActivity;"+s[cm.end():]
+if 'getIntent().getBooleanExtra("zej_prayer_countdown"' not in s:
+    om=re.search(r"@Override\s+(?:public|protected)\s+void\s+onCreate\s*\(\s*Bundle\s+(\w+)\s*\)\s*\{\s*super\.onCreate\(\1\);",s)
+    if not om: raise SystemExit("MainActivity onCreate/super anchor missing")
+    flags='''if(getIntent()!=null&&getIntent().getBooleanExtra("zej_prayer_countdown",false)){if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}'''
+    s=s[:om.end()]+flags+s[om.end():]
+if "showPrayerCountdownFromIntent();" not in s:
+    page=s.find("pageReady=true;")
+    if page<0: raise SystemExit("MainActivity pageReady callback missing")
+    page+=len("pageReady=true;")
+    s=s[:page]+"web.postDelayed(this::showPrayerCountdownFromIntent,700);"+s[page:]
+if "foregroundActivity=this;" not in s:
+    rm=re.search(r"@Override\s+(?:public|protected)\s+void\s+onResume\s*\(\s*\)\s*\{\s*super\.onResume\(\);",s)
+    if not rm: raise SystemExit("MainActivity onResume anchor missing")
+    s=s[:rm.end()]+"foregroundActivity=this;"+s[rm.end():]
 anchor=" @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){"
 methods=r''' @Override protected void onPause(){if(foregroundActivity==this)foregroundActivity=null;super.onPause();}
  @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(intent!=null&&intent.getBooleanExtra("zej_prayer_countdown",false)){if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if(pageReady)showPrayerCountdownFromIntent();}}
