@@ -4382,6 +4382,24 @@ jobs:
           print('PHOTO_BACKGROUND_DISABLED; OWL_CLOCK_DATE_PRAYER_AND_COUNTDOWN_UNCHANGED')
           print('ZEJ_VERSION_1_0_131_READY')
           PY
+      - name: Diagnose final 1.0.131 prayer page hooks before patching
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for p in [Path('project/native-android/app/src/main/assets/index.html'),Path('project/index.html')]:
+              if not p.exists(): continue
+              s=p.read_text(encoding='utf-8')
+              print('PRAYER_HTML_SOURCE',str(p),'SIZE',len(s))
+              for term in ['yadakPrayerTickCountdown','yadakNavigate','prayerCountdown','prayerNextTitle','prayerNextDetail']:
+                  print('PRAYER_HOOK',term,'COUNT',s.count(term),'FIRST',s.find(term))
+              names=re.findall(r'function\s+([A-Za-z0-9_$]+)\s*\([^)]*\)\s*\{',s)
+              print('PRAYER_COUNTDOWN_FUNCTION_CANDIDATES',[n for n in names if 'prayer' in n.lower() or 'count' in n.lower()])
+              for term in ['prayerCountdown','اذان بعدی','شمارش معکوس']:
+                  pos=s.find(term)
+                  if pos>=0: print('PRAYER_HTML_CONTEXT',term,repr(s[max(0,pos-350):pos+900]))
+          PY
+
       - name: Add automatic five-minute pre-adhan countdown (1.0.132)
         run: |
           set -euo pipefail
