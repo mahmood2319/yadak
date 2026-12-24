@@ -90,7 +90,7 @@ if ".PrayerCountdownReceiver" not in s:
 manifest.write_text(s,encoding="utf-8");ET.parse(manifest)
 
 s=html.read_text(encoding="utf-8")
-old="if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();if(window.YadakNative&&typeof YadakNative.cancelPrayerCountdowns==='function')YadakNative.cancelPrayerCountdowns();return;}"
+old="if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();return;}"
 new="if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();if(window.YadakNative&&typeof YadakNative.cancelPrayerCountdowns==='function')YadakNative.cancelPrayerCountdowns();return;}"
 if old in s:s=s.replace(old,new,1)
 elif "cancelPrayerCountdowns()" not in s: raise SystemExit("Prayer location clear branch changed")
