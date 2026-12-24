@@ -1081,6 +1081,13 @@ jobs:
           assert 'versionCode 76' in g and 'versionName "1.0.76"' in g
           print('NATIVE_ALARM_THEME_AND_LOCK_CARD_GUARDS_OK')
           PY
+      - name: Install uploaded adhan background image for native screens
+        run: |
+          git fetch --no-tags --depth=1 origin feat/zej-1.0.74-adhan-background
+          mkdir -p project/native-android/app/src/main/assets
+          git show FETCH_HEAD:assets/adhan_bg.webp > project/native-android/app/src/main/assets/adhan_bg.webp
+          test -s project/native-android/app/src/main/assets/adhan_bg.webp
+          echo "ADHAN_BACKGROUND_ASSET_READY"
       - name: Refresh native adhan playback and post-adhan reminder screens only
         run: |
           python3 - <<'PY'
@@ -3644,13 +3651,6 @@ jobs:
                   print('CALENDAR_CONTEXT',repr(s[max(0,pos-450):min(len(s),pos+650)]))
           PY
 
-      - name: Install uploaded adhan background image for native screens
-        run: |
-          git fetch --no-tags --depth=1 origin feat/zej-1.0.74-adhan-background
-          mkdir -p project/native-android/app/src/main/assets
-          git show FETCH_HEAD:assets/adhan_bg.webp > project/native-android/app/src/main/assets/adhan_bg.webp
-          test -s project/native-android/app/src/main/assets/adhan_bg.webp
-          echo "ADHAN_BACKGROUND_ASSET_READY"
       - name: Add independent Fajr iqama reminder and real app exit
         run: |
           python3 - <<'PY'
