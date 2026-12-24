@@ -2,6 +2,9 @@ name: Build Zej 1.0.134 signed release with preserved lock card
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-zej-1.0.134-release.yml'
 
 permissions:
   contents: write
