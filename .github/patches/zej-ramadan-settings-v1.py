@@ -90,7 +90,7 @@ function yadakRamadanBindSettings(){
  ["zejSaharEnabled","zejSaharLead","zejRamadanDailyEnabled","zejOrdinaryDailyEnabled"].forEach(id=>$(id)?.addEventListener("change",yadakRamadanSavePrefs));
 }
 function yadakSettingsOpen(which){
- const map={calendar:"calendar",prayer:"prayer",ramadan:"duas",quran:"quran",lock:"settings",appearance:"settings",general:"settings"};
+ const map={calendar:"calendar",prayer:"prayer",ramadan:"settings",quran:"quran",lock:"settings",appearance:"settings",general:"settings"};
  yadakNavigate(map[which]||"settings");
  let target=null;
  if(which==="lock")target=$("lockReminderSwitch");
@@ -99,6 +99,20 @@ function yadakSettingsOpen(which){
  if(which==="ramadan")target=$("zejRamadanPanel");
  if(which==="ramadan"&&$("zejRamadanSettings"))$("zejRamadanSettings").scrollIntoView({behavior:"smooth",block:"start"});
  else if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function yadakRamadanEnsureDuaLibrary(){
+ if(window.YADAK_DUA_LIBRARY_READY&&Array.isArray(window.YADAK_DUA_LIBRARY))return Promise.resolve(true);
+ if(window.zejRamadanDuaLoadPromise)return window.zejRamadanDuaLoadPromise;
+ if(Array.isArray(window.YADAK_DUA_LIBRARY)){
+  const seen=new Set(YADAK_DUAS.map(x=>x.title));YADAK_DUAS.unshift(...window.YADAK_DUA_LIBRARY.filter(x=>!seen.has(x.title)));
+  window.YADAK_DUA_LIBRARY_READY=true;return Promise.resolve(true);
+ }
+ window.zejRamadanDuaLoadPromise=new Promise(resolve=>{
+  const script=document.createElement("script");script.src="dua-library.js";script.async=true;
+  script.onload=()=>{try{const lib=window.YADAK_DUA_LIBRARY||[],seen=new Set(YADAK_DUAS.map(x=>x.title));YADAK_DUAS.unshift(...lib.filter(x=>!seen.has(x.title)));window.YADAK_DUA_LIBRARY_READY=true;resolve(true);yadakDuaRender("all");yadakRamadanTick()}catch(e){resolve(false)}};
+  script.onerror=()=>resolve(false);document.head.appendChild(script);
+ });
+ return window.zejRamadanDuaLoadPromise;
 }
 function yadakRamadanDuaByTitle(title){return Array.isArray(YADAK_DUAS)?YADAK_DUAS.findIndex(x=>x&&x.title===title):-1}
 function yadakRamadanShowDua(index,status,label){
@@ -120,6 +134,9 @@ function yadakRamadanTick(){
  const now=Date.now(),localDate=new Date(now+tz*3600000),day=new Date(Date.UTC(localDate.getUTCFullYear(),localDate.getUTCMonth(),localDate.getUTCDate()));
  let hijri;try{hijri=calendarParts(localDate,"hijri")}catch(e){hijri=null}
  const inRamadan=Number(hijri?.m)===9;
+ if((inRamadan&&(prefs.saharEnabled||prefs.ramadanDailyEnabled))||(!inRamadan&&prefs.ordinaryDailyEnabled)){
+  if(!window.YADAK_DUA_LIBRARY_READY){yadakRamadanEnsureDuaLibrary();panel.hidden=false;$("zejRamadanStatus").textContent="در حال آماده‌سازی متن دعاهای آفلاین…";$("zejRamadanTitle").textContent="🌙 همراه رمضان";return;}
+ }
  const today=yadakPrayerComputeForDate(loc,day,tz),fajrAt=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate())+(today.fajr-tz*60)*60000;
  const lead=prefs.saharLead*60000,saharIndex=yadakRamadanDuaByTitle("دعای سحر");
  if(inRamadan){
@@ -146,6 +163,11 @@ function yadakRamadanTick(){
  panel.hidden=true;
 }
 yadakRamadanBindSettings();
+const zejOriginalNavigate=window.yadakNavigate;
+if(typeof zejOriginalNavigate==="function"&&!zejOriginalNavigate.__zejRamadanDuaLoad){
+ const zejNavigateWithDuaLoad=function(view){const result=zejOriginalNavigate.apply(this,arguments);if(view==="duas"||view==="quran")yadakRamadanEnsureDuaLibrary();return result;};
+ zejNavigateWithDuaLoad.__zejRamadanDuaLoad=true;window.yadakNavigate=zejNavigateWithDuaLoad;
+}
 yadakRamadanTick();
 setInterval(yadakRamadanTick,30000);
 """
