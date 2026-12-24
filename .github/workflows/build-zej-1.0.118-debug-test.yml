@@ -1,4 +1,4 @@
-name: Build Zej 1.0.131 colorful lock card test (no release signing)
+name: Build Zej 1.0.133 prayer countdown test (no release signing)
 
 on:
   workflow_dispatch:
@@ -17,6 +17,7 @@ on:
       - '.github/patches/zej-home-display-choice-v1.py'
       - '.github/patches/zej-quran-search-v1.py'
       - '.github/patches/zej-ramadan-settings-v1.py'
+      - '.github/patches/zej-prayer-countdown-v1.py'
 
 permissions:
   contents: read
@@ -113,6 +114,21 @@ jobs:
           print('NATIVE_ADHAN_AND_ALARM_SHA256_UNCHANGED')
           PY
           node --check /tmp/zej-ramadan-inline.js
+
+      - name: Correct next-adhan countdown precision and day rollover
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-prayer-countdown-v1.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          assert 'Math.ceil((next.at-now)/1000)' in s
+          assert 'events.sort((a,b)=>a.at-b.at)' in s
+          assert 'YadakNative.updatePrayerStatus(cityName,next.name,next.at' in s
+          assert 'setInterval(yadakPrayerTickCountdown,1000)' in s
+          print('THREE_ADHAN_COUNTDOWN_AND_LOCK_CARD_SYNC_VALIDATED')
+          PY
 
       - name: Inspect independent reminder notification implementation
         run: |
@@ -4413,6 +4429,20 @@ jobs:
           print('ZEJ_VERSION_1.0.132_READY')
           PY
 
+      - name: Set Zej version 1.0.133 for precise prayer countdown
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          if 'versionCode 132' not in s or 'versionName "1.0.132"' not in s:
+              raise SystemExit('Expected verified v1.0.132 baseline before v1.0.133')
+          s=s.replace('versionCode 132','versionCode 133',1).replace('versionName "1.0.132"','versionName "1.0.133"',1)
+          p.write_text(s,encoding='utf-8')
+          assert 'versionCode 133' in p.read_text(encoding='utf-8')
+          print('ZEJ_VERSION_1.0.133_READY')
+          PY
+
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -4443,14 +4473,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='132'.*versionName='1.0.132'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='133'.*versionName='1.0.133'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.132-ramadan-dua-settings-test-apk
+          name: Zej-1.0.133-prayer-countdown-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
