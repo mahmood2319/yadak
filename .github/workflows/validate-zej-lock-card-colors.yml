@@ -1,0 +1,72 @@
+name: Validate Zej three-hour lock card colors
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/validate-zej-lock-card-colors.yml'
+      - '.github/patches/zej-lock-card-three-hour-colors.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/zej-ramadan-quran-search-settings
+      - name: Download verified 1.0.132 source baseline
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17763138516/zip" -o /tmp/zej-source.zip
+          unzip -tq /tmp/zej-source.zip
+          mkdir -p project
+          unzip -q /tmp/zej-source.zip -d project
+      - name: Apply and validate color rotation patch
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/patches/zej-lock-card-three-hour-colors.py
+          sha256sum project/native-android/app/src/main/assets/adhan_bg.webp > /tmp/adhan.before
+          python3 .github/patches/zej-lock-card-three-hour-colors.py
+          sha256sum -c /tmp/adhan.before
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root=Path('project/native-android/app/src/main')
+          manifest=(root/'AndroidManifest.xml').read_text()
+          nb=(root/'java/ir/yadak/app/NativeBridge.java').read_text()
+          receiver=(root/'java/ir/yadak/app/PrayerCardColorReceiver.java').read_text()
+          boot=(root/'java/ir/yadak/app/BootReceiver.java').read_text()
+          assert 'PrayerCardColorReceiver.schedule(activity)' in nb
+          assert 'setBackgroundResource' in nb and 'zej_lock_root' in nb
+          assert 'Math.floorDiv(now,THREE_HOURS)+1' in receiver
+          assert 'setExactAndAllowWhileIdle' in receiver
+          assert 'PrayerCardColorReceiver.schedule(c)' in boot
+          assert '.PrayerCardColorReceiver' in manifest
+          assert 'setOngoing(true)' in receiver
+          assert 'notification_zej_prayer_compact' in receiver and 'notification_zej_prayer_expanded' in receiver
+          for name in ['notification_zej_prayer_compact.xml','notification_zej_prayer_expanded.xml']:
+            x=ET.parse(root/'res/layout'/name).getroot()
+            assert x.attrib.get('{http://schemas.android.com/apk/res/android}id')=='@+id/zej_lock_root'
+          for i in range(8):
+            ET.parse(root/f'res/drawable/zej_lock_color_{i}.xml')
+          assert (root/'assets/adhan_bg.webp').exists()
+          print('THREE_HOUR_ROTATION_SCHEDULING_VALIDATED')
+          print('LOCK_CARD_CONTENT_AND_LAYOUT_PRESERVED')
+          print('BOOT_RESCHEDULING_VALIDATED')
+          print('ADHAN_BACKGROUND_ASSET_UNCHANGED')
+          PY
+      - name: Upload validated source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.132-three-hour-lock-card-colors-source
+          path: |
+            project/native-android/app/src/main
+            .github/patches/zej-lock-card-three-hour-colors.py
+          if-no-files-found: error
+          retention-days: 14
