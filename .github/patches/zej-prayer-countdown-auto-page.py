@@ -1,0 +1,127 @@
+from pathlib import Path
+import re, hashlib, subprocess, tempfile, xml.etree.ElementTree as ET
+
+base=Path("project/native-android/app/src/main")
+java=base/"java/ir/yadak/app"
+bridge=java/"NativeBridge.java"; main=java/"MainActivity.java"; boot=java/"BootReceiver.java"
+manifest=base/"AndroidManifest.xml"; html=base/"assets/index.html"
+for p in (bridge,main,boot,manifest,html):
+    if not p.is_file(): raise SystemExit("Missing 1.0.131 source: "+str(p))
+protected=[base/"assets/adhan_bg.webp",base/"res/layout/notification_zej_prayer_compact.xml",base/"res/layout/notification_zej_prayer_expanded.xml",java/"AlarmActivity.java",java/"AlarmReceiver.java",java/"AlarmService.java"]
+before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+
+def extract_method(src, marker):
+    a=src.find(marker)
+    if a<0: raise SystemExit("Method not found: "+marker)
+    b=src.find("{",a); depth=0
+    for i in range(b,len(src)):
+        if src[i]=="{": depth+=1
+        elif src[i]=="}":
+            depth-=1
+            if depth==0:return src[a:i+1]
+    raise SystemExit("Unbalanced method: "+marker)
+
+s=bridge.read_text(encoding="utf-8")
+lock_method=extract_method(s,"@JavascriptInterface public void updatePrayerStatus(")
+anchor=" @JavascriptInterface public void cancelFajrReminder(){cancelFajrReminder((Context)activity);}"
+methods=r''' @JavascriptInterface public boolean schedulePrayerCountdowns(String city,String eventsJson){try{if(city==null||city.trim().isEmpty())throw new IllegalArgumentException("Prayer city is empty");org.json.JSONArray events=new org.json.JSONArray(eventsJson==null?"[]":eventsJson);android.content.SharedPreferences p=activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);p.edit().putString("zej_countdown_city",city).putString("zej_countdown_events",events.toString()).apply();scheduleNextPrayerCountdown((Context)activity);return true;}catch(Exception e){android.util.Log.e("ZejPrayerCountdown","Could not save/schedule prayer countdowns",e);return false;}}
+ @JavascriptInterface public void cancelPrayerCountdowns(){cancelPrayerCountdowns((Context)activity);}
+ static void cancelPrayerCountdowns(Context c){Intent intent=new Intent(c,PrayerCountdownReceiver.class);PendingIntent pi=PendingIntent.getBroadcast(c,39043,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(pi);pi.cancel();c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().remove("zej_countdown_city").remove("zej_countdown_events").remove("zej_countdown_last_fired_at").apply();}
+ static void scheduleNextPrayerCountdown(Context c){try{android.content.SharedPreferences p=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);org.json.JSONArray events=new org.json.JSONArray(p.getString("zej_countdown_events","[]"));long now=System.currentTimeMillis(),last=p.getLong("zej_countdown_last_fired_at",0),bestFire=Long.MAX_VALUE,bestAt=0;String bestName="";for(int i=0;i<events.length();i++){org.json.JSONObject e=events.optJSONObject(i);if(e==null)continue;long at=e.optLong("at",0);String name=e.optString("name","");if(at<=now||at==last||name.trim().isEmpty())continue;long fire=at-300000L;if(fire<=now)fire=now+1200L;if(fire<bestFire){bestFire=fire;bestAt=at;bestName=name;}}Intent intent=new Intent(c,PrayerCountdownReceiver.class);AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);PendingIntent pi=PendingIntent.getBroadcast(c,39043,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);if(bestAt<=0){am.cancel(pi);pi.cancel();return;}intent.putExtra("prayer",bestName).putExtra("at",bestAt).putExtra("city",p.getString("zej_countdown_city","موقعیت انتخاب‌شده"));pi=PendingIntent.getBroadcast(c,39043,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms())throw new SecurityException("Exact alarm permission missing");if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,bestFire,pi);else am.setExact(AlarmManager.RTC_WAKEUP,bestFire,pi);android.util.Log.i("ZejPrayerCountdown","Scheduled "+bestName+" at "+bestFire+" for adhan "+bestAt);}catch(Exception e){android.util.Log.e("ZejPrayerCountdown","Could not schedule next countdown",e);}}
+'''
+if "schedulePrayerCountdowns(String city,String eventsJson)" not in s:
+    if s.count(anchor)!=1: raise SystemExit("NativeBridge insertion point changed")
+    s=s.replace(anchor,anchor+"\n"+methods,1)
+if extract_method(s,"@JavascriptInterface public void updatePrayerStatus(")!=lock_method: raise SystemExit("Lock-card renderer changed")
+bridge.write_text(s,encoding="utf-8")
+
+receiver=r'''package ir.yadak.app;
+import android.app.*;import android.content.*;import android.os.Build;
+public class PrayerCountdownReceiver extends BroadcastReceiver {
+ public static final String CHANNEL="zej_prayer_countdown_fullscreen";public static final int NOTIFICATION_ID=39043;
+ @Override public void onReceive(Context c,Intent in){long at=in.getLongExtra("at",0),now=System.currentTimeMillis();String prayer=in.getStringExtra("prayer"),city=in.getStringExtra("city");if(at<=now||prayer==null||prayer.trim().isEmpty()){NativeBridge.scheduleNextPrayerCountdown(c);return;}c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putLong("zej_countdown_last_fired_at",at).apply();NativeBridge.scheduleNextPrayerCountdown(c);if(MainActivity.showPrayerCountdownIfForeground(prayer,at,city))return;NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);if(Build.VERSION.SDK_INT>=26){NotificationChannel ch=nm.getNotificationChannel(CHANNEL);if(ch==null){ch=new NotificationChannel(CHANNEL,"زیج · شمارش معکوس اذان",NotificationManager.IMPORTANCE_HIGH);ch.setDescription("نمایش خودکار صفحهٔ شمارش معکوس پنج دقیقه پیش از اذان");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.setSound(null,null);ch.enableVibration(false);nm.createNotificationChannel(ch);}}Intent show=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("zej_prayer_countdown",true).putExtra("prayer",prayer).putExtra("at",at).putExtra("city",city==null?"موقعیت انتخاب‌شده":city);PendingIntent full=PendingIntent.getActivity(c,NOTIFICATION_ID,show,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,CHANNEL):new Notification.Builder(c);b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("۵ دقیقه تا "+prayer).setContentText((city==null?"":city+" · ")+"شمارش معکوس تا اذان").setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setOngoing(false).setOnlyAlertOnce(true).setFullScreenIntent(full,true).setContentIntent(full).setSound(null).setVibrate(new long[0]);nm.notify(NOTIFICATION_ID,b.build());}
+}
+'''
+rcv=java/"PrayerCountdownReceiver.java"
+if rcv.exists() and "class PrayerCountdownReceiver" not in rcv.read_text(encoding="utf-8"): raise SystemExit("Unexpected receiver file")
+rcv.write_text(receiver,encoding="utf-8")
+
+s=main.read_text(encoding="utf-8")
+if "static volatile MainActivity foregroundActivity;" not in s:
+    old="public class MainActivity extends Activity {\n private WebView web;"
+    if old not in s: raise SystemExit("MainActivity class anchor missing")
+    s=s.replace(old,"public class MainActivity extends Activity {\n private static volatile MainActivity foregroundActivity;\n private WebView web;",1)
+old="@Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);"
+new="@Override public void onCreate(Bundle b){super.onCreate(b);if(getIntent()!=null&&getIntent().getBooleanExtra(\"zej_prayer_countdown\",false)){if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}web=new WebView(this);"
+if old in s:s=s.replace(old,new,1)
+elif 'getIntent().getBooleanExtra("zej_prayer_countdown"' not in s: raise SystemExit("MainActivity onCreate anchor missing")
+old="v.postDelayed(()->v.evaluateJavascript(\"if(typeof scheduleReminders==='function')scheduleReminders();if(typeof yadakAdhanSchedule==='function')yadakAdhanSchedule();\",null),500);dispatchPendingEvent();"
+new="v.postDelayed(()->{v.evaluateJavascript(\"if(typeof scheduleReminders==='function')scheduleReminders();if(typeof yadakAdhanSchedule==='function')yadakAdhanSchedule();\",null);showPrayerCountdownFromIntent();},500);dispatchPendingEvent();"
+if old in s:s=s.replace(old,new,1)
+elif "showPrayerCountdownFromIntent();" not in s: raise SystemExit("MainActivity page-finished anchor missing")
+old="@Override protected void onResume(){super.onResume();if(web!=null){"
+if old in s:s=s.replace(old,"@Override protected void onResume(){super.onResume();foregroundActivity=this;if(web!=null){",1)
+elif "foregroundActivity=this;" not in s: raise SystemExit("MainActivity onResume anchor missing")
+anchor=" @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){"
+methods=r''' @Override protected void onPause(){if(foregroundActivity==this)foregroundActivity=null;super.onPause();}
+ @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(intent!=null&&intent.getBooleanExtra("zej_prayer_countdown",false)){if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);if(pageReady)showPrayerCountdownFromIntent();}}
+ static boolean showPrayerCountdownIfForeground(String prayer,long at,String city){MainActivity a=foregroundActivity;if(a==null||a.isFinishing()||a.web==null)return false;a.runOnUiThread(()->{Intent i=new Intent(a,MainActivity.class).putExtra("zej_prayer_countdown",true).putExtra("prayer",prayer).putExtra("at",at).putExtra("city",city==null?"موقعیت انتخاب‌شده":city);a.setIntent(i);a.showPrayerCountdownFromIntent();});return true;}
+ private void showPrayerCountdownFromIntent(){if(web==null||!pageReady||getIntent()==null||!getIntent().getBooleanExtra("zej_prayer_countdown",false))return;String prayer=getIntent().getStringExtra("prayer");long at=getIntent().getLongExtra("at",0);if(at<=0)return;String js="if(typeof yadakNavigate==='function')yadakNavigate('prayer');window.zejAutoPrayerCountdownName="+org.json.JSONObject.quote(prayer==null?"اذان":prayer)+";window.zejAutoPrayerCountdownStopAt="+at+";if(typeof yadakPrayerTickCountdown==='function')yadakPrayerTickCountdown();";web.postDelayed(()->{web.evaluateJavascript(js,null);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(PrayerCountdownReceiver.NOTIFICATION_ID);getIntent().removeExtra("zej_prayer_countdown");},250);}
+'''
+if "showPrayerCountdownFromIntent(){" not in s:
+    if s.count(anchor)!=1: raise SystemExit("MainActivity lifecycle insertion point missing")
+    s=s.replace(anchor,methods+anchor,1)
+main.write_text(s,encoding="utf-8")
+
+s=boot.read_text(encoding="utf-8")
+if "NativeBridge.scheduleNextPrayerCountdown(c);" not in s:
+    old="if(!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()))return;"
+    new="String action=i.getAction();if(!Intent.ACTION_BOOT_COMPLETED.equals(action)&&!Intent.ACTION_TIME_CHANGED.equals(action)&&!Intent.ACTION_TIMEZONE_CHANGED.equals(action)&&!Intent.ACTION_MY_PACKAGE_REPLACED.equals(action))return;NativeBridge.scheduleNextPrayerCountdown(c);"
+    if old not in s: raise SystemExit("BootReceiver action guard changed")
+    s=s.replace(old,new,1)
+boot.write_text(s,encoding="utf-8")
+
+s=manifest.read_text(encoding="utf-8")
+if ".PrayerCountdownReceiver" not in s:
+    old='<receiver android:name=".BootReceiver" android:enabled="true" android:exported="false">\n            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>\n        </receiver>'
+    new='<receiver android:name=".PrayerCountdownReceiver" android:exported="false"/>\n        <receiver android:name=".BootReceiver" android:enabled="true" android:exported="false">\n            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>\n        </receiver>'
+    if old not in s: raise SystemExit("Manifest receiver insertion point changed")
+    s=s.replace(old,new,1)
+manifest.write_text(s,encoding="utf-8");ET.parse(manifest)
+
+s=html.read_text(encoding="utf-8")
+old="if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();return;}"
+new="if(!loc){if(window.YadakNative&&typeof YadakNative.cancelFajrReminder==='function')YadakNative.cancelFajrReminder();if(window.YadakNative&&typeof YadakNative.cancelPrayerCountdowns==='function')YadakNative.cancelPrayerCountdowns();return;}"
+if old in s:s=s.replace(old,new,1)
+elif "cancelPrayerCountdowns()" not in s: raise SystemExit("Prayer location clear branch changed")
+anchor="const grid=$('prayerTimesGrid');grid.innerHTML=items.map"
+insert="const countdownEvents=[];for(let offset=0;offset<60;offset++){const d=new Date(day.getTime()+offset*86400000),daily=offset===0?times:yadakPrayerComputeForDate(loc,d,tz);for(const [name,mins] of [['اذان صبح',daily.fajr],['اذان ظهر',daily.noon],['اذان مغرب',daily.maghrib]]){if(!Number.isFinite(mins))continue;const at=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+(mins-tz*60)*60000;if(at>Date.now())countdownEvents.push({name,at});}}if(window.YadakNative&&typeof YadakNative.schedulePrayerCountdowns==='function')YadakNative.schedulePrayerCountdowns(loc.cityName||loc.name||'موقعیت انتخاب‌شده',JSON.stringify(countdownEvents));const grid=$('prayerTimesGrid');grid.innerHTML=items.map"
+if anchor in s:s=s.replace(anchor,insert,1)
+elif "schedulePrayerCountdowns(loc.cityName" not in s: raise SystemExit("Prayer calculation schedule insertion point changed")
+needle="function yadakPrayerTickCountdown(){const loc=yadakPrayerReadLocation();"
+replacement='function yadakPrayerTickCountdown(){if(window.zejAutoPrayerCountdownStopAt&&Date.now()>=window.zejAutoPrayerCountdownStopAt){const cd=$("prayerCountdown"),title=$("prayerNextTitle"),detail=$("prayerNextDetail"),name=window.zejAutoPrayerCountdownName||"اذان";if(cd)cd.textContent="۰۰:۰۰:۰۰";if(title)title.textContent="وقت "+name+" فرا رسید";if(detail)detail.textContent="شمارش معکوس به پایان رسید";return;}const loc=yadakPrayerReadLocation();'
+if needle in s:s=s.replace(needle,replacement,1)
+elif "شمارش معکوس به پایان رسید" not in s: raise SystemExit("Countdown stop insertion point changed")
+needle="function yadakNavigate(view){\n const target=$(view);"
+replacement='function yadakNavigate(view){\n if(view!=="prayer")window.zejAutoPrayerCountdownStopAt=0;\n const target=$(view);'
+if needle in s:s=s.replace(needle,replacement,1)
+elif 'if(view!=="prayer")window.zejAutoPrayerCountdownStopAt=0;' not in s: raise SystemExit("Navigation reset insertion point changed")
+html.write_text(s,encoding="utf-8")
+
+for p in base.rglob("*.xml"): ET.parse(p)
+scripts=re.findall(r"<script[^>]*>(.*?)</script>",html.read_text(encoding="utf-8"),re.S|re.I)
+with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8") as f:
+    f.write("\n".join(scripts));f.flush();subprocess.run(["node","--check",f.name],check=True)
+assert extract_method(bridge.read_text(encoding="utf-8"),"@JavascriptInterface public void updatePrayerStatus(")==lock_method
+assert "setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,bestFire,pi)" in bridge.read_text(encoding="utf-8")
+assert "setFullScreenIntent(full,true)" in rcv.read_text(encoding="utf-8")
+assert "schedulePrayerCountdowns(loc.cityName" in html.read_text(encoding="utf-8")
+after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+if before!=after: raise SystemExit("Protected adhan background, lock-card layouts, or alarm files changed")
+print("ZEJ_PRAYER_COUNTDOWN_AUTO_PAGE_VALIDATED")
+print("EXACT_ALARM_T_MINUS_5_MINUTES_FOR_FAJR_DHUHR_MAGHRIB_60_DAYS")
+print("FOREGROUND_DIRECT_NAVIGATION_AND_BACKGROUND_FULL_SCREEN_INTENT")
+print("LOCKSCREEN_WAKE_AND_EXISTING_PRAYER_PAGE_REUSED")
+print("BOOT_CLOCK_AND_TIMEZONE_RESCHEDULING_ENABLED")
+print("COUNTDOWN_STOPS_AT_ADHAN")
+print("LOCK_CARD_RENDERER_LAYOUTS_ALARM_CLASSES_AND_ADHAN_BACKGROUND_UNCHANGED")
