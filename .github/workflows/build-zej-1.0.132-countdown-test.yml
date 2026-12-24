@@ -41,6 +41,9 @@ jobs:
           mkdir -p .github/patches
           git show FETCH_HEAD:.github/patches/zej-prayer-countdown-auto-page.py > .github/patches/zej-prayer-countdown-auto-page.py
           test -s .github/patches/zej-prayer-countdown-auto-page.py
+          git fetch --no-tags --depth=1 origin 0d75158a006109c6afa4afe46c433f1bdf075f4a
+          git show FETCH_HEAD:.github/patches/zej-lock-card-eight-color-refresh.py > .github/patches/zej-lock-card-eight-color-refresh.py
+          test -s .github/patches/zej-lock-card-eight-color-refresh.py
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
