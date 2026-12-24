@@ -22,9 +22,11 @@ def extract_method(src, marker):
     raise SystemExit("Unbalanced method: "+marker)
 
 s=bridge.read_text(encoding="utf-8")
-lock_method=extract_method(s,"@JavascriptInterface public void updatePrayerStatus(")
-# The early 1.0.131 inspection snapshot contains an invalid return value in this void method.
-if "return false;" in lock_method:
+lock_marker="@JavascriptInterface public boolean updatePrayerStatus("
+if lock_marker not in s: lock_marker="@JavascriptInterface public void updatePrayerStatus("
+lock_method=extract_method(s,lock_marker)
+# The early source-inspection snapshot has a void method; final 1.0.131 uses a boolean result.
+if "void updatePrayerStatus(" in lock_marker and "return false;" in lock_method:
     corrected_lock_method=lock_method.replace("return false;","return;",1)
     s=s.replace(lock_method,corrected_lock_method,1)
     lock_method=corrected_lock_method
@@ -37,7 +39,7 @@ methods=r''' @JavascriptInterface public boolean schedulePrayerCountdowns(String
 if "schedulePrayerCountdowns(String city,String eventsJson)" not in s:
     if s.count(anchor)!=1: raise SystemExit("NativeBridge insertion point changed")
     s=s.replace(anchor,anchor+"\n"+methods,1)
-if extract_method(s,"@JavascriptInterface public void updatePrayerStatus(")!=lock_method: raise SystemExit("Lock-card renderer changed")
+if extract_method(s,lock_marker)!=lock_method: raise SystemExit("Lock-card renderer changed")
 bridge.write_text(s,encoding="utf-8")
 
 receiver=r'''package ir.yadak.app;
@@ -122,7 +124,7 @@ for p in base.rglob("*.xml"): ET.parse(p)
 scripts=re.findall(r"<script[^>]*>(.*?)</script>",html.read_text(encoding="utf-8"),re.S|re.I)
 with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8") as f:
     f.write("\n".join(scripts));f.flush();subprocess.run(["node","--check",f.name],check=True)
-assert extract_method(bridge.read_text(encoding="utf-8"),"@JavascriptInterface public void updatePrayerStatus(")==lock_method
+assert extract_method(bridge.read_text(encoding="utf-8"),lock_marker)==lock_method
 assert "setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,bestFire,pi)" in bridge.read_text(encoding="utf-8")
 assert "setFullScreenIntent(full,true)" in rcv.read_text(encoding="utf-8")
 assert "schedulePrayerCountdowns(loc.cityName" in html.read_text(encoding="utf-8")
