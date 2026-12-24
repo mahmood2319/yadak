@@ -1,4 +1,4 @@
-name: Validate Zej Quran Arabic surah search
+name: Validate Zej Quran search and verse navigation
 
 on:
   workflow_dispatch:
@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/validate-zej-quran-search.yml'
       - '.github/patches/zej-quran-arabic-surah-search.py'
+      - '.github/patches/zej-quran-ayah-search-navigation.py'
 
 permissions:
   contents: read
@@ -34,10 +35,11 @@ jobs:
           mkdir -p project
           unzip -q /tmp/zej-source.zip -d project
 
-      - name: Apply Arabic and Persian surah search
+      - name: Apply Quran search improvements
         run: |
           set -euo pipefail
           python3 .github/patches/zej-quran-arabic-surah-search.py
+          python3 .github/patches/zej-quran-ayah-search-navigation.py
           python3 - <<'PY'
           from pathlib import Path
           import re, subprocess, tempfile
@@ -47,7 +49,11 @@ jobs:
           assert s.count('const YADAK_QURAN_ARABIC_NAMES=') == 1
           assert 'yadakQuranNormalize(x.arabic).includes(q)' in s
           assert "yadakQuranChooseSurah('+x.id+')" in s
+          assert 'data-ayah="' in s
+          assert 'quran-ayah[data-ayah="' in s
+          assert 'نتایج فعلی کامل نیستند' in s
           scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',s,re.I)
+          assert scripts, 'No inline scripts found for syntax validation'
           for i,js in enumerate(scripts):
             if not js.strip(): continue
             with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as f:
@@ -55,15 +61,17 @@ jobs:
               r=subprocess.run(['node','--check',f.name],capture_output=True,text=True)
               if r.returncode: raise SystemExit(f'Inline JavaScript {i} failed: {r.stderr}')
           print('PERSIAN_AND_ARABIC_SURAH_SEARCH_VALIDATED')
+          print('AYAH_SEARCH_AND_EXACT_VERSE_NAVIGATION_VALIDATED')
           print('ALL_INLINE_JAVASCRIPT_SYNTAX_VALIDATED')
           PY
 
       - name: Upload validated Zej Quran source
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.132-quran-arabic-search-source
+          name: Zej-1.0.132-quran-search-source
           path: |
             project/native-android/app/src/main/assets/index.html
             .github/patches/zej-quran-arabic-surah-search.py
+            .github/patches/zej-quran-ayah-search-navigation.py
           if-no-files-found: error
           retention-days: 14
