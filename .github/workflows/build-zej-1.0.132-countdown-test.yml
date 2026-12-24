@@ -36,7 +36,7 @@ jobs:
 
       - name: Retrieve the new countdown patch without changing the 1.0.131 baseline
         run: |
-          git fetch --no-tags --depth=1 origin 8ce64697ebfdffe3a4a46327f167aee9145da82a
+          git fetch --no-tags --depth=1 origin b6b8e3f33843363be3d322db8b844e0bd8bcea46
           mkdir -p .github/patches
           git show FETCH_HEAD:.github/patches/zej-prayer-countdown-auto-page.py > .github/patches/zej-prayer-countdown-auto-page.py
           test -s .github/patches/zej-prayer-countdown-auto-page.py
