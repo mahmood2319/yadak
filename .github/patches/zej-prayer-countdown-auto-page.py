@@ -115,14 +115,15 @@ anchor="const grid=$('prayerTimesGrid');grid.innerHTML=items.map"
 insert="const countdownEvents=[];for(let offset=0;offset<60;offset++){const d=new Date(day.getTime()+offset*86400000),daily=offset===0?times:yadakPrayerComputeForDate(loc,d,tz);for(const [name,mins] of [['اذان صبح',daily.fajr],['اذان ظهر',daily.noon],['اذان مغرب',daily.maghrib]]){if(!Number.isFinite(mins))continue;const at=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+(mins-tz*60)*60000;if(at>Date.now())countdownEvents.push({name,at});}}if(window.YadakNative&&typeof YadakNative.schedulePrayerCountdowns==='function')YadakNative.schedulePrayerCountdowns(loc.cityName||loc.name||'موقعیت انتخاب‌شده',JSON.stringify(countdownEvents));const grid=$('prayerTimesGrid');grid.innerHTML=items.map"
 if anchor in s:s=s.replace(anchor,insert,1)
 elif "schedulePrayerCountdowns(loc.cityName" not in s: raise SystemExit("Prayer calculation schedule insertion point changed")
-needle="function yadakPrayerTickCountdown(){const loc=yadakPrayerReadLocation();"
-replacement='function yadakPrayerTickCountdown(){if(window.zejAutoPrayerCountdownStopAt&&Date.now()>=window.zejAutoPrayerCountdownStopAt){const cd=$("prayerCountdown"),title=$("prayerNextTitle"),detail=$("prayerNextDetail"),name=window.zejAutoPrayerCountdownName||"اذان";if(cd)cd.textContent="۰۰:۰۰:۰۰";if(title)title.textContent="وقت "+name+" فرا رسید";if(detail)detail.textContent="شمارش معکوس به پایان رسید";return;}const loc=yadakPrayerReadLocation();'
-if needle in s:s=s.replace(needle,replacement,1)
-elif "شمارش معکوس به پایان رسید" not in s: raise SystemExit("Countdown stop insertion point changed")
-needle="function yadakNavigate(view){\n const target=$(view);"
-replacement='function yadakNavigate(view){\n if(view!=="prayer")window.zejAutoPrayerCountdownStopAt=0;\n const target=$(view);'
-if needle in s:s=s.replace(needle,replacement,1)
-elif 'if(view!=="prayer")window.zejAutoPrayerCountdownStopAt=0;' not in s: raise SystemExit("Navigation reset insertion point changed")
+if "شمارش معکوس به پایان رسید" not in s:
+    tick=re.search(r"function\s+yadakPrayerTickCountdown\s*\(\s*\)\s*\{",s)
+    if not tick: raise SystemExit("Existing prayer countdown tick function missing")
+    guard='''if(window.zejAutoPrayerCountdownStopAt&&Date.now()>=window.zejAutoPrayerCountdownStopAt){const cd=$("prayerCountdown"),title=$("prayerNextTitle"),detail=$("prayerNextDetail"),name=window.zejAutoPrayerCountdownName||"اذان";if(cd)cd.textContent="۰۰:۰۰:۰۰";if(title)title.textContent="وقت "+name+" فرا رسید";if(detail)detail.textContent="شمارش معکوس به پایان رسید";return;}'''
+    s=s[:tick.end()]+guard+s[tick.end():]
+if 'if(view!=="prayer")window.zejAutoPrayerCountdownStopAt=0;' not in s:
+    nav=re.search(r"function\s+yadakNavigate\s*\(\s*view\s*\)\s*\{",s)
+    if not nav: raise SystemExit("Prayer page navigation function missing")
+    s=s[:nav.end()]+'if(view!=="prayer")window.zejAutoPrayerCountdownStopAt=0;'+s[nav.end():]
 html.write_text(s,encoding="utf-8")
 
 for p in base.rglob("*.xml"): ET.parse(p)
