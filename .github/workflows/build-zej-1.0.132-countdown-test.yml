@@ -1,4 +1,4 @@
-name: Build Zej 1.0.132 automatic pre-adhan countdown test (exact 1.0.131 base)
+name: Build Zej 1.0.133 countdown and eight-color lock-card test (exact 1.0.131 base)
 
 on:
   workflow_dispatch:
@@ -17,6 +17,7 @@ on:
       - '.github/patches/zej-home-display-choice-v1.py'
       - '.github/patches/zej-quran-search-v1.py'
       - '.github/patches/zej-prayer-countdown-auto-page.py'
+      - '.github/patches/zej-lock-card-eight-color-refresh.py'
       - '.github/workflows/build-zej-1.0.132-countdown-test.yml'
 
 permissions:
@@ -4417,6 +4418,12 @@ jobs:
           print('ZEJ_1_0_132_COUNTDOWN_SOURCE_READY_FROM_EXACT_131')
           PY
 
+      - name: Refresh lock-card colors every three hours (1.0.133)
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-lock-card-eight-color-refresh.py
+          echo "ZEJ_1_0_133_EIGHT_COLOR_LOCK_CARD_REFRESH_READY"
+
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -4446,14 +4453,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='132'.*versionName='1.0.132'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='133'.*versionName='1.0.133'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.132-auto-countdown-test-apk
+          name: Zej-1.0.133-countdown-eight-color-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
