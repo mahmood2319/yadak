@@ -1098,6 +1098,7 @@ jobs:
           java=base/'java/ir/yadak/app'
           alarm=java/'AlarmActivity.java'
           fajr=java/'FajrReminderActivity.java'
+          has_fajr=fajr.is_file()
           service=java/'AlarmService.java'
           image=base/'assets/adhan_bg.webp'
           if not image.is_file() or image.stat().st_size < 1000:
@@ -1119,7 +1120,8 @@ jobs:
               'import java.io.InputStream;'
           ]:
               ensure_import(alarm,line,'import android.graphics.Color;')
-              ensure_import(fajr,line,'import android.graphics.Color;')
+              if has_fajr:
+                  ensure_import(fajr,line,'import android.graphics.Color;')
 
           s=alarm.read_text(encoding='utf-8')
           start=s.index('    private void showAdhan() {')
@@ -1197,67 +1199,71 @@ jobs:
           s=s[:start]+method+s[end:]
           alarm.write_text(s,encoding='utf-8')
 
-          f=fajr.read_text(encoding='utf-8')
-          a=f.index('  private void buildScreen(){')
-          z=f.index('  private void speakGently(){',a)
-          screen=r'''  private void buildScreen(){
-              int cream=Color.rgb(255,247,230),gold=Color.rgb(242,198,119),ink=Color.rgb(72,52,43);
-              LinearLayout root=new LinearLayout(this);
-              root.setOrientation(LinearLayout.VERTICAL);
-              root.setGravity(Gravity.CENTER);
-              root.setPadding(dp(24),dp(26),dp(24),dp(24));
-              try(InputStream in=getAssets().open("adhan_bg.webp")){
-                  BitmapDrawable photo=new BitmapDrawable(getResources(),BitmapFactory.decodeStream(in));
-                  photo.setGravity(Gravity.FILL);
-                  root.setBackground(new LayerDrawable(new android.graphics.drawable.Drawable[]{
-                      photo,new ColorDrawable(Color.argb(118,12,29,34))
-                  }));
-              }catch(Exception e){
-                  root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                      new int[]{Color.rgb(28,66,69),Color.rgb(54,83,70),Color.rgb(111,72,49)}));
-              }
-              root.addView(label("زیج  ✦  یادآور مهربان",17,gold,true),
-                  new LinearLayout.LayoutParams(-1,dp(40)));
-              root.addView(label("🦉",82,cream,false),
-                  new LinearLayout.LayoutParams(-1,dp(128)));
-              LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,dp(68));
-              tp.topMargin=dp(7);
-              root.addView(label("زمان اقامهٔ نماز صبح",27,cream,true),tp);
-
-              LinearLayout card=new LinearLayout(this);
-              card.setOrientation(LinearLayout.VERTICAL);
-              card.setGravity(Gravity.CENTER);
-              card.setPadding(dp(18),dp(18),dp(18),dp(18));
-              card.setBackground(shape(Color.argb(62,15,34,37),Color.argb(190,242,198,119)));
-              TextView msg=label("دوست خوبم، هشت دقیقه از اذان صبح گذشته است. وقت اقامهٔ نماز است.",18,cream,false);
-              msg.setLineSpacing(dp(5),1f);
-              card.addView(msg,new LinearLayout.LayoutParams(-1,dp(106)));
-              LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,dp(142));
-              cp.topMargin=dp(16);cp.bottomMargin=dp(22);root.addView(card,cp);
-
-              Button ok=new Button(this);
-              ok.setText("متوجه شدم");ok.setTextSize(19);
-              ok.setAllCaps(false);ok.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-              ok.setTextColor(ink);
-              ok.setBackground(shape(Color.rgb(244,211,151),Color.rgb(255,238,199)));
-              root.addView(ok,new LinearLayout.LayoutParams(-1,dp(66)));
-              LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,dp(36));
-              fp.topMargin=dp(10);
-              root.addView(label("نماز و عبادتتان قبول",14,Color.rgb(240,224,200),false),fp);
-              setContentView(root);
-              ok.setOnClickListener(v->dismissReminder());
-          }
-          '''
-          f=f[:a]+screen+f[z:]
-          fajr.write_text(f,encoding='utf-8')
+          if has_fajr:
+            f=fajr.read_text(encoding='utf-8')
+            a=f.index('  private void buildScreen(){')
+            z=f.index('  private void speakGently(){',a)
+            screen=r'''  private void buildScreen(){
+                int cream=Color.rgb(255,247,230),gold=Color.rgb(242,198,119),ink=Color.rgb(72,52,43);
+                LinearLayout root=new LinearLayout(this);
+                root.setOrientation(LinearLayout.VERTICAL);
+                root.setGravity(Gravity.CENTER);
+                root.setPadding(dp(24),dp(26),dp(24),dp(24));
+                try(InputStream in=getAssets().open("adhan_bg.webp")){
+                    BitmapDrawable photo=new BitmapDrawable(getResources(),BitmapFactory.decodeStream(in));
+                    photo.setGravity(Gravity.FILL);
+                    root.setBackground(new LayerDrawable(new android.graphics.drawable.Drawable[]{
+                        photo,new ColorDrawable(Color.argb(118,12,29,34))
+                    }));
+                }catch(Exception e){
+                    root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        new int[]{Color.rgb(28,66,69),Color.rgb(54,83,70),Color.rgb(111,72,49)}));
+                }
+                root.addView(label("زیج  ✦  یادآور مهربان",17,gold,true),
+                    new LinearLayout.LayoutParams(-1,dp(40)));
+                root.addView(label("🦉",82,cream,false),
+                    new LinearLayout.LayoutParams(-1,dp(128)));
+                LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,dp(68));
+                tp.topMargin=dp(7);
+                root.addView(label("زمان اقامهٔ نماز صبح",27,cream,true),tp);
+  
+                LinearLayout card=new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setGravity(Gravity.CENTER);
+                card.setPadding(dp(18),dp(18),dp(18),dp(18));
+                card.setBackground(shape(Color.argb(62,15,34,37),Color.argb(190,242,198,119)));
+                TextView msg=label("دوست خوبم، هشت دقیقه از اذان صبح گذشته است. وقت اقامهٔ نماز است.",18,cream,false);
+                msg.setLineSpacing(dp(5),1f);
+                card.addView(msg,new LinearLayout.LayoutParams(-1,dp(106)));
+                LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,dp(142));
+                cp.topMargin=dp(16);cp.bottomMargin=dp(22);root.addView(card,cp);
+  
+                Button ok=new Button(this);
+                ok.setText("متوجه شدم");ok.setTextSize(19);
+                ok.setAllCaps(false);ok.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+                ok.setTextColor(ink);
+                ok.setBackground(shape(Color.rgb(244,211,151),Color.rgb(255,238,199)));
+                root.addView(ok,new LinearLayout.LayoutParams(-1,dp(66)));
+                LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,dp(36));
+                fp.topMargin=dp(10);
+                root.addView(label("نماز و عبادتتان قبول",14,Color.rgb(240,224,200),false),fp);
+                setContentView(root);
+                ok.setOnClickListener(v->dismissReminder());
+            }
+            '''
+            f=f[:a]+screen+f[z:]
+            fajr.write_text(f,encoding='utf-8')
+          else:
+              print('FajrReminderActivity.java is absent in this verified source baseline; keeping its existing implementation unchanged')
 
           check=alarm.read_text(encoding='utf-8')
           assert check.index('    private void showWakeAlarm() {') > check.index('    private void showAdhan() {')
           assert 'stop.setOnClickListener(v->stopCurrent())' in check
           assert 'AlarmService.SET_VOLUME' in check
           assert 'public boolean onKeyDown(int keyCode, KeyEvent event)' in check
-          assert 'private void speakGently()' in fajr.read_text(encoding='utf-8')
-          assert 'private void dismissReminder()' in fajr.read_text(encoding='utf-8')
+          if has_fajr:
+              assert 'private void speakGently()' in fajr.read_text(encoding='utf-8')
+              assert 'private void dismissReminder()' in fajr.read_text(encoding='utf-8')
           assert 'private void showWakeAlarm() {' in check and 'snoozeWakeAlarm()' in check
           if hashlib.sha256(service.read_bytes()).hexdigest()!=service_hash:
               raise SystemExit('AlarmService changed unexpectedly')
