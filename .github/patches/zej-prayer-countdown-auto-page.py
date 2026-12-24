@@ -69,7 +69,7 @@ if "showPrayerCountdownFromIntent();" not in s:
     page=s.find("pageReady=true;")
     if page<0: raise SystemExit("MainActivity pageReady callback missing")
     page+=len("pageReady=true;")
-    s=s[:page]+"web.postDelayed(this::showPrayerCountdownFromIntent,700);"+s[page:]
+    s=s[:page]+"web.postDelayed(()->MainActivity.this.showPrayerCountdownFromIntent(),700);"+s[page:]
 if "foregroundActivity=this;" not in s:
     rm=re.search(r"@Override\s+(?:public|protected)\s+void\s+onResume\s*\(\s*\)\s*\{\s*super\.onResume\(\);",s)
     if not rm: raise SystemExit("MainActivity onResume anchor missing")
