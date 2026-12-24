@@ -60,6 +60,7 @@ jobs:
           assert 'yadakNavigate(\'prayerCountdownScreen\')' in s
           assert 'view==="prayerCountdownScreen"?"prayer"' in s
           assert 'bigCd.textContent=[h,m,sec]' in s
+          assert "bigDate.textContent=base.toLocaleDateString('fa-IR',{timeZone:'UTC'})" in s
           assert 'notification_zej_prayer_compact' not in s
           scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline scripts found for syntax validation'
