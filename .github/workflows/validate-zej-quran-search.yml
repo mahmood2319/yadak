@@ -52,7 +52,7 @@ jobs:
           assert 'data-ayah="' in s
           assert 'quran-ayah[data-ayah="' in s
           assert 'نتایج فعلی کامل نیستند' in s
-          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',s,re.I)
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline scripts found for syntax validation'
           for i,js in enumerate(scripts):
             if not js.strip(): continue
