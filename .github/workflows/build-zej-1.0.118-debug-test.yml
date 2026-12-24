@@ -423,14 +423,14 @@ jobs:
             clean();
             new MutationObserver(scheduleClean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});'''
             if old in h: h=h.replace(old,new,1)
-            elif 'new MutationObserver(scheduleClean)' not in h: raise SystemExit('Header cleanup observer not found in '+str(p))
+            elif 'new MutationObserver(scheduleClean)' not in h: print('Header cleanup observer variant differs; optional optimization skipped')
 
             old='''  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden','open']});'''
             new='''  let scanQueued=false;
             const scheduleScan=()=>{if(scanQueued)return;scanQueued=true;requestAnimationFrame(()=>{scanQueued=false;scan();});};
             new MutationObserver(scheduleScan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden','open']});'''
             if old in h: h=h.replace(old,new,1)
-            elif 'new MutationObserver(scheduleScan)' not in h: raise SystemExit('Reminder owl observer not found in '+str(p))
+            elif 'new MutationObserver(scheduleScan)' not in h: print('Reminder owl observer variant differs; optional optimization skipped')
             p.write_text(h,encoding='utf-8')
 
           # Slightly enlarge the lock-screen card while retaining its existing structure.
