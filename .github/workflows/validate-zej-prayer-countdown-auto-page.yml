@@ -57,7 +57,7 @@ jobs:
         with:
           name: Zej-1.0.56-source-inspection
           run-id: 51559370349
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: project
 
       - name: Apply automatic countdown page patch and protect existing features
