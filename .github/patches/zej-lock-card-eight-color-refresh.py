@@ -1,3 +1,4 @@
+# Three-hour lock-card color refresh; keep the existing eight gradients and card renderer.
 from pathlib import Path
 import re, hashlib
 
