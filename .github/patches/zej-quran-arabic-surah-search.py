@@ -14,10 +14,10 @@ if "const YADAK_QURAN_ARABIC_NAMES" not in s:
     at = s.find(marker)
     if at < 0:
         raise SystemExit("Quran database insertion point not found")
-    declaration = "const YADAK_QURAN_ARABIC_NAMES=" + repr(arabic).replace("'", '"') + ";\\n"
+    declaration = "const YADAK_QURAN_ARABIC_NAMES=" + repr(arabic).replace("'", '"') + ";\n"
     s = s[:at] + declaration + s[at:]
 
-pattern = r"function yadakQuranSurahSearchInit\\(\\)\\{[\\s\\S]*?\\n\\}"
+pattern = r"function yadakQuranSurahSearchInit\(\)\{[\s\S]*?\n\}"
 replacement = """function yadakQuranSurahSearchInit(){
  const input=document.getElementById('quranSurahSearch'),out=document.getElementById('quranSurahSearchResults');if(!input||!out)return;
  const entries=YADAK_QURAN_NAMES.map((name,i)=>({id:i+1,name,arabic:YADAK_QURAN_ARABIC_NAMES[i]||name}));
