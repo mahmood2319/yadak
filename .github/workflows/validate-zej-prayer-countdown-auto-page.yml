@@ -1,0 +1,92 @@
+name: Validate Zej automatic pre-adhan countdown from 1.0.131
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/patches/zej-prayer-countdown-auto-page.py'
+      - '.github/workflows/validate-zej-prayer-countdown-auto-page.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout Zej development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/zej-ramadan-quran-search-settings
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK components
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager not found"; exit 1; fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore verified Android project build files
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin c2b08bdc76fae159876c7f84a8377fcfd32844bc
+          git show FETCH_HEAD:Zej_1.0.40_Source.zip > /tmp/zej-project-base.zip
+          test -s /tmp/zej-project-base.zip
+          mkdir -p project
+          unzip -q /tmp/zej-project-base.zip -d project
+          test -f project/native-android/app/build.gradle
+          test -f project/native-android/settings.gradle
+
+      - name: Overlay the exact successful 1.0.131 source
+        uses: actions/download-artifact@v4
+        with:
+          name: Zej-1.0.56-source-inspection
+          run-id: 51559370349
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: project
+
+      - name: Apply automatic countdown page patch and protect existing features
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-prayer-countdown-auto-page.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          s=re.sub(r'(?m)^(\s*versionCode\s+)\d+',r'\g<1>132',s)
+          s=re.sub(r'(?m)^(\s*versionName\s+)[\"' + "'" + r'][^\"' + "'" + r']+[\"' + "'" + r']',r'\g<1>"1.0.132"',s)
+          if not re.search(r'(?m)^\s*versionCode\s+132\s*$',s): raise SystemExit('Version code 132 not applied')
+          if not re.search(r'(?m)^\s*versionName\s+["\']1\.0\.132["\']\s*$',s): raise SystemExit('Version name 1.0.132 not applied')
+          if not re.search(r'(?m)^\s*applicationId\s+["\']ir\.yadak\.app["\']',s): raise SystemExit('Production package identity changed')
+          p.write_text(s,encoding='utf-8')
+          print('PRODUCTION_PACKAGE_ID_PRESERVED_FOR_COMPILE_CHECK')
+          PY
+
+      - name: Compile the Android application
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Verify APK package and version (compile check only)
+        run: |
+          set -euo pipefail
+          APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app'.*versionCode='132'.*versionName='1.0.132'"
+          echo "ZEJ_1_0_132_DEBUG_COMPILE_AND_PACKAGE_ID_VERIFIED"
+          echo "DEBUG_SIGNATURE_IS_NOT_A_RELEASE_UPDATE; DO_NOT_INSTALL OVER THE PRODUCTION APP"
