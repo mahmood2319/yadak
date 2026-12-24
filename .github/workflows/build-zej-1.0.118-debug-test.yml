@@ -88,6 +88,31 @@ jobs:
               assert 'yadakQuranOpenSearchHit' in h
           print('ZEJ_QURAN_SEARCH_AND_SURAH_INFO_VALIDATED')
           PY
+      - name: Add Ramadan dua timing and categorized settings
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-ramadan-settings-v1.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          root=Path('project/native-android/app/src/main')
+          protected=['java/ir/yadak/app/MainActivity.java','java/ir/yadak/app/NativeBridge.java','java/ir/yadak/app/AlarmService.java','java/ir/yadak/app/AlarmReceiver.java','java/ir/yadak/app/FajrReminderActivity.java','java/ir/yadak/app/FajrReminderReceiver.java','java/ir/yadak/app/BootReceiver.java']
+          before={x:hashlib.sha256((root/x).read_bytes()).hexdigest() for x in protected}
+          html=(root/'assets/index.html').read_text(encoding='utf-8')
+          marker='/* ZEJ_RAMADAN_LAYER_132 */'
+          pos=html.find(marker)
+          if pos<0: raise SystemExit('Ramadan JS marker missing')
+          start=html.rfind('<script',0,pos)
+          end=html.find('</script>',pos)
+          if start<0 or end<0: raise SystemExit('Could not isolate inline JavaScript for syntax check')
+          Path('/tmp/zej-ramadan-inline.js').write_text(html[start+len('<script>'):end],encoding='utf-8')
+          after={x:hashlib.sha256((root/x).read_bytes()).hexdigest() for x in protected}
+          if before!=after: raise SystemExit('Native adhan/alarm source changed during Ramadan patch')
+          print('RAMADAN_UI_AND_SETTINGS_PATCH_VALIDATED')
+          print('NATIVE_ADHAN_AND_ALARM_SHA256_UNCHANGED')
+          PY
+          node --check /tmp/zej-ramadan-inline.js
+
       - name: Inspect independent reminder notification implementation
         run: |
           python3 - <<'PY'
@@ -4373,6 +4398,20 @@ jobs:
           print('PHOTO_BACKGROUND_DISABLED; OWL_CLOCK_DATE_PRAYER_AND_COUNTDOWN_UNCHANGED')
           print('ZEJ_VERSION_1_0_131_READY')
           PY
+      - name: Set Zej version 1.0.132 for Ramadan and settings update
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          if 'versionCode 131' not in s or 'versionName "1.0.131"' not in s:
+              raise SystemExit('Expected verified v1.0.131 baseline before v1.0.132')
+          s=s.replace('versionCode 131','versionCode 132',1).replace('versionName "1.0.131"','versionName "1.0.132"',1)
+          p.write_text(s,encoding='utf-8')
+          assert 'versionCode 132' in p.read_text(encoding='utf-8')
+          print('ZEJ_VERSION_1.0.132_READY')
+          PY
+
       - name: Give the test build a separate app identity
         run: |
           python3 - <<'PY'
@@ -4403,14 +4442,14 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='131'.*versionName='1.0.131'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='132'.*versionName='1.0.132'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
       - name: Upload debug APK for device test
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.131-color-lock-card-test-apk
+          name: Zej-1.0.132-ramadan-dua-settings-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
