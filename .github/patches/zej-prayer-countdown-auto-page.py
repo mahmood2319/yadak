@@ -23,6 +23,11 @@ def extract_method(src, marker):
 
 s=bridge.read_text(encoding="utf-8")
 lock_method=extract_method(s,"@JavascriptInterface public void updatePrayerStatus(")
+# The early 1.0.131 inspection snapshot contains an invalid return value in this void method.
+if "return false;" in lock_method:
+    corrected_lock_method=lock_method.replace("return false;","return;",1)
+    s=s.replace(lock_method,corrected_lock_method,1)
+    lock_method=corrected_lock_method
 anchor=" @JavascriptInterface public void cancelFajrReminder(){cancelFajrReminder((Context)activity);}"
 methods=r''' @JavascriptInterface public boolean schedulePrayerCountdowns(String city,String eventsJson){try{if(city==null||city.trim().isEmpty())throw new IllegalArgumentException("Prayer city is empty");org.json.JSONArray events=new org.json.JSONArray(eventsJson==null?"[]":eventsJson);android.content.SharedPreferences p=activity.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);p.edit().putString("zej_countdown_city",city).putString("zej_countdown_events",events.toString()).apply();scheduleNextPrayerCountdown((Context)activity);return true;}catch(Exception e){android.util.Log.e("ZejPrayerCountdown","Could not save/schedule prayer countdowns",e);return false;}}
  @JavascriptInterface public void cancelPrayerCountdowns(){cancelPrayerCountdowns((Context)activity);}
