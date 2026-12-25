@@ -59,8 +59,7 @@ if "import android.app.NotificationManager;" not in s:
 if "static volatile MainActivity foregroundActivity;" not in s:
     cm=re.search(r"public class MainActivity extends Activity\s*\{",s)
     if not cm: raise SystemExit("MainActivity class declaration missing")
-    s=s[:cm.end()]+"\n private static volatile MainActivity foregroundActivity;
- private int prayerCountdownRetryCount=0;"+s[cm.end():]
+    s=s[:cm.end()]+"\\n private static volatile MainActivity foregroundActivity;\\n private int prayerCountdownRetryCount=0;"+s[cm.end():]
 if 'getIntent().getBooleanExtra("zej_prayer_countdown"' not in s:
     om=re.search(r"@Override\s+(?:public|protected)\s+void\s+onCreate\s*\(\s*Bundle\s+(\w+)\s*\)\s*\{\s*super\.onCreate\(\1\);",s)
     if not om: raise SystemExit("MainActivity onCreate/super anchor missing")
