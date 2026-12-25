@@ -1,0 +1,28 @@
+name: Validate Zej translated-book workflow syntax
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse the Zej book workflow as YAML
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          from pathlib import Path
+          import yaml
+          p=Path(".github/workflows/build-zej-1.0.136-classic-books-visible-ui-test.yml")
+          data=yaml.safe_load(p.read_text(encoding="utf-8"))
+          print("WORKFLOW_YAML_PARSED", isinstance(data, dict))
+          print("TOP_LEVEL_KEYS", list(data))
+          print("HAS_JOBS", "jobs" in data)
+          print("BUILD_STEPS", len(data.get("jobs",{}).get("build",{}).get("steps",[])))
+          PY
