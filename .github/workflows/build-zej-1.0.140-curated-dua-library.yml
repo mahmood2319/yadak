@@ -4429,51 +4429,7 @@ jobs:
           import json,re
           asset=Path('project/native-android/app/src/main/assets/dua-library.js')
           raw=asset.read_text(encoding='utf-8')
-          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*      - name: Set curated dua library and verified countdown test version to 1.0.140
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/build.gradle')
-          s=p.read_text(encoding='utf-8')
-          if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 140',1).replace('versionName "1.0.138"','versionName "1.0.140"',1)
-          p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_139_COUNTDOWN_AND_TWO_BOOKS_READY')
-          PY
-      - name: Give the countdown test build a separate app identity
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/build.gradle')
-          lines=p.read_text(encoding='utf-8').splitlines()
-          found=[i for i,line in enumerate(lines) if line.strip().startswith('applicationId ')]
-          if len(found)!=1: raise SystemExit('Expected exactly one applicationId; found '+str(len(found)))
-          i=found[0]; indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
-          lines[i]=indent+'applicationId "ir.yadak.app.countdown.test"'
-          p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
-          print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
-          PY
-      - name: Build isolated Zej 1.0.140 APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Verify isolated countdown APK
-        run: |
-          set -euo pipefail
-          APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='139'.*versionName='1.0.140'"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_139_COUNTDOWN_AND_TWO_BOOKS_APK_VERIFIED"
-      - name: Upload isolated countdown APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.140-countdown-curated-dua-library-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-# Curated offline dua library build; dedicated countdown patch remains unchanged.
-,raw,re.S)
+          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*$',raw,re.S)
           if not m: raise SystemExit('Existing offline dua data is not a valid JSON array')
           rows=json.loads(m.group(1))
           if len(rows)<53: raise SystemExit(f'Expected at least 53 sourced dua entries; found {len(rows)}')
@@ -4524,51 +4480,7 @@ jobs:
           from pathlib import Path
           import json,re
           s=Path('project/native-android/app/src/main/assets/dua-library.js').read_text(encoding='utf-8')
-          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*      - name: Set curated dua library and verified countdown test version to 1.0.140
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/build.gradle')
-          s=p.read_text(encoding='utf-8')
-          if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 140',1).replace('versionName "1.0.138"','versionName "1.0.140"',1)
-          p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_139_COUNTDOWN_AND_TWO_BOOKS_READY')
-          PY
-      - name: Give the countdown test build a separate app identity
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/build.gradle')
-          lines=p.read_text(encoding='utf-8').splitlines()
-          found=[i for i,line in enumerate(lines) if line.strip().startswith('applicationId ')]
-          if len(found)!=1: raise SystemExit('Expected exactly one applicationId; found '+str(len(found)))
-          i=found[0]; indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
-          lines[i]=indent+'applicationId "ir.yadak.app.countdown.test"'
-          p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
-          print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
-          PY
-      - name: Build isolated Zej 1.0.138 APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Verify isolated countdown APK
-        run: |
-          set -euo pipefail
-          APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='139'.*versionName='1.0.140'"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_139_COUNTDOWN_AND_TWO_BOOKS_APK_VERIFIED"
-      - name: Upload isolated countdown APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.140-countdown-curated-dua-library-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-# Diagnostic retry: print exact source-page errors; countdown patch remains unchanged.
-,s,re.S)
+          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*$',s,re.S)
           rows=json.loads(m.group(1))
           required=['دعای کمیل','دعای جوشن کبیر','دعای ابوحمزه ثمالی','دعای عرفه امام حسین (ع)','دعای ندبه','دعای توسل','زیارت عاشورا','مناجات شعبانیه','دعای پذیرش عبادت','دعای صبر و پایداری']
           titles={x.get('title') for x in rows}
@@ -4587,7 +4499,7 @@ jobs:
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
           s=s.replace('versionCode 138','versionCode 140',1).replace('versionName "1.0.138"','versionName "1.0.140"',1)
           p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_139_COUNTDOWN_AND_TWO_BOOKS_READY')
+          print('ZEJ_VERSION_1_0_140_CURATED_DUA_READY')
           PY
       - name: Give the countdown test build a separate app identity
         run: |
@@ -4602,7 +4514,7 @@ jobs:
           p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
           PY
-      - name: Build isolated Zej 1.0.138 APK
+      - name: Build isolated Zej 1.0.140 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4610,9 +4522,9 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='139'.*versionName='1.0.140'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='140'.*versionName='1.0.140'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_139_COUNTDOWN_AND_TWO_BOOKS_APK_VERIFIED"
+          echo "ZEJ_1_0_140_CURATED_DUA_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
@@ -4621,4 +4533,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Diagnostic retry: print exact source-page errors; countdown patch remains unchanged.
+# Curated offline dua library build; dedicated countdown patch remains unchanged.
