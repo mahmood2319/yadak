@@ -1,4 +1,3 @@
-# Re-trigger after the workflow was first added to the default branch.
 name: Build Zej 1.0.139 with verified countdown, Mafatih and Sahifa (exact 1.0.131 base)
 
 on:
@@ -4429,10 +4428,35 @@ jobs:
           node --check project/native-android/app/src/main/assets/dua-library.js
           python3 - <<'PY'
           from pathlib import Path
-          import json,re
+          import json
           p=Path('project/native-android/app/src/main/assets/dua-library.js')
           s=p.read_text(encoding='utf-8')
-          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*        run: |
+          prefix='window.YADAK_DUA_LIBRARY = '
+          if not s.startswith(prefix) or not s.rstrip().endswith(';'): raise SystemExit('Invalid two-book library wrapper')
+          rows=json.loads(s[len(prefix):].strip().rstrip(';'))
+          counts={g:sum(x.get('group')==g for x in rows) for g in ['مفاتیح‌الجنان','صحیفه سجادیه']}
+          if counts['مفاتیح‌الجنان']<500 or counts['صحیفه سجادیه']!=54: raise SystemExit('Incomplete two-book source: '+str(counts))
+          if any(not p.get('ar','').strip() or not p.get('meaning','').strip() for x in rows for p in x.get('pages',[])): raise SystemExit('At least one Arabic/Persian paired page is empty')
+          print('COMPLETE_TWO_BOOK_COUNTS',json.dumps(counts,ensure_ascii=False))
+          print('ALL_ARABIC_PARAGRAPHS_HAVE_PERSIAN_TRANSLATIONS')
+          PY
+          python3 .github/patches/zej-two-books-full-persian-v1.py
+          node --check project/native-android/app/src/main/assets/dua-library.js
+          echo "ZEJ_TWO_BOOK_LIBRARY_READY_WITH_COUNTDOWN"
+
+      - name: Set combined countdown and translated two-book test version to 1.0.139
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before two-book integration')
+          s=s.replace('versionCode 138','versionCode 139',1).replace('versionName "1.0.138"','versionName "1.0.139"',1)
+          p.write_text(s,encoding='utf-8')
+          print('ZEJ_VERSION_1_0_139_COUNTDOWN_AND_TWO_BOOKS_READY')
+          PY
+      - name: Give the countdown test build a separate app identity
+        run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/build.gradle')
@@ -4455,65 +4479,6 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='139'.*versionName='1.0.139'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_1_0_139_COUNTDOWN_AND_TWO_BOOKS_APK_VERIFIED"
-      - name: Upload isolated countdown APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.139-countdown-mafatih-sahifa-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,s,re.S)
-          if not m: raise SystemExit('Two-book library data is not a valid JSON array')
-          rows=json.loads(m.group(1))
-          counts={g:sum(x.get('group')==g for x in rows) for g in ['مفاتیح‌الجنان','صحیفه سجادیه']}
-          if counts['مفاتیح‌الجنان']<500 or counts['صحیفه سجادیه']!=54:
-            raise SystemExit(f'Incomplete two-book source: {counts}')
-          if any(not p.get('ar','').strip() or not p.get('meaning','').strip() for x in rows for p in x.get('pages',[])):
-            raise SystemExit('At least one Arabic/Persian paired page is empty')
-          print('COMPLETE_TWO_BOOK_COUNTS',json.dumps(counts,ensure_ascii=False))
-          print('ALL_ARABIC_PARAGRAPHS_HAVE_PERSIAN_TRANSLATIONS')
-          PY
-          python3 .github/patches/zej-two-books-full-persian-v1.py
-          node --check project/native-android/app/src/main/assets/dua-library.js
-          echo "ZEJ_TWO_BOOK_LIBRARY_READY_WITH_COUNTDOWN"
-
-      - name: Set combined countdown and translated two-book test version to 1.0.139
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/build.gradle')
-          s=p.read_text(encoding='utf-8')
-          if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s:
-            raise SystemExit('Expected verified 1.0.138 countdown build before two-book integration')
-          s=s.replace('versionCode 138','versionCode 139',1).replace('versionName "1.0.138"','versionName "1.0.139"',1)
-          p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_139_COUNTDOWN_AND_TWO_BOOKS_READY')
-          PY
-
-      - name: Give the countdown test build a separate app identity
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/build.gradle')
-          lines=p.read_text(encoding='utf-8').splitlines()
-          found=[i for i,line in enumerate(lines) if line.strip().startswith('applicationId ')]
-          if len(found)!=1: raise SystemExit('Expected exactly one applicationId; found '+str(len(found)))
-          i=found[0]; indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
-          lines[i]=indent+'applicationId "ir.yadak.app.countdown.test"'
-          p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
-          print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
-          PY
-      - name: Build isolated Zej 1.0.138 APK
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Verify isolated countdown APK
-        run: |
-          set -euo pipefail
-          APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='138'.*versionName='1.0.138'"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_138_DEDICATED_COUNTDOWN_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
