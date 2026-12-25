@@ -101,7 +101,7 @@ for i, match in enumerate(sahifa_matches):
         "subgroup": "دعاهای صحیفه",
         "searchAliases": [f"دعای {fa_num(number)}", f"صحیفه {fa_num(number)}", topic],
         "pages": [{"ar": arabic, "meaning": summary}],
-        "source": "صحیفه سجادیه، تصحیح سید محمدباقر موحد ابطحی اصفهانی، ۱۴۱۱ق؛ متن عربی OpenITI RELEASE؛ مجوز CC BY-NC-SA 4.0.",
+        "source": "صحیفه سجادیه کامله، نسخهٔ Shia001112-ara1 از OpenITI RELEASE؛ متن عربی؛ مجوز CC BY-NC-SA 4.0؛ https://creativecommons.org/licenses/by-nc-sa/4.0/",
         "license": "CC BY-NC-SA 4.0",
     })
 if len(sahifa_items) != 54:
@@ -160,7 +160,7 @@ while i < len(nahj_lines):
         "subgroup": category,
         "searchAliases": [f"{kind} {fa_num(number)}", f"{kind} {number}", category],
         "pages": [{"ar": arabic, "meaning": ""}],
-        "source": "نهج البلاغه، متن عربی نسخهٔ Shia20200618-ara1 از OpenITI 0425AH؛ بدون شرح؛ مجوز CC BY-NC-SA 4.0.",
+        "source": "نهج البلاغه، متن عربی نسخهٔ Shia20200618-ara1 از OpenITI 0425AH؛ بدون شرح؛ مجوز CC BY-NC-SA 4.0؛ https://creativecommons.org/licenses/by-nc-sa/4.0/",
         "license": "CC BY-NC-SA 4.0",
     })
 
