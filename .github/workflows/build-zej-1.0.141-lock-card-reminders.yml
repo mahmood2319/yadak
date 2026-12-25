@@ -1,4 +1,4 @@
-name: Build Zej 1.0.141 with calendar reminders and lock-card controls (preserve 1.0.141)
+name: Build Zej 1.0.141 with calendar reminders and lock-card controls (preserve 1.0.140)
 
 on:
   workflow_dispatch:
@@ -4687,9 +4687,9 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='140'.*versionName='1.0.141'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='141'.*versionName='1.0.141'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_140_CURATED_DUA_APK_VERIFIED"
+          echo "ZEJ_1_0_141_REMINDER_FIXES_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
