@@ -3214,9 +3214,8 @@ jobs:
           # Defer the 1 MB prayer/dua text library until the user opens the Quran and dua section.
           dua_script_tag = '<script src="dua-library.js"></script>'
           dua_script_count = html.count(dua_script_tag)
-          html = html.replace(dua_script_tag, '', 1)
           if dua_script_count != 1:
-              raise SystemExit('Expected exactly one eager dua-library script')
+              raise SystemExit('Expected exactly one eager dua-library script; keeping it available for the duas screen')
           # Disable only the floating owl animation that flies over the reminder editor.
           html, owl_script_count = re.subn(r'<script id="zej-reminder-owl-flight-script">.*?</script>', '<script id="zej-reminder-owl-flight-script">window.zejReminderOwlFlightReady=true;</script>', html, count=1, flags=re.S)
           if owl_script_count != 1:
@@ -4466,17 +4465,12 @@ jobs:
           h=h.replace('بیش از ۵۰ دعای مشهور، مناجات و زیارت','بیش از ۶۰ دعای مشهور، مناجات، زیارت و دعای قرآنی')
           h=h.replace('جست‌وجو در نام دعاها و زیارت‌ها…','جست‌وجو در نام، متن عربی و ترجمهٔ فارسی دعاها…')
           h=h.replace('x.item.source||"مفاتیح‌الجنان"','x.item.source||"منبع ذکر نشده"')
-          # The library is lazy-loaded for startup performance. Trigger that load
-          # when the user opens the duas view, not only from the Ramadan panel.
-          nav_match=re.search(r'function\s+yadakNavigate\s*\([^)]*\)\s*\{',h)
-          if not nav_match: raise SystemExit('yadakNavigate function not found; refusing unsafe patch')
-          if 'yadakRamadanEnsureDuaLibrary' not in h: raise SystemExit('Dua library loader is missing; refusing unsafe patch')
-          nav_hook = """if(view==="duas"){yadakRamadanEnsureDuaLibrary().then(ok=>{if(ok)yadakDuaRender(document.querySelector(".dua-filter-btn.active")?.dataset.duaFilter||"all");else{const list=$("duaList");if(list)list.innerHTML="<div class='dua-card'>بارگذاری دعاها انجام نشد؛ اتصال اینترنت را بررسی و دوباره وارد این بخش شو.</div>";}})}"""
-          if nav_hook not in h:
-              h=h[:nav_match.end()]+'\n '+nav_hook+h[nav_match.end():]
+          # Keep the existing script tag eager-loaded: the original reader already
+          # merges window.YADAK_DUA_LIBRARY during initialization. The previous
+          # optimization removed this tag without providing a working loader hook.
+          if '<script src="dua-library.js"></script>' not in h:
+              raise SystemExit('Dua library script tag is missing from the reader page')
           html.write_text(h,encoding='utf-8')
-          if 'if(view==="duas"){yadakRamadanEnsureDuaLibrary()' not in h:
-              raise SystemExit('Dua library is not loaded when the duas view opens')
           if len(rows)<59: raise SystemExit('Curated dua collection unexpectedly small')
           assert 'yadakDuaSearchNormalize' in h and 'x.item.pages' in h
           assert 'data-dua-filter="قرآنی"' in h
