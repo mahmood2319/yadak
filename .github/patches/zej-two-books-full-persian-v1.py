@@ -64,6 +64,14 @@ html = html.replace(
 )
 
 # Correct the introduction and search hint; no Nahj tab or claim remains.
+dua_input = html.find('<input id="duaSearchInput"')
+if dua_input < 0:
+    raise SystemExit("Dua search input is missing")
+intro_start = html.rfind('<p class="quran-intro">', 0, dua_input)
+intro_end = html.find("</p>", intro_start)
+if intro_start >= 0 and intro_end >= 0:
+    intro_text = "کتابخانه شامل مفاتیح‌الجنان و صحیفه سجادیه است؛ متن عربی هر بخش همراه ترجمه فارسی همان بخش، عنوان و دسته‌بندی منبع نمایش داده می‌شود."
+    html = html[:intro_start] + '<p class="quran-intro">' + intro_text + "</p>" + html[intro_end + 4:]
 html = html.replace(
     "مفاتیح‌الجنان شامل ۵۳ متن آفلاین با ترجمهٔ فارسی است. صحیفه سجادیه شامل ۵۴ دعا با متن عربی و معرفی فارسی، و نهج‌البلاغه شامل خطبه‌ها، نامه‌ها و حکمت‌ها با متن عربی است. می‌توانی در نام‌ها و متن عربی جست‌وجو کنی.",
     "کتابخانه شامل مفاتیح‌الجنان و صحیفه سجادیه است؛ متن عربی هر بخش همراه ترجمه فارسی همان بخش، عنوان و دسته‌بندی منبع نمایش داده می‌شود."
