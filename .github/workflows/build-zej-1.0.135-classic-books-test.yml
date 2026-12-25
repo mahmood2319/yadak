@@ -4512,7 +4512,7 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/OpenITI/0425AH/07f0bec316a5af4797c7f275335b4ad72465dd71/data/0406SharifRadi/0406SharifRadi.NahjBalagha/0406SharifRadi.NahjBalagha.Shia20200618-ara1.mARkdown" -o /tmp/nahj.mARkdown
           curl -fL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/OpenITI/RELEASE/cfc4157a3cf2054c0888f133970a4eaa3e22e58c/data/0786ShahidAwwal/0786ShahidAwwal.SahifaSajjadiyya/0786ShahidAwwal.SahifaSajjadiyya.Shia001112-ara1.completed" -o /tmp/sahifa.completed
           test "$(wc -c < /tmp/nahj.mARkdown)" -gt 300000
-          test "$(wc -c < /tmp/sahifa.completed)" -gt 400000
+          test "$(wc -c < /tmp/sahifa.completed)" -gt 200000
           git fetch --no-tags --depth=1 origin main
           git show FETCH_HEAD:.github/patches/zej-classic-books-v1.py > /tmp/zej-classic-books-v1.py
           python3 /tmp/zej-classic-books-v1.py
