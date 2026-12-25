@@ -4449,46 +4449,7 @@ jobs:
           asset=Path('project/native-android/app/src/main/assets/dua-library.js')
           html=Path('project/native-android/app/src/main/assets/index.html')
           s=asset.read_text(encoding='utf-8')
-          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('project/native-android/app/build.gradle')
-          lines=p.read_text(encoding='utf-8').splitlines()
-          found=[]
-          for i,line in enumerate(lines):
-              if line.strip().startswith('applicationId ' ) or line.strip().startswith('applicationId='):
-                  found.append(i)
-          if len(found)!=1:
-              raise SystemExit('Expected exactly one applicationId declaration; found '+str(len(found)))
-          i=found[0]
-          indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
-          lines[i]=indent+'applicationId "ir.yadak.app.test"'
-          p.write_text('\n'.join(lines)+'\n',encoding='utf-8')
-          if not any('applicationId "ir.yadak.app.test"' in line for line in lines):
-              raise SystemExit('Isolated test application ID was not applied')
-          print('ISOLATED_TEST_PACKAGE_CONFIGURED')
-          PY
-
-      - name: Build unsigned debug APK for isolated installation test
-        working-directory: project/native-android
-        run: gradle --no-daemon assembleDebug
-      - name: Verify debug APK identity and version
-        run: |
-          set -euo pipefail
-          APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='134'.*versionName='1.0.134'"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
-
-      - name: Upload debug APK for device test
-        uses: actions/upload-artifact@v4
-        with:
-          name: Zej-1.0.134-dua-library-test-apk
-          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-,s,re.S)
+          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*$',s,re.S)
           if not m: raise SystemExit('Mafatih data is not a valid JSON array')
           rows=json.loads(m.group(1))
           if len(rows)<53: raise SystemExit(f'Expected at least 53 verified offline entries; found {len(rows)}')
