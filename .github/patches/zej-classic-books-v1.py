@@ -1,4 +1,4 @@
-"""Visible, separate filters for the three offline classic-book collections."""
+"""Visible, separate filters for the three offline classic-book collections.\n# Trigger the isolated 1.0.136 device-test build from main."""
 from pathlib import Path
 import json
 import re
