@@ -4401,7 +4401,7 @@ jobs:
                   if pos>=0: print('PRAYER_HTML_CONTEXT',term,repr(s[max(0,pos-350):pos+900]))
           PY
 
-      - name: Add automatic five-minute pre-adhan countdown (1.0.132)
+      - name: Add dedicated full-screen five-minute pre-adhan countdown (1.0.138)
         run: |
           set -euo pipefail
           python3 .github/patches/zej-prayer-countdown-dedicated-screen.py
@@ -4412,8 +4412,8 @@ jobs:
           if 'versionCode 131' not in s or 'versionName "1.0.131"' not in s:
               raise SystemExit('Expected exact accepted 1.0.131 baseline before countdown patch')
           s=s.replace('versionCode 131','versionCode 138',1).replace('versionName "1.0.131"','versionName "1.0.138"',1)
-          if 'versionCode 132' not in s or 'versionName "1.0.132"' not in s:
-              raise SystemExit('Could not set 1.0.132 test version')
+          if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s:
+              raise SystemExit('Could not set 1.0.138 test version')
           p.write_text(s,encoding='utf-8')
           print('ZEJ_1_0_138_DEDICATED_COUNTDOWN_SOURCE_READY_FROM_EXACT_131')
           PY
