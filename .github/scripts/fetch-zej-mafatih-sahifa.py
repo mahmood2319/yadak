@@ -143,11 +143,11 @@ def main():
         if not item["pages"] or any(not p["ar"].strip() or not p["meaning"].strip() for p in item["pages"]):
             failures.append((item["sourceUrl"], item["group"], "empty Arabic or Persian translation"))
 
+    if failures:
+        sample = "\\n".join(f"{u} [{g}]: {e}" for u, g, e in failures[:20])
+        raise SystemExit(f"{len(failures)} source pages failed parsing; parsed={by_group}; index_links={counts}; refusing a partial book:\\n{sample}")
     if by_group.get("مفاتیح‌الجنان", 0) < 500 or by_group.get("صحیفه سجادیه", 0) != 54:
         raise SystemExit(f"Incomplete parsed library: {by_group}; index links={counts}; failures={len(failures)}")
-    if failures:
-        sample = "\n".join(f"{u}: {e}" for u, _g, e in failures[:12])
-        raise SystemExit(f"{len(failures)} source pages failed parsing; refusing a partial book:\n{sample}")
 
     # Group ordering: Mafatih first, followed by Sahifa, matching the requested two-tab library.
     results.sort(key=lambda x: (0 if x["group"] == "مفاتیح‌الجنان" else 1,
