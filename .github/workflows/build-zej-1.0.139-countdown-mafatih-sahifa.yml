@@ -4499,16 +4499,16 @@ jobs:
           PY
           echo "ZEJ_CURATED_DUA_LIBRARY_READY_WITH_ARABIC_PERSIAN_SEARCH"
 
-      - name: Set curated dua library and verified countdown test version to 1.0.140
+      - name: Fix dua library loading and verified countdown test version to 1.0.141
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 140',1).replace('versionName "1.0.138"','versionName "1.0.140"',1)
+          s=s.replace('versionCode 138','versionCode 141',1).replace('versionName "1.0.138"','versionName "1.0.141"',1)
           p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_140_CURATED_DUA_READY')
+          print('ZEJ_VERSION_1_0_141_DUA_LOAD_FIX_READY')
           PY
       - name: Give the countdown test build a separate app identity
         run: |
@@ -4523,7 +4523,7 @@ jobs:
           p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
           PY
-      - name: Build isolated Zej 1.0.140 APK
+      - name: Build isolated Zej 1.0.141 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4531,13 +4531,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='140'.*versionName='1.0.140'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='141'.*versionName='1.0.141'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_140_CURATED_DUA_APK_VERIFIED"
+          echo "ZEJ_1_0_141_DUA_LOAD_FIX_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.140-countdown-curated-dua-library-apk
+          name: Zej-1.0.141-dua-library-load-fix-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
