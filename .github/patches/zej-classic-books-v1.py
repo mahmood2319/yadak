@@ -176,6 +176,15 @@ OUT.write_text(
 )
 
 html = HTML.read_text(encoding="utf-8")
+dua_input = html.find('<input id="duaSearchInput"')
+if dua_input < 0: raise SystemExit("Dua search input missing")
+intro_start = html.rfind('<p class="quran-intro">', 0, dua_input)
+intro_end = html.find("</p>", intro_start)
+if intro_start < 0 or intro_end < 0: raise SystemExit("Dua introduction paragraph missing")
+intro_text = "مفاتیح‌الجنان شامل ۵۳ متن آفلاین با ترجمهٔ فارسی است. صحیفه سجادیه شامل ۵۴ دعا با متن عربی و معرفی فارسی، و نهج‌البلاغه شامل خطبه‌ها، نامه‌ها و حکمت‌ها با متن عربی است. می‌توانی در نام‌ها و متن عربی جست‌وجو کنی."
+html = html[:intro_start] + '<p class="quran-intro">' + intro_text + "</p>" + html[intro_end + 4:]
+html = html.replace("<h3>🤲 دعاها و مناجات</h3>", "<h3>🤲 دعاها و متون اهل‌بیت</h3>", 1)
+html = html.replace("<small>متن عربی همراه ترجمهٔ فارسی</small>", "<small>مفاتیح‌الجنان، صحیفه سجادیه و نهج‌البلاغه</small>", 1)
 dua_script = '<script src="dua-library.js"></script>'
 classic_script = '<script src="classic-books.js"></script>'
 if classic_script not in html:
