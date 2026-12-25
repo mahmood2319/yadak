@@ -201,8 +201,9 @@ if classic_spread not in html:
 
 filter_marker = '<button class="dua-filter-btn" type="button" data-dua-filter="مناسبتی">اعمال مناسبتی</button>'
 extra_filters = (
+    '<button class="dua-filter-btn" type="button" data-dua-filter="مفاتیح‌الجنان">مفاتیح‌الجنان</button>'
     '<button class="dua-filter-btn" type="button" data-dua-filter="صحیفه سجادیه">صحیفه سجادیه</button>'
-    '<button class="dua-filter-btn" type="button" data-dua-filter="نهج البلاغه">نهج البلاغه</button>'
+    '<button class="dua-filter-btn" type="button" data-dua-filter="نهج البلاغه">نهج‌البلاغه</button>'
 )
 if 'data-dua-filter="صحیفه سجادیه"' not in html:
     if html.count(filter_marker) != 1:
@@ -240,7 +241,7 @@ new_render = r'''function yadakDuaRender(filter){
  const list=$("duaList"),reader=$("duaReader");if(!list)return;
  if(reader)reader.hidden=true;list.hidden=false;
  const q=yadakDuaSearchNormalize($("duaSearchInput")?.value||"");
- const matched=YADAK_DUA_SEARCH_INDEX.filter(x=>(filter==="all"||x.group===filter)&&(!q||x.text.includes(q)));
+ const matched=YADAK_DUA_SEARCH_INDEX.filter(x=>((filter==="all")||(filter==="مفاتیح‌الجنان"&&x.group!=="صحیفه سجادیه"&&x.group!=="نهج البلاغه")||x.group===filter)&&(!q||x.text.includes(q)));
  const items=matched.slice(0,q?100:60).map(x=>({item:YADAK_DUAS[x.index],index:x.index}));
  list.innerHTML=items.length?items.map(x=>{
   const label=x.item.group==="نهج البلاغه"?"متن عربی":(x.item.group==="صحیفه سجادیه"?"متن عربی و معرفی فارسی":"متن عربی و ترجمهٔ فارسی");
@@ -268,8 +269,11 @@ check = HTML.read_text(encoding="utf-8")
 js = OUT.read_text(encoding="utf-8")
 if 'classic-books.js' not in check or classic_spread not in check:
     raise SystemExit("Classic books are not connected to the app")
-if 'data-dua-filter="صحیفه سجادیه"' not in check or 'data-dua-filter="نهج البلاغه"' not in check:
-    raise SystemExit("Classic book filters missing")
+for tab in ['data-dua-filter="مفاتیح‌الجنان"', 'data-dua-filter="صحیفه سجادیه"', 'data-dua-filter="نهج البلاغه"']:
+    if tab not in check:
+        raise SystemExit("Book-library tab missing: " + tab)
+if 'filter==="مفاتیح‌الجنان"&&x.group!=="صحیفه سجادیه"&&x.group!=="نهج البلاغه"' not in check:
+    raise SystemExit("Mafatih tab is not connected to its complete dua collection")
 if "YADAK_DUA_SEARCH_INDEX" not in check or "searchAliases" not in js:
     raise SystemExit("Full-text search index or aliases missing")
 if len(sahifa_items) != 54 or len(nahj_items) < 700:
