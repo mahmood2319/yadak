@@ -6,7 +6,6 @@ on:
     paths:
       - '.github/workflows/build-zej-1.0.135-classic-books-test.yml'
       - '.github/patches/zej-classic-books-v1.py'
-      - '.github/patches/zej-classic-books-v1.py'
   push:
     paths:
       - '.github/workflows/build-zej-1.0.78-large-countdown-lock-card.yml'
@@ -24,6 +23,7 @@ on:
       - '.github/patches/zej-prayer-countdown-auto-page.py'
       - '.github/patches/zej-lock-card-eight-color-refresh.py'
       - '.github/workflows/build-zej-1.0.135-classic-books-test.yml'
+      - '.github/patches/zej-classic-books-v1.py'
 
 permissions:
   contents: read
