@@ -4464,8 +4464,30 @@ jobs:
           if 'YADAK_DUAS' not in h or 'yadakDuaRender' not in h:
             raise SystemExit('Existing dua reader/search interface is missing from 1.0.131 baseline')
           if 'dua-library.js' not in h:
-            raise SystemExit('The app HTML does not load the offline dua data asset')
+            marker='<script>\n'
+            if marker not in h: raise SystemExit('Cannot find the app inline script insertion point')
+            h=h.replace(marker,'<script src="dua-library.js"></script>\n'+marker,1)
+          if '...(window.YADAK_DUA_LIBRARY||[])' not in h:
+            marker='const YADAK_DUAS=['
+            if h.count(marker)!=1: raise SystemExit('Cannot find the unique dua list insertion point')
+            h=h.replace(marker,'const YADAK_DUAS=[...(window.YADAK_DUA_LIBRARY||[]),',1)
+          search_marker='function yadakDuaRender(filter){'
+          if 'function yadakDuaSearchNormalize(' not in h:
+            if h.count(search_marker)!=1: raise SystemExit('Cannot find the dua search renderer')
+            helper='''function yadakDuaSearchNormalize(value){return String(value||"").toLocaleLowerCase("fa").normalize("NFKD").replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ی").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\\s+/g," ").trim()}\n'''
+            h=h.replace(search_marker,helper+search_marker,1)
+          old_search='const q=($("duaSearchInput")?.value||"").trim().toLocaleLowerCase("fa");const items=YADAK_DUAS.map((x,i)=>({item:x,index:i})).filter(x=>(filter==="all"||x.item.group===filter)&&(!q||x.item.title.toLocaleLowerCase("fa").includes(q)));'
+          new_search='const q=yadakDuaSearchNormalize($("duaSearchInput")?.value||"");const items=YADAK_DUAS.map((x,i)=>({item:x,index:i})).filter(x=>(filter==="all"||x.item.group===filter)&&(!q||yadakDuaSearchNormalize([x.item.title,x.item.source,...(x.item.pages||[]).flatMap(p=>[p.ar,p.meaning])].join(" ")).includes(q)));'
+          if old_search in h: h=h.replace(old_search,new_search,1)
+          elif new_search not in h: raise SystemExit('Unexpected dua search renderer; refusing unsafe replacement')
+          html.write_text(h,encoding='utf-8')
+          check=html.read_text(encoding='utf-8')
+          if '<script src="dua-library.js"></script>' not in check: raise SystemExit('Mafatih script include missing')
+          if '...(window.YADAK_DUA_LIBRARY||[])' not in check: raise SystemExit('Mafatih library is not connected to the dua reader')
+          if 'yadakDuaSearchNormalize' not in check or 'x.item.pages' not in check: raise SystemExit('Full-text Arabic/Persian dua search was not installed')
           print('RESTORED_OFFLINE_MAFATIH_ENTRIES',len(rows))
+          print('DUA_LIST_CONNECTED_TO_OFFLINE_LIBRARY')
+          print('FULL_TEXT_SEARCH_ARABIC_AND_PERSIAN_ENABLED')
           print('RESTORED_GROUPS',len({x.get('group') for x in rows}))
           print('DUA_READER_AND_OFFLINE_SEARCH_HOOKS_PRESENT')
           PY
