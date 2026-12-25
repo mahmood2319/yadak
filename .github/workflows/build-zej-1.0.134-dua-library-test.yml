@@ -1,5 +1,6 @@
 name: Build Zej 1.0.134 with restored offline Mafatih dua library (exact 1.0.131 base)
 
+# Temporary no-op workflow revision to validate the isolated test build.
 on:
   workflow_dispatch:
   pull_request:
