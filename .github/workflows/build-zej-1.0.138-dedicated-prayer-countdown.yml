@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - '.github/workflows/build-zej-1.0.136-classic-books-visible-ui-test.yml'
-      - '.github/patches/zej-two-books-full-persian-v1.py'
+      - '.github/workflows/build-zej-1.0.138-dedicated-prayer-countdown.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
   push:
     branches: [main]
@@ -32,6 +31,9 @@ jobs:
           mkdir -p .github/patches
           git show FETCH_HEAD:.github/patches/zej-lock-card-eight-color-refresh.py > .github/patches/zej-lock-card-eight-color-refresh.py
           test -s .github/patches/zej-lock-card-eight-color-refresh.py
+          git fetch --no-tags --depth=1 origin fix/zej-dedicated-prayer-countdown-screen
+          git show FETCH_HEAD:.github/patches/zej-prayer-countdown-dedicated-screen.py > .github/patches/zej-prayer-countdown-dedicated-screen.py
+          test -s .github/patches/zej-prayer-countdown-dedicated-screen.py
       - name: Retrieve the two-book importer and reader patch from this branch
         run: |
           set -euo pipefail
