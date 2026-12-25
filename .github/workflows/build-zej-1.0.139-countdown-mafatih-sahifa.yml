@@ -4468,11 +4468,12 @@ jobs:
           h=h.replace('x.item.source||"مفاتیح‌الجنان"','x.item.source||"منبع ذکر نشده"')
           # The library is lazy-loaded for startup performance. Trigger that load
           # when the user opens the duas view, not only from the Ramadan panel.
-          nav_old='function yadakNavigate(view){\n const target=$(view);if(!target)return;'
-          nav_new='function yadakNavigate(view){\n const target=$(view);if(!target)return;\n if(view==="duas"){yadakRamadanEnsureDuaLibrary().then(ok=>{if(ok)yadakDuaRender(document.querySelector(".dua-filter-btn.active")?.dataset.duaFilter||"all");else{const list=$("duaList");if(list)list.innerHTML=\'<div class="dua-card">بارگذاری دعاها انجام نشد؛ اتصال اینترنت را بررسی و دوباره وارد این بخش شو.</div>\';}})}'
-          if nav_old not in h: raise SystemExit('Dua-view navigation hook not found; refusing unsafe patch')
-          if 'if(view==="duas"){yadakRamadanEnsureDuaLibrary()' not in h:
-              h=h.replace(nav_old,nav_new,1)
+          nav_match=re.search(r'function\\s+yadakNavigate\\s*\\([^)]*\\)\\s*\\{',h)
+          if not nav_match: raise SystemExit('yadakNavigate function not found; refusing unsafe patch')
+          if 'yadakRamadanEnsureDuaLibrary' not in h: raise SystemExit('Dua library loader is missing; refusing unsafe patch')
+          nav_hook='if(view==="duas"){yadakRamadanEnsureDuaLibrary().then(ok=>{if(ok)yadakDuaRender(document.querySelector(".dua-filter-btn.active")?.dataset.duaFilter||"all");else{const list=$("duaList");if(list)list.innerHTML=\\'<div class="dua-card">بارگذاری دعاها انجام نشد؛ اتصال اینترنت را بررسی و دوباره وارد این بخش شو.</div>\\';}})}'
+          if nav_hook not in h:
+              h=h[:nav_match.end()]+'\\n '+nav_hook+h[nav_match.end():]
           html.write_text(h,encoding='utf-8')
           if 'if(view==="duas"){yadakRamadanEnsureDuaLibrary()' not in h:
               raise SystemExit('Dua library is not loaded when the duas view opens')
