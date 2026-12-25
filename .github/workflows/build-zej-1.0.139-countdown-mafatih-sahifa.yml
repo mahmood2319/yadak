@@ -1,4 +1,4 @@
-name: Build Zej 1.0.140 curated Shi'a dua library with verified countdown (exact 1.0.131 base)
+name: Build Zej 1.0.141 with calendar reminders and lock-card controls (preserve 1.0.140)
 
 on:
   workflow_dispatch:
@@ -4490,16 +4490,181 @@ jobs:
           PY
           echo "ZEJ_CURATED_DUA_LIBRARY_READY_WITH_ARABIC_PERSIAN_SEARCH"
 
-      - name: Set curated dua library and verified countdown test version to 1.0.140
+      - name: Fix reminder date picker, show three calendar reminders, add lock-card toggle, and restore three-hour colors
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          base=Path('project/native-android/app/src/main')
+          html=base/'assets/index.html'
+          java=base/'java/ir/yadak/app/NativeBridge.java'
+          gradle=Path('project/native-android/app/build.gradle')
+          protected=[
+            base/'assets/adhan_bg.webp',
+            base/'res/layout/notification_zej_prayer_compact.xml',
+            base/'res/layout/notification_zej_prayer_expanded.xml',
+            base/'java/ir/yadak/app/AlarmActivity.java',
+            base/'java/ir/yadak/app/AlarmReceiver.java',
+            base/'java/ir/yadak/app/AlarmService.java',
+          ]
+          before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+
+          h=html.read_text(encoding='utf-8')
+          if '</style>' not in h: raise SystemExit('Main stylesheet closing tag missing')
+          css='\n#dateOverlay{z-index:2147483000!important}\n#dateOverlay .modal{position:relative;z-index:2147483001}\n'
+          if '#dateOverlay{z-index:2147483000' not in h:
+            h=h.replace('</style>',css+'</style>',1)
+
+          reminder_switch='<div class="switch-row"><span>🔒 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" checked onchange="toggleLockReminders(this.checked)"></div>'
+          card_switch='<div class="switch-row"><span>📱 نمایش کارت زیج روی صفحه قفل</span><input type="checkbox" id="lockCardSwitch" checked onchange="toggleLockCard(this.checked)"></div>'
+          if card_switch not in h:
+            if h.count(reminder_switch)!=1: raise SystemExit('Existing reminder switch anchor not unique')
+            h=h.replace(reminder_switch,reminder_switch+'\n  '+card_switch,1)
+
+          toggle_marker='''function toggleLockReminders(checked){
+           settings.showRemindersOnLock=!!checked;
+           saveData();
+          }'''
+          toggle_new=toggle_marker+'''
+          function toggleLockCard(checked){
+           settings.showLockCard=!!checked;
+           saveData();
+           if(window.YadakNative&&typeof YadakNative.setPrayerCardEnabled==='function')YadakNative.setPrayerCardEnabled(!!checked);
+          }'''
+          if 'function toggleLockCard(checked)' not in h:
+            if toggle_marker not in h: raise SystemExit('Reminder settings handler anchor missing')
+            h=h.replace(toggle_marker,toggle_new,1)
+
+          nav_marker=''' renderAll();
+           if(view==="weather"'''
+          nav_new=''' renderAll();
+           if(view==="settings"&&$("lockCardSwitch")){
+            $("lockCardSwitch").checked=settings.showLockCard!==false;
+            if(window.YadakNative&&typeof YadakNative.setPrayerCardEnabled==="function")YadakNative.setPrayerCardEnabled(settings.showLockCard!==false);
+           }
+           if(view==="weather"'''
+          if 'if(view==="settings"&&$("lockCardSwitch"))' not in h:
+            if nav_marker not in h: raise SystemExit('Settings navigation sync anchor missing')
+            h=h.replace(nav_marker,nav_new,1)
+
+          old='''upcoming=showReminders?notes.filter(n=>!n.done&&n.alarmEnabled!==false&&n.date&&n.time).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)})):[]'''
+          new='''upcoming=showReminders?notes.filter(n=>!n.done&&n.alarmEnabled!==false&&n.date).map(n=>{let at=null;try{const candidate=nextAlarmDateFor(n);if(candidate&&typeof candidate.getTime==="function"&&candidate.getTime()>Date.now())at=candidate;}catch(e){}if(!at){const p=keyParts(n.date),d=p&&toDate(p.y,p.m,p.d);if(d){if(n.time){const parts=String(n.time).split(":").map(Number);d.setHours(parts[0]||0,parts[1]||0,0,0);}else d.setHours(23,59,0,0);if(d.getTime()>Date.now())at=d;}}return{n,at};}).filter(x=>x.at).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:formatDate(x.n.date)+(x.n.time?" · "+faNum(x.n.time):"")})):[]'''
+          if old in h:
+            h=h.replace(old,new,1)
+          elif new not in h:
+            raise SystemExit('Could not locate exact upcoming reminder selector; refusing to alter countdown')
+          html.write_text(h,encoding='utf-8')
+
+          src=java.read_text(encoding='utf-8')
+          def method_bounds(text,signature):
+            start=text.find(signature)
+            if start<0: raise SystemExit('Missing native method: '+signature)
+            brace=text.find('{',start)
+            depth=0
+            for i in range(brace,len(text)):
+              if text[i]=='{': depth+=1
+              elif text[i]=='}':
+                depth-=1
+                if depth==0:return start,i+1
+            raise SystemExit('Unbalanced native method: '+signature)
+
+          if 'static void refreshPrayerCard(Context c)' not in src:
+            raise SystemExit('Prayer-card refresh method missing')
+          refresh_sig='static void refreshPrayerCard(Context c)'
+          a,b=method_bounds(src,refresh_sig)
+          refresh=src[a:b]
+          pref='android.content.SharedPreferences prefs=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);'
+          guard='''android.content.SharedPreferences prefs=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);
+            if(!prefs.getBoolean("zej_lock_card_enabled",true)){
+             NotificationManager disabledNm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+             if(disabledNm!=null)disabledNm.cancel(39040);
+             cancelPrayerCardRefresh(c);
+             return;
+            }'''
+          if 'zej_lock_card_enabled' not in refresh:
+            if refresh.count(pref)!=1: raise SystemExit('Prayer-card preferences insertion point not unique')
+            refresh=refresh.replace(pref,guard,1)
+            src=src[:a]+refresh+src[b:]
+
+          cancel_sig='@JavascriptInterface public void cancelPrayerStatus()'
+          if 'setPrayerCardEnabled(boolean enabled)' not in src:
+            if cancel_sig not in src: raise SystemExit('Prayer-card cancel bridge insertion point missing')
+            method='''@JavascriptInterface public boolean setPrayerCardEnabled(boolean enabled){
+             try{
+              Context c=(Context)activity;
+              c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE).edit().putBoolean("zej_lock_card_enabled",enabled).apply();
+              if(enabled)refreshPrayerCard(c);
+              else{
+               NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+               if(nm!=null)nm.cancel(39040);
+               cancelPrayerCardRefresh(c);
+              }
+              return true;
+             }catch(Exception e){android.util.Log.e("ZejPrayerStatus","Could not change lock-card visibility",e);return false;}
+            }
+            '''
+            src=src.replace(cancel_sig,method+cancel_sig,1)
+
+          required=[f'R.drawable.zej_lock_scene_{i:02d}' for i in range(8)]
+          if not all(x in src for x in required): raise SystemExit('One or more of the eight lock-card color resources are missing')
+          if 'int scene=(hour/3)%8;' not in src: raise SystemExit('Original eight-color selector not found; refusing renderer changes')
+          renderer_sig='static boolean postPrayerCard(Context context,'
+          r0,r1=method_bounds(src,renderer_sig)
+          renderer_before=src[r0:r1]
+
+          schedule_sig='static void schedulePrayerCardRefresh(Context c,long at)'
+          a,b=method_bounds(src,schedule_sig)
+          old_schedule=src[a:b]
+          if 'setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)' not in old_schedule:
+            raise SystemExit('Unexpected prayer-card scheduler; refusing color refresh patch')
+          scheduler='''static void schedulePrayerCardRefresh(Context c,long at){
+           if(at<=System.currentTimeMillis())return;
+           java.util.Calendar nextScene=java.util.Calendar.getInstance();
+           nextScene.set(java.util.Calendar.MINUTE,0);
+           nextScene.set(java.util.Calendar.SECOND,0);
+           nextScene.set(java.util.Calendar.MILLISECOND,0);
+           nextScene.set(java.util.Calendar.HOUR_OF_DAY,(nextScene.get(java.util.Calendar.HOUR_OF_DAY)/3+1)*3);
+           long fireAt=Math.min(at,nextScene.getTimeInMillis());
+           Intent intent=new Intent(c,PrayerCardReceiver.class);
+           PendingIntent pi=PendingIntent.getBroadcast(c,39042,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+           AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+           if(Build.VERSION.SDK_INT>=31&&am.canScheduleExactAlarms())am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,fireAt,pi);
+           else if(Build.VERSION.SDK_INT>=23)am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,fireAt,pi);
+           else am.set(AlarmManager.RTC_WAKEUP,fireAt,pi);
+          }'''
+          src=src[:a]+scheduler+src[b:]
+          r0,r1=method_bounds(src,renderer_sig)
+          if src[r0:r1]!=renderer_before: raise SystemExit('Lock-card renderer changed during color scheduling patch')
+          java.write_text(src,encoding='utf-8')
+
+          after={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.exists()}
+          if before!=after: raise SystemExit('Protected adhan, prayer-card layout, or alarm files changed')
+          assert '#dateOverlay{z-index:2147483000' in html.read_text(encoding='utf-8')
+          assert 'function toggleLockCard(checked)' in html.read_text(encoding='utf-8')
+          assert 'showReminders?notes.filter(n=>!n.done&&n.alarmEnabled!==false&&n.date)' in html.read_text(encoding='utf-8')
+          assert 'setPrayerCardEnabled(boolean enabled)' in java.read_text(encoding='utf-8')
+          assert 'if(!prefs.getBoolean("zej_lock_card_enabled",true))' in java.read_text(encoding='utf-8')
+          assert 'long fireAt=Math.min(at,nextScene.getTimeInMillis());' in java.read_text(encoding='utf-8')
+          assert renderer_before in java.read_text(encoding='utf-8')
+          print('REMINDER_DATE_PICKER_STACKING_FIXED')
+          print('UP_TO_THREE_ACTIVE_DATED_REMINDERS_INCLUDED_WITH_OR_WITHOUT_TIME')
+          print('LOCK_CARD_SHOW_HIDE_SETTING_PERSISTED_AND_CONNECTED_TO_NATIVE_NOTIFICATION')
+          print('EIGHT_LOCK_CARD_GRADIENTS_REFRESH_AT_NEXT_THREE_HOUR_BOUNDARY')
+          print('COUNTDOWN_CALCULATION_AND_RENDERER_UNCHANGED')
+          print('ADHAN_BACKGROUND_LOCK_CARD_LAYOUTS_AND_ALARM_FILES_UNCHANGED')
+          PY
+      - name: Set curated dua library and verified countdown test version to 1.0.141
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 140',1).replace('versionName "1.0.138"','versionName "1.0.140"',1)
+          s=s.replace('versionCode 138','versionCode 141',1).replace('versionName "1.0.138"','versionName "1.0.141"',1)
           p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_140_CURATED_DUA_READY')
+          print('ZEJ_VERSION_1_0_141_CURATED_DUA_AND_REMINDER_FIXES_READY')
           PY
       - name: Give the countdown test build a separate app identity
         run: |
@@ -4514,7 +4679,7 @@ jobs:
           p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
           PY
-      - name: Build isolated Zej 1.0.140 APK
+      - name: Build isolated Zej 1.0.141 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4522,13 +4687,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='140'.*versionName='1.0.140'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='141'.*versionName='1.0.141'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_140_CURATED_DUA_APK_VERIFIED"
+          echo "ZEJ_1_0_141_REMINDER_FIXES_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.140-countdown-curated-dua-library-apk
+          name: Zej-1.0.141-lock-card-reminders-dua-library-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
