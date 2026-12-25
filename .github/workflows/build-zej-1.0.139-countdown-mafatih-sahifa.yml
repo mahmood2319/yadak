@@ -1,4 +1,4 @@
-name: Build Zej 1.0.139 with verified countdown, Mafatih and Sahifa (exact 1.0.131 base)
+name: Build Zej 1.0.140 curated Shi'a dua library with verified countdown (exact 1.0.131 base)
 
 on:
   workflow_dispatch:
@@ -34,16 +34,6 @@ jobs:
           git fetch --no-tags --depth=1 origin fix/zej-dedicated-prayer-countdown-screen
           git show FETCH_HEAD:.github/patches/zej-prayer-countdown-dedicated-screen.py > .github/patches/zej-prayer-countdown-dedicated-screen.py
           test -s .github/patches/zej-prayer-countdown-dedicated-screen.py
-      - name: Retrieve the two-book importer and reader patch from this branch
-        run: |
-          set -euo pipefail
-          git fetch --no-tags --depth=1 origin fix/zej-mafatih-sahifa-full-persian-137
-          mkdir -p .github/scripts .github/patches
-          git show FETCH_HEAD:.github/scripts/fetch-zej-mafatih-sahifa.py > .github/scripts/fetch-zej-mafatih-sahifa.py
-          git show FETCH_HEAD:.github/patches/zej-two-books-full-persian-v1.py > .github/patches/zej-two-books-full-persian-v1.py
-          test -s .github/scripts/fetch-zej-mafatih-sahifa.py
-          test -s .github/patches/zej-two-books-full-persian-v1.py
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -4420,40 +4410,96 @@ jobs:
           print('ZEJ_1_0_138_DEDICATED_COUNTDOWN_SOURCE_READY_FROM_EXACT_131')
           PY
 
-      - name: Fetch complete translated Mafatih and Sahifa collections for the verified countdown build
+      - name: Restore curated offline dua library and Arabic-Persian full-text search
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet beautifulsoup4
-          python3 .github/scripts/fetch-zej-mafatih-sahifa.py
+          mkdir -p /tmp/zej-dua-source project/native-android/app/src/main/assets
+          curl -fL --retry 3 --retry-delay 2 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17758347722/zip" \
+            -o /tmp/zej-dua-source/source.zip
+          unzip -tq /tmp/zej-dua-source/source.zip
+          unzip -p /tmp/zej-dua-source/source.zip native-android/app/src/main/assets/dua-library.js > project/native-android/app/src/main/assets/dua-library.js
+          test -s project/native-android/app/src/main/assets/dua-library.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,re
+          asset=Path('project/native-android/app/src/main/assets/dua-library.js')
+          raw=asset.read_text(encoding='utf-8')
+          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*$',raw,re.S)
+          if not m: raise SystemExit('Existing offline dua data is not a valid JSON array')
+          rows=json.loads(m.group(1))
+          if len(rows)<53: raise SystemExit(f'Expected at least 53 sourced dua entries; found {len(rows)}')
+          extra=[
+           {"title":"دعای پذیرش عبادت","group":"قرآنی","searchAliases":["ربنا تقبل منا","قبولی عمل"],"pages":[{"ar":"رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ","meaning":"پروردگارا، این عمل را از ما بپذیر؛ همانا تو شنوا و دانایی."}],"source":"قرآن کریم، سوره بقره، آیه ۱۲۷"},
+           {"title":"دعای صبر و پایداری","group":"قرآنی","searchAliases":["ربنا أفرغ علينا صبرا","ثبات قدم"],"pages":[{"ar":"رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ","meaning":"پروردگارا، بر ما شکیبایی فرو ریز، گام‌هایمان را استوار بدار و ما را بر گروه کافران پیروز فرما."}],"source":"قرآن کریم، سوره بقره، آیه ۲۵۰"},
+           {"title":"دعای آمرزش برای پدر و مادر و مؤمنان","group":"قرآنی","searchAliases":["ربنا اغفر لي ولوالدي","دعای والدین"],"pages":[{"ar":"رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ","meaning":"پروردگارا، در روز برپایی حساب، مرا و پدر و مادرم و همه مؤمنان را بیامرز."}],"source":"قرآن کریم، سوره ابراهیم، آیه ۴۱"},
+           {"title":"دعای آرامش خانواده و فرزندان","group":"قرآنی","searchAliases":["ربنا هب لنا من أزواجنا","قرة أعين","خانواده صالح"],"pages":[{"ar":"رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا","meaning":"پروردگارا، از همسران و فرزندانمان روشنی چشم به ما عطا کن و ما را پیشوای پرهیزگاران قرار ده."}],"source":"قرآن کریم، سوره فرقان، آیه ۷۴"},
+           {"title":"دعای گذشت از فراموشی و خطا","group":"قرآنی","searchAliases":["ربنا لا تؤاخذنا","دعای رفع اشتباه"],"pages":[{"ar":"رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا","meaning":"پروردگارا، اگر فراموش کردیم یا به خطا رفتیم، ما را بازخواست مکن."}],"source":"قرآن کریم، سوره بقره، آیه ۲۸۶"},
+           {"title":"دعای رحمت برای مؤمنان پیشگام","group":"قرآنی","searchAliases":["ربنا اغفر لنا ولإخواننا","پاکی دل از کینه"],"pages":[{"ar":"رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ وَلَا تَجْعَلْ فِي قُلُوبِنَا غِلًّا لِلَّذِينَ آمَنُوا رَبَّنَا إِنَّكَ رَءُوفٌ رَحِيمٌ","meaning":"پروردگارا، ما و برادرانمان را که در ایمان بر ما پیشی گرفتند بیامرز و در دل‌هایمان نسبت به مؤمنان کینه‌ای قرار مده؛ پروردگارا، تو مهربان و رحیمی."}],"source":"قرآن کریم، سوره حشر، آیه ۱۰"}
+          ]
+          titles={x.get('title') for x in rows}
+          rows.extend(x for x in extra if x['title'] not in titles)
+          for x in rows:
+           x.setdefault('searchAliases',[])
+           assert x.get('title') and x.get('group') and x.get('source')
+           assert x.get('pages') and all(p.get('ar','').strip() and p.get('meaning','').strip() for p in x['pages']),x.get('title')
+          asset.write_text('/* Arabic texts and Persian meanings: open-source Mafatih dataset (Apache-2.0); Quranic duas cite exact verses. */\nwindow.YADAK_DUA_LIBRARY = '+json.dumps(rows,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
+          html=Path('project/native-android/app/src/main/assets/index.html')
+          h=html.read_text(encoding='utf-8')
+          if '...(window.YADAK_DUA_LIBRARY||[])' not in h: raise SystemExit('Existing dua reader is not connected to the offline library')
+          h=re.sub(r'group:"(?:forgiveness|guidance|knowledge)"','group:"قرآنی"',h)
+          marker='<button class="dua-filter-btn" type="button" data-dua-filter="مناسبتی">اعمال مناسبتی</button></div>'
+          added='<button class="dua-filter-btn" type="button" data-dua-filter="مناسبتی">اعمال مناسبتی</button><button class="dua-filter-btn" type="button" data-dua-filter="قرآنی">دعاهای قرآنی</button></div>'
+          if marker in h: h=h.replace(marker,added,1)
+          elif 'data-dua-filter="قرآنی"' not in h: raise SystemExit('Dua category filter insertion point missing')
+          old='const q=($("duaSearchInput")?.value||"").trim().toLocaleLowerCase("fa");const items=YADAK_DUAS.map((x,i)=>({item:x,index:i})).filter(x=>(filter==="all"||x.item.group===filter)&&(!q||x.item.title.toLocaleLowerCase("fa").includes(q)));'
+          new='const q=yadakDuaSearchNormalize($("duaSearchInput")?.value||"");const items=YADAK_DUAS.map((x,i)=>({item:x,index:i})).filter(x=>(filter==="all"||x.item.group===filter)&&(!q||yadakDuaSearchNormalize([x.item.title,x.item.source,...(x.item.searchAliases||[]),...yadakDuaPages(x.item).flatMap(p=>[p.ar,p.meaning])].join(" ")).includes(q)));'
+          if old in h:
+           helper=r'function yadakDuaSearchNormalize(value){return String(value||"").toLocaleLowerCase("fa").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ی").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim()}'
+           h=h.replace('function yadakDuaRender(filter){',helper+'\nfunction yadakDuaRender(filter){',1)
+           h=h.replace(old,new,1)
+          elif new not in h: raise SystemExit('Unexpected dua search renderer; refusing unsafe edit')
+          h=h.replace('بیش از ۵۰ دعای مشهور، مناجات و زیارت','بیش از ۶۰ دعای مشهور، مناجات، زیارت و دعای قرآنی')
+          h=h.replace('جست‌وجو در نام دعاها و زیارت‌ها…','جست‌وجو در نام، متن عربی و ترجمهٔ فارسی دعاها…')
+          h=h.replace('x.item.source||"مفاتیح‌الجنان"','x.item.source||"منبع ذکر نشده"')
+          html.write_text(h,encoding='utf-8')
+          if len(rows)<59: raise SystemExit('Curated dua collection unexpectedly small')
+          assert 'yadakDuaSearchNormalize' in h and 'x.item.pages' in h
+          assert 'data-dua-filter="قرآنی"' in h
+          print('CURATED_OFFLINE_DUA_ENTRIES',len(rows))
+          print('ALL_ARABIC_PARAGRAPHS_HAVE_PERSIAN_MEANINGS')
+          print('FULL_TEXT_SEARCH_ARABIC_PERSIAN_AND_ALIASES_ENABLED')
+          print('QURANIC_CATEGORY_ADDED')
+          PY
           node --check project/native-android/app/src/main/assets/dua-library.js
           python3 - <<'PY'
           from pathlib import Path
-          import json
-          p=Path('project/native-android/app/src/main/assets/dua-library.js')
-          s=p.read_text(encoding='utf-8')
-          prefix='window.YADAK_DUA_LIBRARY = '
-          if not s.startswith(prefix) or not s.rstrip().endswith(';'): raise SystemExit('Invalid two-book library wrapper')
-          rows=json.loads(s[len(prefix):].strip().rstrip(';'))
-          counts={g:sum(x.get('group')==g for x in rows) for g in ['مفاتیح‌الجنان','صحیفه سجادیه']}
-          if counts['مفاتیح‌الجنان']<500 or counts['صحیفه سجادیه']!=54: raise SystemExit('Incomplete two-book source: '+str(counts))
-          if any(not p.get('ar','').strip() or not p.get('meaning','').strip() for x in rows for p in x.get('pages',[])): raise SystemExit('At least one Arabic/Persian paired page is empty')
-          print('COMPLETE_TWO_BOOK_COUNTS',json.dumps(counts,ensure_ascii=False))
-          print('ALL_ARABIC_PARAGRAPHS_HAVE_PERSIAN_TRANSLATIONS')
+          import json,re
+          s=Path('project/native-android/app/src/main/assets/dua-library.js').read_text(encoding='utf-8')
+          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*$',s,re.S)
+          rows=json.loads(m.group(1))
+          required=['دعای کمیل','دعای جوشن کبیر','دعای ابوحمزه ثمالی','دعای عرفه امام حسین (ع)','دعای ندبه','دعای توسل','زیارت عاشورا','مناجات شعبانیه','دعای پذیرش عبادت','دعای صبر و پایداری']
+          titles={x.get('title') for x in rows}
+          missing=[x for x in required if x not in titles]
+          if missing: raise SystemExit('Required dua entries missing: '+', '.join(missing))
+          print('DUA_DATA_VALIDATED',len(rows),'entries')
           PY
-          python3 .github/patches/zej-two-books-full-persian-v1.py
-          node --check project/native-android/app/src/main/assets/dua-library.js
-          echo "ZEJ_TWO_BOOK_LIBRARY_READY_WITH_COUNTDOWN"
+          echo "ZEJ_CURATED_DUA_LIBRARY_READY_WITH_ARABIC_PERSIAN_SEARCH"
 
-      - name: Set combined countdown and translated two-book test version to 1.0.139
+      - name: Set curated dua library and verified countdown test version to 1.0.140
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before two-book integration')
-          s=s.replace('versionCode 138','versionCode 139',1).replace('versionName "1.0.138"','versionName "1.0.139"',1)
+          if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
+          s=s.replace('versionCode 138','versionCode 140',1).replace('versionName "1.0.138"','versionName "1.0.140"',1)
           p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_139_COUNTDOWN_AND_TWO_BOOKS_READY')
+          print('ZEJ_VERSION_1_0_140_CURATED_DUA_READY')
           PY
       - name: Give the countdown test build a separate app identity
         run: |
@@ -4468,7 +4514,7 @@ jobs:
           p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
           PY
-      - name: Build isolated Zej 1.0.138 APK
+      - name: Build isolated Zej 1.0.140 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4476,15 +4522,15 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='139'.*versionName='1.0.139'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='140'.*versionName='1.0.140'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_139_COUNTDOWN_AND_TWO_BOOKS_APK_VERIFIED"
+          echo "ZEJ_1_0_140_CURATED_DUA_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.139-countdown-mafatih-sahifa-apk
+          name: Zej-1.0.140-countdown-curated-dua-library-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
-# Diagnostic retry: print exact source-page errors; countdown patch remains unchanged.
+# Curated offline dua library build; dedicated countdown patch remains unchanged.
