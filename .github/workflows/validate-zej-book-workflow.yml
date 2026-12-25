@@ -26,3 +26,5 @@ jobs:
           print("HAS_JOBS", "jobs" in data)
           print("BUILD_STEPS", len(data.get("jobs",{}).get("build",{}).get("steps",[])))
           PY
+
+# trigger validation on the next push
