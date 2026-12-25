@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/build-zej-1.0.137-two-books-translated.yml'
       - '.github/patches/zej-two-books-full-persian-v1.py'
+      - '.github/scripts/fetch-zej-mafatih-sahifa.py'
   push:
     branches: [main]
 
@@ -34,6 +35,16 @@ jobs:
           git fetch --no-tags --depth=1 origin feature/zej-ramadan-quran-search-settings
           git show FETCH_HEAD:.github/patches/zej-lock-card-eight-color-refresh.py > .github/patches/zej-lock-card-eight-color-refresh.py
           test -s .github/patches/zej-lock-card-eight-color-refresh.py
+
+      - name: Retrieve the two-book importer and reader patch from this branch
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin fix/zej-mafatih-sahifa-full-persian-137
+          mkdir -p .github/scripts .github/patches
+          git show FETCH_HEAD:.github/scripts/fetch-zej-mafatih-sahifa.py > .github/scripts/fetch-zej-mafatih-sahifa.py
+          git show FETCH_HEAD:.github/patches/zej-two-books-full-persian-v1.py > .github/patches/zej-two-books-full-persian-v1.py
+          test -s .github/scripts/fetch-zej-mafatih-sahifa.py
+          test -s .github/patches/zej-two-books-full-persian-v1.py
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -4501,7 +4512,75 @@ jobs:
           import json,re
           p=Path('project/native-android/app/src/main/assets/dua-library.js')
           s=p.read_text(encoding='utf-8')
-          m=re.search(r'window\\.YADAK_DUA_LIBRARY\\s*=\\s*(\\[.*\\]);\\s*$',s,re.S)
+          m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*
+          if not m: raise SystemExit('Two-book library data is not a valid JSON array')
+          rows=json.loads(m.group(1))
+          counts={g:sum(x.get('group')==g for x in rows) for g in ['مفاتیح‌الجنان','صحیفه سجادیه']}
+          if counts['مفاتیح‌الجنان']<500 or counts['صحیفه سجادیه']!=54:
+            raise SystemExit(f'Incomplete two-book source: {counts}')
+          if any(not p.get('ar','').strip() or not p.get('meaning','').strip() for x in rows for p in x.get('pages',[])):
+            raise SystemExit('At least one Arabic/Persian paired page is empty')
+          print('COMPLETE_TWO_BOOK_COUNTS',json.dumps(counts,ensure_ascii=False))
+          print('ALL_ARABIC_PARAGRAPHS_HAVE_PERSIAN_TRANSLATIONS')
+          PY
+          python3 .github/patches/zej-two-books-full-persian-v1.py
+          node --check project/native-android/app/src/main/assets/dua-library.js
+          echo "ZEJ_TWO_BOOK_LIBRARY_READY"
+
+      - name: Set Zej translated two-book test version to 1.0.137
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("project/native-android/app/build.gradle")
+          s=p.read_text(encoding="utf-8")
+          if 'versionCode 134' not in s or 'versionName "1.0.134"' not in s:
+            raise SystemExit("Expected 1.0.134 Mafatih test baseline before classic-books version bump")
+          s=s.replace("versionCode 134","versionCode 137",1).replace('versionName "1.0.134"','versionName "1.0.137"',1)
+          p.write_text(s,encoding="utf-8")
+          print("ZEJ_VERSION_1_0_137_TWO_BOOKS_READY")
+          PY
+
+      - name: Give the test build a separate app identity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/build.gradle')
+          lines=p.read_text(encoding='utf-8').splitlines()
+          found=[]
+          for i,line in enumerate(lines):
+              if line.strip().startswith('applicationId ' ) or line.strip().startswith('applicationId='):
+                  found.append(i)
+          if len(found)!=1:
+              raise SystemExit('Expected exactly one applicationId declaration; found '+str(len(found)))
+          i=found[0]
+          indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
+          lines[i]=indent+'applicationId "ir.yadak.app.test"'
+          p.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+          if not any('applicationId "ir.yadak.app.test"' in line for line in lines):
+              raise SystemExit('Isolated test application ID was not applied')
+          print('ISOLATED_TEST_PACKAGE_CONFIGURED')
+          PY
+
+      - name: Build unsigned debug APK for isolated installation test
+        working-directory: project/native-android
+        run: gradle --no-daemon assembleDebug
+      - name: Verify debug APK identity and version
+        run: |
+          set -euo pipefail
+          APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='137'.*versionName='1.0.137'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
+          echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
+
+      - name: Upload debug APK for device test
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zej-1.0.137-mafatih-sahifa-translated-apk
+          path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+,s,re.S)
           if not m: raise SystemExit('Two-book library data is not a valid JSON array')
           rows=json.loads(m.group(1))
           counts={g:sum(x.get('group')==g for x in rows) for g in ['مفاتیح‌الجنان','صحیفه سجادیه']}
