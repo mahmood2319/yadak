@@ -75,7 +75,7 @@ def parse_detail(url: str, title_hint: str, subgroup_hint: str, group: str, tran
             # The source table is explicitly ordered Arabic | Persian translation.
             for j in range(len(texts) - 1):
                 ar, fa = texts[j], texts[j + 1]
-                if ARABIC.search(ar) and PERSIAN.search(fa) and len(ar) > 2 and len(fa) > 2:
+                if ARABIC.search(ar) and ARABIC.search(fa) and len(ar) > 2 and len(fa) > 2 and ar != fa and ar != "متن عربی" and not fa.startswith("ترجمه استاد"):
                     if not pairs or pairs[-1] != (ar, fa):
                         pairs.append((ar, fa))
                     break
