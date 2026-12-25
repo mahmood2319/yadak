@@ -4532,7 +4532,7 @@ jobs:
             raise SystemExit("Expected 1.0.134 Mafatih test baseline before classic-books version bump")
           s=s.replace("versionCode 134","versionCode 136",1).replace('versionName "1.0.134"','versionName "1.0.136"',1)
           p.write_text(s,encoding="utf-8")
-          print("ZEJ_VERSION_1_0_135_CLASSIC_BOOKS_READY")
+          print("ZEJ_VERSION_1_0_136_CLASSIC_BOOKS_READY")
           PY
 
       - name: Give the test build a separate app identity
@@ -4564,7 +4564,7 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='135'.*versionName='1.0.136'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.test'.*versionCode='136'.*versionName='1.0.136'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_DEBUG_APK_ID_AND_VERSION_VERIFIED"
 
