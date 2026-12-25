@@ -81,7 +81,8 @@ def parse_detail(url: str, title_hint: str, subgroup_hint: str, group: str, tran
                     break
 
     if not pairs:
-        raise RuntimeError(f"No aligned Arabic/Persian text rows found: {url}")
+        # Some catalog entries are only introductions or section headings, not prayers.
+        return None
 
     # Keep the source's Arabic/Persian paragraph pairing intact. Each reader page
     # contains at most six aligned paragraphs so the text remains comfortable to read.
@@ -126,7 +127,9 @@ def main():
         for future in concurrent.futures.as_completed(future_map):
             url, group, title = future_map[future]
             try:
-                results.append(future.result())
+                parsed = future.result()
+                if parsed is not None:
+                    results.append(parsed)
             except Exception as exc:
                 failures.append((url, group, str(exc)))
 
@@ -151,8 +154,10 @@ def main():
                                 order.get(x["sourceUrl"].replace(BASE, ""), 10**9)))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("window.YADAK_DUA_LIBRARY = " + json.dumps(results, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    skipped = {g: counts.get(g, 0) - by_group.get(g, 0) for g in counts}
     print("SOURCE_INDEX_LINKS", json.dumps(counts, ensure_ascii=False))
     print("PARSED_BOOK_COUNTS", json.dumps(by_group, ensure_ascii=False))
+    print("NON_PRAYER_OR_NO_ALIGNED_TEXT_PAGES_SKIPPED", json.dumps(skipped, ensure_ascii=False))
     print("TOTAL_ENTRIES", len(results))
     print("ALL_ENTRIES_HAVE_ALIGNED_ARABIC_AND_PERSIAN", True)
     print("SOURCE_ATTRIBUTION_INCLUDED", True)
