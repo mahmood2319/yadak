@@ -3214,9 +3214,8 @@ jobs:
           # Defer the 1 MB prayer/dua text library until the user opens the Quran and dua section.
           dua_script_tag = '<script src="dua-library.js"></script>'
           dua_script_count = html.count(dua_script_tag)
-          html = html.replace(dua_script_tag, '', 1)
           if dua_script_count != 1:
-              raise SystemExit('Expected exactly one eager dua-library script')
+              raise SystemExit('Expected exactly one eager dua-library script; keeping it available for the duas screen')
           # Disable only the floating owl animation that flies over the reminder editor.
           html, owl_script_count = re.subn(r'<script id="zej-reminder-owl-flight-script">.*?</script>', '<script id="zej-reminder-owl-flight-script">window.zejReminderOwlFlightReady=true;</script>', html, count=1, flags=re.S)
           if owl_script_count != 1:
@@ -4466,6 +4465,11 @@ jobs:
           h=h.replace('بیش از ۵۰ دعای مشهور، مناجات و زیارت','بیش از ۶۰ دعای مشهور، مناجات، زیارت و دعای قرآنی')
           h=h.replace('جست‌وجو در نام دعاها و زیارت‌ها…','جست‌وجو در نام، متن عربی و ترجمهٔ فارسی دعاها…')
           h=h.replace('x.item.source||"مفاتیح‌الجنان"','x.item.source||"منبع ذکر نشده"')
+          # Keep the existing script tag eager-loaded: the original reader already
+          # merges window.YADAK_DUA_LIBRARY during initialization. The previous
+          # optimization removed this tag without providing a working loader hook.
+          if '<script src="dua-library.js"></script>' not in h:
+              raise SystemExit('Dua library script tag is missing from the reader page')
           html.write_text(h,encoding='utf-8')
           if len(rows)<59: raise SystemExit('Curated dua collection unexpectedly small')
           assert 'yadakDuaSearchNormalize' in h and 'x.item.pages' in h
@@ -4490,16 +4494,16 @@ jobs:
           PY
           echo "ZEJ_CURATED_DUA_LIBRARY_READY_WITH_ARABIC_PERSIAN_SEARCH"
 
-      - name: Set curated dua library and verified countdown test version to 1.0.140
+      - name: Fix dua library loading and verified countdown test version to 1.0.141
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 140',1).replace('versionName "1.0.138"','versionName "1.0.140"',1)
+          s=s.replace('versionCode 138','versionCode 141',1).replace('versionName "1.0.138"','versionName "1.0.141"',1)
           p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_140_CURATED_DUA_READY')
+          print('ZEJ_VERSION_1_0_141_DUA_LOAD_FIX_READY')
           PY
       - name: Give the countdown test build a separate app identity
         run: |
@@ -4514,7 +4518,7 @@ jobs:
           p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
           PY
-      - name: Build isolated Zej 1.0.140 APK
+      - name: Build isolated Zej 1.0.141 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4522,13 +4526,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='140'.*versionName='1.0.140'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='141'.*versionName='1.0.141'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_140_CURATED_DUA_APK_VERIFIED"
+          echo "ZEJ_1_0_141_DUA_LOAD_FIX_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.140-countdown-curated-dua-library-apk
+          name: Zej-1.0.141-dua-library-load-fix-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
