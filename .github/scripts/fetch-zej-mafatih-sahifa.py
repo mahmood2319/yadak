@@ -18,7 +18,7 @@ INDEXES = [
 ]
 OUT = Path("project/native-android/app/src/main/assets/dua-library.js")
 ARABIC = re.compile(r"[\u0600-\u06ff]")
-PERSIAN = re.compile(r"[\u0600-\u06ff]")
+PERSIAN = re.compile(r"[\u067e\u0686\u0698\u06af\u06a9\u06cc]")
 HEADERS = {"User-Agent": "Zej-Offline-Library/1.0 (source attribution: persianquran.com)"}
 
 def fetch(url: str) -> str:
@@ -51,11 +51,13 @@ def parse_index(path: str):
         href = urllib.parse.urlparse(urllib.parse.urljoin(BASE, a.get("href", ""))).path
         if pattern.fullmatch(href):
             title = clean(a.get_text(" ", strip=True))
+            heading = a.find_previous(["h2", "h3", "h4"])
+            section = clean(heading.get_text(" ", strip=True)) if heading else ""
             if title:
-                found[href.rstrip("/") + "/"] = title
-    return [(u, t) for u, t in found.items()]
+                found[href.rstrip("/") + "/"] = (title, section)
+    return [(u, title, section) for u, (title, section) in found.items()]
 
-def parse_detail(url: str, title_hint: str, group: str, translator: str):
+def parse_detail(url: str, title_hint: str, subgroup_hint: str, group: str, translator: str):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(fetch(url), "html.parser")
     h1 = soup.find("h1")
@@ -95,7 +97,7 @@ def parse_detail(url: str, title_hint: str, group: str, translator: str):
     return {
         "title": title,
         "group": group,
-        "subgroup": title_hint if title_hint and title_hint != title else ("دعاها، زیارت‌ها و اعمال" if group == "مفاتیح‌الجنان" else "دعاهای صحیفه"),
+        "subgroup": (subgroup_hint or "دعاها، زیارت‌ها و اعمال") if group == "مفاتیح‌الجنان" else "دعاهای صحیفه",
         "searchAliases": [title_hint, title.replace("—", " "), group],
         "pages": pages,
         "source": f"{group}؛ متن عربی و ترجمه فارسی {translator}؛ منبع: {canonical} (بازنشر با ذکر منبع طبق اعلام وب‌سایت persianquran.com).",
@@ -112,14 +114,14 @@ def main():
         minimum = 500 if group == "مفاتیح‌الجنان" else 54
         if len(links) < minimum:
             raise SystemExit(f"Source index unexpectedly incomplete for {group}: {len(links)} links; expected at least {minimum}")
-        all_jobs.extend((url, title, group, translator) for url, title in links)
+        all_jobs.extend((url, title, section, group, translator) for url, title, section in links)
 
     results = []
     failures = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         future_map = {
-            pool.submit(parse_detail, url, title, group, translator): (url, group, title)
-            for url, title, group, translator in all_jobs
+            pool.submit(parse_detail, url, title, section, group, translator): (url, group, title)
+            for url, title, section, group, translator in all_jobs
         }
         for future in concurrent.futures.as_completed(future_map):
             url, group, title = future_map[future]
