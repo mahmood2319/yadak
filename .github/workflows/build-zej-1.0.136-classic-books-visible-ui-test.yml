@@ -7,23 +7,7 @@ on:
       - '.github/workflows/build-zej-1.0.136-classic-books-visible-ui-test.yml'
       - '.github/patches/zej-classic-books-v1.py'
   push:
-    paths:
-      - '.github/workflows/build-zej-1.0.78-large-countdown-lock-card.yml'
-      - '.github/workflows/build-zej-1.0.79-lock-card-reliable-diagnostics.yml'
-      - '.github/workflows/build-zej-1.0.88-warm-color-lock-card.yml'
-      - '.github/workflows/build-zej-1.0.118-debug-test.yml'
-      - 'Zej_1.0.40_Source.zip'
-      - '.github/workflows/build-zej-1.0.56-lockscreen-delivery-diagnostic.yml'
-      - '.github/patches/zej-reminders-table-v1.js'
-      - '.github/patches/zej-notebook-v1.js'
-      - '.github/patches/zej-notebook-pro-v1.js'
-      - '.github/patches/zej-home-performance-theme-v1.js'
-      - '.github/patches/zej-home-display-choice-v1.py'
-      - '.github/patches/zej-quran-search-v1.py'
-      - '.github/patches/zej-prayer-countdown-auto-page.py'
-      - '.github/patches/zej-lock-card-eight-color-refresh.py'
-      - '.github/workflows/build-zej-1.0.136-classic-books-visible-ui-test.yml'
-      - '.github/patches/zej-classic-books-v1.py'
+    branches: [main]
 
 permissions:
   contents: read
