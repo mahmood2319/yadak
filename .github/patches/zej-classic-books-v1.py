@@ -142,7 +142,7 @@ while i < len(nahj_lines):
         i += 1
 
     arabic = clean_text("\n".join(body_lines))
-    if len(arabic) < 15:
+    if not arabic:
         continue
 
     category_counts[category] += 1
