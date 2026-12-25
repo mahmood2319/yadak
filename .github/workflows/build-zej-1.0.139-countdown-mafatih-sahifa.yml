@@ -4486,3 +4486,5 @@ jobs:
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+# Diagnostic retry: print exact source-page errors; countdown patch remains unchanged.
