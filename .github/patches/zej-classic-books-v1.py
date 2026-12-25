@@ -1,3 +1,4 @@
+"""Visible, separate filters for the three offline classic-book collections."""
 from pathlib import Path
 import json
 import re
