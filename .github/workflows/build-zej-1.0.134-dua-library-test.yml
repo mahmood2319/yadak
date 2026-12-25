@@ -4470,6 +4470,16 @@ jobs:
           print('DUA_READER_AND_OFFLINE_SEARCH_HOOKS_PRESENT')
           PY
           node --check project/native-android/app/src/main/assets/dua-library.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          if 'versionCode 133' not in s or 'versionName "1.0.133"' not in s:
+            raise SystemExit('Expected exact 1.0.133 build before Mafatih restoration version bump')
+          s=s.replace('versionCode 133','versionCode 134',1).replace('versionName "1.0.133"','versionName "1.0.134"',1)
+          p.write_text(s,encoding='utf-8')
+          print('ZEJ_VERSION_1_0_134_DUA_LIBRARY_TEST_READY')
+          PY
           echo "ZEJ_OFFLINE_MAFATIH_LIBRARY_RESTORED"
 
       - name: Give the test build a separate app identity
