@@ -19,18 +19,18 @@ INDEXES = [
 OUT = Path("project/native-android/app/src/main/assets/dua-library.js")
 ARABIC = re.compile(r"[\u0600-\u06ff]")
 PERSIAN = re.compile(r"[\u067e\u0686\u0698\u06af\u06a9\u06cc]")
-HEADERS = {"User-Agent": "Zej-Offline-Library/1.0 (source attribution: persianquran.com)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}
 
 def fetch(url: str) -> str:
     last = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=18) as response:
+            with urllib.request.urlopen(req, timeout=8) as response:
                 return response.read().decode("utf-8", "replace")
         except Exception as exc:
             last = exc
-            time.sleep(0.5 + attempt * 0.75)
+            time.sleep(0.5 + attempt)
     raise RuntimeError(f"Could not fetch {url}: {last}")
 
 def clean(value: str) -> str:
@@ -119,7 +119,7 @@ def main():
 
     results = []
     failures = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         future_map = {
             pool.submit(parse_detail, url, title, section, group, translator): (url, group, title)
             for url, title, section, group, translator in all_jobs
