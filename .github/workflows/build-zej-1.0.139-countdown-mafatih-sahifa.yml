@@ -1,4 +1,4 @@
-name: Build Zej 1.0.142 with calendar reminders and lock-card controls (preserve 1.0.140)
+name: Build Zej 1.0.143 with calendar reminders and lock-card controls (preserve 1.0.140)
 
 on:
   workflow_dispatch:
@@ -4676,7 +4676,7 @@ jobs:
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 142',1).replace('versionName "1.0.138"','versionName "1.0.142"',1)
+          s=s.replace('versionCode 138','versionCode 143',1).replace('versionName "1.0.138"','versionName "1.0.142"',1)
           p.write_text(s,encoding='utf-8')
           print('ZEJ_VERSION_1_0_142_DUA_AND_DEPENDENT_REMINDER_SETTINGS_READY')
           PY
@@ -4693,6 +4693,27 @@ jobs:
           p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
           PY
+      - name: Fix lock-card reminders to read the app settings rather than prayer settings
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          h=p.read_text(encoding='utf-8')
+          start=h.index('function yadakPrayerTickCountdown(){')
+          end=h.index('setInterval(yadakPrayerTickCountdown,1000);',start)
+          fn=h[start:end]
+          wrong='const settings=yadakPrayerReadSettings(),loc=yadakPrayerReadLocation();'
+          if fn.count(wrong)!=1:
+              raise SystemExit('Expected one shadowed prayer-settings declaration inside countdown tick')
+          fn=fn.replace(wrong,'const loc=yadakPrayerReadLocation();',1)
+          if 'showReminders=settings.showLockCard===true&&settings.showRemindersOnLock===true' not in fn:
+              raise SystemExit('Reminder visibility gate missing after settings-scope correction')
+          h=h[:start]+fn+h[end:]
+          p.write_text(h,encoding='utf-8')
+          print('LOCK_CARD_REMINDERS_NOW_READ_PERSISTED_APP_SETTINGS')
+          print('COUNTDOWN_CALCULATION_LEFT_UNCHANGED')
+          PY
       - name: Build isolated Zej 1.0.142 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
@@ -4701,7 +4722,7 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='142'.*versionName='1.0.142'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='143'.*versionName='1.0.142'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_1_0_142_DUA_AND_REMINDER_TOGGLE_APK_VERIFIED"
       - name: Upload isolated countdown APK
