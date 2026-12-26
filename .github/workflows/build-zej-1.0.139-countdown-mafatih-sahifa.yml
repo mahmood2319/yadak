@@ -4669,14 +4669,14 @@ jobs:
           print('COUNTDOWN_CALCULATION_AND_RENDERER_UNCHANGED')
           print('ADHAN_BACKGROUND_LOCK_CARD_LAYOUTS_AND_ALARM_FILES_UNCHANGED')
           PY
-      - name: Set curated dua library and verified countdown test version to 1.0.142
+      - name: Set curated dua library and verified countdown test version to 1.0.143
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 143',1).replace('versionName "1.0.138"','versionName "1.0.142"',1)
+          s=s.replace('versionCode 138','versionCode 143',1).replace('versionName "1.0.138"','versionName "1.0.143"',1)
           p.write_text(s,encoding='utf-8')
           print('ZEJ_VERSION_1_0_142_DUA_AND_DEPENDENT_REMINDER_SETTINGS_READY')
           PY
@@ -4714,7 +4714,7 @@ jobs:
           print('LOCK_CARD_REMINDERS_NOW_READ_PERSISTED_APP_SETTINGS')
           print('COUNTDOWN_CALCULATION_LEFT_UNCHANGED')
           PY
-      - name: Build isolated Zej 1.0.142 APK
+      - name: Build isolated Zej 1.0.143 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4722,13 +4722,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='143'.*versionName='1.0.142'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='143'.*versionName='1.0.143'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_142_DUA_AND_REMINDER_TOGGLE_APK_VERIFIED"
+          echo "ZEJ_1_0_143_DUA_AND_REMINDER_TOGGLE_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.142-dua-reminder-toggle-fix-apk
+          name: Zej-1.0.143-dua-reminder-toggle-fix-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
