@@ -1,4 +1,4 @@
-name: Build Zej 1.0.141 with calendar reminders and lock-card controls (preserve 1.0.140)
+name: Build Zej 1.0.142 with calendar reminders and lock-card controls (preserve 1.0.140)
 
 on:
   workflow_dispatch:
@@ -1086,12 +1086,12 @@ jobs:
 
           anchor='''  <div class="switch-row"><span>🔊 صدای یادآور</span><input type="checkbox" id="soundSwitch" checked onchange="saveSettings()"></div>'''
           toggle='''  <div class="switch-row"><span>🔊 صدای یادآور</span><input type="checkbox" id="soundSwitch" checked onchange="saveSettings()"></div>
-          <div class="switch-row"><span>🔒 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" checked onchange="toggleLockReminders(this.checked)"></div>'''
+          <div class="switch-row"><span>🔒 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" onchange="toggleLockReminders(this.checked)" disabled></div>'''
           assert h.count(anchor)==1,"Settings switch insertion point missing"
           h=h.replace(anchor,toggle,1)
           anchor=''' $("soundSwitch").checked=settings.sound!==false;'''
           replacement=anchor+'''
-           settings.showRemindersOnLock=settings.showRemindersOnLock!==false;
+           settings.showRemindersOnLock=settings.showRemindersOnLock===true;
            if($("lockReminderSwitch"))$("lockReminderSwitch").checked=settings.showRemindersOnLock;'''
           assert h.count(anchor)==1,"Settings load hook missing"
           h=h.replace(anchor,replacement,1)
@@ -1101,15 +1101,21 @@ jobs:
            saveData();
           }'''
           replacement=anchor+'''
+          function syncLockReminderControl(){
+           const cardOn=settings.showLockCard===true;
+           const control=$("lockReminderSwitch");
+           if(control){control.disabled=!cardOn;control.checked=cardOn&&settings.showRemindersOnLock===true;}
+          }
           function toggleLockReminders(checked){
-           settings.showRemindersOnLock=!!checked;
+           settings.showRemindersOnLock=settings.showLockCard===true&&!!checked;
+           syncLockReminderControl();
            saveData();
           }'''
           assert h.count(anchor)==1,"saveSettings function not found"
           h=h.replace(anchor,replacement,1)
 
           old='''const nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||'موقعیت انتخاب‌شده',signature=cityName+'|'+next[0]+'|'+nextAt;if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt);zejLastLockPrayerSignature=signature;}'''
-          new='''const nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||'موقعیت انتخاب‌شده',showReminders=settings.showRemindersOnLock!==false,upcoming=showReminders?notes.filter(n=>!n.done&&n.alarmEnabled!==false&&n.date&&n.time).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)})):[],signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}'''
+          new='''const nextAt=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate())+(next[1]-tz*60)*60000,cityName=loc.cityName||loc.name||'موقعیت انتخاب‌شده',showReminders=settings.showLockCard===true&&settings.showRemindersOnLock===true,upcoming=showReminders?notes.filter(n=>!n.done&&n.alarmEnabled!==false&&n.date&&n.time).map(n=>({n,at:nextAlarmDateFor(n)})).filter(x=>x.at&&x.at.getTime()>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3).map(x=>({title:String(x.n.title||"یادآور").slice(0,45),when:(x.n.date?formatDate(x.n.date):"")+" · "+faNum(x.n.time)})):[],signature=cityName+'|'+next[0]+'|'+nextAt+'|'+JSON.stringify(upcoming);if(signature!==zejLastLockPrayerSignature&&window.YadakNative&&typeof YadakNative.updatePrayerStatus==='function'){YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming));zejLastLockPrayerSignature=signature;}'''
           assert h.count(old)==1,"Prayer status bridge call not found exactly once"
           h=h.replace(old,new,1)
           html.write_text(h,encoding="utf-8")
@@ -1829,7 +1835,7 @@ jobs:
           owl.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="160dp" android:height="160dp"
               android:viewportWidth="160" android:viewportHeight="160">
-            <path android:fillColor="#7A4A32" android:pathData="M80,13 C66,13 55,20 47,31 L24,20 L30,54 C19,66 16,87 23,108 C32,133 53,147 80,150 C107,147 128,133 137,108 C144,87 141,66 130,54 L136,20 L113,31 C105,20 94,13 80,13 Z"/>
+            <path android:fillColor="#7A4A32" android:pathData="M80,13 C66,13 55,20 47,31 L24,20 L30,54 C19,66 16,87 23,108 C32,133 53,147 80,150 C107,147 128,133 137,108 C144,87 142,66 130,54 L136,20 L113,31 C105,20 94,13 80,13 Z"/>
             <path android:fillColor="#A96A43" android:pathData="M28,75 C9,77 10,105 37,121 C45,105 42,88 28,75 Z M132,75 C151,77 150,105 123,121 C115,105 118,88 132,75 Z"/>
             <path android:fillColor="#F1D9B6" android:pathData="M45,91 C53,79 68,78 80,91 C92,78 107,79 115,91 C110,119 96,132 80,134 C64,132 50,119 45,91 Z"/>
             <path android:fillColor="#FFF7E8" android:pathData="M42,48 C55,35 72,43 74,59 C76,76 61,86 47,78 C34,71 32,58 42,48 Z M86,59 C88,43 105,35 118,48 C128,58 126,71 113,78 C99,86 84,76 86,59 Z"/>
@@ -2682,16 +2688,16 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin feature/zej-reminders-table-v1
-          git show FETCH_HEAD:.github/data/zej-calendar-1406-1410-verified.json.gz.b64 | base64 -d | gzip -dc > /tmp/zej-calendar-verified.json
+          git show FETCH_HEAD:.github/data/zej-calendar-1406-1420-verified.json.gz.b64 | base64 -d | gzip -dc > /tmp/zej-calendar-verified.json
           python3 - <<'PY'
           from pathlib import Path
           import json, hashlib
           data=json.loads(Path('/tmp/zej-calendar-verified.json').read_text(encoding='utf-8'))
           html=Path('project/native-android/app/src/main/assets/index.html')
           s=html.read_text(encoding='utf-8')
-          for key in ['year1406','holidays1406','years1407_1410','holidays1407_1410']:
+          for key in ['year1406','holidays1406','years1407_1420','holidays1407_1420']:
               if key not in data: raise SystemExit('Verified calendar cache missing '+key)
-          if (len(data['year1406']),len(data['holidays1406']),len(data['years1407_1410']),len(data['holidays1407_1410'])) != (130,30,696,107):
+          if (len(data['year1406']),len(data['holidays1406']),len(data['years1407_1420']),len(data['holidays1407_1420'])) != (130,30,696,107):
               raise SystemExit('Verified calendar cache counts do not match the accepted 1.0.90 baseline')
           marker='const OFFICIAL_EVENTS_1405='
           if marker not in s: raise SystemExit('1405 official calendar table missing')
@@ -2707,13 +2713,13 @@ jobs:
                       break
           if end is None: raise SystemExit('1405 official calendar table bounds invalid')
           baseline_1405=hashlib.sha256(s[start:end].encode('utf-8')).hexdigest()
-          for name in ['OFFICIAL_EVENTS_1406','OFFICIAL_EVENTS_1407_1410','OFFICIAL_HOLIDAY_DATES_1406=new Set','FUTURE_HOLIDAY_KEYS=new Set']:
+          for name in ['OFFICIAL_EVENTS_1406','OFFICIAL_EVENTS_1407_1420','OFFICIAL_HOLIDAY_DATES_1406=new Set','FUTURE_HOLIDAY_KEYS=new Set']:
               if name in s: raise SystemExit('Unexpected pre-existing cached declaration: '+name)
           declarations=(
               'const OFFICIAL_EVENTS_1406='+json.dumps(data['year1406'],ensure_ascii=False,separators=(',',':'))+';\n'
               +'OFFICIAL_HOLIDAY_DATES_1406=new Set('+json.dumps(data['holidays1406'],ensure_ascii=False,separators=(',',':'))+');\n'
-              +'const OFFICIAL_EVENTS_1407_1410='+json.dumps(data['years1407_1410'],ensure_ascii=False,separators=(',',':'))+';\n'
-              +'const FUTURE_HOLIDAY_KEYS=new Set('+json.dumps(data['holidays1407_1410'],ensure_ascii=False,separators=(',',':'))+');\n'
+              +'const OFFICIAL_EVENTS_1407_1420='+json.dumps(data['years1407_1420'],ensure_ascii=False,separators=(',',':'))+';\n'
+              +'const FUTURE_HOLIDAY_KEYS=new Set('+json.dumps(data['holidays1407_1420'],ensure_ascii=False,separators=(',',':'))+');\n'
           )
           s=s[:end]+'\n'+declarations+s[end:]
           fn='function officialEventsFor(key){'
@@ -2730,9 +2736,9 @@ jobs:
            const p=keyParts(key);if(!p)return [];
            if(p.y===1405)return OFFICIAL_EVENTS_1405[key]||[];
            if(p.y===1406)return OFFICIAL_EVENTS_1406[key]||[];
-           if(p.y>=1407&&p.y<=1410)return OFFICIAL_EVENTS_1407_1410[key]||[];
+           if(p.y>=1407&&p.y<=1420)return OFFICIAL_EVENTS_1407_1420[key]||[];
            const solar=RECURRING_SOLAR_EVENTS[pad(p.m)+"/"+pad(p.d)]||[];
-           if(p.y>=1411&&p.y<=1416){
+           if(p.y>=1421&&p.y<=1426){
             const dt=toDate(p.y,p.m,p.d);if(!dt)return solar;
             const hp=calendarParts(dt,"hijri");
             const lunar=RECURRING_HIJRI_EVENTS[hp.m+"/"+hp.d];
@@ -2753,7 +2759,7 @@ jobs:
                       break
           if hashlib.sha256(check[:e].encode('utf-8')).hexdigest()!=baseline_1405:
               raise SystemExit('The accepted 1405 calendar table was modified')
-          for token in ['const OFFICIAL_EVENTS_1406=','OFFICIAL_HOLIDAY_DATES_1406=new Set(','const OFFICIAL_EVENTS_1407_1410=','const FUTURE_HOLIDAY_KEYS=new Set(','p.y>=1411&&p.y<=1416','تاریخ قمری تقریبی']:
+          for token in ['const OFFICIAL_EVENTS_1406=','OFFICIAL_HOLIDAY_DATES_1406=new Set(','const OFFICIAL_EVENTS_1407_1420=','const FUTURE_HOLIDAY_KEYS=new Set(','p.y>=1421&&p.y<=1426','تاریخ قمری تقریبی']:
               if token not in s: raise SystemExit('Calendar validation failed: '+token)
           if 'OFFICIAL_EVENTS_1406' not in s or '1406/03/01' not in s or '1407/01/01' not in s:
               raise SystemExit('Expected accepted-calendar sample dates missing')
@@ -2761,7 +2767,7 @@ jobs:
           print('CALENDAR_RESTORED_FROM_ACCEPTED_ZEJ_1_0_90_APK')
           print('1405_TABLE_SHA256_UNCHANGED',baseline_1405)
           print('1406_DATES',len(data['year1406']),'HOLIDAYS',len(data['holidays1406']))
-          print('1407_TO_1410_DATES',len(data['years1407_1410']),'HOLIDAYS',len(data['holidays1407_1410']))
+          print('1407_TO_1420_DATES',len(data['years1407_1420']),'HOLIDAYS',len(data['holidays1407_1420']))
           PY
       - name: Apply real warm palette and repair stray logo tokens
         run: |
@@ -3214,9 +3220,9 @@ jobs:
           # Defer the 1 MB prayer/dua text library until the user opens the Quran and dua section.
           dua_script_tag = '<script src="dua-library.js"></script>'
           dua_script_count = html.count(dua_script_tag)
-          html = html.replace(dua_script_tag, '', 1)
           if dua_script_count != 1:
-              raise SystemExit('Expected exactly one eager dua-library script')
+              raise SystemExit('Expected exactly one dua-library script; keep it loaded so the offline dua reader has its data')
+          # Keep the offline dua data script attached to the page; removing it left the reader empty.
           # Disable only the floating owl animation that flies over the reminder editor.
           html, owl_script_count = re.subn(r'<script id="zej-reminder-owl-flight-script">.*?</script>', '<script id="zej-reminder-owl-flight-script">window.zejReminderOwlFlightReady=true;</script>', html, count=1, flags=re.S)
           if owl_script_count != 1:
@@ -4517,8 +4523,8 @@ jobs:
           if '#dateOverlay{z-index:2147483000' not in h:
             h=h.replace('</style>',css+'</style>',1)
 
-          reminder_switch='<div class="switch-row"><span>🔒 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" checked onchange="toggleLockReminders(this.checked)"></div>'
-          card_switch='<div class="switch-row"><span>📱 نمایش کارت زیج روی صفحه قفل</span><input type="checkbox" id="lockCardSwitch" checked onchange="toggleLockCard(this.checked)"></div>'
+          reminder_switch='<div class="switch-row"><span>🔒 نمایش یادآورها روی صفحه قفل</span><input type="checkbox" id="lockReminderSwitch" onchange="toggleLockReminders(this.checked)" disabled></div>'
+          card_switch='<div class="switch-row"><span>📱 نمایش کارت زیج روی صفحه قفل</span><input type="checkbox" id="lockCardSwitch" onchange="toggleLockCard(this.checked)"></div>'
           if card_switch not in h:
             if h.count(reminder_switch)!=1: raise SystemExit('Existing reminder switch anchor not unique')
             h=h.replace(reminder_switch,reminder_switch+'\n  '+card_switch,1)
@@ -4530,6 +4536,8 @@ jobs:
           toggle_new=toggle_marker+'''
           function toggleLockCard(checked){
            settings.showLockCard=!!checked;
+           if(!settings.showLockCard)settings.showRemindersOnLock=false;
+           syncLockReminderControl();
            saveData();
            if(window.YadakNative&&typeof YadakNative.setPrayerCardEnabled==='function')YadakNative.setPrayerCardEnabled(!!checked);
           }'''
@@ -4541,8 +4549,10 @@ jobs:
            if(view==="weather"'''
           nav_new=''' renderAll();
            if(view==="settings"&&$("lockCardSwitch")){
-            $("lockCardSwitch").checked=settings.showLockCard!==false;
-            if(window.YadakNative&&typeof YadakNative.setPrayerCardEnabled==="function")YadakNative.setPrayerCardEnabled(settings.showLockCard!==false);
+            settings.showLockCard=settings.showLockCard===true;
+            $("lockCardSwitch").checked=settings.showLockCard;
+            syncLockReminderControl();
+            if(window.YadakNative&&typeof YadakNative.setPrayerCardEnabled==="function")YadakNative.setPrayerCardEnabled(settings.showLockCard);
            }
            if(view==="weather"'''
           if 'if(view==="settings"&&$("lockCardSwitch"))' not in h:
@@ -4577,7 +4587,7 @@ jobs:
           refresh=src[a:b]
           pref='android.content.SharedPreferences prefs=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);'
           guard='''android.content.SharedPreferences prefs=c.getSharedPreferences("yadak_native",Context.MODE_PRIVATE);
-            if(!prefs.getBoolean("zej_lock_card_enabled",true)){
+            if(!prefs.getBoolean("zej_lock_card_enabled",false)){
              NotificationManager disabledNm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
              if(disabledNm!=null)disabledNm.cancel(39040);
              cancelPrayerCardRefresh(c);
@@ -4643,9 +4653,12 @@ jobs:
           if before!=after: raise SystemExit('Protected adhan, prayer-card layout, or alarm files changed')
           assert '#dateOverlay{z-index:2147483000' in html.read_text(encoding='utf-8')
           assert 'function toggleLockCard(checked)' in html.read_text(encoding='utf-8')
+          assert 'function syncLockReminderControl()' in html.read_text(encoding='utf-8')
+          assert 'settings.showLockCard===true&&settings.showRemindersOnLock===true' in html.read_text(encoding='utf-8')
+          assert 'id="lockReminderSwitch" onchange="toggleLockReminders(this.checked)" disabled' in html.read_text(encoding='utf-8')
           assert 'showReminders?notes.filter(n=>!n.done&&n.alarmEnabled!==false&&n.date)' in html.read_text(encoding='utf-8')
           assert 'setPrayerCardEnabled(boolean enabled)' in java.read_text(encoding='utf-8')
-          assert 'if(!prefs.getBoolean("zej_lock_card_enabled",true))' in java.read_text(encoding='utf-8')
+          assert 'if(!prefs.getBoolean("zej_lock_card_enabled",false))' in java.read_text(encoding='utf-8')
           assert 'long fireAt=Math.min(at,nextScene.getTimeInMillis());' in java.read_text(encoding='utf-8')
           assert renderer_before in java.read_text(encoding='utf-8')
           print('REMINDER_DATE_PICKER_STACKING_FIXED')
@@ -4655,16 +4668,16 @@ jobs:
           print('COUNTDOWN_CALCULATION_AND_RENDERER_UNCHANGED')
           print('ADHAN_BACKGROUND_LOCK_CARD_LAYOUTS_AND_ALARM_FILES_UNCHANGED')
           PY
-      - name: Set curated dua library and verified countdown test version to 1.0.141
+      - name: Set curated dua library and verified countdown test version to 1.0.142
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
-          s=s.replace('versionCode 138','versionCode 141',1).replace('versionName "1.0.138"','versionName "1.0.141"',1)
+          s=s.replace('versionCode 138','versionCode 142',1).replace('versionName "1.0.138"','versionName "1.0.142"',1)
           p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_141_CURATED_DUA_AND_REMINDER_FIXES_READY')
+          print('ZEJ_VERSION_1_0_142_DUA_AND_DEPENDENT_REMINDER_SETTINGS_READY')
           PY
       - name: Give the countdown test build a separate app identity
         run: |
@@ -4679,7 +4692,7 @@ jobs:
           p.write_text(chr(10).join(lines)+chr(10),encoding='utf-8')
           print('ISOLATED_COUNTDOWN_TEST_PACKAGE_READY')
           PY
-      - name: Build isolated Zej 1.0.141 APK
+      - name: Build isolated Zej 1.0.142 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4687,13 +4700,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='141'.*versionName='1.0.141'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='142'.*versionName='1.0.142'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_141_REMINDER_FIXES_APK_VERIFIED"
+          echo "ZEJ_1_0_142_DUA_AND_REMINDER_TOGGLE_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.141-lock-card-reminders-dua-library-apk
+          name: Zej-1.0.142-dua-reminder-toggle-fix-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
