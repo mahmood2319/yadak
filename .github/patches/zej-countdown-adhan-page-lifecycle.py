@@ -136,7 +136,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
     f.flush()
     subprocess.run(["node", "--check", f.name], check=True)
 
-assert "root.remove();setTimeout(function(){if(window.YadakNative&&typeof YadakNative.finishCountdownActivity===\\"function\\")" in html.read_text(encoding="utf-8")
+assert new_tick in html.read_text(encoding="utf-8")
 assert "PRAYER_COUNTDOWN_SCREEN_FINISHED_AT_ADHAN" in bridge.read_text(encoding="utf-8")
 assert "ADHAN_PAGE_AUTO_CLOSED_AFTER_5_MINUTES" in alarm.read_text(encoding="utf-8")
 assert "AlarmService.STOP" not in runnable
