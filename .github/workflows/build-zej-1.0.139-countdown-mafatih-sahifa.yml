@@ -1698,7 +1698,7 @@ jobs:
           elif new not in h:
               raise SystemExit('Prayer countdown function entry not found; refusing unsafe patch')
           assert 'function yadakPrayerTickCountdown(){const settings=yadakPrayerReadSettings(),loc=yadakPrayerReadLocation();' in h
-          assert 'settings.showRemindersOnLock!==false' in h
+          assert 'settings.showLockCard===true&&settings.showRemindersOnLock===true' in h
           p.write_text(h,encoding='utf-8')
           print('LOCK_CARD_SETTINGS_SCOPE_FIXED')
           PY
@@ -1708,7 +1708,7 @@ jobs:
           from pathlib import Path
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
           assert 'function yadakPrayerTickCountdown(){const settings=yadakPrayerReadSettings(),loc=yadakPrayerReadLocation();' in h
-          assert 'settings.showRemindersOnLock!==false' in h
+          assert 'settings.showLockCard===true&&settings.showRemindersOnLock===true' in h
           assert 'YadakNative.updatePrayerStatus(cityName,next[0],nextAt,JSON.stringify(upcoming))' in h
           print('LOCK_CARD_SETTINGS_SCOPE_VALIDATED')
           PY
