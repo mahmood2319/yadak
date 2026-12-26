@@ -4732,9 +4732,9 @@ jobs:
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.145-dua-reminder-toggle-fix-apk
+          name: Zej-1.0.145-countdown-adhan-page-lifecycle-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
-# Curated offline dua library build; dedicated countdown patch remains unchanged.
+# Curated offline dua library build; countdown and adhan screen lifecycle is patched separately.
