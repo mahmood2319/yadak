@@ -4530,7 +4530,8 @@ jobs:
             h=h.replace(reminder_switch,reminder_switch+'\n  '+card_switch,1)
 
           toggle_marker='''function toggleLockReminders(checked){
-           settings.showRemindersOnLock=!!checked;
+           settings.showRemindersOnLock=settings.showLockCard===true&&!!checked;
+           syncLockReminderControl();
            saveData();
           }'''
           toggle_new=toggle_marker+'''
