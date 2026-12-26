@@ -4714,7 +4714,98 @@ jobs:
           print('LOCK_CARD_REMINDERS_NOW_READ_PERSISTED_APP_SETTINGS')
           print('COUNTDOWN_CALCULATION_LEFT_UNCHANGED')
           PY
-      - name: Build isolated Zej 1.0.143 APK
+      - name: Compact lock-card layout without removing content (1.0.144)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          base=Path('project/native-android/app/src/main/res/layout')
+          ns='http://schemas.android.com/apk/res/android'
+          A='{'+ns+'}'
+          ET.register_namespace('android',ns)
+          expected={'zej_lock_clock','zej_lock_date','zej_lock_city','zej_lock_prayer','zej_lock_countdown'}
+          for name in ('zej_lock_card_compact.xml','zej_lock_card_expanded.xml'):
+              p=base/name
+              tree=ET.parse(p)
+              root=tree.getroot()
+              root.set(A+'layout_height','124dp')
+              root.set(A+'padding','7dp')
+              root.set(A+'gravity','center_vertical')
+              children=list(root)
+              owl=next((e for e in children if e.get(A+'id','').endswith('/zej_lock_owl')),None)
+              content=next((e for e in children if e.tag.endswith('LinearLayout') and e is not owl),None)
+              if content is None:
+                  raise SystemExit(name+': lock-card text container not found')
+              views=list(content)
+              found={e.get(A+'id','').split('/')[-1]:e for e in views if e.get(A+'id')}
+              missing=expected-set(found)
+              if missing:
+                  raise SystemExit(name+': required card fields missing: '+', '.join(sorted(missing)))
+              if owl is not None:
+                  owl.set(A+'layout_width','52dp'); owl.set(A+'layout_height','52dp')
+                  owl.set(A+'layout_marginStart','5dp')
+              content.set(A+'layout_width','0dp')
+              content.set(A+'layout_height','match_parent')
+              content.set(A+'layout_weight','1')
+              content.set(A+'orientation','vertical')
+              content.set(A+'gravity','center_vertical')
+              for e in views:
+                  content.remove(e)
+              def row(height='0dp'):
+                  e=ET.Element('LinearLayout')
+                  e.set(A+'layout_width','match_parent')
+                  e.set(A+'layout_height',height)
+                  e.set(A+'layout_weight','1')
+                  e.set(A+'orientation','horizontal')
+                  e.set(A+'layoutDirection','rtl')
+                  e.set(A+'gravity','center_vertical')
+                  return e
+              top=row(); bottom=row()
+              order_top=['zej_lock_clock','zej_lock_date']
+              order_bottom=['zej_lock_city','zej_lock_prayer','zej_lock_countdown']
+              for key in order_top+order_bottom:
+                  e=found[key]
+                  e.set(A+'layout_width','wrap_content')
+                  e.set(A+'layout_height','wrap_content')
+                  e.set(A+'maxLines','1')
+                  e.set(A+'ellipsize','end')
+                  e.set(A+'gravity','center_vertical|end')
+                  if key=='zej_lock_clock':
+                      e.set(A+'textSize','20sp')
+                  elif key=='zej_lock_date':
+                      e.set(A+'layout_width','0dp'); e.set(A+'layout_weight','1')
+                      e.set(A+'textSize','11sp')
+                  elif key=='zej_lock_city':
+                      e.set(A+'textSize','12sp')
+                  elif key=='zej_lock_prayer':
+                      e.set(A+'layout_width','0dp'); e.set(A+'layout_weight','1')
+                      e.set(A+'textSize','12sp')
+                  elif key=='zej_lock_countdown':
+                      e.set(A+'textSize','19sp')
+                  (top if key in order_top else bottom).append(e)
+              for e in views:
+                  if e not in [found[k] for k in expected]:
+                      bottom.append(e)
+              content.append(top); content.append(bottom)
+              p.write_bytes(b'<?xml version="1.0" encoding="utf-8"?>\\n'+ET.tostring(root,encoding='utf-8'))
+              check=ET.parse(p).getroot()
+              ids={e.get(A+'id','').split('/')[-1] for e in check.iter() if e.get(A+'id')}
+              if not expected.issubset(ids):
+                  raise SystemExit(name+': a lock-card field was lost')
+              print(name, 'COMPACT_TWO_ROW_LAYOUT_OK; all original content IDs preserved')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/build.gradle')
+          s=p.read_text(encoding='utf-8')
+          if 'versionCode 143' not in s or 'versionName "1.0.143"' not in s:
+              raise SystemExit('Expected exact 1.0.143 reminder test baseline')
+          s=s.replace('versionCode 143','versionCode 144',1).replace('versionName "1.0.143"','versionName "1.0.144"',1)
+          p.write_text(s,encoding='utf-8')
+          print('ZEJ_VERSION_1_0_144_READY')
+          PY
+      - name: Build isolated Zej 1.0.144 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated countdown APK
@@ -4722,13 +4813,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='143'.*versionName='1.0.143'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='144'.*versionName='1.0.144'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_143_DUA_AND_REMINDER_TOGGLE_APK_VERIFIED"
+          echo "ZEJ_1_0_144_COMPACT_LOCK_CARD_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.143-dua-reminder-toggle-fix-apk
+          name: Zej-1.0.144-compact-lock-card-test-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
