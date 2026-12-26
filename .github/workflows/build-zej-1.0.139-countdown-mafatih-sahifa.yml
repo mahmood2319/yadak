@@ -4788,7 +4788,7 @@ jobs:
                   if e not in [found[k] for k in expected]:
                       bottom.append(e)
               content.append(top); content.append(bottom)
-              p.write_bytes(b'<?xml version="1.0" encoding="utf-8"?>\\n'+ET.tostring(root,encoding='utf-8'))
+              p.write_bytes(b'<?xml version="1.0" encoding="utf-8"?>\n'+ET.tostring(root,encoding='utf-8'))
               check=ET.parse(p).getroot()
               ids={e.get(A+'id','').split('/')[-1] for e in check.iter() if e.get(A+'id')}
               if not expected.issubset(ids):
