@@ -4678,7 +4678,7 @@ jobs:
           if 'versionCode 138' not in s or 'versionName "1.0.138"' not in s: raise SystemExit('Expected verified 1.0.138 countdown build before curated-dua integration')
           s=s.replace('versionCode 138','versionCode 145',1).replace('versionName "1.0.138"','versionName "1.0.145"',1)
           p.write_text(s,encoding='utf-8')
-          print('ZEJ_VERSION_1_0_142_DUA_AND_DEPENDENT_REMINDER_SETTINGS_READY')
+          print('ZEJ_VERSION_1_0_145_COUNTDOWN_ADHAN_LIFECYCLE_READY')
           PY
       - name: Give the countdown test build a separate app identity
         run: |
