@@ -4717,6 +4717,10 @@ jobs:
       - name: Apply reference-inspired Zej header and weather-card visuals (visual-only)
         run: |
           set -euo pipefail
+          # The build intentionally checks out an older source commit; fetch this branch's visual patch explicitly.
+          git fetch --no-tags origin feature/zej-global-four-themes-from-143
+          mkdir -p .github/patches
+          git show FETCH_HEAD:.github/patches/zej-reference-header-themes-v1.py > .github/patches/zej-reference-header-themes-v1.py
           python3 .github/patches/zej-reference-header-themes-v1.py
           python3 - <<'PY'
           from pathlib import Path
