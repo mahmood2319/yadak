@@ -4714,6 +4714,22 @@ jobs:
           print('LOCK_CARD_REMINDERS_NOW_READ_PERSISTED_APP_SETTINGS')
           print('COUNTDOWN_CALCULATION_LEFT_UNCHANGED')
           PY
+      - name: Apply reference-inspired Zej header and weather-card visuals (visual-only)
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-reference-header-themes-v1.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          h=p.read_text(encoding='utf-8')
+          assert 'ZEJ_REFERENCE_HEADER_THEMES_V1' in h
+          assert 'zej-reference-seasonal-options-v1' in h
+          assert '.weather-current' in h
+          # Keep the accepted countdown, adhan, and lock-card implementations present.
+          for token in ['yadakPrayerTickCountdown','weather-current','header-clock']:
+              if token not in h: raise SystemExit('Protected UI/runtime marker missing: '+token)
+          print('ZEJ_REFERENCE_HEADER_THEME_VISUALS_VALIDATED')
+          PY
       - name: Build isolated Zej 1.0.143 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
