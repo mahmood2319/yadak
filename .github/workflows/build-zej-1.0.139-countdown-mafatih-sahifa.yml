@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/build-zej-1.0.139-countdown-mafatih-sahifa.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
+      - '.github/patches/zej-home-header-visual-refresh.py'
   push:
     branches: [main]
 
@@ -4425,7 +4426,7 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17758347722/zip" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17920388413/zip" \
             -o /tmp/zej-dua-source/source.zip
           unzip -tq /tmp/zej-dua-source/source.zip
           unzip -p /tmp/zej-dua-source/source.zip native-android/app/src/main/assets/dua-library.js > project/native-android/app/src/main/assets/dua-library.js
@@ -4721,6 +4722,17 @@ jobs:
           git show FETCH_HEAD:.github/patches/zej-countdown-adhan-page-lifecycle.py > .github/patches/zej-countdown-adhan-page-lifecycle.py
           test -s .github/patches/zej-countdown-adhan-page-lifecycle.py
           python3 .github/patches/zej-countdown-adhan-page-lifecycle.py
+      - name: Apply isolated home header visual refresh
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin feature/zej-home-visual-refresh-145
+          git show FETCH_HEAD:.github/patches/zej-home-header-visual-refresh.py > .github/patches/zej-home-header-visual-refresh.py
+          git show FETCH_HEAD:native-android/app/src/main/assets/zej-header-nature.svg > project/native-android/app/src/main/assets/zej-header-nature.svg
+          test -s .github/patches/zej-home-header-visual-refresh.py
+          test -s project/native-android/app/src/main/assets/zej-header-nature.svg
+          python3 .github/patches/zej-home-header-visual-refresh.py
+          grep -q 'ZEJ_HOME_HEADER_REFRESH_V1' project/native-android/app/src/main/assets/index.html
+          echo "ZEJ_HOME_HEADER_VISUAL_REFRESH_READY"
       - name: Build isolated Zej 1.0.145 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
