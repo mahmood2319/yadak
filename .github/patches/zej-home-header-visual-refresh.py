@@ -20,29 +20,93 @@ if "ZEJ_HOME_HEADER_REFRESH_V1" in s:
  raise SystemExit(0)
 anchor='</style>'
 css="""
-/* ZEJ_HOME_HEADER_REFRESH_V1 — isolated home header only */
-.app>header.zej-home-header{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;padding:18px 20px 16px;margin:0 0 18px;background:#173653;box-shadow:0 14px 34px #102b4528}
-.app>header.zej-home-header:before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(90deg,rgba(13,35,55,.82),rgba(18,47,68,.38) 52%,rgba(14,37,57,.58)),url("zej-header-nature.svg");background-size:cover;background-position:center 48%;transition:filter .25s,background-image .25s}
-.app>header.zej-home-header:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,rgba(241,211,153,.12),transparent 45%,rgba(9,30,48,.2));border:1px solid rgba(255,239,198,.26);border-radius:inherit}
-.app>header.zej-home-header .header-identity{min-height:92px}
-.app>header.zej-home-header .header-date{color:#fff8e9;max-width:52%;text-shadow:0 2px 9px #071d2c88}
-.app>header.zej-home-header .header-date strong{color:#fff8e9}
-.app>header.zej-home-header .header-date span{color:#f4dfbd}
-.app>header.zej-home-header .header-date .header-clock{color:#ffdc9a;font-size:27px}
-.app>header.zej-home-header .brand .logo{background:#fff3dc!important;color:#142e49!important;border:1px solid #e9c98c;box-shadow:0 5px 18px #081d2c66}
-.app>header.zej-home-header .brand .owl-mascot{filter:drop-shadow(0 5px 7px #071b2a88)}
-.app>header.zej-home-header .header-actions{position:relative;z-index:1}
-.app>header.zej-home-header .header-actions .btn{border:1px solid #ffffff45;background:#fff4df;color:#18334b;box-shadow:0 4px 12px #061b2a35}
-.app>header.zej-home-header .header-actions .btn.primary{background:#b9502b;color:#fff8ee;border-color:#e5a47e}
-.app>header.zej-home-header[data-header-style="sky"]:before{background-image:linear-gradient(110deg,rgba(12,35,66,.78),rgba(29,75,112,.32)),radial-gradient(circle at 78% 20%,#f4d69a 0 4%,transparent 4.5%),linear-gradient(145deg,#15375e,#477f9f 60%,#d2a979)}
-.app>header.zej-home-header[data-header-style="iran"]:before{background-image:radial-gradient(circle at 15px 15px,#e9cf9650 1.5px,transparent 2px),linear-gradient(135deg,#183b43,#315e59 55%,#a7794d);background-size:30px 30px,cover}
-.app>header.zej-home-header[data-header-style="simple"]:before{background-image:linear-gradient(120deg,#172d49,#31516c 65%,#607d88)}
-.app>header.zej-home-header[data-header-season="spring"]:before{filter:saturate(1.05) hue-rotate(4deg)}
-.app>header.zej-home-header[data-header-season="summer"]:before{filter:saturate(1.18) brightness(1.08)}
-.app>header.zej-home-header[data-header-season="autumn"]:before{filter:saturate(1.12) sepia(.18)}
-.app>header.zej-home-header[data-header-season="winter"]:before{filter:saturate(.75) hue-rotate(8deg) brightness(1.08)}
-#headerAppearanceSelect{width:100%;min-height:44px;border:1px solid var(--calendar-line);border-radius:12px;background:var(--surface);padding:8px 10px}
-@media(max-width:480px){.app>header.zej-home-header{padding:13px 13px 12px;border-radius:22px}.app>header.zej-home-header .header-identity{min-height:78px}.app>header.zej-home-header .header-date .header-clock{font-size:24px}.app>header.zej-home-header .brand .owl-mascot{width:52px;height:52px;flex-basis:52px}}
+/* ZEJ_HOME_HEADER_REFRESH_V2 — illustrated nature panorama, visual-only */
+.app>header.zej-home-header{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:flex;flex-direction:column;align-items:stretch;gap:13px;
+ margin:0 0 20px;padding:18px 20px 15px;border-radius:27px;
+ background:#16384a;box-shadow:0 18px 42px rgba(14,39,48,.22);
+ border:1px solid rgba(255,242,205,.48)
+}
+.app>header.zej-home-header:before{
+ content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background-image:
+  linear-gradient(90deg,rgba(9,29,42,.76) 0%,rgba(12,37,47,.30) 38%,rgba(12,35,45,.12) 55%,rgba(9,28,40,.58) 100%),
+  linear-gradient(0deg,rgba(7,26,35,.58) 0%,transparent 54%,rgba(12,31,42,.08) 100%),
+  url("zej-header-nature.svg");
+ background-size:cover,cover,cover;background-position:center,center,center 54%;
+ transform:scale(1.015)
+}
+.app>header.zej-home-header:after{
+ content:"";position:absolute;inset:7px;z-index:-1;pointer-events:none;
+ border:1px solid rgba(255,232,184,.36);border-radius:21px;
+ background:linear-gradient(135deg,rgba(255,255,255,.10),transparent 32%,transparent 72%,rgba(255,228,174,.08));
+ box-shadow:inset 0 0 0 1px rgba(8,35,44,.12)
+}
+.app>header.zej-home-header .header-identity{
+ position:relative;z-index:1;display:flex;flex-direction:row;direction:rtl;
+ align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:96px
+}
+.app>header.zej-home-header .brand{display:flex;flex-direction:row;direction:rtl;align-items:center;gap:10px;flex:0 0 auto}
+.app>header.zej-home-header .brand .logo{order:0}
+.app>header.zej-home-header .brand .owl-mascot{order:1}
+.app>header.zej-home-header .header-date{
+ direction:rtl;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ gap:4px;max-width:52%;min-width:0;padding:5px 0;color:#fff8e9;text-align:left;
+ text-shadow:0 2px 12px rgba(4,20,29,.65)
+}
+.app>header.zej-home-header .header-date strong{color:#fff8e9;font-size:17px;font-weight:900;line-height:1.55}
+.app>header.zej-home-header .header-date span{color:#f3dfbd;font-size:14px;font-weight:750;line-height:1.55}
+.app>header.zej-home-header .header-date .header-clock{
+ color:#ffe0a0;font-size:27px;font-weight:950;letter-spacing:.7px;
+ font-variant-numeric:tabular-nums;line-height:1.25;
+ text-shadow:0 2px 14px rgba(2,18,28,.7)
+}
+.app>header.zej-home-header .header-actions{
+ position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+ padding-top:11px;border-top:1px solid rgba(255,239,203,.25)
+}
+.app>header.zej-home-header .header-actions .btn,
+.app>header.zej-home-header .header-actions .global-search-btn{
+ min-height:38px;border:1px solid rgba(255,246,221,.45);
+ background:rgba(250,242,219,.93);color:#183a45;
+ box-shadow:0 4px 13px rgba(3,22,31,.22);backdrop-filter:blur(8px)
+}
+.app>header.zej-home-header .header-actions .btn.primary{
+ background:linear-gradient(135deg,#d66f45,#a9472d);color:#fff9ee;
+ border-color:rgba(255,226,193,.62)
+}
+.app>header.zej-home-header .header-actions .btn.danger{
+ background:rgba(74,39,37,.82);color:#fff4e9;border-color:rgba(255,226,193,.38)
+}
+.app>header.zej-home-header[data-header-style="sky"]:before{
+ background-image:linear-gradient(90deg,rgba(9,27,53,.72),rgba(12,39,68,.18) 55%,rgba(9,27,53,.58)),linear-gradient(0deg,rgba(7,22,45,.48),transparent 60%),url("zej-header-sky.svg")
+}
+.app>header.zej-home-header[data-header-style="iran"]:before{
+ background-image:linear-gradient(90deg,rgba(12,38,39,.76),rgba(17,55,49,.22) 55%,rgba(12,38,39,.62)),linear-gradient(0deg,rgba(8,29,29,.48),transparent 60%),url("zej-header-iran.svg")
+}
+.app>header.zej-home-header[data-header-style="simple"]:before{
+ background-image:linear-gradient(120deg,#17334a,#31566a 62%,#6c8a83)
+}
+.app>header.zej-home-header[data-header-season="spring"]:before{filter:saturate(1.12) hue-rotate(3deg)}
+.app>header.zej-home-header[data-header-season="summer"]:before{filter:saturate(1.18) brightness(1.06)}
+.app>header.zej-home-header[data-header-season="autumn"]:before{filter:saturate(1.12) sepia(.15)}
+.app>header.zej-home-header[data-header-season="winter"]:before{filter:saturate(.82) hue-rotate(8deg) brightness(1.08)}
+#headerAppearanceSelect{width:100%;min-height:46px;border:1px solid var(--calendar-line);border-radius:13px;background:var(--surface);padding:8px 12px}
+@media(max-width:520px){
+ .app>header.zej-home-header{padding:14px 13px 12px;border-radius:23px;gap:10px}
+ .app>header.zej-home-header:after{inset:6px;border-radius:18px}
+ .app>header.zej-home-header .header-identity{min-height:80px;gap:7px}
+ .app>header.zej-home-header .brand{gap:6px}
+ .app>header.zej-home-header .brand .owl-mascot{width:52px;height:52px;flex-basis:52px}
+ .app>header.zej-home-header .header-date{max-width:50%;gap:2px}
+ .app>header.zej-home-header .header-date strong{font-size:14px}
+ .app>header.zej-home-header .header-date span{font-size:12px}
+ .app>header.zej-home-header .header-date .header-clock{font-size:23px}
+ .app>header.zej-home-header .header-actions{gap:6px;padding-top:9px}
+ .app>header.zej-home-header .header-actions .btn{min-height:35px;padding:7px 9px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.app>header.zej-home-header:before{transform:none}}
 """
 if anchor not in s: raise SystemExit("stylesheet closing tag missing")
 s=s.replace(anchor,css+"\n"+anchor,1)
