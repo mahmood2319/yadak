@@ -80,10 +80,10 @@ css="""
  background:rgba(74,39,37,.82);color:#fff4e9;border-color:rgba(255,226,193,.38)
 }
 .app>header.zej-home-header[data-header-style="sky"]:before{
- background-image:linear-gradient(90deg,rgba(9,27,53,.72),rgba(12,39,68,.18) 55%,rgba(9,27,53,.58)),linear-gradient(0deg,rgba(7,22,45,.48),transparent 60%),url("zej-header-sky.svg")
+ background-image:radial-gradient(circle at 52% 28%,rgba(255,228,171,.72) 0 4%,transparent 4.5%),linear-gradient(90deg,rgba(9,27,53,.72),rgba(12,39,68,.18) 55%,rgba(9,27,53,.58)),linear-gradient(145deg,#18365e,#4d87a0 58%,#d4aa79)
 }
 .app>header.zej-home-header[data-header-style="iran"]:before{
- background-image:linear-gradient(90deg,rgba(12,38,39,.76),rgba(17,55,49,.22) 55%,rgba(12,38,39,.62)),linear-gradient(0deg,rgba(8,29,29,.48),transparent 60%),url("zej-header-iran.svg")
+ background-image:radial-gradient(circle at 15px 15px,rgba(237,210,154,.25) 1.5px,transparent 2px),linear-gradient(90deg,rgba(12,38,39,.76),rgba(17,55,49,.22) 55%,rgba(12,38,39,.62)),linear-gradient(135deg,#183b43,#315e59 55%,#a7794d);background-size:30px 30px,cover,cover
 }
 .app>header.zej-home-header[data-header-style="simple"]:before{
  background-image:linear-gradient(120deg,#17334a,#31566a 62%,#6c8a83)
