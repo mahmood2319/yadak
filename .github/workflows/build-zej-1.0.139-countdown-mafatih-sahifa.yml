@@ -4717,7 +4717,7 @@ jobs:
       - name: Close countdown at adhan and auto-close adhan page after five minutes
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin fix/zej-1.0.145-adhan-page-lifecycle
+          git fetch --no-tags --depth=1 origin fix/zej-1.0.145-countdown-direct-activity
           git show FETCH_HEAD:.github/patches/zej-countdown-adhan-page-lifecycle.py > .github/patches/zej-countdown-adhan-page-lifecycle.py
           test -s .github/patches/zej-countdown-adhan-page-lifecycle.py
           python3 .github/patches/zej-countdown-adhan-page-lifecycle.py
