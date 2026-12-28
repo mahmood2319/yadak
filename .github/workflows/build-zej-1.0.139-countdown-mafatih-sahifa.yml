@@ -4426,7 +4426,7 @@ jobs:
           curl -fL --retry 3 --retry-delay 2 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17758347722/zip" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17920388413/zip" \
             -o /tmp/zej-dua-source/source.zip
           unzip -tq /tmp/zej-dua-source/source.zip
           unzip -p /tmp/zej-dua-source/source.zip native-android/app/src/main/assets/dua-library.js > project/native-android/app/src/main/assets/dua-library.js
