@@ -94,8 +94,10 @@ for p in targets:
 
 /* ZEJ_HEADER_REFINEMENT_V2 */
 .app>header.zej-header-premium{min-height:252px!important;padding-top:30px!important;padding-bottom:26px!important;position:relative!important;overflow:visible!important}
+.app>header.zej-header-premium .header-date{position:absolute!important;top:12px!important;left:12px!important;right:auto!important;z-index:11!important;margin:0!important;max-width:calc(100% - 112px)!important;text-align:left!important}
+.app>header.zej-header-premium .header-clock,.app>header.zej-header-premium .header-time{position:absolute!important;top:62px!important;left:12px!important;right:auto!important;z-index:11!important;margin:0!important;text-align:left!important}
 .app>header .zej-header-logo{width:clamp(54px,13vw,76px)!important;height:clamp(54px,13vw,76px)!important;object-fit:contain!important;padding:8px!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(224,239,250,.34))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 8px 22px rgba(18,35,54,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 5px rgba(73,104,132,.12)!important;backdrop-filter:blur(14px) saturate(155%)!important;-webkit-backdrop-filter:blur(14px) saturate(155%)!important;filter:drop-shadow(0 2px 2px rgba(10,18,28,.2))!important}
-.zej-reminder-owl{width:27px!important;height:27px!important;max-width:27px!important;max-height:27px!important;object-fit:contain!important;vertical-align:middle!important;margin-inline-end:7px!important;display:inline-block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))!important}
+.zej-reminder-owl{width:35px!important;height:35px!important;max-width:35px!important;max-height:35px!important;object-fit:contain!important;vertical-align:middle!important;margin-inline-end:7px!important;display:inline-block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))!important}
 .zej-weather-compact{min-height:0!important;height:auto!important;padding-block:7px!important;margin-block:6px!important}
 """
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
@@ -193,7 +195,7 @@ function init(){
  shade.addEventListener("click",e=>{if(e.target===shade)shade.classList.remove("open")});
  mountSettings();apply();polishHeader();
  const observer=new MutationObserver(()=>{mountSettings();apply();polishHeader()});
- observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","aria-hidden"]});
+ observer.observe(document.documentElement,{childList:true,subtree:true});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
