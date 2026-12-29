@@ -4983,7 +4983,17 @@ jobs:
           body[data-theme="aurora"] .view,body[data-theme="ocean"] .view,body[data-theme="amethyst"] .view,body[data-theme="graphite"] .view{color:var(--ink)}
           /* Header: keep original logo, owl SVG, date/clock IDs and every action handler. */
           .app>header{position:relative;isolation:isolate;overflow:hidden;padding:20px 22px;border-radius:28px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--surface, #fff) 94%,var(--accent) 6%),color-mix(in srgb,var(--accent-soft) 75%,var(--surface, #fff)));box-shadow:var(--shadow,0 14px 36px #00000012),inset 0 1px 0 #ffffff55}
-          .app>header:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 48%),linear-gradient(120deg,transparent 55%,color-mix(in srgb,var(--accent) 9%,transparent));pointer-events:none}
+          .app>header:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 18% 8%,#a78bfa88,transparent 34%),radial-gradient(ellipse at 68% 0%,#22d3ee77,transparent 38%),radial-gradient(ellipse at 92% 30%,#34d39955,transparent 35%),linear-gradient(180deg,#101a36 0%,#172e4a 48%,#1c4050 100%);pointer-events:none}
+          /* Illustrated alpine nature: layered mountain ridges, mist and pine forest. */
+          .app>header:after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:64%;opacity:.9;pointer-events:none;background:
+            linear-gradient(180deg,transparent 0%,#0b2038aa 100%),
+            linear-gradient(145deg,transparent 0 42%,#233e59 42.2% 57%,transparent 57.2%),
+            linear-gradient(35deg,transparent 0 48%,#31566a 48.2% 63%,transparent 63.2%),
+            linear-gradient(155deg,transparent 0 51%,#183c4b 51.2% 70%,transparent 70.2%),
+            repeating-linear-gradient(90deg,transparent 0 13px,#102f3c 14px 17px,transparent 18px 29px);
+            clip-path:polygon(0 38%,8% 20%,15% 42%,25% 5%,36% 39%,48% 12%,59% 43%,70% 9%,82% 39%,91% 17%,100% 35%,100% 100%,0 100%)}
+          .app>header .header-identity,.app>header .header-actions{position:relative;z-index:1}
+          .app>header .header-date{backdrop-filter:blur(12px);background:color-mix(in srgb,var(--surface) 78%,transparent);box-shadow:0 8px 24px #07152635}
           .header-identity{min-height:100px;align-items:center;gap:clamp(14px,3vw,34px)}
           .brand{gap:14px}
           .brand .logo{width:66px;height:66px;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:950;color:var(--ink);background:linear-gradient(145deg,var(--accent-soft),color-mix(in srgb,var(--accent) 24%,var(--surface)));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 9px 24px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 1px 0 #ffffff70}
