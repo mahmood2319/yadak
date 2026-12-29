@@ -159,10 +159,10 @@ function polishHeader(){
  const logo=[...h.querySelectorAll("img,svg")].find(el=>/logo|zej|yadak|نشان|لوگو/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
  if(logo){logo.classList.add("zej-header-logo");logo.style.setProperty("position","absolute","important");logo.style.setProperty("top","12px","important");logo.style.setProperty("right","12px","important");logo.style.setProperty("left","auto","important");logo.style.setProperty("z-index","12","important");}
  const owl=[...h.querySelectorAll("img,svg")].find(el=>/owl|hoot|jugh|چغد|جغد/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
- const reminder=[...document.querySelectorAll("button,[role='button'],a")].find(el=>/یادآور\\s*جدید/.test((el.innerText||el.textContent||"").trim()));
+ const reminder=[...document.querySelectorAll("button,[role='button'],a")].find(el=>/یادآور\s*جدید/.test((el.innerText||el.textContent||"").trim()));
  if(owl&&reminder&&!reminder.querySelector(".zej-reminder-owl")){const icon=owl.cloneNode(true);icon.classList.add("zej-reminder-owl");icon.removeAttribute("id");reminder.prepend(icon);owl.style.setProperty("display","none","important");}
  const weather=[...document.querySelectorAll("h1,h2,h3,h4,button,div,section,article")].filter(el=>{const t=(el.innerText||"").trim();return t.length>0&&t.length<100&&t.includes("هواشناسی")&&t.includes("چهار فصل")}).sort((x,y)=>(x.innerText||"").length-(y.innerText||"").length)[0];
- if(weather){weather.textContent=(weather.textContent||"").replace(/\\s*و?\\s*چهار فصل\\s*/," ").trim();weather.classList.add("zej-weather-compact");}
+ if(weather){weather.textContent=(weather.textContent||"").replace(/\s*و?\s*چهار فصل\s*/," ").trim();weather.classList.add("zej-weather-compact");}
 }
 function init(){
  const shade=document.createElement("div");shade.id="zejArtShade";
