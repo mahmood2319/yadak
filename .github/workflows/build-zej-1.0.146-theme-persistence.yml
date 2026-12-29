@@ -7,7 +7,7 @@ on:
       - '.github/workflows/build-zej-1.0.146-theme-persistence.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
   push:
-    branches: [main]
+    branches: [main, design/zej-premium-aurora-redesign]
 
 permissions:
   contents: read
@@ -4774,6 +4774,152 @@ jobs:
           assert 'native.getSavedTheme()' in html.read_text(encoding='utf-8')
           assert 'window.YadakNative.saveTheme(name)' in html.read_text(encoding='utf-8')
           print('ZEJ_NATIVE_THEME_PERSISTENCE_PATCH_APPLIED')
+          PY
+      - name: Apply isolated Premium Aurora visual redesign (UI only)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          h=p.read_text(encoding='utf-8')
+          start=h.find('const THEMES={')
+          end=h.find('\\n};',start)
+          if start<0 or end<0: raise SystemExit('Theme registry not found; refusing visual patch')
+          theme_block=h[start:end]
+          additions=''',
+           "aurora":{bg:"#11172b",ink:"#f4f2ff",accent:"#73e6d2",soft:"#27364e"},
+           "ocean":{bg:"#eaf6fc",ink:"#18364d",accent:"#258eb8",soft:"#d5edf7"},
+           "amethyst":{bg:"#f4efff",ink:"#392b58",accent:"#9671df",soft:"#e6dcfb"},
+           "graphite":{bg:"#171c23",ink:"#f1f3f6",accent:"#e7bd72",soft:"#303943"}'''
+          for key in ['aurora','ocean','amethyst','graphite']:
+              if '"'+key+'"' not in theme_block:
+                  theme_block += additions.splitlines()[['aurora','ocean','amethyst','graphite'].index(key)]
+          h=h[:start]+theme_block+h[end:]
+
+          # Add visible choices to the existing theme selector, without replacing existing choices.
+          if 'value="aurora"' not in h:
+              selects=list(re.finditer(r'<select\\b[^>]*>[\\s\\S]*?</select>',h,re.I))
+              target=None
+              for m in selects:
+                  if 'value="classic"' in m.group(0) or 'value="lilac"' in m.group(0) or 'theme' in m.group(0).lower():
+                      target=m
+                      break
+              if target is None: raise SystemExit('Theme selector not found; refusing to add unreachable themes')
+              options='''<optgroup label="✦ Premium Aurora"><option value="aurora">✦ Aurora · شب‌های شفق</option><option value="ocean">◈ Ocean · آبی اقیانوسی</option><option value="amethyst">✧ Amethyst · کریستال یاسی</option><option value="graphite">◆ Graphite · گرافیت طلایی</option></optgroup>'''
+              chunk=target.group(0)
+              chunk=chunk.replace('</select>',options+'</select>',1)
+              h=h[:target.start()]+chunk+h[target.end():]
+
+          css=r"""
+          /* PREMIUM_AURORA_DESIGN_LAYER — visual-only; no app logic or native alarm UI */
+          body[data-theme="aurora"]{
+            --bg:#101629;--ink:#f4f2ff;--muted:#aab5cc;--accent:#73e6d2;--accent-soft:#263b50;
+            --surface:#1b2540;--calendar-line:#35445f;--ornament:#80e5d4;
+            background-color:#101629;
+            background-image:radial-gradient(ellipse at 12% 4%,#4d4c9a55 0,transparent 34%),radial-gradient(ellipse at 88% 18%,#1eaa9c35 0,transparent 32%),linear-gradient(145deg,#101629,#171d36 55%,#102b36);
+            color:var(--ink)
+          }
+          body[data-theme="ocean"]{
+            --bg:#eaf6fc;--ink:#18364d;--muted:#65849a;--accent:#258eb8;--accent-soft:#d5edf7;
+            --surface:#ffffffd9;--calendar-line:#cfe4ee;--ornament:#3f9fbd;
+            background-color:#eaf6fc;
+            background-image:radial-gradient(ellipse at 8% 0%,#b9e6f7aa,transparent 36%),radial-gradient(ellipse at 94% 14%,#c6e9e4aa,transparent 30%),linear-gradient(145deg,#eaf6fc,#f8fcff 60%,#e1f1f7);
+            color:var(--ink)
+          }
+          body[data-theme="amethyst"]{
+            --bg:#f4efff;--ink:#392b58;--muted:#887aa5;--accent:#9671df;--accent-soft:#e6dcfb;
+            --surface:#ffffffdc;--calendar-line:#e0d5f4;--ornament:#a78adf;
+            background-color:#f4efff;
+            background-image:radial-gradient(ellipse at 8% 2%,#d9c8ffbb,transparent 35%),radial-gradient(ellipse at 92% 12%,#f4c9eaaa,transparent 30%),linear-gradient(145deg,#f4efff,#fffaff 58%,#eee8ff);
+            color:var(--ink)
+          }
+          body[data-theme="graphite"]{
+            --bg:#171c23;--ink:#f1f3f6;--muted:#a6b0bd;--accent:#e7bd72;--accent-soft:#303943;
+            --surface:#252d38;--calendar-line:#3a4653;--ornament:#e7bd72;
+            background-color:#171c23;
+            background-image:radial-gradient(ellipse at 8% 0%,#a77b3b30,transparent 34%),radial-gradient(ellipse at 94% 14%,#607b9630,transparent 30%),linear-gradient(145deg,#171c23,#202832 60%,#18212a);
+            color:var(--ink)
+          }
+          body[data-theme="aurora"] .welcome,body[data-theme="ocean"] .welcome,body[data-theme="amethyst"] .welcome,body[data-theme="graphite"] .welcome{
+            position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);
+            border-radius:26px;padding:clamp(22px,3vw,34px);
+            background:linear-gradient(118deg,color-mix(in srgb,var(--surface) 96%,var(--accent) 4%),color-mix(in srgb,var(--accent-soft) 84%,transparent));
+            box-shadow:0 18px 48px #10162920,inset 0 1px 0 #ffffff35;
+            backdrop-filter:blur(18px)
+          }
+          body[data-theme="aurora"] .panel,body[data-theme="aurora"] .stat,body[data-theme="aurora"] .card,
+          body[data-theme="ocean"] .panel,body[data-theme="ocean"] .stat,body[data-theme="ocean"] .card,
+          body[data-theme="amethyst"] .panel,body[data-theme="amethyst"] .stat,body[data-theme="amethyst"] .card,
+          body[data-theme="graphite"] .panel,body[data-theme="graphite"] .stat,body[data-theme="graphite"] .card{
+            color:var(--ink);background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 19%,transparent);
+            border-radius:21px;box-shadow:0 12px 32px #10162914,inset 0 1px 0 #ffffff28;
+            backdrop-filter:blur(16px)
+          }
+          body[data-theme="aurora"] .tab,body[data-theme="ocean"] .tab,body[data-theme="amethyst"] .tab,body[data-theme="graphite"] .tab{
+            border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);border-radius:15px;
+            transition:transform .2s ease,background .2s ease,box-shadow .2s ease
+          }
+          body[data-theme="aurora"] .tab.active,body[data-theme="ocean"] .tab.active,body[data-theme="amethyst"] .tab.active,body[data-theme="graphite"] .tab.active{
+            color:var(--ink);background:var(--accent-soft);box-shadow:0 7px 22px color-mix(in srgb,var(--accent) 18%,transparent)
+          }
+          body[data-theme="aurora"] button,body[data-theme="ocean"] button,body[data-theme="amethyst"] button,body[data-theme="graphite"] button{
+            transition:transform .18s ease,box-shadow .18s ease,filter .18s ease
+          }
+          body[data-theme="aurora"] .btn.primary,body[data-theme="ocean"] .btn.primary,body[data-theme="amethyst"] .btn.primary,body[data-theme="graphite"] .btn.primary{
+            color:var(--ink);background:linear-gradient(120deg,var(--accent-soft),color-mix(in srgb,var(--accent) 20%,var(--surface)));
+            border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 16%,transparent)
+          }
+          body[data-theme="aurora"] .panel h2,body[data-theme="aurora"] .panel h3,
+          body[data-theme="ocean"] .panel h2,body[data-theme="ocean"] .panel h3,
+          body[data-theme="amethyst"] .panel h2,body[data-theme="amethyst"] .panel h3,
+          body[data-theme="graphite"] .panel h2,body[data-theme="graphite"] .panel h3{color:var(--ink)}
+          body[data-theme="aurora"] input,body[data-theme="aurora"] select,body[data-theme="aurora"] textarea,
+          body[data-theme="graphite"] input,body[data-theme="graphite"] select,body[data-theme="graphite"] textarea{
+            color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,#000 12%);border-color:color-mix(in srgb,var(--accent) 30%,transparent)
+          }
+          body[data-theme="ocean"] input,body[data-theme="ocean"] select,body[data-theme="ocean"] textarea,
+          body[data-theme="amethyst"] input,body[data-theme="amethyst"] select,body[data-theme="amethyst"] textarea{
+            color:var(--ink);background:#ffffffd9;border-color:color-mix(in srgb,var(--accent) 25%,transparent)
+          }
+          body[data-theme="aurora"] .welcome h2,body[data-theme="graphite"] .welcome h2{color:var(--ink)}
+          body[data-theme="aurora"] .welcome p,body[data-theme="graphite"] .welcome p{color:var(--muted)}
+          body[data-theme="aurora"] .stat strong,body[data-theme="graphite"] .stat strong{color:var(--accent)}
+          body[data-theme="ocean"] .stat strong,body[data-theme="amethyst"] .stat strong{color:var(--accent)}
+          @media(prefers-reduced-motion:no-preference){
+            body[data-theme="aurora"] .welcome,body[data-theme="ocean"] .welcome,body[data-theme="amethyst"] .welcome,body[data-theme="graphite"] .welcome{animation:zejAuroraIn .55s ease both}
+            @keyframes zejAuroraIn{from{opacity:.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+          }
+          @media(max-width:600px){
+            body[data-theme="aurora"] .welcome,body[data-theme="ocean"] .welcome,body[data-theme="amethyst"] .welcome,body[data-theme="graphite"] .welcome{border-radius:20px;padding:20px}
+          }
+          """
+          if 'PREMIUM_AURORA_DESIGN_LAYER' not in h:
+              if '</style>' not in h: raise SystemExit('Style closing tag missing; refusing UI patch')
+              h=h.replace('</style>',css+'\\n</style>',1)
+          p.write_text(h,encoding='utf-8')
+          print('PREMIUM_AURORA_DESIGN_LAYER_APPLIED')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          for key in ['aurora','ocean','amethyst','graphite']:
+              assert f'"{key}"' in h and f'value="{key}"' in h and f'data-theme="{key}"' in h, f'missing theme wiring: {key}'
+          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',h,re.I)
+          for i,js in enumerate(scripts):
+              if not js.strip(): continue
+              with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as tmp:
+                  tmp.write(js);tmp.flush()
+                  result=subprocess.run(['node','--check',tmp.name],capture_output=True,text=True)
+                  if result.returncode: raise SystemExit(f'JS syntax failure in script {i}: {result.stderr}')
+          protected=['AlarmActivity.java','AlarmReceiver.java','AlarmService.java','BootReceiver.java']
+          root=Path('project/native-android/app/src/main')
+          for name in protected:
+              matches=list(root.rglob(name))
+              if not matches: raise SystemExit(f'Protected native component missing: {name}')
+          print('PREMIUM_AURORA_THEME_REGISTRY_AND_JS_VALIDATED')
           PY
       - name: Build isolated Zej 1.0.146 APK
         working-directory: project/native-android
