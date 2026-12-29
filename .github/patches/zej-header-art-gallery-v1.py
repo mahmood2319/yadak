@@ -38,6 +38,26 @@ for p in targets:
 }
 .app>header[data-zej-glass="on"] .header-date strong,.app>header[data-zej-glass="on"] .header-date span,
 .app>header[data-zej-glass="on"] .header-date .header-clock{color:#263b50!important}
+
+/* Keep the chosen photo crisp; glass remains independently visible on inner header surfaces. */
+.app>header[data-zej-photo="on"]{
+ background-color:transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.app>header[data-zej-photo="on"][data-zej-glass="off"]{
+ border-color:transparent!important;box-shadow:none!important;
+}
+.app>header[data-zej-photo="on"][data-zej-glass="on"]{
+ border:1px solid rgba(255,255,255,.62)!important;
+ box-shadow:0 12px 30px rgba(20,35,48,.12),inset 0 1px 0 rgba(255,255,255,.62)!important;
+}
+.app>header[data-zej-photo="on"][data-zej-glass="on"] .header-date{
+ background:rgba(255,255,255,.58)!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ backdrop-filter:blur(18px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+ box-shadow:0 8px 24px rgba(20,35,48,.15),inset 0 1px 0 rgba(255,255,255,.82)!important;
+}
 """
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
     js=r"""
