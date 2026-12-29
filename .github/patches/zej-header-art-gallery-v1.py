@@ -82,6 +82,7 @@ for p in targets:
  backdrop-filter:blur(10px) saturate(130%)!important;
  -webkit-backdrop-filter:blur(10px) saturate(130%)!important;
  box-shadow:0 4px 14px rgba(12,28,44,.13),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
 """
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
     js=r"""
