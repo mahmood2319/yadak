@@ -1,4 +1,4 @@
-name: Build Zej 1.0.151 with direct full-screen countdown (preserve existing features)
+name: Build Zej 1.0.152 with direct full-screen countdown (preserve existing features)
 
 on:
   workflow_dispatch:
@@ -5154,7 +5154,7 @@ jobs:
           print('ZEJ_CUSTOM_HEADER_PHOTO_PICKER_VALIDATED')
           PY
 
-      - name: Launch countdown in its own full-screen activity (1.0.151)
+      - name: Launch countdown in its own full-screen activity (1.0.152)
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -5237,7 +5237,7 @@ jobs:
           print('EXISTING_FOREGROUND_WEB_COUNTDOWN_PATH_UNCHANGED')
           PY
 
-      - name: Set Zej version to 1.0.151 with direct countdown activity
+      - name: Set Zej version to 1.0.152 with direct countdown activity
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -5248,22 +5248,22 @@ jobs:
           for line in lines:
               stripped=line.strip()
               if stripped.startswith('versionCode '):
-                  line=line[:len(line)-len(line.lstrip())]+'versionCode 151'
+                  line=line[:len(line)-len(line.lstrip())]+'versionCode 152'
                   code_count+=1
               elif stripped.startswith('versionName '):
                   indent=line[:len(line)-len(line.lstrip())]
-                  line=indent+'versionName "1.0.151"'
+                  line=indent+'versionName "1.0.152"'
                   name_count+=1
               out.append(line)
           if code_count!=1 or name_count!=1:
               raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
           p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
-          assert 'versionCode 151' in check and 'versionName "1.0.151"' in check
+          assert 'versionCode 152' in check and 'versionName "1.0.152"' in check
           print('ZEJ_VERSION_1_0_150')
           PY
 
-      - name: Build isolated Zej 1.0.151 APK
+      - name: Build isolated Zej 1.0.152 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated theme-persistence APK
@@ -5271,13 +5271,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='151'.*versionName='1.0.151'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='152'.*versionName='1.0.152'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_151_DIRECT_COUNTDOWN_APK_VERIFIED"
+          echo "ZEJ_1_0_152_DIRECT_COUNTDOWN_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.151-direct-countdown-apk
+          name: Zej-1.0.152-direct-countdown-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
