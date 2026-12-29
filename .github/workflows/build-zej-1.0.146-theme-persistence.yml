@@ -5142,16 +5142,25 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p=Path('project/native-android/app/build.gradle')
-          s=p.read_text(encoding='utf-8')
-          s,n1=re.subn(r'(?m)^(\\s*versionCode\\s+)\\d+\\s*$',r'\\g<1>147',s,count=1)
-          s,n2=re.subn(r'(?m)^(\\s*versionName\\s+)[\\\'\\"]\\d+\\.\\d+\\.\\d+[\\\'\\"]',r'\\g<1>"1.0.147"',s,count=1)
-          if n1!=1 or n2!=1:
-              raise SystemExit(f'Could not safely update version fields: code={n1}, name={n2}')
-          p.write_text(s,encoding='utf-8')
-          assert re.search(r'(?m)^\\s*versionCode\\s+147\\s*$',s)
-          assert re.search(r'(?m)^\\s*versionName\\s+"1\\.0\\.147"',s)
+          lines=p.read_text(encoding='utf-8').splitlines()
+          code_count=name_count=0
+          out=[]
+          for line in lines:
+              stripped=line.strip()
+              if stripped.startswith('versionCode '):
+                  line=line[:len(line)-len(line.lstrip())]+'versionCode 147'
+                  code_count+=1
+              elif stripped.startswith('versionName '):
+                  indent=line[:len(line)-len(line.lstrip())]
+                  line=indent+'versionName "1.0.147"'
+                  name_count+=1
+              out.append(line)
+          if code_count!=1 or name_count!=1:
+              raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
+          p.write_text('\\n'.join(out)+'\\n',encoding='utf-8')
+          check=p.read_text(encoding='utf-8')
+          assert 'versionCode 147' in check and 'versionName "1.0.147"' in check
           print('ZEJ_VERSION_1_0_147')
           PY
 
