@@ -94,8 +94,38 @@ for p in targets:
 
 /* ZEJ_HEADER_REFINEMENT_V2 */
 .app>header.zej-header-premium{min-height:252px!important;padding-top:30px!important;padding-bottom:26px!important;position:relative!important;overflow:visible!important}
-.app>header.zej-header-premium .header-date{position:absolute!important;top:12px!important;left:12px!important;right:auto!important;z-index:11!important;margin:0!important;max-width:calc(100% - 112px)!important;text-align:left!important}
-.app>header.zej-header-premium .header-clock,.app>header.zej-header-premium .header-time{position:absolute!important;top:62px!important;left:12px!important;right:auto!important;z-index:11!important;margin:0!important;text-align:left!important}
+/* One unified glass capsule for date, weekday and clock. */
+.app>header.zej-header-premium .zej-header-datetime-glass{
+ position:absolute!important;top:12px!important;left:12px!important;right:auto!important;z-index:13!important;
+ width:min(270px,calc(100% - 112px))!important;max-width:calc(100% - 112px)!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ gap:5px!important;padding:10px 14px!important;box-sizing:border-box!important;
+ border-radius:17px!important;background:rgba(248,252,255,.52)!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ box-shadow:0 8px 24px rgba(12,28,44,.16),inset 0 1px 0 rgba(255,255,255,.88)!important;
+ backdrop-filter:blur(16px) saturate(150%)!important;-webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+ text-align:left!important;overflow:hidden!important;
+}
+.app>header.zej-header-premium .zej-header-datetime-glass .header-date,
+.app>header.zej-header-premium .zej-header-datetime-glass .header-clock,
+.app>header.zej-header-premium .zej-header-datetime-glass .header-time{
+ position:static!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;
+ width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:left!important;
+}
+.app>header.zej-header-premium .zej-header-datetime-glass .header-date{font-weight:750!important;line-height:1.55!important}
+.app>header.zej-header-premium .zej-header-datetime-glass .header-clock,
+.app>header.zej-header-premium .zej-header-datetime-glass .header-time{font-size:1.12em!important;font-weight:800!important;line-height:1.35!important}
+.app>header.zej-header-premium .zej-header-datetime-glass,
+.app>header.zej-header-premium .zej-header-datetime-glass *{color:#263b50!important;text-shadow:0 1px 2px rgba(255,255,255,.55)!important}
+.app>header.zej-header-premium .zej-header-logo{
+ width:clamp(58px,14vw,78px)!important;height:clamp(58px,14vw,78px)!important;object-fit:contain!important;
+ padding:9px!important;box-sizing:border-box!important;border-radius:20px!important;
+ background:rgba(248,252,255,.52)!important;border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 9px 24px rgba(12,28,44,.18),inset 0 1px 0 rgba(255,255,255,.92)!important;
+ backdrop-filter:blur(16px) saturate(150%)!important;-webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+}
 .app>header .zej-header-logo{width:clamp(54px,13vw,76px)!important;height:clamp(54px,13vw,76px)!important;object-fit:contain!important;padding:8px!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(224,239,250,.34))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 8px 22px rgba(18,35,54,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 5px rgba(73,104,132,.12)!important;backdrop-filter:blur(14px) saturate(155%)!important;-webkit-backdrop-filter:blur(14px) saturate(155%)!important;filter:drop-shadow(0 2px 2px rgba(10,18,28,.2))!important}
 .zej-reminder-owl{width:35px!important;height:35px!important;max-width:35px!important;max-height:35px!important;object-fit:contain!important;vertical-align:middle!important;margin-inline-end:7px!important;display:inline-block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))!important}
 .zej-weather-compact{min-height:0!important;height:auto!important;padding-block:4px!important;margin-block:4px!important;line-height:1.35!important;box-sizing:border-box!important}
@@ -159,7 +189,16 @@ function polishHeader(){
  const h=getHeader();if(!h)return;
  h.classList.add("zej-header-premium");
  const logo=[...h.querySelectorAll("img,svg")].find(el=>/logo|zej|yadak|نشان|لوگو/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
- if(logo){logo.classList.add("zej-header-logo");logo.style.setProperty("position","absolute","important");logo.style.setProperty("top","12px","important");logo.style.setProperty("right","12px","important");logo.style.setProperty("left","auto","important");logo.style.setProperty("z-index","12","important");}
+ if(logo){logo.classList.add("zej-header-logo");logo.style.setProperty("position","absolute","important");logo.style.setProperty("top","12px","important");logo.style.setProperty("right","12px","important");logo.style.setProperty("left","auto","important");logo.style.setProperty("z-index","14","important");}
+ /* Move the existing date/day and clock nodes into one shared glass card. */
+ const dateNode=h.querySelector(".header-date");
+ const clockNode=h.querySelector(".header-clock,.header-time");
+ if(dateNode&&clockNode){
+  let panel=h.querySelector(".zej-header-datetime-glass");
+  if(!panel){panel=document.createElement("div");panel.className="zej-header-datetime-glass";panel.setAttribute("aria-label","تاریخ، روز و ساعت");h.appendChild(panel);}
+  if(dateNode.parentElement!==panel)panel.appendChild(dateNode);
+  if(clockNode.parentElement!==panel)panel.appendChild(clockNode);
+ }
  const owl=[...h.querySelectorAll("img,svg")].find(el=>/owl|hoot|jugh|چغد|جغد/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
  const reminder=[...document.querySelectorAll("button,[role='button'],a")].find(el=>/یادآور\s*جدید/.test((el.innerText||el.textContent||"").trim()));
  if(owl&&reminder&&!reminder.querySelector(".zej-reminder-owl")){const icon=owl.cloneNode(true);icon.classList.add("zej-reminder-owl");icon.removeAttribute("id");reminder.prepend(icon);owl.style.setProperty("display","none","important");}
@@ -208,7 +247,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
             f.write(src);f.flush()
             result=subprocess.run(["node","--check",f.name],capture_output=True,text=True)
             if result.returncode:raise SystemExit(f"JS syntax failure in script {i}: {result.stderr}")
-    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderMode"','value="photo"','value="glass"','ZEJ_HEADER_REFINEMENT_V2','zej-header-logo','zej-reminder-owl','min-height:252px!important']
+    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderMode"','value="photo"','value="glass"','ZEJ_HEADER_REFINEMENT_V2','zej-header-logo','zej-header-datetime-glass','zej-reminder-owl','min-height:252px!important']
     for token in required:
         if token not in html:raise SystemExit("Missing header feature: "+token)
     p.write_text(html,encoding="utf-8")
