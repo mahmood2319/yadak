@@ -5158,7 +5158,7 @@ jobs:
               out.append(line)
           if code_count!=1 or name_count!=1:
               raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
-          p.write_text('\\n'.join(out)+'\\n',encoding='utf-8')
+          p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
           assert 'versionCode 147' in check and 'versionName "1.0.147"' in check
           print('ZEJ_VERSION_1_0_147')
