@@ -5138,7 +5138,7 @@ jobs:
           print('HEADER_SKIN_JS_AND_GLASS_STYLES_VALIDATED')
           PY
 
-      - name: Add real illustrated header gallery and phone image picker
+      - name: Add custom header photo picker without built-in illustrations
         run: |
           git fetch --no-tags --depth=1 origin design/zej-premium-aurora-redesign
           mkdir -p .github/patches
@@ -5149,12 +5149,12 @@ jobs:
           from pathlib import Path
           p=Path('project/native-android/app/src/main/assets/index.html')
           h=p.read_text(encoding='utf-8')
-          for token in ['ZEJ_HEADER_ART_GALLERY_V1','باغ ایرانی · مینیمال','طبیعت کلاسیک · منظره','گل‌وبوته · نقاشی لطیف','معماری ایرانی · کلاسیک','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY']:
+          for token in ['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY']:
               if token not in h: raise SystemExit('Header art gallery validation failed: '+token)
-          print('ZEJ_HEADER_ART_GALLERY_AND_PHONE_IMAGE_PICKER_VALIDATED')
+          print('ZEJ_CUSTOM_HEADER_PHOTO_PICKER_VALIDATED')
           PY
 
-      - name: Set Zej version to 1.0.149 with settings-based header gallery
+      - name: Set Zej version to 1.0.150 with custom header photo only
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -5165,22 +5165,22 @@ jobs:
           for line in lines:
               stripped=line.strip()
               if stripped.startswith('versionCode '):
-                  line=line[:len(line)-len(line.lstrip())]+'versionCode 149'
+                  line=line[:len(line)-len(line.lstrip())]+'versionCode 150'
                   code_count+=1
               elif stripped.startswith('versionName '):
                   indent=line[:len(line)-len(line.lstrip())]
-                  line=indent+'versionName "1.0.149"'
+                  line=indent+'versionName "1.0.150"'
                   name_count+=1
               out.append(line)
           if code_count!=1 or name_count!=1:
               raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
           p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
-          assert 'versionCode 149' in check and 'versionName "1.0.149"' in check
-          print('ZEJ_VERSION_1_0_149')
+          assert 'versionCode 150' in check and 'versionName "1.0.150"' in check
+          print('ZEJ_VERSION_1_0_150')
           PY
 
-      - name: Build isolated Zej 1.0.149 APK
+      - name: Build isolated Zej 1.0.150 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated theme-persistence APK
@@ -5188,13 +5188,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='149'.*versionName='1.0.149'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='150'.*versionName='1.0.150'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_149_SETTINGS_HEADER_GALLERY_APK_VERIFIED"
+          echo "ZEJ_1_0_150_CUSTOM_HEADER_PHOTO_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.149-settings-header-gallery-apk
+          name: Zej-1.0.150-custom-header-photo-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
