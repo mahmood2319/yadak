@@ -16,7 +16,7 @@ for p in targets:
 /* ZEJ_HEADER_ART_GALLERY_V1 */
 /* Slightly taller header for more breathing room without changing its layout. */
 .app>header{
- min-height:230px!important;
+ min-height:252px!important;
  margin-top:12px!important;
  padding-top:24px!important;
  padding-bottom:24px!important;
@@ -91,12 +91,12 @@ for p in targets:
  box-shadow:none!important;
 }
 .app>header[data-zej-photo="on"]{overflow:visible!important}
-#zejHeaderArrange{position:absolute;z-index:8;left:10px;bottom:8px;border:1px solid #ffffff80;border-radius:12px;padding:7px 10px;background:rgba(15,27,40,.34);color:#fff;font:700 12px inherit;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.app>header.zej-arrange-mode [data-zej-draggable="1"]{outline:1px dashed rgba(255,255,255,.9)!important;outline-offset:3px!important;cursor:grab!important;touch-action:none!important}
-.app>header.zej-arrange-mode [data-zej-draggable="1"]:active{cursor:grabbing!important}
-#zejHeaderArrangePanel{position:absolute;z-index:9;left:10px;bottom:48px;display:none;gap:6px}
-.app>header.zej-arrange-mode #zejHeaderArrangePanel{display:flex}
-#zejHeaderArrangePanel button{border:1px solid #ffffff80;border-radius:10px;padding:7px 9px;background:rgba(15,27,40,.58);color:#fff;font:700 11px inherit}
+
+/* ZEJ_HEADER_REFINEMENT_V2 */
+.app>header.zej-header-premium{min-height:252px!important;padding-top:30px!important;padding-bottom:26px!important;position:relative!important;overflow:visible!important}
+.app>header .zej-header-logo{width:clamp(54px,13vw,76px)!important;height:clamp(54px,13vw,76px)!important;object-fit:contain!important;padding:8px!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(224,239,250,.34))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 8px 22px rgba(18,35,54,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 5px rgba(73,104,132,.12)!important;backdrop-filter:blur(14px) saturate(155%)!important;-webkit-backdrop-filter:blur(14px) saturate(155%)!important;filter:drop-shadow(0 2px 2px rgba(10,18,28,.2))!important}
+.zej-reminder-owl{width:27px!important;height:27px!important;max-width:27px!important;max-height:27px!important;object-fit:contain!important;vertical-align:middle!important;margin-inline-end:7px!important;display:inline-block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))!important}
+.zej-weather-compact{min-height:0!important;height:auto!important;padding-block:7px!important;margin-block:6px!important}
 """
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
     js=r"""
@@ -153,40 +153,16 @@ function mountSettings(){
  }
  apply();return true;
 }
-function setupHeaderArrangement(){
- const h=getHeader();if(!h||h.dataset.zejArrangeReady==="1")return;
- h.dataset.zejArrangeReady="1";h.style.position="relative";
- const edit=document.createElement("button");edit.type="button";edit.id="zejHeaderArrange";edit.textContent="جابجایی اجزا";
- const panel=document.createElement("div");panel.id="zejHeaderArrangePanel";
- panel.innerHTML='<button type="button" id="zejHeaderArrangeDone">پایان</button><button type="button" id="zejHeaderArrangeReset">بازنشانی</button>';
- h.append(edit,panel);
- let active=false;
- const selectors=[".header-date",".header-clock",".header-time","img"];
- function targets(){
-  const all=[...h.querySelectorAll(selectors.join(","))];
-  return all.filter(el=>!all.some(other=>other!==el&&other.contains(el)));
- }
- function key(el,i){return el.matches("img")?"img:"+((el.getAttribute("alt")||el.getAttribute("src")||"image").split("/").pop())+":"+i:"node:"+[...el.classList].sort().join(".")+":"+i}
- function load(){
-  let saved={};try{saved=JSON.parse(localStorage.getItem("zej_header_layout_v1")||"{}")||{}}catch(e){}
-  targets().forEach((el,i)=>{const k=key(el,i),v=saved[k]||{x:0,y:0};el.dataset.zejDragKey=k;el.dataset.zejDraggable="1";el.style.setProperty("--zej-drag-x",v.x+"px");el.style.setProperty("--zej-drag-y",v.y+"px");el.style.transform="translate3d(var(--zej-drag-x),var(--zej-drag-y),0)";el.draggable=false});
- }
- function persist(el,x,y){let saved={};try{saved=JSON.parse(localStorage.getItem("zej_header_layout_v1")||"{}")||{}}catch(e){}saved[el.dataset.zejDragKey]={x,y};try{localStorage.setItem("zej_header_layout_v1",JSON.stringify(saved))}catch(e){}}
- function setMode(v){active=v;h.classList.toggle("zej-arrange-mode",v);edit.textContent=v?"چیدمان فعال است":"جابجایی اجزا"}
- edit.addEventListener("click",()=>setMode(!active));
- panel.querySelector("#zejHeaderArrangeDone").addEventListener("click",()=>setMode(false));
- panel.querySelector("#zejHeaderArrangeReset").addEventListener("click",()=>{try{localStorage.removeItem("zej_header_layout_v1")}catch(e){}targets().forEach(el=>{el.style.removeProperty("transform");el.style.removeProperty("--zej-drag-x");el.style.removeProperty("--zej-drag-y")});load()});
- load();
- h.addEventListener("pointerdown",e=>{
-  if(!active||!e.target.closest("[data-zej-draggable='1']"))return;
-  const el=e.target.closest("[data-zej-draggable='1']");if(!el||e.target.closest("button"))return;
-  e.preventDefault();const startX=e.clientX,startY=e.clientY;
-  const x=parseFloat(el.style.getPropertyValue("--zej-drag-x"))||0,y=parseFloat(el.style.getPropertyValue("--zej-drag-y"))||0;
-  try{el.setPointerCapture(e.pointerId)}catch(_){}
-  const move=ev=>{const nx=x+ev.clientX-startX,ny=y+ev.clientY-startY;el.style.setProperty("--zej-drag-x",nx+"px");el.style.setProperty("--zej-drag-y",ny+"px");el.style.transform="translate3d("+nx+"px,"+ny+"px,0)";el.dataset.zejNewX=nx;el.dataset.zejNewY=ny};
-  const end=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",end);el.removeEventListener("pointercancel",end);persist(el,parseFloat(el.dataset.zejNewX)||x,parseFloat(el.dataset.zejNewY)||y)};
-  el.addEventListener("pointermove",move);el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
- },{passive:false});
+function polishHeader(){
+ const h=getHeader();if(!h)return;
+ h.classList.add("zej-header-premium");
+ const logo=[...h.querySelectorAll("img,svg")].find(el=>/logo|zej|yadak|نشان|لوگو/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
+ if(logo){logo.classList.add("zej-header-logo");logo.style.setProperty("position","absolute","important");logo.style.setProperty("top","12px","important");logo.style.setProperty("right","12px","important");logo.style.setProperty("left","auto","important");logo.style.setProperty("z-index","12","important");}
+ const owl=[...h.querySelectorAll("img,svg")].find(el=>/owl|hoot|jugh|چغد|جغد/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
+ const reminder=[...document.querySelectorAll("button,[role='button'],a")].find(el=>/یادآور\\s*جدید/.test((el.innerText||el.textContent||"").trim()));
+ if(owl&&reminder&&!reminder.querySelector(".zej-reminder-owl")){const icon=owl.cloneNode(true);icon.classList.add("zej-reminder-owl");icon.removeAttribute("id");reminder.prepend(icon);owl.style.setProperty("display","none","important");}
+ const weather=[...document.querySelectorAll("h1,h2,h3,h4,button,div,section,article")].filter(el=>{const t=(el.innerText||"").trim();return t.length>0&&t.length<100&&t.includes("هواشناسی")&&t.includes("چهار فصل")}).sort((x,y)=>(x.innerText||"").length-(y.innerText||"").length)[0];
+ if(weather){weather.textContent=(weather.textContent||"").replace(/\\s*و?\\s*چهار فصل\\s*/," ").trim();weather.classList.add("zej-weather-compact");}
 }
 function init(){
  const shade=document.createElement("div");shade.id="zejArtShade";
@@ -215,8 +191,8 @@ function init(){
  });
  shade.querySelector("#zejArtClose").addEventListener("click",()=>shade.classList.remove("open"));
  shade.addEventListener("click",e=>{if(e.target===shade)shade.classList.remove("open")});
- mountSettings();apply();setupHeaderArrangement();
- const observer=new MutationObserver(()=>{mountSettings();apply();setupHeaderArrangement()});
+ mountSettings();apply();polishHeader();
+ const observer=new MutationObserver(()=>{mountSettings();apply();polishHeader()});
  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","aria-hidden"]});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
@@ -230,7 +206,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
             f.write(src);f.flush()
             result=subprocess.run(["node","--check",f.name],capture_output=True,text=True)
             if result.returncode:raise SystemExit(f"JS syntax failure in script {i}: {result.stderr}")
-    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderMode"','value="photo"','value="glass"','id="zejHeaderArrange"','zej_header_layout_v1','min-height:230px!important']
+    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderMode"','value="photo"','value="glass"','ZEJ_HEADER_REFINEMENT_V2','zej-header-logo','zej-reminder-owl','min-height:252px!important']
     for token in required:
         if token not in html:raise SystemExit("Missing header feature: "+token)
     p.write_text(html,encoding="utf-8")
