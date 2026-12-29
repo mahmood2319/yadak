@@ -1,4 +1,5 @@
 name: Build Zej 1.0.152 with direct full-screen countdown (preserve existing features)
+# Header gallery validation now matches the unified photo/glass selector.
 
 on:
   workflow_dispatch:
