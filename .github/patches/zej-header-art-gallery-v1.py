@@ -58,6 +58,30 @@ for p in targets:
  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
  box-shadow:0 8px 24px rgba(20,35,48,.15),inset 0 1px 0 rgba(255,255,255,.82)!important;
 }
+/* Photo mode: restrained glass on date/time and logo only; keep the photo crisp. */
+.app>header[data-zej-photo="on"] .header-date,
+.app>header[data-zej-photo="on"] .header-clock,
+.app>header[data-zej-photo="on"] .header-time{
+ background:rgba(248,252,255,.48)!important;
+ border:1px solid rgba(255,255,255,.68)!important;
+ border-radius:14px!important;
+ backdrop-filter:blur(12px) saturate(135%)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(135%)!important;
+ box-shadow:0 5px 16px rgba(12,28,44,.12),inset 0 1px 0 rgba(255,255,255,.72)!important;
+}
+.app>header[data-zej-photo="on"] .header-date *,
+.app>header[data-zej-photo="on"] .header-clock,
+.app>header[data-zej-photo="on"] .header-time{
+ text-shadow:0 1px 3px rgba(255,255,255,.45)!important;
+}
+.app>header[data-zej-photo="on"] img{
+ border:1px solid rgba(255,255,255,.58)!important;
+ border-radius:13px!important;
+ padding:3px!important;
+ background:rgba(248,252,255,.28)!important;
+ backdrop-filter:blur(10px) saturate(130%)!important;
+ -webkit-backdrop-filter:blur(10px) saturate(130%)!important;
+ box-shadow:0 4px 14px rgba(12,28,44,.13),inset 0 1px 0 rgba(255,255,255,.7)!important;
 """
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
     js=r"""
