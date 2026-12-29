@@ -14,6 +14,14 @@ for p in targets:
         raise SystemExit("HTML document structure missing")
     css=r"""
 /* ZEJ_HEADER_ART_GALLERY_V1 */
+/* Slightly taller header for more breathing room without changing its layout. */
+.app>header{
+ min-height:160px!important;
+ padding-top:14px!important;
+ padding-bottom:14px!important;
+ box-sizing:border-box!important;
+}
+
 #zejArtOpen{border:1px solid #ffffff66;border-radius:14px;padding:9px 13px;background:linear-gradient(135deg,#f4e5c9,#d7e5e5);color:#34414a;font:700 13px inherit;cursor:pointer;box-shadow:0 5px 18px #15202a22}
 #zejArtShade{position:fixed;inset:0;z-index:99990;background:#10151dcc;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
 #zejArtShade.open{display:flex}
