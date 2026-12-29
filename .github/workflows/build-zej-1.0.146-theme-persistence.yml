@@ -5236,7 +5236,8 @@ jobs:
           print('BACKGROUND_ALARM_NO_LONGER_LAUNCHES_HOME_ACTIVITY')
           print('EXISTING_FOREGROUND_WEB_COUNTDOWN_PATH_UNCHANGED')
           PY
-\n      - name: Set Zej version to 1.0.151 with direct countdown activity
+
+      - name: Set Zej version to 1.0.151 with direct countdown activity
         run: |
           python3 - <<'PY'
           from pathlib import Path
