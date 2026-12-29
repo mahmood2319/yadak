@@ -99,7 +99,7 @@ for p in targets:
  position:absolute!important;top:12px!important;left:12px!important;right:auto!important;z-index:13!important;
  width:min(205px,calc(100% - 112px))!important;max-width:205px!important;
  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
- gap:3px!important;padding:7px 10px!important;box-sizing:border-box!important;
+ gap:1px!important;padding:4px 8px!important;box-sizing:border-box!important;
  border-radius:17px!important;background:rgba(248,252,255,.52)!important;
  border:1px solid rgba(255,255,255,.78)!important;
  box-shadow:0 8px 24px rgba(12,28,44,.16),inset 0 1px 0 rgba(255,255,255,.88)!important;
@@ -114,9 +114,9 @@ for p in targets:
  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:left!important;
 }
-.app>header.zej-header-premium .zej-header-datetime-glass .header-date{font-weight:750!important;line-height:1.55!important}
+.app>header.zej-header-premium .zej-header-datetime-glass .header-date{font-size:.78em!important;font-weight:750!important;line-height:1.12!important;white-space:nowrap!important}
 .app>header.zej-header-premium .zej-header-datetime-glass .header-clock,
-.app>header.zej-header-premium .zej-header-datetime-glass .header-time{font-size:1em!important;font-weight:800!important;line-height:1.25!important}
+.app>header.zej-header-premium .zej-header-datetime-glass .header-time{font-size:.86em!important;font-weight:800!important;line-height:1.08!important;white-space:nowrap!important}
 .app>header.zej-header-premium .zej-header-datetime-glass,
 .app>header.zej-header-premium .zej-header-datetime-glass *{color:#263b50!important;text-shadow:0 1px 2px rgba(255,255,255,.55)!important}
 .app>header.zej-header-premium .zej-header-logo{
