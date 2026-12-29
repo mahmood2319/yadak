@@ -4999,7 +4999,7 @@ jobs:
           if 'ZEJ_FINAL_GLOBAL_THEME_SURFACES_AND_HEADER' not in h:
               style='<style id="zej-final-global-theme-header">'+css+'</style>'
               if '</head>' not in h: raise SystemExit('HEAD closing tag missing')
-              h=h.replace('</head>',style+'\\n</head>',1)
+              h=h.replace('</head>',style+'</head>',1)
           # Keep preview behavior but make every visual preview use the exact same theme applier.
           old='function previewTheme(name){if(!THEMES[name])return;pendingThemePreview=name;const t=THEMES[name];document.body.dataset.theme=name;document.documentElement.style.setProperty("--bg",t.bg);document.documentElement.style.setProperty("--ink",t.ink);document.documentElement.style.setProperty("--accent",t.accent);document.documentElement.style.setProperty("--accent-soft",t.soft);'
           new='function previewTheme(name){if(!THEMES[name])return;pendingThemePreview=name;const t=THEMES[name];document.body.dataset.theme=name;document.documentElement.style.setProperty("--bg",t.bg);document.documentElement.style.setProperty("--ink",t.ink);document.documentElement.style.setProperty("--accent",t.accent);document.documentElement.style.setProperty("--accent-soft",t.soft);'
