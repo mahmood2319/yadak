@@ -5140,6 +5140,10 @@ jobs:
 
       - name: Add real illustrated header gallery and phone image picker
         run: |
+          git fetch --no-tags --depth=1 origin design/zej-premium-aurora-redesign
+          mkdir -p .github/patches
+          git show FETCH_HEAD:.github/patches/zej-header-art-gallery-v1.py > .github/patches/zej-header-art-gallery-v1.py
+          test -s .github/patches/zej-header-art-gallery-v1.py
           python3 .github/patches/zej-header-art-gallery-v1.py
           python3 - <<'PY'
           from pathlib import Path
