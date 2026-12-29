@@ -52,14 +52,28 @@ function apply(src,position){
  h.style.borderRadius="24px";h.style.border="1px solid rgba(255,255,255,.55)";
 }
 function save(src,pos){try{localStorage.setItem(KEY,JSON.stringify({src:src,pos:pos||50}))}catch(e){alert("حافظهٔ برنامه برای ذخیرهٔ این تصویر کافی نیست؛ تصویر کوچک‌تری انتخاب کنید.");return}apply(src,pos)}
+function findSettingsRoot(){
+ const visible=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden"&&getComputedStyle(e).display!=="none");
+ const direct=["#settings","#settingsPage","#settingPage","[data-page='settings']",".settings-page",".settingsPage","#page-settings"];
+ for(const sel of direct){const e=document.querySelector(sel);if(visible(e))return e}
+ const candidates=[...document.querySelectorAll("main,section,article,[role='main'],.page,.tab-content,.content")].filter(visible);
+ const scored=candidates.map(e=>{const t=(e.innerText||"").trim();const id=(e.id+" "+e.className).toLowerCase();let score=0;if(/setting/.test(id))score+=100;if(/تنظیمات/.test(t))score+=20;if(t.length<5000)score+=5;if(e.querySelector("input,select,button"))score+=5;return {e,score}}).filter(x=>x.score>=20).sort((a,b)=>b.score-a.score);
+ return scored.length?scored[0].e:null;
+}
+function mountSettingsButton(){
+ const root=findSettingsRoot();if(!root)return false;
+ if(root.querySelector("#zejArtOpen"))return true;
+ const open=document.createElement("button");open.id="zejArtOpen";open.type="button";open.textContent="🎨 تنظیم تصویر سربرگ";
+ open.addEventListener("click",()=>document.getElementById("zejArtShade").classList.add("open"));
+ const heading=[...root.querySelectorAll("h1,h2,h3,h4,label")].find(e=>(e.textContent||"").includes("تنظیمات"));
+ if(heading&&heading.parentElement)heading.parentElement.insertAdjacentElement("afterend",open);else root.appendChild(open);
+ return true;
+}
 function init(){
- const header=getHeader();if(!header)return;
+ const header=getHeader();
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
  if(saved&&saved.src)apply(saved.src,saved.pos);
- if(document.getElementById("zejArtOpen"))return;
- const open=document.createElement("button");open.id="zejArtOpen";open.type="button";open.textContent="🎨 تصویر سربرگ";
- open.addEventListener("click",()=>document.getElementById("zejArtShade").classList.add("open"));
- header.appendChild(open);
+ if(!document.getElementById("zejArtOpen"))mountSettingsButton();
  const shade=document.createElement("div");shade.id="zejArtShade";
  shade.innerHTML='<section id="zejArtPanel" role="dialog" aria-modal="true"><h3>گالری تصویرسازی سربرگ</h3><p>نقاشی‌های مینیمال و کلاسیک را انتخاب کنید یا تصویر دلخواهتان را از گوشی بیاورید. انتخاب شما ذخیره می‌شود.</p><div id="zejArtGrid"></div><img id="zejArtPreview" alt="پیش‌نمایش تصویر انتخابی"><input id="zejArtCrop" type="range" min="0" max="100" value="50" aria-label="تنظیم جای تصویر"><div id="zejArtActions"><button type="button" class="primary" id="zejArtChoose">انتخاب تصویر از گوشی</button><button type="button" id="zejArtReset">بازگشت به سربرگ پیش‌فرض</button><button type="button" id="zejArtClose">بستن</button></div><input id="zejArtFile" type="file" accept="image/*"></section>';
  document.body.appendChild(shade);
@@ -91,7 +105,7 @@ function init(){
  shade.addEventListener("click",e=>{if(e.target===shade)shade.classList.remove("open")});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-const observer=new MutationObserver(()=>{if(!document.getElementById("zejArtOpen"))init()});
+const observer=new MutationObserver(()=>{const root=findSettingsRoot();if(root&&!root.querySelector("#zejArtOpen"))mountSettingsButton()});
 observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
