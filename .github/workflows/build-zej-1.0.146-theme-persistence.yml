@@ -1,4 +1,4 @@
-name: Build Zej 1.0.146 with native theme persistence (preserve 1.0.145)
+name: Build Zej 1.0.151 with direct full-screen countdown (preserve existing features)
 
 on:
   workflow_dispatch:
@@ -5154,7 +5154,89 @@ jobs:
           print('ZEJ_CUSTOM_HEADER_PHOTO_PICKER_VALIDATED')
           PY
 
-      - name: Set Zej version to 1.0.150 with custom header photo only
+      - name: Launch countdown in its own full-screen activity (1.0.151)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET
+          base=Path('project/native-android/app/src/main')
+          java=base/'java/ir/yadak/app'
+          receiver=java/'PrayerCountdownReceiver.java'
+          src=receiver.read_text(encoding='utf-8')
+          old='new Intent(c,MainActivity.class)'
+          new='new Intent(c,PrayerCountdownActivity.class)'
+          if old in src:
+              src=src.replace(old,new,1)
+          elif new not in src:
+              raise SystemExit('Countdown full-screen intent target changed; refusing unsafe edit')
+          receiver.write_text(src,encoding='utf-8')
+          activity=r'''package ir.yadak.app;
+          import android.app.Activity;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.view.Gravity;
+          import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import java.text.DateFormat;
+          import java.util.Date;
+          import java.util.Locale;
+          public class PrayerCountdownActivity extends Activity {
+            private final Handler handler=new Handler(Looper.getMainLooper());
+            private TextView title,city,time,at,label;
+            private long targetAt;
+            private final Runnable ticker=new Runnable(){@Override public void run(){updateClock();if(targetAt>System.currentTimeMillis())handler.postDelayed(this,1000);}};
+            @Override protected void onCreate(Bundle state){super.onCreate(state);prepareWindow();buildScreen();readIntent();updateClock();}
+            private void prepareWindow(){if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
+            private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+            private TextView text(String value,int size,int color,boolean bold){TextView v=new TextView(this);v.setText(value);v.setTextSize(size);v.setTextColor(color);v.setGravity(Gravity.CENTER);v.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));v.setTextDirection(android.view.View.TEXT_DIRECTION_RTL);return v;}
+            private void buildScreen(){
+              int cream=Color.rgb(255,247,230),gold=Color.rgb(239,204,143);
+              LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setGravity(Gravity.CENTER);root.setPadding(dp(24),dp(28),dp(24),dp(28));
+              GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(29,48,57),Color.rgb(42,69,72),Color.rgb(66,48,55)});root.setBackground(bg);
+              root.addView(text("زیج · لحظه‌ای برای آرامش",17,gold,true),new LinearLayout.LayoutParams(-1,dp(42)));
+              root.addView(text("🕌",54,cream,false),new LinearLayout.LayoutParams(-1,dp(88)));
+              title=text("شمارش معکوس تا اذان",25,cream,true);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,dp(58));tp.topMargin=dp(8);root.addView(title,tp);
+              city=text("",15,Color.rgb(224,220,207),false);root.addView(city,new LinearLayout.LayoutParams(-1,dp(34)));
+              label=text("زمان باقی‌مانده تا اذان",15,gold,true);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(38));lp.topMargin=dp(24);root.addView(label,lp);
+              time=text("۰۰:۰۵:۰۰",58,Color.WHITE,true);time.setTextDirection(android.view.View.TEXT_DIRECTION_LTR);time.setTextSize(58);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,dp(94));root.addView(time,cp);
+              at=text("",15,Color.rgb(230,220,203),false);LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(42));ap.topMargin=dp(8);root.addView(at,ap);
+              Button close=new Button(this);close.setText("بازگشت به برنامه");close.setAllCaps(false);close.setTextSize(16);close.setTextColor(Color.rgb(53,43,35));close.setTypeface(Typeface.DEFAULT,Typeface.BOLD);GradientDrawable btn=new GradientDrawable();btn.setColor(gold);btn.setCornerRadius(dp(16));close.setBackground(btn);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(58));bp.topMargin=dp(30);root.addView(close,bp);close.setOnClickListener(v->finish());
+              setContentView(root);
+            }
+            private void readIntent(){if(getIntent()==null)return;String prayer=getIntent().getStringExtra("prayer"),place=getIntent().getStringExtra("city");targetAt=getIntent().getLongExtra("at",0);title.setText("شمارش معکوس "+(prayer==null?"اذان":prayer));city.setText(place==null?"موقعیت انتخاب‌شده":place);if(targetAt>0)at.setText("زمان اذان: "+DateFormat.getTimeInstance(DateFormat.SHORT,new Locale("fa","IR")).format(new Date(targetAt)));}
+            private String persianDigits(String s){StringBuilder out=new StringBuilder();for(int i=0;i<s.length();i++){char c=s.charAt(i);out.append(c>='0'&&c<='9'?"۰۱۲۳۴۵۶۷۸۹".charAt(c-'0'):c);}return out.toString();}
+            private void updateClock(){long left=Math.max(0,targetAt-System.currentTimeMillis());long seconds=left/1000,h=seconds/3600,m=(seconds%3600)/60,sec=seconds%60;time.setText(persianDigits(String.format(Locale.US,"%02d:%02d:%02d",h,m,sec)));if(left<=0){label.setText("وقت اذان فرا رسید");title.setText("اذان فرا رسید");}handler.removeCallbacks(ticker);if(left>0)handler.postDelayed(ticker,1000);}
+            @Override protected void onNewIntent(android.content.Intent intent){super.onNewIntent(intent);setIntent(intent);readIntent();updateClock();}
+            @Override protected void onDestroy(){handler.removeCallbacks(ticker);super.onDestroy();}
+          }
+          '''
+          (java/'PrayerCountdownActivity.java').write_text(activity,encoding='utf-8')
+          manifest=base/'AndroidManifest.xml'
+          m=manifest.read_text(encoding='utf-8')
+          if '.PrayerCountdownActivity' not in m:
+              match=re.search(r'<activity\b[^>]*android:name="\.MainActivity"[^>]*>',m)
+              if not match: raise SystemExit('MainActivity manifest declaration not found')
+              declaration='<activity android:name=".PrayerCountdownActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTop"/>\n        '
+              m=m[:match.start()]+declaration+m[match.start():]
+          manifest.write_text(m,encoding='utf-8')
+          ET.parse(manifest)
+          check=receiver.read_text(encoding='utf-8')
+          assert 'new Intent(c,PrayerCountdownActivity.class)' in check
+          assert '.PrayerCountdownActivity' in manifest.read_text(encoding='utf-8')
+          assert 'setShowWhenLocked(true)' in activity and 'setTurnScreenOn(true)' in activity
+          print('ZEJ_COUNTDOWN_DEDICATED_NATIVE_ACTIVITY_READY')
+          print('BACKGROUND_ALARM_NO_LONGER_LAUNCHES_HOME_ACTIVITY')
+          print('EXISTING_FOREGROUND_WEB_COUNTDOWN_PATH_UNCHANGED')
+          PY
+\n      - name: Set Zej version to 1.0.151 with direct countdown activity
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -5165,11 +5247,11 @@ jobs:
           for line in lines:
               stripped=line.strip()
               if stripped.startswith('versionCode '):
-                  line=line[:len(line)-len(line.lstrip())]+'versionCode 150'
+                  line=line[:len(line)-len(line.lstrip())]+'versionCode 151'
                   code_count+=1
               elif stripped.startswith('versionName '):
                   indent=line[:len(line)-len(line.lstrip())]
-                  line=indent+'versionName "1.0.150"'
+                  line=indent+'versionName "1.0.151"'
                   name_count+=1
               out.append(line)
           if code_count!=1 or name_count!=1:
@@ -5180,7 +5262,7 @@ jobs:
           print('ZEJ_VERSION_1_0_150')
           PY
 
-      - name: Build isolated Zej 1.0.150 APK
+      - name: Build isolated Zej 1.0.151 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated theme-persistence APK
@@ -5188,13 +5270,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='150'.*versionName='1.0.150'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='151'.*versionName='1.0.151'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_150_CUSTOM_HEADER_PHOTO_APK_VERIFIED"
+          echo "ZEJ_1_0_151_DIRECT_COUNTDOWN_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.150-custom-header-photo-apk
+          name: Zej-1.0.151-direct-countdown-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
