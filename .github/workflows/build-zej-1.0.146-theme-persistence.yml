@@ -4785,17 +4785,19 @@ jobs:
           p=Path('project/native-android/app/src/main/assets/index.html')
           h=p.read_text(encoding='utf-8')
           start=h.find('const THEMES={')
-          end=h.find('\\n};',start)
+          end=h.find('\n};',start)
           if start<0 or end<0: raise SystemExit('Theme registry not found; refusing visual patch')
           theme_block=h[start:end]
-          additions=''',
-           "aurora":{bg:"#11172b",ink:"#f4f2ff",accent:"#73e6d2",soft:"#27364e"},
-           "ocean":{bg:"#eaf6fc",ink:"#18364d",accent:"#258eb8",soft:"#d5edf7"},
-           "amethyst":{bg:"#f4efff",ink:"#392b58",accent:"#9671df",soft:"#e6dcfb"},
-           "graphite":{bg:"#171c23",ink:"#f1f3f6",accent:"#e7bd72",soft:"#303943"}'''
-          for key in ['aurora','ocean','amethyst','graphite']:
+          additions=[
+              '"aurora":{bg:"#11172b",ink:"#f4f2ff",accent:"#73e6d2",soft:"#27364e"}',
+              '"ocean":{bg:"#eaf6fc",ink:"#18364d",accent:"#258eb8",soft:"#d5edf7"}',
+              '"amethyst":{bg:"#f4efff",ink:"#392b58",accent:"#9671df",soft:"#e6dcfb"}',
+              '"graphite":{bg:"#171c23",ink:"#f1f3f6",accent:"#e7bd72",soft:"#303943"}'
+          ]
+          for entry in additions:
+              key=entry.split('"',2)[1]
               if '"'+key+'"' not in theme_block:
-                  theme_block += additions.splitlines()[['aurora','ocean','amethyst','graphite'].index(key)]
+                  theme_block += ',\\n           '+entry
           h=h[:start]+theme_block+h[end:]
 
           # Add visible choices to the existing theme selector, without replacing existing choices.
