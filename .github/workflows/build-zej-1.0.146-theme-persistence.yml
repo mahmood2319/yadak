@@ -4797,12 +4797,12 @@ jobs:
           for entry in additions:
               key=entry.split('"',2)[1]
               if '"'+key+'"' not in theme_block:
-                  theme_block += ',\\n           '+entry
+                  theme_block += ',\n           '+entry
           h=h[:start]+theme_block+h[end:]
 
           # Add visible choices to the existing theme selector, without replacing existing choices.
           if 'value="aurora"' not in h:
-              selects=list(re.finditer(r'<select\\b[^>]*>[\\s\\S]*?</select>',h,re.I))
+              selects=list(re.finditer(r'<select\b[^>]*>[\s\S]*?</select>',h,re.I))
               target=None
               for m in selects:
                   if 'value="classic"' in m.group(0) or 'value="lilac"' in m.group(0) or 'theme' in m.group(0).lower():
@@ -4899,7 +4899,7 @@ jobs:
           """
           if 'PREMIUM_AURORA_DESIGN_LAYER' not in h:
               if '</style>' not in h: raise SystemExit('Style closing tag missing; refusing UI patch')
-              h=h.replace('</style>',css+'\\n</style>',1)
+              h=h.replace('</style>',css+'\n</style>',1)
           p.write_text(h,encoding='utf-8')
           print('PREMIUM_AURORA_DESIGN_LAYER_APPLIED')
           PY
@@ -4909,7 +4909,7 @@ jobs:
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
           for key in ['aurora','ocean','amethyst','graphite']:
               assert f'"{key}"' in h and f'value="{key}"' in h and f'data-theme="{key}"' in h, f'missing theme wiring: {key}'
-          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',h,re.I)
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',h,re.I)
           for i,js in enumerate(scripts):
               if not js.strip(): continue
               with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as tmp:
