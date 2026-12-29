@@ -124,7 +124,7 @@ function init(){
  shade.addEventListener("click",e=>{if(e.target===shade)shade.classList.remove("open")});
  mountSettings();apply();
  const observer=new MutationObserver(()=>{mountSettings();apply()});
- observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]});
+ observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","aria-hidden"]});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
