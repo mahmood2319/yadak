@@ -16,9 +16,9 @@ for p in targets:
 /* ZEJ_HEADER_ART_GALLERY_V1 */
 /* Slightly taller header for more breathing room without changing its layout. */
 .app>header{
- min-height:160px!important;
- padding-top:14px!important;
- padding-bottom:14px!important;
+ min-height:190px!important;
+ padding-top:20px!important;
+ padding-bottom:20px!important;
  box-sizing:border-box!important;
 }
 
