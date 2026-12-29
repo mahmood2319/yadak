@@ -5145,13 +5145,13 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          s,n1=re.subn(r'(?m)(\\bversionCode\\s+)146\\b',r'\\g<1>147',s,count=1)
-          s,n2=re.subn(r'(?m)(\\bversionName\\s+[\\\'\"])1\\.0\\.146([\\\'\"])',r'\\g<1>1.0.147\\g<2>',s,count=1)
+          s,n1=re.subn(r'(?m)^(\\s*versionCode\\s+)\\d+\\s*$',r'\\g<1>147',s,count=1)
+          s,n2=re.subn(r'(?m)^(\\s*versionName\\s+)[\\\'\\"]\\d+\\.\\d+\\.\\d+[\\\'\\"]',r'\\g<1>"1.0.147"',s,count=1)
           if n1!=1 or n2!=1:
-              raise SystemExit(f'Expected exactly one 1.0.146 version pair; found code={n1}, name={n2}.')
+              raise SystemExit(f'Could not safely update version fields: code={n1}, name={n2}')
           p.write_text(s,encoding='utf-8')
-          assert re.search(r'\\bversionCode\\s+147\\b',s)
-          assert re.search(r'\\bversionName\\s+[\\\'\"]1\\.0\\.147[\\\'\"]',s)
+          assert re.search(r'(?m)^\\s*versionCode\\s+147\\s*$',s)
+          assert re.search(r'(?m)^\\s*versionName\\s+"1\\.0\\.147"',s)
           print('ZEJ_VERSION_1_0_147')
           PY
 
