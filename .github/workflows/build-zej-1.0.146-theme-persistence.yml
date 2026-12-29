@@ -5040,6 +5040,104 @@ jobs:
           print('ZEJ_FINAL_THEME_HEADER_JS_SYNTAX_VALIDATED')
           PY
 
+      - name: Add independent bright glass header background settings
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          h=p.read_text(encoding='utf-8')
+          # Add an independent header selector immediately after the existing global-theme selector.
+          if 'id="zejHeaderSkinSelect"' not in h:
+              m=re.search(r'(<select\\b[^>]*id="themeSelect"[^>]*>[\\s\\S]*?</select>)',h,re.I)
+              if not m: raise SystemExit('Existing app theme selector not found; refusing to hide it')
+              control='''<div class="setting-row" id="zejHeaderSkinSetting" style="margin-top:12px">
+                <label for="zejHeaderSkinSelect" style="display:block;margin-bottom:7px;font-weight:800">پس‌زمینهٔ سربرگ</label>
+                <select id="zejHeaderSkinSelect" onchange="setZejHeaderSkin(this.value)" aria-label="انتخاب پس‌زمینه سربرگ" style="width:100%">
+                  <option value="glass">شیشه‌ای روشن و ساده</option>
+                  <option value="meadow">طبیعت سبز و روشن</option>
+                  <option value="sky">آسمان آبی و ابرهای ملایم</option>
+                  <option value="blossom">شکوفه‌های بهاری</option>
+                  <option value="mountain">کوهستان روشن</option>
+                </select>
+              </div>'''
+              h=h[:m.end()]+control+h[m.end():]
+          css=r"""
+          /* ZEJ_HEADER_SKIN_SETTINGS_V1 — independent from app-wide themes. */
+          .app>header{background:rgba(255,255,255,.34)!important;border:1px solid rgba(255,255,255,.68)!important;backdrop-filter:blur(18px) saturate(145%)!important;-webkit-backdrop-filter:blur(18px) saturate(145%)!important;box-shadow:0 12px 32px rgba(35,55,75,.10),inset 0 1px 0 rgba(255,255,255,.8)!important}
+          .app>header:before{inset:0!important;opacity:1!important;background:linear-gradient(120deg,rgba(255,255,255,.50),rgba(232,245,255,.30),rgba(255,255,255,.42))!important;pointer-events:none}
+          .app>header:after{height:100%!important;opacity:.48!important;clip-path:none!important;background:transparent!important;pointer-events:none}
+          .app>header .header-date{background:rgba(255,255,255,.48)!important;border:1px solid rgba(255,255,255,.72)!important;backdrop-filter:blur(18px) saturate(150%)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;box-shadow:0 8px 24px rgba(35,55,75,.09),inset 0 1px 0 rgba(255,255,255,.72)!important}
+          .app>header .header-date strong,.app>header .header-date span,.app>header .header-date .header-clock{color:#263b50!important}
+          .app>header[data-zej-header-skin="glass"]:before{background:linear-gradient(120deg,rgba(255,255,255,.64),rgba(230,241,250,.42),rgba(255,255,255,.58))!important}
+          .app>header[data-zej-header-skin="glass"]:after{background:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.45),transparent 42%)!important}
+          .app>header[data-zej-header-skin="meadow"]:before{background:linear-gradient(120deg,rgba(238,249,229,.78),rgba(199,226,190,.55),rgba(255,249,225,.68))!important}
+          .app>header[data-zej-header-skin="meadow"]:after{background:radial-gradient(ellipse at 18% 100%,rgba(91,153,104,.30),transparent 48%),radial-gradient(ellipse at 84% 100%,rgba(154,190,112,.32),transparent 46%),linear-gradient(180deg,transparent 55%,rgba(118,166,113,.15))!important}
+          .app>header[data-zej-header-skin="sky"]:before{background:linear-gradient(120deg,rgba(222,243,255,.80),rgba(184,222,245,.56),rgba(255,255,255,.72))!important}
+          .app>header[data-zej-header-skin="sky"]:after{background:radial-gradient(ellipse at 22% 26%,rgba(255,255,255,.75) 0 10%,transparent 26%),radial-gradient(ellipse at 76% 20%,rgba(255,255,255,.68) 0 9%,transparent 24%),linear-gradient(180deg,transparent 62%,rgba(123,184,213,.16))!important}
+          .app>header[data-zej-header-skin="blossom"]:before{background:linear-gradient(120deg,rgba(255,237,243,.82),rgba(249,218,228,.55),rgba(255,249,235,.72))!important}
+          .app>header[data-zej-header-skin="blossom"]:after{background:radial-gradient(circle at 14% 22%,rgba(226,147,177,.28) 0 5px,transparent 6px),radial-gradient(circle at 22% 36%,rgba(226,147,177,.22) 0 4px,transparent 5px),radial-gradient(circle at 86% 25%,rgba(226,147,177,.24) 0 5px,transparent 6px),radial-gradient(ellipse at 88% 100%,rgba(177,199,143,.22),transparent 42%)!important}
+          .app>header[data-zej-header-skin="mountain"]:before{background:linear-gradient(120deg,rgba(231,242,242,.84),rgba(202,224,225,.58),rgba(255,247,229,.76))!important}
+          .app>header[data-zej-header-skin="mountain"]:after{background:linear-gradient(155deg,transparent 0 48%,rgba(130,164,165,.20) 48.5% 62%,transparent 62.5%),linear-gradient(25deg,transparent 0 52%,rgba(164,188,173,.26) 52.5% 68%,transparent 68.5%)!important}
+          #zejHeaderSkinSetting{padding:10px 0}
+          #zejHeaderSkinSetting select{min-height:44px;border-radius:12px;padding:9px 12px;font:inherit}
+          @media(max-width:600px){.app>header{backdrop-filter:blur(14px) saturate(140%)!important;-webkit-backdrop-filter:blur(14px) saturate(140%)!important}}
+          """
+          if 'ZEJ_HEADER_SKIN_SETTINGS_V1' not in h:
+              h=h.replace('</head>','<style id="zej-header-skin-settings">'+css+'</style></head>',1)
+          js=r"""
+          /* ZEJ_HEADER_SKIN_SETTINGS_V1 */
+          (function(){
+            const allowed=['glass','meadow','sky','blossom','mountain'];
+            function apply(value){
+              const skin=allowed.includes(value)?value:'glass';
+              const header=document.querySelector('.app>header');
+              if(header)header.setAttribute('data-zej-header-skin',skin);
+              const select=document.getElementById('zejHeaderSkinSelect');
+              if(select&&select.value!==skin)select.value=skin;
+            }
+            window.setZejHeaderSkin=function(value){
+              const skin=allowed.includes(value)?value:'glass';
+              try{localStorage.setItem('zej_header_skin_v1',skin)}catch(e){}
+              apply(skin);
+            };
+            function init(){
+              let saved='glass';
+              try{saved=localStorage.getItem('zej_header_skin_v1')||'glass'}catch(e){}
+              apply(saved);
+              const observer=new MutationObserver(()=>apply(savedValue()));
+              function savedValue(){try{return localStorage.getItem('zej_header_skin_v1')||'glass'}catch(e){return 'glass'}}
+              const header=document.querySelector('.app>header');
+              if(header)observer.observe(header,{attributes:true,attributeFilter:['class']});
+            }
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+          })();
+          """
+          if 'window.setZejHeaderSkin=function' not in h:
+              h=h.replace('</body>','<script>'+js+'</script></body>',1)
+          if 'id="zejHeaderSkinSelect"' not in h or 'window.setZejHeaderSkin=function' not in h or 'data-zej-header-skin="meadow"' not in h:
+              raise SystemExit('Header selector, persistence handler, or skin CSS missing')
+          p.write_text(h,encoding='utf-8')
+          print('ZEJ_HEADER_SKIN_SETTINGS_V1_APPLIED')
+          print('FIVE_INDEPENDENT_HEADER_SKINS_AND_LOCAL_PERSISTENCE_READY')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',h,re.I)
+          for i,js in enumerate(scripts):
+              if not js.strip(): continue
+              with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as tmp:
+                  tmp.write(js);tmp.flush()
+                  result=subprocess.run(['node','--check',tmp.name],capture_output=True,text=True)
+                  if result.returncode: raise SystemExit(f'JS syntax failure in script {i}: {result.stderr}')
+          for token in ['id="zejHeaderSkinSelect"','localStorage.setItem(\'zej_header_skin_v1\'','backdrop-filter:blur(18px) saturate(145%)']:
+              if token not in h: raise SystemExit('Header setting validation failed: '+token)
+          print('HEADER_SKIN_JS_AND_GLASS_STYLES_VALIDATED')
+          PY
+
       - name: Build isolated Zej 1.0.146 APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
