@@ -189,7 +189,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
             f.write(src);f.flush()
             result=subprocess.run(["node","--check",f.name],capture_output=True,text=True)
             if result.returncode:raise SystemExit(f"JS syntax failure in script {i}: {result.stderr}")
-    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderPhotoEnabled"','id="zejHeaderGlassEnabled"']
+    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderMode"','value="photo"','value="glass"']
     for token in required:
         if token not in html:raise SystemExit("Missing header feature: "+token)
     p.write_text(html,encoding="utf-8")
