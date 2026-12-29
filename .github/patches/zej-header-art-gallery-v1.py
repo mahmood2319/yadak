@@ -106,7 +106,7 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 const observer=new MutationObserver(()=>{const root=findSettingsRoot();if(root&&!root.querySelector("#zejArtOpen"))mountSettingsButton()});
-observer.observe(document.documentElement,{childList:true,subtree:true});
+observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]});
 })();
 </script>
 </body>""",1)
