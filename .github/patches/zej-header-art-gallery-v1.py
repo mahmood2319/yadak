@@ -47,8 +47,8 @@ function data(svg){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent
 function getHeader(){return document.querySelector(".app>header")||document.querySelector("header")}
 function apply(src,position){
  const h=getHeader(); if(!h)return;
- h.style.backgroundImage="linear-gradient(90deg,rgba(255,255,255,.70),rgba(255,255,255,.24)),url('"+src+"')";
- h.style.backgroundSize="cover";h.style.backgroundPosition="center "+(position||50)+"%";h.style.backgroundRepeat="no-repeat";
+ h.style.setProperty("background-image","linear-gradient(90deg,rgba(255,255,255,.70),rgba(255,255,255,.24)),url('"+src+"')","important");
+ h.style.setProperty("background-size","cover","important");h.style.setProperty("background-position","center "+(position||50)+"%","important");h.style.setProperty("background-repeat","no-repeat","important");
  h.style.borderRadius="24px";h.style.border="1px solid rgba(255,255,255,.55)";
 }
 function save(src,pos){try{localStorage.setItem(KEY,JSON.stringify({src:src,pos:pos||50}))}catch(e){alert("حافظهٔ برنامه برای ذخیرهٔ این تصویر کافی نیست؛ تصویر کوچک‌تری انتخاب کنید.");return}apply(src,pos)}
@@ -86,7 +86,7 @@ function init(){
    };im.onerror=()=>alert("خواندن این تصویر ممکن نشد.");im.src=reader.result;
   };reader.readAsDataURL(f);
  });
- shade.querySelector("#zejArtReset").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}const h=getHeader();if(h){h.style.backgroundImage="";h.style.backgroundSize="";h.style.backgroundPosition="";h.style.backgroundRepeat="";h.style.border="";h.style.borderRadius=""}preview.style.display="none";crop.style.display="none";shade.classList.remove("open")});
+ shade.querySelector("#zejArtReset").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}const h=getHeader();if(h){h.style.removeProperty("background-image");h.style.removeProperty("background-size");h.style.removeProperty("background-position");h.style.removeProperty("background-repeat");h.style.removeProperty("border");h.style.removeProperty("border-radius")}preview.style.display="none";crop.style.display="none";shade.classList.remove("open")});
  shade.querySelector("#zejArtClose").addEventListener("click",()=>shade.classList.remove("open"));
  shade.addEventListener("click",e=>{if(e.target===shade)shade.classList.remove("open")});
 }
