@@ -5030,7 +5030,7 @@ jobs:
           from pathlib import Path
           import re, subprocess, tempfile
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',h,re.I)
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',h,re.I)
           for i,js in enumerate(scripts):
               if not js.strip(): continue
               with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as tmp:
@@ -5050,7 +5050,7 @@ jobs:
           h=p.read_text(encoding='utf-8')
           # Add an independent header selector immediately after the existing global-theme selector.
           if 'id="zejHeaderSkinSelect"' not in h:
-              m=re.search(r'(<select\\b[^>]*id="themeSelect"[^>]*>[\\s\\S]*?</select>)',h,re.I)
+              m=re.search(r'(<select\b[^>]*id="themeSelect"[^>]*>[\s\S]*?</select>)',h,re.I)
               if not m: raise SystemExit('Existing app theme selector not found; refusing to hide it')
               control='''<div class="setting-row" id="zejHeaderSkinSetting" style="margin-top:12px">
                 <label for="zejHeaderSkinSelect" style="display:block;margin-bottom:7px;font-weight:800">پس‌زمینهٔ سربرگ</label>
@@ -5126,7 +5126,7 @@ jobs:
           from pathlib import Path
           import re, subprocess, tempfile
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',h,re.I)
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',h,re.I)
           for i,js in enumerate(scripts):
               if not js.strip(): continue
               with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as tmp:
