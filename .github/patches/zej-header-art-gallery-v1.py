@@ -97,9 +97,9 @@ for p in targets:
 /* One unified glass capsule for date, weekday and clock. */
 .app>header.zej-header-premium .zej-header-datetime-glass{
  position:absolute!important;top:12px!important;left:12px!important;right:auto!important;z-index:13!important;
- width:min(270px,calc(100% - 112px))!important;max-width:calc(100% - 112px)!important;
+ width:min(205px,calc(100% - 112px))!important;max-width:205px!important;
  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
- gap:5px!important;padding:10px 14px!important;box-sizing:border-box!important;
+ gap:3px!important;padding:7px 10px!important;box-sizing:border-box!important;
  border-radius:17px!important;background:rgba(248,252,255,.52)!important;
  border:1px solid rgba(255,255,255,.78)!important;
  box-shadow:0 8px 24px rgba(12,28,44,.16),inset 0 1px 0 rgba(255,255,255,.88)!important;
@@ -116,7 +116,7 @@ for p in targets:
 }
 .app>header.zej-header-premium .zej-header-datetime-glass .header-date{font-weight:750!important;line-height:1.55!important}
 .app>header.zej-header-premium .zej-header-datetime-glass .header-clock,
-.app>header.zej-header-premium .zej-header-datetime-glass .header-time{font-size:1.12em!important;font-weight:800!important;line-height:1.35!important}
+.app>header.zej-header-premium .zej-header-datetime-glass .header-time{font-size:1em!important;font-weight:800!important;line-height:1.25!important}
 .app>header.zej-header-premium .zej-header-datetime-glass,
 .app>header.zej-header-premium .zej-header-datetime-glass *{color:#263b50!important;text-shadow:0 1px 2px rgba(255,255,255,.55)!important}
 .app>header.zej-header-premium .zej-header-logo{
