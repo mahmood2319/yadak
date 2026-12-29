@@ -4905,7 +4905,7 @@ jobs:
           # Extend only the native theme allow-list so the existing preference bridge can persist these choices.
           bridge=Path('project/native-android/app/src/main/java/ir/yadak/app/NativeBridge.java')
           j=bridge.read_text(encoding='utf-8')
-          m=re.search(r'String\\[\\] allowed=\\{([^}]+)\\};',j)
+          m=re.search(r'String\[\] allowed=\{([^}]+)\};',j)
           if not m: raise SystemExit('Native theme allow-list not found; refusing incomplete theme integration')
           allowed=m.group(1)
           for key in ['aurora','ocean','amethyst','graphite']:
