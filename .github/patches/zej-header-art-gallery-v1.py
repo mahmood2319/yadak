@@ -85,8 +85,8 @@ function apply(){
  }else{
   ["background-image","background-size","background-position","background-repeat"].forEach(k=>h.style.removeProperty(k));
  }
- const p=document.getElementById("zejHeaderPhotoEnabled"),g=document.getElementById("zejHeaderGlassEnabled");
- if(p)p.checked=photoOn;if(g)g.checked=glassOn;
+ const mode=document.getElementById("zejHeaderMode");
+ if(mode)mode.value=photoOn?"photo":"glass";
 }
 function findSettingsRoot(){
  const visible=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden"&&getComputedStyle(e).display!=="none");
@@ -108,16 +108,15 @@ function mountSettings(){
  let controls=root.querySelector("#zejHeaderIndependentControls");
  if(!controls){
   controls=document.createElement("div");controls.id="zejHeaderIndependentControls";
-  controls.innerHTML='<label><input id="zejHeaderPhotoEnabled" type="checkbox"> فعال‌سازی تصویر انتخابی سربرگ</label><label><input id="zejHeaderGlassEnabled" type="checkbox"> فعال‌سازی ظاهر شیشه‌ای سربرگ</label>';
+  controls.innerHTML='<label for="zejHeaderMode">حالت سربرگ</label><select id="zejHeaderMode" style="width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:12px;background:#fff;color:#293746;font:inherit"><option value="photo">تصویر انتخابی (بدون افکت شیشه‌ای)</option><option value="glass">ظاهر شیشه‌ای (بدون تصویر)</option></select>';
   open.insertAdjacentElement("afterend",controls);
-  controls.querySelector("#zejHeaderPhotoEnabled").addEventListener("change",e=>{write(PHOTO_ON,String(e.target.checked));apply()});
-  controls.querySelector("#zejHeaderGlassEnabled").addEventListener("change",e=>{write(GLASS_ON,String(e.target.checked));apply()});
+  controls.querySelector("#zejHeaderMode").addEventListener("change",e=>{const photo=e.target.value==="photo";write(PHOTO_ON,String(photo));write(GLASS_ON,String(!photo));apply()});
  }
  apply();return true;
 }
 function init(){
  const shade=document.createElement("div");shade.id="zejArtShade";
- shade.innerHTML='<section id="zejArtPanel" role="dialog" aria-modal="true"><h3>تصویر دلخواه سربرگ</h3><p>تصویر و ظاهر شیشه‌ای دو تنظیم مستقل هستند. هرکدام را جداگانه روشن یا خاموش کنید؛ در صورت فعال بودن هر دو، تصویر واضح باقی می‌ماند.</p><img id="zejArtPreview" alt="پیش‌نمایش تصویر انتخابی"><input id="zejArtCrop" type="range" min="0" max="100" value="50" aria-label="تنظیم جای تصویر"><div id="zejArtActions"><button type="button" class="primary" id="zejArtChoose">انتخاب تصویر از گوشی</button><button type="button" id="zejArtReset">حذف تصویر انتخابی</button><button type="button" id="zejArtClose">بستن</button></div><input id="zejArtFile" type="file" accept="image/*"></section>';
+ shade.innerHTML='<section id="zejArtPanel" role="dialog" aria-modal="true"><h3>تصویر دلخواه سربرگ</h3><p>یکی از دو حالت را انتخاب کنید: تصویر سربرگ بدون افکت شیشه‌ای، یا ظاهر شیشه‌ای ساده بدون تصویر.</p><img id="zejArtPreview" alt="پیش‌نمایش تصویر انتخابی"><input id="zejArtCrop" type="range" min="0" max="100" value="50" aria-label="تنظیم جای تصویر"><div id="zejArtActions"><button type="button" class="primary" id="zejArtChoose">انتخاب تصویر از گوشی</button><button type="button" id="zejArtReset">حذف تصویر انتخابی</button><button type="button" id="zejArtClose">بستن</button></div><input id="zejArtFile" type="file" accept="image/*"></section>';
  document.body.appendChild(shade);
  const file=shade.querySelector("#zejArtFile"),preview=shade.querySelector("#zejArtPreview"),crop=shade.querySelector("#zejArtCrop");
  const saved=readPhoto();if(saved&&saved.src){preview.src=saved.src;preview.style.display="block";crop.style.display="block";crop.value=Number(saved.pos)||50}
