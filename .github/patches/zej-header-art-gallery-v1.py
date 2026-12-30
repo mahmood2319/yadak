@@ -136,8 +136,11 @@ for p in targets:
 .zej-reminder-owl{width:35px!important;height:35px!important;max-width:35px!important;max-height:35px!important;object-fit:contain!important;vertical-align:middle!important;margin-inline-end:7px!important;display:inline-block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))!important}
 .zej-weather-compact{min-height:0!important;height:auto!important;padding-block:4px!important;margin-block:4px!important;line-height:1.35!important;box-sizing:border-box!important}
 /* Shared weather-motion layer for photo and seasonal headers. */
-.app>header{isolation:isolate!important}
-.app>header>.zej-header-weather-effects{position:absolute!important;inset:0!important;z-index:2!important;overflow:hidden!important;pointer-events:none!important;border-radius:inherit!important}
+.app>header{isolation:isolate!important;position:relative!important}
+.app>header>.zej-header-weather-effects{position:absolute!important;inset:0!important;z-index:1!important;overflow:hidden!important;pointer-events:none!important;border-radius:inherit!important}
+.app>header>*:not(.zej-header-weather-effects){position:relative;z-index:3!important}
+.app>header[data-zej-header-mode="seasons"]{background:linear-gradient(125deg,#dcefdc 0%,#d9eaf4 48%,#f8e6d1 100%)!important}
+#zejReminderOwlOutside{width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;object-fit:contain!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))!important;}
 .app>header>.zej-header-weather-effects:before,.app>header>.zej-header-weather-effects:after{content:""!important;position:absolute!important;inset:-35%!important;pointer-events:none!important}
 .app>header>.zej-header-weather-effects.rain:before,.app>header>.zej-header-weather-effects.storm:before{background-image:repeating-linear-gradient(108deg,transparent 0 18px,rgba(235,248,255,.42) 19px,transparent 21px 34px)!important;animation:zejRainFall .75s linear infinite!important;opacity:.62!important}
 .app>header>.zej-header-weather-effects.snow:before{background-image:radial-gradient(circle,rgba(255,255,255,.92) 0 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.78) 0 1.5px,transparent 2.5px)!important;background-size:47px 53px,73px 81px!important;animation:zejSnowFall 7s linear infinite!important;opacity:.8!important}
@@ -150,7 +153,7 @@ for p in targets:
 .app>header[data-zej-photo="on"]>.zej-header-weather-effects{mix-blend-mode:screen}
 @media(prefers-reduced-motion:reduce){.app>header>.zej-header-weather-effects:before,.app>header>.zej-header-weather-effects:after{animation:none!important}}
 """
-    html=html.replace("هواشناسی منطقهٔ انتخاب‌شده","هواشناسی")
+    html=html.replace("هواشناسی منطقهٔ انتخاب‌شده","هواشناسی منطقه")
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
     js=r"""
 /* ZEJ_HEADER_ART_GALLERY_V1 — image and glass are independent settings. */
@@ -164,12 +167,10 @@ function read(key,fallback){try{const v=localStorage.getItem(key);return v===nul
 function write(key,value){try{localStorage.setItem(key,value)}catch(e){}}
 function readPhoto(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
 function weatherKind(){
- const text=(document.querySelector("main")?.innerText||document.body.innerText||"").slice(0,12000);
- if(/رعد|طوفان/.test(text))return "storm";
- if(/برف|بارش برف|snow/i.test(text))return "snow";
- if(/باران|رگبار|بارش|rain|shower/i.test(text))return "rain";
- if(/ابری|ابر|cloud/i.test(text))return "cloud";
- return "clear";
+ const current=document.querySelector("#homeWeatherCard .weather-current,.weather-current");
+ const effect=current?.getAttribute("data-effect")||read("zej_header_weather_effect_v1","clear");
+ const map={rain:"rain",snow:"snow",storm:"storm",cloud:"cloud",wind:"wind",sun:"clear",clear:"clear"};
+ return map[effect]||"clear";
 }
 function ensureHeaderEffects(h){
  let fx=h.querySelector(":scope > .zej-header-weather-effects");
@@ -188,8 +189,7 @@ function apply(){
   h.style.setProperty("background-repeat","no-repeat","important");
  }else{
   ["background-image","background-size","background-position","background-repeat"].forEach(k=>h.style.removeProperty(k));
-  if(typeof window.yadakHomeDisplaySet==="function")window.yadakHomeDisplaySet("seasons");
-  else if(typeof window.setHomeDisplayMode==="function")window.setHomeDisplayMode("seasons");
+  /* Header seasons are independent from the home weather panel. Do not force the old four-season home slider. */
  }
  ensureHeaderEffects(h);
  const modeSelect=document.getElementById("zejHeaderMode");if(modeSelect)modeSelect.value=mode==="photo"?"photo":"seasons";
@@ -234,7 +234,7 @@ function mountSettings(){
   controls=document.createElement("div");controls.id="zejHeaderIndependentControls";
   controls.innerHTML='<label for="zejHeaderMode">سربرگ</label><select id="zejHeaderMode" style="width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:12px;background:#fff;color:#293746;font:inherit"><option value="photo">تصویر انتخابی</option><option value="seasons">چهارفصل</option></select>';
   open.insertAdjacentElement("afterend",controls);
-  controls.querySelector("#zejHeaderMode").addEventListener("change",e=>{const photo=e.target.value==="photo";write("zej_header_mode_v2",photo?"photo":"seasons");write(PHOTO_ON,String(photo));write(GLASS_ON,"false");if(!photo&&typeof window.yadakHomeDisplaySet==="function")window.yadakHomeDisplaySet("seasons");apply();if(photo&&!readPhoto())document.getElementById("zejArtShade")?.classList.add("open")});
+  controls.querySelector("#zejHeaderMode").addEventListener("change",e=>{const photo=e.target.value==="photo";write("zej_header_mode_v2",photo?"photo":"seasons");write(PHOTO_ON,String(photo));write(GLASS_ON,"false");apply();if(photo&&!readPhoto())document.getElementById("zejArtShade")?.classList.add("open")});
  }
  apply();return true;
 }
@@ -254,11 +254,20 @@ function polishHeader(){
   if(dateNode.parentElement!==panel)panel.appendChild(dateNode);
   if(clockNode.parentElement!==panel)panel.appendChild(clockNode);
  }
- const owl=[...h.querySelectorAll("img,svg")].find(el=>/owl|hoot|jugh|چغد|جغد/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
  const reminder=[...document.querySelectorAll("button,[role='button'],a")].find(el=>/یادآور\s*جدید/.test((el.innerText||el.textContent||"").trim()));
- if(owl&&reminder&&!reminder.querySelector(".zej-reminder-owl")){const icon=owl.cloneNode(true);icon.classList.add("zej-reminder-owl");icon.removeAttribute("id");reminder.prepend(icon);owl.style.setProperty("display","none","important");}
- const weather=[...document.querySelectorAll("h1,h2,h3,h4,button,div,section,article")].filter(el=>{const t=(el.innerText||"").trim();return t.length>0&&t.length<100&&(/چهار\\s*فصل/.test(t)||/هواشناسی منطقه/.test(t))}).sort((x,y)=>(x.innerText||"").length-(y.innerText||"").length)[0];
- if(weather){weather.textContent="هواشناسی منطقه";weather.classList.add("zej-weather-compact");}
+ const owl=[...document.querySelectorAll(".owl-mascot,img,svg")].find(el=>/owl|hoot|jugh|چغد|جغد/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||""))||el.classList?.contains("owl-mascot"));
+ if(reminder){
+  reminder.querySelectorAll(".zej-reminder-owl,.owl-mascot").forEach(el=>el.remove());
+  let external=document.querySelector("#zejReminderOwlOutside");
+  if(!external&&owl){external=owl.cloneNode(true);external.id="zejReminderOwlOutside";external.classList.add("zej-reminder-owl");external.classList.remove("owl-mascot");external.removeAttribute("onclick");reminder.insertAdjacentElement("afterend",external);}
+  if(external){external.style.setProperty("display","inline-block","important");external.style.setProperty("vertical-align","middle","important");external.style.setProperty("margin-left","8px","important");}
+  if(owl&&owl!==external&&owl.closest("header"))owl.style.setProperty("display","none","important");
+ }
+ /* The actual home weather card is the replacement for the old seasonal carousel. */
+ const weatherTitle=document.querySelector("#homeWeatherCard .home-weather-empty strong");
+ if(weatherTitle)weatherTitle.textContent="🌤 هواشناسی منطقه";
+ const seasonSlider=document.getElementById("seasonSlider");
+ if(seasonSlider)seasonSlider.setAttribute("aria-hidden","true");
 }
 function init(){
  const shade=document.createElement("div");shade.id="zejArtShade";
@@ -293,8 +302,19 @@ function init(){
   wrappedNavigate.__zejHeaderSettingsHook=true;window.yadakNavigate=wrappedNavigate;
  }
  mountSettings();apply();polishHeader();
- const observer=new MutationObserver(()=>{mountSettings();apply();polishHeader()});
+ /* The home dashboard must default to real local weather, not the decorative four-season carousel. */
+ if(typeof window.yadakHomeDisplaySet==="function"){
+  try{if(localStorage.getItem("zej_home_display_mode_v1")!=="weather")window.yadakHomeDisplaySet("weather");}catch(e){window.yadakHomeDisplaySet("weather");}
+ }
+ /* Bridge the app's real weather condition to a persistent header effect on every view. */
+ if(typeof window.yadakHomeWeatherRender==="function"&&!window.yadakHomeWeatherRender.__zejHeaderBridge){
+  const original=window.yadakHomeWeatherRender;
+  const wrapped=function(){const result=original.apply(this,arguments);setTimeout(()=>{const k=weatherKind();write("zej_header_weather_effect_v1",k);const h=getHeader();if(h)ensureHeaderEffects(h);},0);return result;};
+  wrapped.__zejHeaderBridge=true;window.yadakHomeWeatherRender=wrapped;
+ }
+ const observer=new MutationObserver(()=>{mountSettings();const h=getHeader();if(h)ensureHeaderEffects(h);polishHeader()});
  observer.observe(document.documentElement,{childList:true,subtree:true});
+ const headerTimer=setInterval(()=>{const h=getHeader();if(h)ensureHeaderEffects(h)},1200);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
