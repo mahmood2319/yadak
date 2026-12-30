@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build-zej-1.0.146-theme-persistence.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
   push:
-    branches: [main, design/zej-premium-aurora-redesign, recovery/zej-1.0.155-restore-152]
+    branches: [main, design/zej-premium-aurora-redesign, recovery/zej-1.0.154-restore-152, fix/zej-1.0.155-header-seasons-effects]
 
 permissions:
   contents: read
