@@ -4422,35 +4422,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/zej-dua-source project/native-android/app/src/main/assets
-          if curl -fL --retry 2 --retry-delay 2 \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17920388413/zip" \
-            -o /tmp/zej-dua-source/source.zip; then
-            unzip -tq /tmp/zej-dua-source/source.zip
-            unzip -p /tmp/zej-dua-source/source.zip native-android/app/src/main/assets/dua-library.js > project/native-android/app/src/main/assets/dua-library.js
-          else
-            echo "Archived dua artifact is unavailable; rebuilding the same offline library from its checked-in attributed source fetcher."
-            git fetch --no-tags --depth=1 origin 2e8a19c571a38414c9af8b8ca85561002640791e
-            git show FETCH_HEAD:.github/scripts/fetch-zej-mafatih-sahifa.py > /tmp/fetch-zej-mafatih-sahifa.py
-            test -s /tmp/fetch-zej-mafatih-sahifa.py
-            python3 - <<'PY'
-            from pathlib import Path
-            p=Path('/tmp/fetch-zej-mafatih-sahifa.py')
-            s=p.read_text(encoding='utf-8')
-            s=s.replace('    ("/dua/mafatih/", "مفاتیح‌الجنان", "ترجمه استاد حسین انصاریان"),\n','')
-            s=s.replace('if by_group.get("مفاتیح‌الجنان", 0) < 500 or by_group.get("صحیفه سجادیه", 0) != 54:',
-                        'if by_group.get("صحیفه سجادیه", 0) != 54:')
-            s=s.replace('    # Group ordering: Mafatih first, followed by Sahifa, matching the requested two-tab library.\n    results.sort(key=lambda x: (0 if x["group"] == "مفاتیح‌الجنان" else 1,\n                                order.get(x["sourceUrl"].replace(BASE, ""), 10**9)))',
-                        '    # Keep the complete Sahifa collection in its original source order.\n    results.sort(key=lambda x: order.get(x["sourceUrl"].replace(BASE, ""), 10**9))')
-            if '"/dua/mafatih/"' in s or 'by_group.get("مفاتیح‌الجنان"' in s:
-                raise SystemExit("Mafatih fetcher exclusion patch did not apply cleanly")
-            p.write_text(s,encoding='utf-8')
-            PY
-            python3 -m venv /tmp/zej-dua-venv
-            /tmp/zej-dua-venv/bin/pip install --disable-pip-version-check beautifulsoup4
-            /tmp/zej-dua-venv/bin/python /tmp/fetch-zej-mafatih-sahifa.py
-          fi
+          echo "Building only the retained Sahifa and Quranic dua library; Mafatih is intentionally excluded."
+          git fetch --no-tags --depth=1 origin 2e8a19c571a38414c9af8b8ca85561002640791e
+          git show FETCH_HEAD:.github/scripts/fetch-zej-mafatih-sahifa.py > /tmp/fetch-zej-mafatih-sahifa.py
+          test -s /tmp/fetch-zej-mafatih-sahifa.py
+          python3 -c 'from pathlib import Path; p=Path("/tmp/fetch-zej-mafatih-sahifa.py"); s=p.read_text(encoding="utf-8"); s=s.replace("    (\"/dua/mafatih/\", \"مفاتیح‌الجنان\", \"ترجمه استاد حسین انصاریان\"),\\n", ""); s=s.replace("if by_group.get(\"مفاتیح‌الجنان\", 0) < 500 or by_group.get(\"صحیفه سجادیه\", 0) != 54:", "if by_group.get(\"صحیفه سجادیه\", 0) != 54:"); s=s.replace("    # Group ordering: Mafatih first, followed by Sahifa, matching the requested two-tab library.\\n    results.sort(key=lambda x: (0 if x[\"group\"] == \"مفاتیح‌الجنان\" else 1,\\n                                order.get(x[\"sourceUrl\"].replace(BASE, \"\"), 10**9)))", "    # Keep the complete Sahifa collection in its original source order.\\n    results.sort(key=lambda x: order.get(x[\"sourceUrl\"].replace(BASE, \"\"), 10**9))"); assert "\"/dua/mafatih/\"" not in s; p.write_text(s,encoding="utf-8")'
+          python3 -m venv /tmp/zej-dua-venv
+          /tmp/zej-dua-venv/bin/pip install --disable-pip-version-check beautifulsoup4
+          /tmp/zej-dua-venv/bin/python /tmp/fetch-zej-mafatih-sahifa.py
           test -s project/native-android/app/src/main/assets/dua-library.js
           python3 - <<'PY'
           from pathlib import Path
