@@ -96,16 +96,20 @@ for p in targets:
 .app>header.zej-header-premium{min-height:252px!important;padding-top:30px!important;padding-bottom:26px!important;position:relative!important;overflow:visible!important}
 /* One unified glass capsule for date, weekday and clock. */
 .app>header.zej-header-premium .zej-header-datetime-glass{
- position:absolute!important;top:12px!important;left:12px!important;right:auto!important;z-index:13!important;
- width:min(205px,calc(100% - 112px))!important;max-width:205px!important;
- display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
- gap:1px!important;padding:4px 8px!important;box-sizing:border-box!important;
- border-radius:17px!important;background:rgba(248,252,255,.52)!important;
+ position:relative!important;z-index:13!important;width:100%!important;max-width:none!important;
+ min-height:38px!important;margin:8px 0 12px!important;padding:6px 12px!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:12px!important;direction:rtl!important;flex-wrap:nowrap!important;
+ border-radius:14px!important;background:rgba(248,252,255,.58)!important;
  border:1px solid rgba(255,255,255,.78)!important;
- box-shadow:0 8px 24px rgba(12,28,44,.16),inset 0 1px 0 rgba(255,255,255,.88)!important;
- backdrop-filter:blur(16px) saturate(150%)!important;-webkit-backdrop-filter:blur(16px) saturate(150%)!important;
- text-align:left!important;overflow:hidden!important;
+ box-shadow:0 6px 18px rgba(12,28,44,.12),inset 0 1px 0 rgba(255,255,255,.88)!important;
+ backdrop-filter:blur(14px) saturate(145%)!important;-webkit-backdrop-filter:blur(14px) saturate(145%)!important;
+ text-align:center!important;overflow:hidden!important;
 }
+.zej-header-datetime-wrap{width:100%!important;display:block!important;box-sizing:border-box!important;padding:0 12px!important}
+.zej-header-datetime-glass .header-date{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;white-space:nowrap!important}
+.zej-header-datetime-glass .header-date strong,.zej-header-datetime-glass .header-date span{font-size:13px!important;line-height:1.35!important}
+.zej-header-datetime-glass .header-clock{font-size:15px!important;line-height:1.2!important;font-weight:850!important;white-space:nowrap!important}
 .app>header.zej-header-premium .zej-header-datetime-glass .header-date,
 .app>header.zej-header-premium .zej-header-datetime-glass .header-clock,
 .app>header.zej-header-premium .zej-header-datetime-glass .header-time{
@@ -144,8 +148,8 @@ function write(key,value){try{localStorage.setItem(key,value)}catch(e){}}
 function readPhoto(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
 function apply(){
  const h=getHeader();if(!h)return;
- const photo=readPhoto(),photoOn=read(PHOTO_ON,"true")==="true"&&!!(photo&&photo.src);
- const glassOn=read(GLASS_ON,"false")==="true";
+ const photo=readPhoto(),mode=read("zej_header_mode_v2","seasons"),photoOn=mode==="photo"&&!!(photo&&photo.src);
+ const glassOn=false;
  h.setAttribute("data-zej-photo",photoOn?"on":"off");
  h.setAttribute("data-zej-glass",glassOn?"on":"off");
  if(photoOn){
@@ -157,7 +161,7 @@ function apply(){
   ["background-image","background-size","background-position","background-repeat"].forEach(k=>h.style.removeProperty(k));
  }
  const mode=document.getElementById("zejHeaderMode");
- if(mode)mode.value=photoOn?"photo":"glass";
+ if(mode)mode.value=read("zej_header_mode_v2","seasons");
 }
 function findSettingsRoot(){
  const visible=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden"&&getComputedStyle(e).display!=="none");
@@ -171,7 +175,7 @@ function mountSettings(){
  const root=findSettingsRoot();if(!root)return false;
  let open=root.querySelector("#zejArtOpen");
  if(!open){
-  open=document.createElement("button");open.id="zejArtOpen";open.type="button";open.textContent="🎨 تنظیم تصویر سربرگ";
+  open=document.createElement("button");open.id="zejArtOpen";open.type="button";open.textContent="🖼 انتخاب تصویر سربرگ";
   open.addEventListener("click",()=>document.getElementById("zejArtShade").classList.add("open"));
   const heading=[...root.querySelectorAll("h1,h2,h3,h4,label")].find(e=>(e.textContent||"").includes("تنظیمات"));
   if(heading&&heading.parentElement)heading.parentElement.insertAdjacentElement("afterend",open);else root.appendChild(open);
@@ -179,23 +183,25 @@ function mountSettings(){
  let controls=root.querySelector("#zejHeaderIndependentControls");
  if(!controls){
   controls=document.createElement("div");controls.id="zejHeaderIndependentControls";
-  controls.innerHTML='<label for="zejHeaderMode">حالت سربرگ</label><select id="zejHeaderMode" style="width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:12px;background:#fff;color:#293746;font:inherit"><option value="photo">تصویر انتخابی (بدون افکت شیشه‌ای)</option><option value="glass">ظاهر شیشه‌ای (بدون تصویر)</option></select>';
+  controls.innerHTML='<label for="zejHeaderMode">سربرگ</label><select id="zejHeaderMode" style="width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:12px;background:#fff;color:#293746;font:inherit"><option value="photo">تصویر انتخابی</option><option value="seasons">چهارفصل</option></select>';
   open.insertAdjacentElement("afterend",controls);
-  controls.querySelector("#zejHeaderMode").addEventListener("change",e=>{const photo=e.target.value==="photo";write(PHOTO_ON,String(photo));write(GLASS_ON,String(!photo));apply()});
+  controls.querySelector("#zejHeaderMode").addEventListener("change",e=>{const photo=e.target.value==="photo";write("zej_header_mode_v2",photo?"photo":"seasons");write(PHOTO_ON,String(photo));write(GLASS_ON,"false");apply();if(photo&&!readPhoto())document.getElementById("zejArtShade")?.classList.add("open")});
  }
  apply();return true;
 }
 function polishHeader(){
  const h=getHeader();if(!h)return;
  h.classList.add("zej-header-premium");
- const logo=[...h.querySelectorAll("img,svg")].find(el=>/logo|zej|yadak|نشان|لوگو/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
- if(logo){logo.classList.add("zej-header-logo");logo.style.setProperty("position","absolute","important");logo.style.setProperty("top","12px","important");logo.style.setProperty("right","12px","important");logo.style.setProperty("left","auto","important");logo.style.setProperty("z-index","14","important");}
+ const logo=h.querySelector(".brand .logo")||[...h.querySelectorAll("img,svg")].find(el=>/logo|zej|yadak|نشان|لوگو/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
+ if(logo){logo.classList.add("zej-header-logo");logo.style.setProperty("position","absolute","important");logo.style.setProperty("top","4px","important");logo.style.setProperty("right","12px","important");logo.style.setProperty("left","auto","important");logo.style.setProperty("z-index","14","important");}
  /* Move the existing date/day and clock nodes into one shared glass card. */
  const dateNode=h.querySelector(".header-date");
  const clockNode=h.querySelector(".header-clock,.header-time");
  if(dateNode&&clockNode){
-  let panel=h.querySelector(".zej-header-datetime-glass");
-  if(!panel){panel=document.createElement("div");panel.className="zej-header-datetime-glass";panel.setAttribute("aria-label","تاریخ، روز و ساعت");h.appendChild(panel);}
+  let wrap=document.querySelector(".zej-header-datetime-wrap");
+  if(!wrap){wrap=document.createElement("div");wrap.className="zej-header-datetime-wrap";h.insertAdjacentElement("afterend",wrap);}
+  let panel=wrap.querySelector(".zej-header-datetime-glass");
+  if(!panel){panel=document.createElement("div");panel.className="zej-header-datetime-glass";panel.setAttribute("aria-label","تاریخ، روز و ساعت");wrap.appendChild(panel);}
   if(dateNode.parentElement!==panel)panel.appendChild(dateNode);
   if(clockNode.parentElement!==panel)panel.appendChild(clockNode);
  }
@@ -223,12 +229,12 @@ function init(){
     const src=canvas.toDataURL("image/jpeg",.82);preview.src=src;preview.style.display="block";crop.style.display="block";
     crop.value="50";crop.oninput=()=>{try{localStorage.setItem(KEY,JSON.stringify({src:src,pos:Number(crop.value)}))}catch(e){};apply()};
     try{localStorage.setItem(KEY,JSON.stringify({src:src,pos:50}))}catch(e){alert("حافظهٔ برنامه برای ذخیرهٔ این تصویر کافی نیست؛ تصویر کوچک‌تری انتخاب کنید.");return}
-    write(PHOTO_ON,"true");apply();shade.classList.remove("open");
+    write(PHOTO_ON,"true");write("zej_header_mode_v2","photo");apply();const modeSelect=document.getElementById("zejHeaderMode");if(modeSelect)modeSelect.value="photo";shade.classList.remove("open");
    };im.onerror=()=>alert("خواندن این تصویر ممکن نشد.");im.src=reader.result;
   };reader.readAsDataURL(f);
  });
  shade.querySelector("#zejArtReset").addEventListener("click",()=>{
-  try{localStorage.removeItem(KEY)}catch(e){}write(PHOTO_ON,"false");preview.style.display="none";crop.style.display="none";apply();shade.classList.remove("open");
+  try{localStorage.removeItem(KEY)}catch(e){}write(PHOTO_ON,"false");write("zej_header_mode_v2","seasons");const modeSelect=document.getElementById("zejHeaderMode");if(modeSelect)modeSelect.value="seasons";preview.style.display="none";crop.style.display="none";apply();shade.classList.remove("open");
  });
  shade.querySelector("#zejArtClose").addEventListener("click",()=>shade.classList.remove("open"));
  shade.addEventListener("click",e=>{if(e.target===shade)shade.classList.remove("open")});
