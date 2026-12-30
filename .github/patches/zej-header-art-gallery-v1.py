@@ -146,10 +146,16 @@ for p in targets:
 .app>header>.zej-header-weather-effects.snow:before{background-image:radial-gradient(circle,rgba(255,255,255,.92) 0 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.78) 0 1.5px,transparent 2.5px)!important;background-size:47px 53px,73px 81px!important;animation:zejSnowFall 7s linear infinite!important;opacity:.8!important}
 .app>header>.zej-header-weather-effects.cloud:before,.app>header>.zej-header-weather-effects.clear:before{background:radial-gradient(ellipse at 20% 30%,rgba(255,255,255,.26),transparent 32%),radial-gradient(ellipse at 75% 24%,rgba(255,255,255,.2),transparent 30%)!important;animation:zejCloudDrift 18s ease-in-out infinite alternate!important}
 .app>header>.zej-header-weather-effects.storm:after{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.18) 48%,transparent 60%)!important;animation:zejStormFlash 6s ease-in-out infinite!important}
+.app>header>.zej-header-weather-effects.wind:before{background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.48) 18px 19px,transparent 20px 34px)!important;animation:zejWindSweep 3.8s ease-in-out infinite!important;opacity:.7!important}
+.app>header>.zej-header-weather-effects.leaves:before{background:radial-gradient(ellipse 5px 10px at 18% 12%,rgba(194,119,57,.8) 0 65%,transparent 70%),radial-gradient(ellipse 4px 8px at 64% 5%,rgba(211,150,68,.8) 0 65%,transparent 70%),radial-gradient(ellipse 5px 9px at 88% 20%,rgba(171,91,51,.75) 0 65%,transparent 70%)!important;animation:zejLeafDrift 5.5s ease-in-out infinite!important;opacity:.8!important}
+.app>header>.zej-header-weather-effects.clear:after{background:radial-gradient(circle at 82% 24%,rgba(255,218,126,.42),transparent 30%)!important;animation:zejSunGlow 5s ease-in-out infinite alternate!important}
 @keyframes zejRainFall{from{transform:translate3d(-3%,-12%,0)}to{transform:translate3d(3%,12%,0)}}
 @keyframes zejSnowFall{from{transform:translate3d(-3%,-18%,0)}to{transform:translate3d(3%,18%,0)}}
 @keyframes zejCloudDrift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
 @keyframes zejStormFlash{0%,88%,100%{opacity:0}90%{opacity:.85}92%{opacity:.12}94%{opacity:.65}96%{opacity:0}}
+@keyframes zejWindSweep{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+@keyframes zejLeafDrift{0%{transform:translate3d(-4%,-5%,0) rotate(-8deg)}50%{transform:translate3d(3%,7%,0) rotate(7deg)}100%{transform:translate3d(-4%,15%,0) rotate(-8deg)}}
+@keyframes zejSunGlow{from{opacity:.25;transform:scale(.96)}to{opacity:.8;transform:scale(1.05)}}
 .app>header[data-zej-photo="on"]>.zej-header-weather-effects{mix-blend-mode:screen}
 @media(prefers-reduced-motion:reduce){.app>header>.zej-header-weather-effects:before,.app>header>.zej-header-weather-effects:after{animation:none!important}}
 """
@@ -169,7 +175,7 @@ function readPhoto(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}ca
 function weatherKind(){
  const current=document.querySelector("#homeWeatherCard .weather-current,.weather-current");
  const effect=current?.getAttribute("data-effect")||read("zej_header_weather_effect_v1","clear");
- const map={rain:"rain",snow:"snow",storm:"storm",cloud:"cloud",wind:"wind",sun:"clear",clear:"clear"};
+ const map={rain:"rain",snow:"snow",storm:"storm",cloud:"cloud",wind:"wind",leaves:"leaves",sun:"clear",clear:"clear"};
  return map[effect]||"clear";
 }
 function ensureHeaderEffects(h){
@@ -210,7 +216,7 @@ function mountSettings(){
   const legacyField=legacyHomeMode.closest(".field");
   legacyHomeMode.value="seasons";
   if(legacyField)legacyField.remove();
-  if(typeof window.yadakHomeDisplaySet==="function")window.yadakHomeDisplaySet("seasons");
+  if(typeof window.yadakHomeDisplaySet==="function")window.yadakHomeDisplaySet("weather");
  }
  /* Photo selection belongs only to the header; remove the old four-season image picker. */
  const oldSeasonImage=root.querySelector("#seasonImageFile");
@@ -302,15 +308,15 @@ function init(){
   wrappedNavigate.__zejHeaderSettingsHook=true;window.yadakNavigate=wrappedNavigate;
  }
  mountSettings();apply();polishHeader();
- /* The home dashboard must default to real local weather, not the decorative four-season carousel. */
- if(typeof window.yadakHomeDisplaySet==="function"){
-  try{if(localStorage.getItem("zej_home_display_mode_v1")!=="weather")window.yadakHomeDisplaySet("weather");}catch(e){window.yadakHomeDisplaySet("weather");}
- }
  /* Bridge the app's real weather condition to a persistent header effect on every view. */
  if(typeof window.yadakHomeWeatherRender==="function"&&!window.yadakHomeWeatherRender.__zejHeaderBridge){
   const original=window.yadakHomeWeatherRender;
   const wrapped=function(){const result=original.apply(this,arguments);setTimeout(()=>{const k=weatherKind();write("zej_header_weather_effect_v1",k);const h=getHeader();if(h)ensureHeaderEffects(h);},0);return result;};
   wrapped.__zejHeaderBridge=true;window.yadakHomeWeatherRender=wrapped;
+ }
+ /* Keep the dashboard on real local weather after the bridge is installed. */
+ if(typeof window.yadakHomeDisplaySet==="function"){
+  try{if(localStorage.getItem("zej_home_display_mode_v1")!=="weather")window.yadakHomeDisplaySet("weather");}catch(e){window.yadakHomeDisplaySet("weather");}
  }
  const observer=new MutationObserver(()=>{mountSettings();const h=getHeader();if(h)ensureHeaderEffects(h);polishHeader()});
  observer.observe(document.documentElement,{childList:true,subtree:true});
