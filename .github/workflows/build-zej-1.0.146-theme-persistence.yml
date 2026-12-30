@@ -1,4 +1,4 @@
-name: Build Zej 1.0.154 recovery from the exact 1.0.152 feature set
+name: Build Zej 1.0.155 recovery from the exact 1.0.152 feature set
 # Header gallery validation now matches the unified photo/glass selector.
 
 on:
@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build-zej-1.0.146-theme-persistence.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
   push:
-    branches: [main, design/zej-premium-aurora-redesign, recovery/zej-1.0.154-restore-152]
+    branches: [main, design/zej-premium-aurora-redesign, recovery/zej-1.0.155-restore-152]
 
 permissions:
   contents: read
@@ -5146,6 +5146,7 @@ jobs:
           git show FETCH_HEAD:.github/patches/zej-header-art-gallery-v1.py > .github/patches/zej-header-art-gallery-v1.py
           test -s .github/patches/zej-header-art-gallery-v1.py
           python3 .github/patches/zej-header-art-gallery-v1.py
+          python3 .github/patches/zej-header-seasons-effects-fix.py
           python3 - <<'PY'
           from pathlib import Path
           p=Path('project/native-android/app/src/main/assets/index.html')
@@ -5238,7 +5239,7 @@ jobs:
           print('EXISTING_FOREGROUND_WEB_COUNTDOWN_PATH_UNCHANGED')
           PY
 
-      - name: Set Zej recovery version to 1.0.154 with unchanged 1.0.152 features
+      - name: Set Zej recovery version to 1.0.155 with unchanged 1.0.152 features
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -5249,11 +5250,11 @@ jobs:
           for line in lines:
               stripped=line.strip()
               if stripped.startswith('versionCode '):
-                  line=line[:len(line)-len(line.lstrip())]+'versionCode 154'
+                  line=line[:len(line)-len(line.lstrip())]+'versionCode 155'
                   code_count+=1
               elif stripped.startswith('versionName '):
                   indent=line[:len(line)-len(line.lstrip())]
-                  line=indent+'versionName "1.0.154"'
+                  line=indent+'versionName "1.0.155"'
                   name_count+=1
               out.append(line)
           if code_count!=1 or name_count!=1:
@@ -5264,7 +5265,7 @@ jobs:
           print('ZEJ_VERSION_1_0_150')
           PY
 
-      - name: Build isolated Zej 1.0.154 recovery APK
+      - name: Build isolated Zej 1.0.155 recovery APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
       - name: Verify isolated theme-persistence APK
@@ -5272,13 +5273,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='154'.*versionName='1.0.154'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='154'.*versionName='1.0.155'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_1_0_152_DIRECT_COUNTDOWN_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.154-recovery-from-152-apk
+          name: Zej-1.0.155-recovery-from-152-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
