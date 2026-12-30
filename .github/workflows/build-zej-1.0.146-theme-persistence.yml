@@ -5257,13 +5257,13 @@ jobs:
           import re
           p=Path('project/native-android/app/build.gradle')
           s=p.read_text(encoding='utf-8')
-          m=re.search(r'(applicationIdSuffix\\s+["\\'])([^"\\']+)(["\\'])',s)
+          m=re.search(r"""(applicationIdSuffix\\s+[\"'])([^\"']+)([\"'])""",s)
           if m:
               old=m.group(2)
               if not old.endswith('.preview153'):
                   s=s[:m.start(2)]+old+'.preview153'+s[m.end(2):]
           else:
-              m=re.search(r'(applicationId\\s+["\\'])(ir\\.yadak\\.app\\.countdown\\.test)(["\\'])',s)
+              m=re.search(r"""(applicationId\\s+[\"'])(ir\\.yadak\\.app\\.countdown\\.test)([\"'])""",s)
               if not m: raise SystemExit('Could not safely isolate preview application ID')
               s=s[:m.start(2)]+m.group(2)+'.preview153'+s[m.end(2):]
           p.write_text(s,encoding='utf-8')
@@ -5291,14 +5291,14 @@ jobs:
               raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
           p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
-          assert 'versionCode 152' in check and 'versionName "1.0.152"' in check
+          assert 'versionCode 153' in check and 'versionName "1.0.153"' in check
           print('ZEJ_VERSION_1_0_153')
           PY
 
-      - name: Build isolated Zej 1.0.152 APK
+      - name: Build isolated Zej 1.0.153 preview APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
-      - name: Verify isolated theme-persistence APK
+      - name: Verify isolated 1.0.153 preview APK
         run: |
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
@@ -5306,7 +5306,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test.preview153'.*versionCode='153'.*versionName='1.0.153'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_1_0_153_HEADER_SEASONS_HOME_WEATHER_APK_VERIFIED"
-      - name: Upload isolated countdown APK
+      - name: Upload isolated 1.0.153 header/weather preview APK
         uses: actions/upload-artifact@v4
         with:
           name: Zej-1.0.153-header-seasons-weather-preview
