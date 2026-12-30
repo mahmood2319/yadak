@@ -121,8 +121,11 @@ jobs:
           grep -q "package: name='ir.yadak.app.countdown.test'" work/final-badging.txt
           grep -q "versionCode='152'" work/final-badging.txt
           grep -q "versionName='1.0.152'" work/final-badging.txt
-          ORIGINAL_CERT="$(awk '/Signer #1 certificate SHA-256 digest:/ {print $NF; exit}' work/original-signature.txt)"
-          FINAL_CERT="$(awk '/Signer #1 certificate SHA-256 digest:/ {print $NF; exit}' work/final-signature.txt)"
+          ORIGINAL_CERT="$(grep -E 'Signer: certificate SHA-256 digest:' work/original-signature.txt | head -n1 | awk '{print $NF}')"
+          FINAL_CERT="$(grep -E 'Signer: certificate SHA-256 digest:' work/final-signature.txt | head -n1 | awk '{print $NF}')"
+          test -n "$ORIGINAL_CERT" && test -n "$FINAL_CERT"
+          echo "ORIGINAL_CERT_SHA256=$ORIGINAL_CERT"
+          echo "FINAL_CERT_SHA256=$FINAL_CERT"
           if [ "$ORIGINAL_CERT" = "$FINAL_CERT" ]; then
             echo "SIGNATURE_COMPATIBLE_WITH_BASELINE"
           else
