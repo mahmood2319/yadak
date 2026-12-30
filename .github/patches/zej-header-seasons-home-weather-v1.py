@@ -64,7 +64,7 @@ function syncWeatherBelow(){
  const slider=document.getElementById("seasonSlider"),card=document.getElementById("homeWeatherCard");
  if(slider)slider.style.setProperty("display","none","important");
  if(card)card.style.setProperty("display","block","important");
- if(typeof window.yadakHomeDisplaySet==="function")window.yadakHomeDisplaySet("weather");
+ if(typeof window.yadakHomeDisplaySet==="function"){window.yadakHomeDisplaySet("weather");return}
  const loc=typeof window.yadakWeatherReadLocation==="function"?window.yadakWeatherReadLocation():null;
  if(loc&&typeof window.yadakWeatherRefresh==="function")window.yadakWeatherRefresh();
  else if(!loc&&typeof window.yadakHomeWeatherMessage==="function")window.yadakHomeWeatherMessage("برای نمایش هوای منطقه، شهر را در بخش هواشناسی انتخاب کن.");
@@ -111,7 +111,7 @@ function init(){
  const h=header();if(h){const obs=new MutationObserver(()=>renderHeader());obs.observe(h,{attributes:true,attributeFilter:["data-zej-photo","style"]})}
  const settings=document.getElementById("settings");if(settings){const obs=new MutationObserver(()=>mountControls());obs.observe(settings,{childList:true,subtree:true})}
  document.addEventListener("click",e=>{if(e.target.closest("#zejArtReset"))setTimeout(renderHeader,120);if(e.target.closest("#zejArtChoose"))setTimeout(renderHeader,120)});
- startRotation();setTimeout(syncWeatherBelow,700);
+ startRotation();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
