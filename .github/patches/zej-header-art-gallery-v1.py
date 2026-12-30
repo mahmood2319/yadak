@@ -95,7 +95,7 @@ for p in targets:
 /* ZEJ_HEADER_REFINEMENT_V2 */
 .app>header.zej-header-premium{min-height:252px!important;padding-top:30px!important;padding-bottom:26px!important;position:relative!important;overflow:visible!important}
 /* One unified glass capsule for date, weekday and clock. */
-.app>header.zej-header-premium .zej-header-datetime-glass{
+.zej-header-datetime-wrap .zej-header-datetime-glass{
  position:relative!important;z-index:13!important;width:100%!important;max-width:none!important;
  min-height:38px!important;margin:8px 0 12px!important;padding:6px 12px!important;box-sizing:border-box!important;
  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
@@ -109,20 +109,22 @@ for p in targets:
 .zej-header-datetime-wrap{width:100%!important;display:block!important;box-sizing:border-box!important;padding:0 12px!important}
 .zej-header-datetime-glass .header-date{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;white-space:nowrap!important}
 .zej-header-datetime-glass .header-date strong,.zej-header-datetime-glass .header-date span{font-size:13px!important;line-height:1.35!important}
-.zej-header-datetime-glass .header-clock{font-size:15px!important;line-height:1.2!important;font-weight:850!important;white-space:nowrap!important}
-.app>header.zej-header-premium .zej-header-datetime-glass .header-date,
-.app>header.zej-header-premium .zej-header-datetime-glass .header-clock,
-.app>header.zej-header-premium .zej-header-datetime-glass .header-time{
+.zej-header-datetime-glass .header-clock{font-size:15px!important;line-height:1.2!important;font-weight:850!important;white-space:nowrap!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.zej-header-datetime-wrap .header-date{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center!important}
+.zej-header-datetime-wrap .header-clock,.zej-header-datetime-wrap .header-time{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center!important}
+.zej-header-datetime-wrap .zej-header-datetime-glass .header-date,
+.zej-header-datetime-wrap .zej-header-datetime-glass .header-clock,
+.zej-header-datetime-wrap .zej-header-datetime-glass .header-time{
  position:static!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;
  width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:left!important;
 }
-.app>header.zej-header-premium .zej-header-datetime-glass .header-date{font-size:.78em!important;font-weight:750!important;line-height:1.12!important;white-space:nowrap!important}
-.app>header.zej-header-premium .zej-header-datetime-glass .header-clock,
-.app>header.zej-header-premium .zej-header-datetime-glass .header-time{font-size:.86em!important;font-weight:800!important;line-height:1.08!important;white-space:nowrap!important}
-.app>header.zej-header-premium .zej-header-datetime-glass,
-.app>header.zej-header-premium .zej-header-datetime-glass *{color:#263b50!important;text-shadow:0 1px 2px rgba(255,255,255,.55)!important}
+.zej-header-datetime-wrap .zej-header-datetime-glass .header-date{font-size:.78em!important;font-weight:750!important;line-height:1.12!important;white-space:nowrap!important}
+.zej-header-datetime-wrap .zej-header-datetime-glass .header-clock,
+.zej-header-datetime-wrap .zej-header-datetime-glass .header-time{font-size:.86em!important;font-weight:800!important;line-height:1.08!important;white-space:nowrap!important}
+.zej-header-datetime-wrap .zej-header-datetime-glass,
+.zej-header-datetime-wrap .zej-header-datetime-glass *{color:#263b50!important;text-shadow:0 1px 2px rgba(255,255,255,.55)!important}
 .app>header.zej-header-premium .zej-header-logo{
  width:clamp(58px,14vw,78px)!important;height:clamp(58px,14vw,78px)!important;object-fit:contain!important;
  padding:9px!important;box-sizing:border-box!important;border-radius:20px!important;
@@ -160,8 +162,8 @@ function apply(){
  }else{
   ["background-image","background-size","background-position","background-repeat"].forEach(k=>h.style.removeProperty(k));
  }
- const mode=document.getElementById("zejHeaderMode");
- if(mode)mode.value=read("zej_header_mode_v2","seasons");
+ const modeSelect=document.getElementById("zejHeaderMode");
+ if(modeSelect)modeSelect.value=read("zej_header_mode_v2","seasons");
 }
 function findSettingsRoot(){
  const visible=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden"&&getComputedStyle(e).display!=="none");
