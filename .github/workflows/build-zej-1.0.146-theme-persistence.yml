@@ -4431,9 +4431,12 @@ jobs:
             unzip -p /tmp/zej-dua-source/source.zip native-android/app/src/main/assets/dua-library.js > project/native-android/app/src/main/assets/dua-library.js
           else
             echo "Archived dua artifact is unavailable; rebuilding the same offline library from its checked-in attributed source fetcher."
+            git fetch --no-tags --depth=1 origin 2e8a19c571a38414c9af8b8ca85561002640791e
+            git show FETCH_HEAD:.github/scripts/fetch-zej-mafatih-sahifa.py > /tmp/fetch-zej-mafatih-sahifa.py
+            test -s /tmp/fetch-zej-mafatih-sahifa.py
             python3 -m venv /tmp/zej-dua-venv
             /tmp/zej-dua-venv/bin/pip install --disable-pip-version-check beautifulsoup4
-            /tmp/zej-dua-venv/bin/python .github/scripts/fetch-zej-mafatih-sahifa.py
+            /tmp/zej-dua-venv/bin/python /tmp/fetch-zej-mafatih-sahifa.py
           fi
           test -s project/native-android/app/src/main/assets/dua-library.js
           python3 - <<'PY'
