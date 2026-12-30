@@ -58,7 +58,7 @@ css=r"""
  .app>header>.zej-header-weather-effects:before,.app>header>.zej-header-weather-effects:after{animation:none!important}
 }
 """
-js=r""/* ZEJ_HEADER_SEASONS_EFFECTS_FIX_V1 */
+js=r"""/* ZEJ_HEADER_SEASONS_EFFECTS_FIX_V1 */
 (function(){
  "use strict";
  if(window.__zejHeaderSeasonsEffectsFixV1)return;
