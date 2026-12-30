@@ -1,7 +1,12 @@
-name: Patch Zej 1.0.152 APK header only
+name: Patch Zej 1.0.152 header only (countdown test identity)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/zej-1.0.155-header-seasons-effects]
+    paths:
+      - '.github/workflows/build-zej-1.0.152-header-only.yml'
+      - '.github/patches/zej-header-seasons-effects-fix.py'
 
 permissions:
   contents: read
@@ -11,12 +16,12 @@ jobs:
   patch-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout only the patch script (not application source)
+      - name: Checkout only the patch script
         uses: actions/checkout@v4
         with:
           ref: fix/zej-1.0.155-header-seasons-effects
 
-      - name: Download the exact 1.0.152 APK artifact
+      - name: Download the exact 1.0.152 countdown-test APK
         uses: actions/download-artifact@v4
         with:
           name: Zej-1.0.152-direct-countdown-apk
@@ -38,31 +43,33 @@ jobs:
           command -v unzip
           command -v zip
 
-      - name: Extract and verify the exact 1.0.152 APK
+      - name: Extract and verify the exact 1.0.152 artifact identity
         run: |
           set -euo pipefail
           mkdir -p work project/native-android/app/src/main/assets
           APK="$(find baseline -name '*.apk' -type f | head -n1)"
           test -n "$APK"
+          aapt dump badging "$APK" | tee work/original-badging.txt
+          grep -q "package: name='ir.yadak.app.countdown.test'" work/original-badging.txt
+          grep -q "versionCode='152'" work/original-badging.txt
+          grep -q "versionName='1.0.152'" work/original-badging.txt
+          apksigner verify --verbose --print-certs "$APK" | tee work/original-signature.txt
           unzip -p "$APK" assets/index.html > project/native-android/app/src/main/assets/index.html
-          unzip -p "$APK" assets/dua-library.js > work/dua-library.js
-          aapt dump badging "$APK" | tee work/badging.txt
-          grep -q "versionName='1.0.152'" work/badging.txt
-          grep -q "package: name='ir.yadak.app'" work/badging.txt
           unzip -Z1 "$APK" | grep -q '^classes.dex$'
           unzip -Z1 "$APK" | grep -q '^classes2.dex$'
           cp "$APK" work/zej-1.0.152-original.apk
-          echo "VERIFIED_BASELINE_1_0_152"
+          echo "VERIFIED_BASELINE_1_0_152_COUNTDOWN_TEST_PACKAGE"
 
-      - name: Apply only the header seasons and weather-effects patch
+      - name: Apply only the header seasons and live weather-effects patch
         run: |
           set -euo pipefail
           python3 .github/patches/zej-header-seasons-effects-fix.py
-          grep -q 'ZEJ_HEADER_SEASONS_EFFECTS_FIX_V1' project/native-android/app/src/main/assets/index.html
+          grep -q 'ZEJ_HEADER_SEASONS_EFFECTS_FIX_V2' project/native-android/app/src/main/assets/index.html
           grep -q 'yadakHomeWeatherRender' project/native-android/app/src/main/assets/index.html
           grep -q 'data-zej-header-mode' project/native-android/app/src/main/assets/index.html
+          grep -q 'season-landscape spring' project/native-android/app/src/main/assets/index.html
 
-      - name: Replace only assets/index.html and prove all other APK entries unchanged
+      - name: Replace only assets/index.html and verify the application payload
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -77,29 +84,56 @@ jobs:
                   zout.writestr(info,data)
           with zipfile.ZipFile(src) as a, zipfile.ZipFile(dst) as b:
               assert set(a.namelist())==set(b.namelist()), 'APK entry set changed'
-              changed=[]
-              for n in a.namelist():
-                  if hashlib.sha256(a.read(n)).digest()!=hashlib.sha256(b.read(n)).digest():
-                      changed.append(n)
-              assert changed==['assets/index.html'], f'Unexpected changed APK entries: {changed}'
-              print('ONLY_CHANGED_APK_ENTRY',changed[0])
+              changed=[n for n in a.namelist() if hashlib.sha256(a.read(n)).digest()!=hashlib.sha256(b.read(n)).digest()]
+              assert changed==['assets/index.html'], f'Unexpected changed payload entries: {changed}'
+              print('ONLY_CHANGED_APPLICATION_PAYLOAD_ENTRY',changed[0])
           PY
-          zipalign -f 4 work/zej-1.0.152-header-patched-unsigned.apk work/zej-1.0.152-header-patched-aligned.apk
+          python3 - <<'PY'
+          import zipfile
+          src='work/zej-1.0.152-header-patched-unsigned.apk'
+          dst='work/zej-1.0.152-header-clean-unsigned.apk'
+          with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst,'w') as zout:
+              for info in zin.infolist():
+                  n=info.filename.upper()
+                  if n.startswith('META-INF/') and n.endswith(('.SF','.RSA','.DSA','.EC')): continue
+                  if n=='META-INF/MANIFEST.MF': continue
+                  zout.writestr(info,zin.read(info.filename))
+          PY
+          zipalign -f 4 work/zej-1.0.152-header-clean-unsigned.apk work/zej-1.0.152-header-aligned.apk
 
-      - name: Sign patched APK and verify package metadata
+      - name: Sign and verify package metadata and signing compatibility
+        env:
+          ZEJ_KEYSTORE_BASE64: ${{ secrets.ZEJ_KEYSTORE_BASE64 }}
+          ZEJ_KEYSTORE_PASSWORD: ${{ secrets.ZEJ_KEYSTORE_PASSWORD }}
+          ZEJ_KEY_ALIAS: ${{ secrets.ZEJ_KEY_ALIAS }}
+          ZEJ_KEY_PASSWORD: ${{ secrets.ZEJ_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          keytool -genkeypair -v -keystore work/zej-debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          apksigner sign --ks work/zej-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out work/zej-1.0.152-header-fix.apk work/zej-1.0.152-header-patched-aligned.apk
-          apksigner verify --verbose work/zej-1.0.152-header-fix.apk
+          if [ -n "${ZEJ_KEYSTORE_BASE64:-}" ]; then
+            echo "$ZEJ_KEYSTORE_BASE64" | base64 -d > work/zej-release.keystore
+            apksigner sign --ks work/zej-release.keystore --ks-key-alias "$ZEJ_KEY_ALIAS" --ks-pass "pass:$ZEJ_KEYSTORE_PASSWORD" --key-pass "pass:$ZEJ_KEY_PASSWORD" --out work/zej-1.0.152-header-fix.apk work/zej-1.0.152-header-aligned.apk
+          else
+            keytool -genkeypair -v -keystore work/zej-debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            apksigner sign --ks work/zej-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out work/zej-1.0.152-header-fix.apk work/zej-1.0.152-header-aligned.apk
+          fi
+          apksigner verify --verbose --print-certs work/zej-1.0.152-header-fix.apk | tee work/final-signature.txt
           aapt dump badging work/zej-1.0.152-header-fix.apk | tee work/final-badging.txt
+          grep -q "package: name='ir.yadak.app.countdown.test'" work/final-badging.txt
+          grep -q "versionCode='152'" work/final-badging.txt
           grep -q "versionName='1.0.152'" work/final-badging.txt
-          grep -q "package: name='ir.yadak.app'" work/final-badging.txt
-          echo "FINAL_APK_READY"
+          ORIGINAL_CERT="$(awk '/Signer #1 certificate SHA-256 digest:/ {print $NF; exit}' work/original-signature.txt)"
+          FINAL_CERT="$(awk '/Signer #1 certificate SHA-256 digest:/ {print $NF; exit}' work/final-signature.txt)"
+          if [ "$ORIGINAL_CERT" = "$FINAL_CERT" ]; then
+            echo "SIGNATURE_COMPATIBLE_WITH_BASELINE"
+          else
+            echo "SIGNATURE_CHANGED_REINSTALL_OF_COUNTDOWN_TEST_PACKAGE_REQUIRED"
+          fi
+          echo "FINAL_APK_READY_FOR_CONTROLLED_TEST_ONLY"
 
-      - name: Upload header-only 1.0.152 APK
+      - name: Upload isolated header-only countdown-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.152-header-only-fix
+          name: Zej-1.0.152-countdown-test-header-fix
           path: work/zej-1.0.152-header-fix.apk
           if-no-files-found: error
+          retention-days: 14
