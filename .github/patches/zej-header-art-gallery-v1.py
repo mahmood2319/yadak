@@ -136,7 +136,7 @@ for p in targets:
 .zej-reminder-owl{width:35px!important;height:35px!important;max-width:35px!important;max-height:35px!important;object-fit:contain!important;vertical-align:middle!important;margin-inline-end:7px!important;display:inline-block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))!important}
 .zej-weather-compact{min-height:0!important;height:auto!important;padding-block:4px!important;margin-block:4px!important;line-height:1.35!important;box-sizing:border-box!important}
 """
-    html=html.replace(/هواشناسی منطقهٔ انتخاب‌شده/g,"هواشناسی")
+    html=html.replace("هواشناسی منطقهٔ انتخاب‌شده","هواشناسی")
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
     js=r"""
 /* ZEJ_HEADER_ART_GALLERY_V1 — image and glass are independent settings. */
