@@ -76,7 +76,24 @@ function mountControls(){
  const oldImage=root.querySelector("#seasonImageFile");if(oldImage){const f=oldImage.closest(".field");if(f)f.remove();else oldImage.remove()}
  const oldInfo=root.querySelector("#seasonImageInfo");if(oldInfo)oldInfo.remove();
  const oldTitle=[...root.querySelectorAll("h3")].find(x=>(x.textContent||"").includes("اسلایدر طبیعت متحرک"));if(oldTitle){const f=oldTitle.closest(".field");if(f)f.remove()}
- const controls=root.querySelector("#zejHeaderIndependentControls");if(!controls)return;
+ let controls=root.querySelector("#zejHeaderIndependentControls");
+ if(!controls){
+  let open=root.querySelector("#zejArtOpen");
+  if(!open){open=document.createElement("button");open.id="zejArtOpen";open.type="button";open.textContent="🖼 انتخاب تصویر سربرگ";open.addEventListener("click",()=>document.getElementById("zejArtShade")?.classList.add("open"));const heading=root.querySelector("h3");if(heading)heading.insertAdjacentElement("afterend",open);else root.prepend(open)}
+  controls=document.createElement("div");controls.id="zejHeaderIndependentControls";
+  controls.innerHTML='<label for="zejHeaderMode">نوع سربرگ</label><select id="zejHeaderMode" style="width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:12px;background:#fff;color:#293746;font:inherit"><option value="seasons">چهار فصل</option><option value="photo">تصویر انتخابی از گوشی</option></select>';
+  open.insertAdjacentElement("afterend",controls);
+  const mode=controls.querySelector("#zejHeaderMode");
+  mode.value=read(MODE_KEY,"seasons");
+  mode.addEventListener("change",()=>{
+   write(MODE_KEY,mode.value);
+   let photo=null;try{photo=JSON.parse(localStorage.getItem("zej_header_art_gallery_v1")||"null")}catch(e){}
+   const h=header();
+   if(mode.value==="photo"&&photo&&photo.src){h?.setAttribute("data-zej-photo","on");if(h){h.style.setProperty("background-image",'url('+JSON.stringify(photo.src)+')',"important");h.style.setProperty("background-size","cover","important");h.style.setProperty("background-position","center "+(Number(photo.pos)||50)+"%","important")}}
+   else {h?.setAttribute("data-zej-photo","off");if(mode.value==="photo")document.getElementById("zejArtShade")?.classList.add("open")}
+   renderHeader();
+  });
+ }
  function add(id,label,options,help){
   let wrap=controls.querySelector("#"+id+"Wrap");
   if(!wrap){wrap=document.createElement("div");wrap.className="zej-header-choice";wrap.id=id+"Wrap";const l=document.createElement("label");l.htmlFor=id;l.textContent=label;const sel=document.createElement("select");sel.id=id;options.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o)});wrap.append(l,sel);const p=document.createElement("p");p.className="zej-header-help";p.textContent=help;wrap.appendChild(p);controls.appendChild(wrap)}
