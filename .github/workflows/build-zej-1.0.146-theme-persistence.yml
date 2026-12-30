@@ -5252,6 +5252,8 @@ jobs:
               if token not in h: raise SystemExit('Header/weather patch validation failed: '+token)
           print('HEADER_SEASONS_HOME_WEATHER_PATCH_VALIDATED')
           PY
+          git fetch --no-tags --depth=1 origin work/zej-1.0.153-ui-refinements
+          git show FETCH_HEAD:.github/patches/zej-header-layout-refinement-154.py > .github/patches/zej-header-layout-refinement-154.py
           python3 .github/patches/zej-header-layout-refinement-154.py
           python3 - <<'PY'
           from pathlib import Path
