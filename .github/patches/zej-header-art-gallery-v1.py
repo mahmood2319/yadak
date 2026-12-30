@@ -215,7 +215,7 @@ function polishHeader(){
 }
 function init(){
  const shade=document.createElement("div");shade.id="zejArtShade";
- shade.innerHTML='<section id="zejArtPanel" role="dialog" aria-modal="true"><h3>تصویر دلخواه سربرگ</h3><p>یکی از دو حالت را انتخاب کنید: تصویر سربرگ بدون افکت شیشه‌ای، یا ظاهر شیشه‌ای ساده بدون تصویر.</p><img id="zejArtPreview" alt="پیش‌نمایش تصویر انتخابی"><input id="zejArtCrop" type="range" min="0" max="100" value="50" aria-label="تنظیم جای تصویر"><div id="zejArtActions"><button type="button" class="primary" id="zejArtChoose">انتخاب تصویر از گوشی</button><button type="button" id="zejArtReset">حذف تصویر انتخابی</button><button type="button" id="zejArtClose">بستن</button></div><input id="zejArtFile" type="file" accept="image/*"></section>';
+ shade.innerHTML='<section id="zejArtPanel" role="dialog" aria-modal="true"><h3>تصویر دلخواه سربرگ</h3><p>یکی از دو حالت را انتخاب کنید: تصویر سربرگ بدون افکت شیشه‌ای، یا نمای چهارفصل.</p><img id="zejArtPreview" alt="پیش‌نمایش تصویر انتخابی"><input id="zejArtCrop" type="range" min="0" max="100" value="50" aria-label="تنظیم جای تصویر"><div id="zejArtActions"><button type="button" class="primary" id="zejArtChoose">انتخاب تصویر از گوشی</button><button type="button" id="zejArtReset">حذف تصویر انتخابی</button><button type="button" id="zejArtClose">بستن</button></div><input id="zejArtFile" type="file" accept="image/*"></section>';
  document.body.appendChild(shade);
  const file=shade.querySelector("#zejArtFile"),preview=shade.querySelector("#zejArtPreview"),crop=shade.querySelector("#zejArtCrop");
  const saved=readPhoto();if(saved&&saved.src){preview.src=saved.src;preview.style.display="block";crop.style.display="block";crop.value=Number(saved.pos)||50}
@@ -255,7 +255,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
             f.write(src);f.flush()
             result=subprocess.run(["node","--check",f.name],capture_output=True,text=True)
             if result.returncode:raise SystemExit(f"JS syntax failure in script {i}: {result.stderr}")
-    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderMode"','value="photo"','value="glass"','ZEJ_HEADER_REFINEMENT_V2','zej-header-logo','zej-header-datetime-glass','zej-reminder-owl','min-height:252px!important']
+    required=['ZEJ_HEADER_ART_GALLERY_V1','تصویر دلخواه سربرگ','type="file"','accept="image/*"','FileReader','localStorage.setItem(KEY','id="zejHeaderMode"','value="photo"','value="seasons"','ZEJ_HEADER_REFINEMENT_V2','zej-header-logo','zej-header-datetime-glass','zej-reminder-owl','min-height:252px!important']
     for token in required:
         if token not in html:raise SystemExit("Missing header feature: "+token)
     p.write_text(html,encoding="utf-8")
