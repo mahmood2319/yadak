@@ -32,7 +32,7 @@ jobs:
 
       - name: Install Android signing and alignment tools
         run: |
-          set -euo pipefail
+          set -eu
           sudo apt-get update
           sudo apt-get install -y unzip zip openjdk-17-jdk
           SDK_ROOT="$ANDROID_HOME"
