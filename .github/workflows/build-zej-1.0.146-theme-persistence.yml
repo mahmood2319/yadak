@@ -1,4 +1,4 @@
-name: Build Zej 1.0.153 header seasons and home weather preview
+name: Build Zej 1.0.154 header layout refinement preview
 # Header gallery validation now matches the unified photo/glass selector.
 
 on:
@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build-zej-1.0.146-theme-persistence.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
   push:
-    branches: [main, design/zej-premium-aurora-redesign, fix/zej-1.0.153-header-seasons-home-weather]
+    branches: [main, design/zej-premium-aurora-redesign, fix/zej-1.0.153-header-seasons-home-weather, work/zej-1.0.153-ui-refinements]
 
 permissions:
   contents: read
@@ -5252,6 +5252,14 @@ jobs:
               if token not in h: raise SystemExit('Header/weather patch validation failed: '+token)
           print('HEADER_SEASONS_HOME_WEATHER_PATCH_VALIDATED')
           PY
+          python3 .github/patches/zej-header-layout-refinement-154.py
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          for token in ['ZEJ_HEADER_LAYOUT_REFINEMENT_154','zej-reminder-action','zej-header-datetime-glass']:
+              if token not in h: raise SystemExit('Header layout refinement validation failed: '+token)
+          print('HEADER_LAYOUT_REFINEMENT_154_VALIDATED')
+          PY
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -5261,17 +5269,17 @@ jobs:
           if not m: m=re.search(r"applicationIdSuffix\s+'([^']+)'",s)
           if m:
               old=m.group(1)
-              if not old.endswith('.preview153'):
-                  s=s[:m.start(1)]+old+'.preview153'+s[m.end(1):]
+              if not old.endswith('.preview154'):
+                  s=s[:m.start(1)]+old+'.preview154'+s[m.end(1):]
           else:
               m=re.search(r'applicationId\s+"(ir\.yadak\.app\.countdown\.test)"',s)
               if not m: raise SystemExit('Could not safely isolate preview application ID')
-              s=s[:m.start(1)]+m.group(1)+'.preview153'+s[m.end(1):]
+              s=s[:m.start(1)]+m.group(1)+'.preview154'+s[m.end(1):]
           p.write_text(s,encoding='utf-8')
           print('PREVIEW_APP_ID_ISOLATED')
           PY
 
-      - name: Set Zej version to 1.0.153 with header seasons and home weather
+      - name: Set Zej version to 1.0.154 with header layout refinement
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -5282,11 +5290,11 @@ jobs:
           for line in lines:
               stripped=line.strip()
               if stripped.startswith('versionCode '):
-                  line=line[:len(line)-len(line.lstrip())]+'versionCode 153'
+                  line=line[:len(line)-len(line.lstrip())]+'versionCode 154'
                   code_count+=1
               elif stripped.startswith('versionName '):
                   indent=line[:len(line)-len(line.lstrip())]
-                  line=indent+'versionName "1.0.153"'
+                  line=indent+'versionName "1.0.154"'
                   name_count+=1
               out.append(line)
           if code_count!=1 or name_count!=1:
@@ -5294,24 +5302,24 @@ jobs:
           p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
           assert 'versionCode 153' in check and 'versionName "1.0.153"' in check
-          print('ZEJ_VERSION_1_0_153')
+          print('ZEJ_VERSION_1_0_154')
           PY
 
-      - name: Build isolated Zej 1.0.153 preview APK
+      - name: Build isolated Zej 1.0.154 preview APK
         working-directory: project/native-android
         run: gradle --no-daemon assembleDebug
-      - name: Verify isolated 1.0.153 preview APK
+      - name: Verify isolated 1.0.154 preview APK
         run: |
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test.preview153'.*versionCode='153'.*versionName='1.0.153'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test.preview154'.*versionCode='154'.*versionName='1.0.154'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_153_HEADER_SEASONS_HOME_WEATHER_APK_VERIFIED"
-      - name: Upload isolated 1.0.153 header/weather preview APK
+          echo "ZEJ_1_0_154_HEADER_LAYOUT_APK_VERIFIED"
+      - name: Upload isolated 1.0.154 header layout preview APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.153-header-seasons-weather-preview
+          name: Zej-1.0.154-header-layout-preview
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
