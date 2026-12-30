@@ -44,7 +44,7 @@ JS = r"""
  "use strict";
  if(window.__zejHeaderSeasonsEffectsFixV2)return;
  window.__zejHeaderSeasonsEffectsFixV2=true;
- const MODE="zej_header_mode_v2",PHOTO="zej_header_art_gallery_v1",WEATHER="zej_header_weather_effect_v2";
+ const MODE="zej_header_mode_v2",PHOTO="zej_header_art_gallery_v1",WEATHER="zej_header_weather_effect_v2",SEASON_AUTO="zej_header_season_auto_v1",WEATHER_ON="zej_header_weather_on_v1";
  const seasons=[["spring","بهار"],["summer","تابستان"],["autumn","پاییز"],["winter","زمستان"]];
  let seasonIndex=0,seasonTimer=0;
  const read=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
@@ -89,7 +89,7 @@ JS = r"""
   }
   const sel=document.getElementById("zejHeaderMode");if(sel&&sel.value!==m)sel.value=m;
   if(seasonTimer)clearInterval(seasonTimer);
-  if(!usePhoto)seasonTimer=setInterval(()=>{seasonIndex=(seasonIndex+1)%4;showSeason()},9000);
+  if(!usePhoto&&read(SEASON_AUTO,"0")==="1")seasonTimer=setInterval(()=>{seasonIndex=(seasonIndex+1)%4;showSeason()},9000);
  }
  function weatherFrom(cur){
   if(!cur)return null;
@@ -112,13 +112,14 @@ JS = r"""
   const allowed=["sun","clear","cloud","rain","snow","storm","wind","fog","night","leaves"];
   const kind=allowed.includes(effect)?effect:"clear";write(WEATHER,kind);
   let layer=h.querySelector(":scope > .zej-header-weather-effects");
+  if(read(WEATHER_ON,"0")!=="1"){if(layer)layer.remove();h.removeAttribute("data-zej-weather");return;}
   if(!layer){layer=document.createElement("div");layer.className="zej-header-weather-effects";layer.setAttribute("aria-hidden","true");h.appendChild(layer)}
   layer.className="zej-header-weather-effects "+kind;h.setAttribute("data-zej-weather",kind);
  }
  function bridgeWeather(){
   const original=window.yadakHomeWeatherRender;
   if(typeof original!=="function"||original.__zejHeaderWeatherBridgeV2)return;
-  const wrapped=function(loc,cur,desc,days){const result=original.apply(this,arguments);const effect=weatherFrom(cur);if(effect)applyWeather(effect);return result};
+  const wrapped=function(){return original.apply(this,arguments)};
   wrapped.__zejHeaderWeatherBridgeV2=true;window.yadakHomeWeatherRender=wrapped;
  }
  function mountControl(){
@@ -128,10 +129,14 @@ JS = r"""
   if(!box){
    box=document.createElement("div");box.id="zejHeaderIndependentControls";box.className="field";
    box.style.cssText="margin-top:14px;padding:12px;border:1px solid var(--line,#d9dfe6);border-radius:14px;background:var(--surface,#fff)";
-   box.innerHTML='<label for="zejHeaderMode" style="display:block;margin-bottom:8px;font-weight:800">پس‌زمینهٔ سربرگ</label><select id="zejHeaderMode" style="width:100%;min-height:44px;border-radius:12px;padding:9px 12px;font:inherit"><option value="seasons">🌸 چهار فصل متحرک</option><option value="photo">🖼 انتخاب تصویر از گوشی</option></select>';
+   box.innerHTML='<label for="zejHeaderMode" style="display:block;margin-bottom:8px;font-weight:800">پس‌زمینهٔ سربرگ</label><select id="zejHeaderMode" style="width:100%;min-height:44px;border-radius:12px;padding:9px 12px;font:inherit"><option value="seasons">🌸 منظرهٔ چهار فصل</option><option value="photo">🖼 انتخاب تصویر از گوشی</option></select><label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input id="zejSeasonAuto" type="checkbox"> تغییر خودکار فصل‌ها</label><label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input id="zejWeatherOn" type="checkbox"> فعال‌سازی افکت آب‌وهوا</label><label for="zejWeatherKind" style="display:block;margin:10px 0 6px;font-weight:700">انتخاب افکت دلخواه</label><select id="zejWeatherKind" style="width:100%;min-height:42px;border-radius:12px;padding:8px;font:inherit"><option value="rain">باران</option><option value="snow">برف</option><option value="wind">باد</option><option value="leaves">برگ‌ریزان</option><option value="cloud">ابر</option><option value="fog">مه</option><option value="sun">آفتاب</option><option value="night">شب و ستاره</option><option value="storm">طوفان</option></select>';
    const panel=root.querySelector(".panel")||root,heading=panel.querySelector("h3");
    if(heading)heading.insertAdjacentElement("afterend",box);else panel.prepend(box);
   }
+  const auto=box.querySelector("#zejSeasonAuto"),weatherOn=box.querySelector("#zejWeatherOn"),weatherKind=box.querySelector("#zejWeatherKind");
+  if(auto){auto.checked=read(SEASON_AUTO,"0")==="1";if(!auto.__zejBoundV2){auto.__zejBoundV2=true;auto.addEventListener("change",()=>{write(SEASON_AUTO,auto.checked?"1":"0");applyMode()})}}
+  if(weatherOn){weatherOn.checked=read(WEATHER_ON,"0")==="1";if(!weatherOn.__zejBoundV2){weatherOn.__zejBoundV2=true;weatherOn.addEventListener("change",()=>{write(WEATHER_ON,weatherOn.checked?"1":"0");applyWeather(read(WEATHER,"clear"))})}}
+  if(weatherKind){weatherKind.value=read(WEATHER,"rain");if(!weatherKind.__zejBoundV2){weatherKind.__zejBoundV2=true;weatherKind.addEventListener("change",()=>applyWeather(weatherKind.value))}}
   const sel=box.querySelector("#zejHeaderMode");
   if(sel&&!sel.__zejBoundV2){
    sel.__zejBoundV2=true;sel.addEventListener("change",()=>{
@@ -145,9 +150,9 @@ JS = r"""
   if(reset&&!reset.__zejBoundV2){reset.__zejBoundV2=true;reset.addEventListener("click",()=>setTimeout(applyMode,0))}
  }
  function start(){
-  mountControl();applyMode();applyWeather(weatherFromDom());bridgeWeather();
+  mountControl();applyMode();applyWeather(read(WEATHER,"rain"));
   const card=document.getElementById("homeWeatherCard");
-  if(card)new MutationObserver(()=>{bridgeWeather();applyWeather(weatherFromDom())}).observe(card,{childList:true,subtree:true,attributes:true,attributeFilter:["data-effect","data-night","data-windy"]});
+  if(card)new MutationObserver(()=>{bridgeWeather()}).observe(card,{childList:true,subtree:true,attributes:true,attributeFilter:["data-effect","data-night","data-windy"]});
   const settings=document.getElementById("settings");
   if(settings)new MutationObserver(()=>mountControl()).observe(settings,{childList:true,subtree:true});
   window.addEventListener("storage",e=>{if(e.key===MODE||e.key===PHOTO)applyMode()});
@@ -165,7 +170,7 @@ if "</head>" not in html or "</body>" not in html:
     raise SystemExit("HTML document structure is incomplete")
 html = html.replace("</head>", '<style id="zej-header-seasons-effects-v2">' + CSS + "</style></head>", 1)
 html = html.replace("</body>", "<script>" + JS + "</script></body>", 1)
-for token in [MARKER, "zej-header-season-art", "data-zej-header-mode", "yadakHomeWeatherRender", "zej-header-weather-effects", "چهار فصل متحرک"]:
+for token in [MARKER, "zej-header-season-art", "data-zej-header-mode", "yadakHomeWeatherRender", "zej-header-weather-effects", "فعال‌سازی افکت آب‌وهوا", "تغییر خودکار فصل‌ها"]:
     if token not in html:
         raise SystemExit("Missing required feature: " + token)
 for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)):
