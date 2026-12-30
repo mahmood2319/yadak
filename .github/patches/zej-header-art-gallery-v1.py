@@ -259,6 +259,11 @@ function init(){
  });
  shade.querySelector("#zejArtClose").addEventListener("click",()=>shade.classList.remove("open"));
  shade.addEventListener("click",e=>{if(e.target===shade)shade.classList.remove("open")});
+ const originalNavigate=window.yadakNavigate;
+ if(typeof originalNavigate==="function"&&!originalNavigate.__zejHeaderSettingsHook){
+  const wrappedNavigate=function(view){const result=originalNavigate.apply(this,arguments);if(view==="settings")setTimeout(mountSettings,0);return result;};
+  wrappedNavigate.__zejHeaderSettingsHook=true;window.yadakNavigate=wrappedNavigate;
+ }
  mountSettings();apply();polishHeader();
  const observer=new MutationObserver(()=>{mountSettings();apply();polishHeader()});
  observer.observe(document.documentElement,{childList:true,subtree:true});
