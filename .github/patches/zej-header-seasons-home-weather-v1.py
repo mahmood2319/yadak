@@ -123,7 +123,7 @@ for i,src in enumerate(scripts):
  with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as f:
   f.write(src);f.flush();r=subprocess.run(['node','--check',f.name],capture_output=True,text=True)
   if r.returncode: raise SystemExit(f'JS syntax error script {i}: {r.stderr}')
-for token in [marker,'id="zejHeaderSeason"','id="zejHeaderEffect"','yadakHomeDisplaySet("weather")']:
+for token in [marker,'add("zejHeaderSeason"','add("zejHeaderEffect"','yadakHomeDisplaySet("weather")']:
  if token not in h: raise SystemExit('Missing expected token '+token)
 p.write_text(h,encoding='utf-8')
 print('ZEJ_HEADER_SEASONS_HOME_WEATHER_V1_APPLIED')
