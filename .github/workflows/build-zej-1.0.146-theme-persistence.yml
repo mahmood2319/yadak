@@ -5248,7 +5248,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
-          for token in ['ZEJ_HEADER_SEASONS_HOME_WEATHER_V1','id="zejHeaderSeason"','id="zejHeaderEffect"','homeWeatherCard','season-winter.svg']:
+          for token in ['ZEJ_HEADER_SEASONS_HOME_WEATHER_V1','add("zejHeaderSeason"','add("zejHeaderEffect"','homeWeatherCard','illustrations/season-']:
               if token not in h: raise SystemExit('Header/weather patch validation failed: '+token)
           print('HEADER_SEASONS_HOME_WEATHER_PATCH_VALIDATED')
           PY
