@@ -5146,6 +5146,9 @@ jobs:
           git show FETCH_HEAD:.github/patches/zej-header-art-gallery-v1.py > .github/patches/zej-header-art-gallery-v1.py
           test -s .github/patches/zej-header-art-gallery-v1.py
           python3 .github/patches/zej-header-art-gallery-v1.py
+          git fetch --no-tags --depth=1 origin fix/zej-1.0.155-header-seasons-effects
+          git show FETCH_HEAD:.github/patches/zej-header-seasons-effects-fix.py > .github/patches/zej-header-seasons-effects-fix.py
+          test -s .github/patches/zej-header-seasons-effects-fix.py
           python3 .github/patches/zej-header-seasons-effects-fix.py
           python3 - <<'PY'
           from pathlib import Path
