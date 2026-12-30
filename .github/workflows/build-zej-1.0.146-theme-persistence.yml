@@ -7,7 +7,7 @@ on:
       - '.github/workflows/build-zej-1.0.146-theme-persistence.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
   push:
-    branches: [main, design/zej-premium-aurora-redesign]
+    branches: [main, design/zej-premium-aurora-redesign, experiment/zej-147-header-layout]
 
 permissions:
   contents: read
@@ -5136,6 +5136,108 @@ jobs:
           for token in ['id="zejHeaderSkinSelect"','localStorage.setItem(\'zej_header_skin_v1\'','backdrop-filter:blur(18px) saturate(145%)']:
               if token not in h: raise SystemExit('Header setting validation failed: '+token)
           print('HEADER_SKIN_JS_AND_GLASS_STYLES_VALIDATED')
+          PY
+
+      - name: Reposition Zej header elements without changing app logic
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('project/native-android/app/src/main/assets/index.html')
+          h=p.read_text(encoding='utf-8')
+          marker='ZEJ_147_HEADER_LAYOUT_V1'
+          if marker not in h:
+              css=r"""
+              /* ZEJ_147_HEADER_LAYOUT_V1 — layout-only; retain live date/time nodes and handlers. */
+              .app>header{min-height:154px!important;padding:27px 24px 32px!important}
+              .app>header .header-identity{min-height:118px!important;align-items:center!important}
+              .app>header .brand .logo{flex-shrink:0}
+              .zej-owl-reminder-anchor{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;flex:0 0 auto!important;min-width:86px}
+              .zej-owl-reminder-anchor .owl-mascot{display:block!important;width:72px!important;height:72px!important;flex:0 0 72px!important;margin:0!important}
+              .zej-owl-reminder-anchor>*:not(.owl-mascot){max-width:100%}
+              .header-date.zej-date-below-header{position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:8px 14px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:10px auto 18px!important;padding:7px 10px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:center!important}
+              .header-date.zej-date-below-header>*{display:inline!important;margin:0!important;padding:0!important}
+              .header-date.zej-date-below-header strong{font-size:16px!important;font-weight:850!important}
+              .header-date.zej-date-below-header span{font-size:15px!important;font-weight:750!important}
+              .header-date.zej-date-below-header .header-clock{font-size:22px!important;line-height:1.2!important;font-weight:950!important;letter-spacing:.5px!important}
+              @media(max-width:600px){
+                .app>header{min-height:136px!important;padding:18px 14px 24px!important}
+                .app>header .header-identity{min-height:100px!important;gap:8px!important}
+                .zej-owl-reminder-anchor{min-width:68px}
+                .zej-owl-reminder-anchor .owl-mascot{width:58px!important;height:58px!important;flex-basis:58px!important}
+                .header-date.zej-date-below-header{gap:5px 10px!important;margin:8px auto 14px!important;padding:6px 5px!important}
+                .header-date.zej-date-below-header strong{font-size:14px!important}
+                .header-date.zej-date-below-header span{font-size:13px!important}
+                .header-date.zej-date-below-header .header-clock{font-size:19px!important}
+              }
+              """
+              h=h.replace('</head>','<style id="zej-147-header-layout">'+css+'</style></head>',1)
+          js=r"""
+          /* ZEJ_147_HEADER_LAYOUT_V1 */
+          (function(){
+            function apply(){
+              const header=document.querySelector('.app>header');
+              if(!header)return false;
+              const date=header.querySelector('.header-date')||document.querySelector('.header-date');
+              const owl=header.querySelector('.owl-mascot')||document.querySelector('.owl-mascot');
+              const reminder=Array.from(document.querySelectorAll('[onclick]')).find(el=>/\bopenEditor\s*\(/.test(el.getAttribute('onclick')||''));
+              if(!date||!owl||!reminder)return false;
+              if(date.parentElement===header||header.contains(date)){
+                header.parentNode.insertBefore(date,header.nextSibling);
+              }
+              date.classList.add('zej-date-below-header');
+              let wrapper=reminder.closest('.zej-owl-reminder-anchor');
+              if(!wrapper){
+                wrapper=document.createElement('div');
+                wrapper.className='zej-owl-reminder-anchor';
+                reminder.parentNode.insertBefore(wrapper,reminder);
+                wrapper.appendChild(owl);
+                wrapper.appendChild(reminder);
+              }else if(owl.parentElement!==wrapper){
+                wrapper.insertBefore(owl,wrapper.firstChild);
+              }
+              return true;
+            }
+            function init(){
+              if(apply())return;
+              let attempts=0;
+              const timer=setInterval(function(){
+                attempts++;
+                if(apply()||attempts>=20)clearInterval(timer);
+              },250);
+            }
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+            else init();
+          })();
+          """
+          if 'ZEJ_147_HEADER_LAYOUT_V1' not in h:
+              raise SystemExit('Header layout style marker missing')
+          if 'ZEJ_147_HEADER_LAYOUT_V1 */' not in h:
+              h=h.replace('</body>','<script>'+js+'</script></body>',1)
+          required=['.header-date','owl-mascot','openEditor','id="zejTodayWeekday"','id="zejTodayDate"','id="zejTodayClock"','class="logo"']
+          for token in required:
+              if token not in h: raise SystemExit('Expected header element or handler missing: '+token)
+          if 'id="zej-147-header-layout"' not in h or 'ZEJ_147_HEADER_LAYOUT_V1 */' not in h:
+              raise SystemExit('Header layout CSS or script injection incomplete')
+          p.write_text(h,encoding='utf-8')
+          print('ZEJ_147_HEADER_LAYOUT_PATCH_APPLIED')
+          print('LIVE_DATE_TIME_NODES_AND_REMINDER_HANDLER_PRESERVED')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',h,re.I)
+          for i,js in enumerate(scripts):
+              if not js.strip(): continue
+              with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as tmp:
+                  tmp.write(js);tmp.flush()
+                  result=subprocess.run(['node','--check',tmp.name],capture_output=True,text=True)
+                  if result.returncode: raise SystemExit(f'JS syntax failure in script {i}: {result.stderr}')
+          for token in ['ZEJ_147_HEADER_LAYOUT_V1','zej-owl-reminder-anchor','zej-date-below-header','openEditor']:
+              if token not in h: raise SystemExit('Header layout validation failed: '+token)
+          print('ZEJ_147_HEADER_LAYOUT_JS_SYNTAX_VALIDATED')
           PY
 
       - name: Set Zej version to 1.0.147 without changing app behavior
