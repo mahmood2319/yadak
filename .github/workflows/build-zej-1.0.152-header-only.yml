@@ -2,11 +2,6 @@ name: Patch Zej 1.0.152 APK header only
 
 on:
   workflow_dispatch:
-  push:
-    branches: [fix/zej-1.0.155-header-seasons-effects]
-    paths:
-      - '.github/workflows/build-zej-1.0.152-header-only.yml'
-      - '.github/patches/zej-header-seasons-effects-fix.py'
 
 permissions:
   contents: read
