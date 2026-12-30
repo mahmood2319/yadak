@@ -36,7 +36,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y unzip zip openjdk-17-jdk
           SDK_ROOT="$ANDROID_HOME"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platform-tools"
           echo "$SDK_ROOT/build-tools/35.0.0" >> "$GITHUB_PATH"
 
