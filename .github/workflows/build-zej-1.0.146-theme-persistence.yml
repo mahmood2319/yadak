@@ -5321,7 +5321,7 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test.preview156'.*versionCode='154'.*versionName='1.0.156'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test.preview156'.*versionCode='156'.*versionName='1.0.156'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
           echo "ZEJ_1_0_156_STATIC_WEATHER_HEADER_APK_VERIFIED"
       - name: Upload isolated Zej 1.0.156 weather/settings/header-effects preview APK
