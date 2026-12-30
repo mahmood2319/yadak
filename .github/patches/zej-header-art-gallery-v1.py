@@ -136,6 +136,7 @@ for p in targets:
 .zej-reminder-owl{width:35px!important;height:35px!important;max-width:35px!important;max-height:35px!important;object-fit:contain!important;vertical-align:middle!important;margin-inline-end:7px!important;display:inline-block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))!important}
 .zej-weather-compact{min-height:0!important;height:auto!important;padding-block:4px!important;margin-block:4px!important;line-height:1.35!important;box-sizing:border-box!important}
 """
+    html=html.replace(/هواشناسی منطقهٔ انتخاب‌شده/g,"هواشناسی")
     html=html.replace("</head>",'<style id="zej-header-art-gallery-style">'+css+'</style></head>',1)
     js=r"""
 /* ZEJ_HEADER_ART_GALLERY_V1 — image and glass are independent settings. */
@@ -175,6 +176,23 @@ function findSettingsRoot(){
 }
 function mountSettings(){
  const root=findSettingsRoot();if(!root)return false;
+ /* Replace the old home-display selector with the single unified header selector. */
+ const legacyHomeMode=root.querySelector("#homeDisplayMode");
+ if(legacyHomeMode){
+  const legacyField=legacyHomeMode.closest(".field");
+  legacyHomeMode.value="seasons";
+  if(legacyField)legacyField.remove();
+  if(typeof window.yadakHomeDisplaySet==="function")window.yadakHomeDisplaySet("seasons");
+ }
+ /* Photo selection belongs only to the header; remove the old four-season image picker. */
+ const oldSeasonImage=root.querySelector("#seasonImageFile");
+ if(oldSeasonImage){
+  const label=root.querySelector('label[for="seasonImageFile"]');if(label)label.remove();
+  oldSeasonImage.remove();
+ }
+ const oldSeasonInfo=root.querySelector("#seasonImageInfo");if(oldSeasonInfo)oldSeasonInfo.remove();
+ const oldSeasonClear=[...root.querySelectorAll("button")].find(b=>(b.getAttribute("onclick")||"").includes("clearSeasonImage"));
+ if(oldSeasonClear)oldSeasonClear.remove();
  const oldSkinSetting=root.querySelector("#zejHeaderSkinSetting");if(oldSkinSetting)oldSkinSetting.remove();
  let open=root.querySelector("#zejArtOpen");
  if(!open){
@@ -188,7 +206,7 @@ function mountSettings(){
   controls=document.createElement("div");controls.id="zejHeaderIndependentControls";
   controls.innerHTML='<label for="zejHeaderMode">سربرگ</label><select id="zejHeaderMode" style="width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:12px;background:#fff;color:#293746;font:inherit"><option value="photo">تصویر انتخابی</option><option value="seasons">چهارفصل</option></select>';
   open.insertAdjacentElement("afterend",controls);
-  controls.querySelector("#zejHeaderMode").addEventListener("change",e=>{const photo=e.target.value==="photo";write("zej_header_mode_v2",photo?"photo":"seasons");write(PHOTO_ON,String(photo));write(GLASS_ON,"false");apply();if(photo&&!readPhoto())document.getElementById("zejArtShade")?.classList.add("open")});
+  controls.querySelector("#zejHeaderMode").addEventListener("change",e=>{const photo=e.target.value==="photo";write("zej_header_mode_v2",photo?"photo":"seasons");write(PHOTO_ON,String(photo));write(GLASS_ON,"false");const legacy=document.getElementById("homeDisplayMode");if(legacy){legacy.value="seasons";if(typeof window.yadakHomeDisplaySet==="function")window.yadakHomeDisplaySet("seasons");}apply();if(photo&&!readPhoto())document.getElementById("zejArtShade")?.classList.add("open")});
  }
  apply();return true;
 }
