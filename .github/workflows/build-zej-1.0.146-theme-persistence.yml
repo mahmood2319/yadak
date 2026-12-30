@@ -4426,7 +4426,33 @@ jobs:
           git fetch --no-tags --depth=1 origin 2e8a19c571a38414c9af8b8ca85561002640791e
           git show FETCH_HEAD:.github/scripts/fetch-zej-mafatih-sahifa.py > /tmp/fetch-zej-mafatih-sahifa.py
           test -s /tmp/fetch-zej-mafatih-sahifa.py
-          python3 -c 'from pathlib import Path; p=Path("/tmp/fetch-zej-mafatih-sahifa.py"); s=p.read_text(encoding="utf-8"); s=s.replace("    (\"/dua/mafatih/\", \"مفاتیح‌الجنان\", \"ترجمه استاد حسین انصاریان\"),\\n", ""); s=s.replace("if by_group.get(\"مفاتیح‌الجنان\", 0) < 500 or by_group.get(\"صحیفه سجادیه\", 0) != 54:", "if by_group.get(\"صحیفه سجادیه\", 0) != 54:"); s=s.replace("    # Group ordering: Mafatih first, followed by Sahifa, matching the requested two-tab library.\\n    results.sort(key=lambda x: (0 if x[\"group\"] == \"مفاتیح‌الجنان\" else 1,\\n                                order.get(x[\"sourceUrl\"].replace(BASE, \"\"), 10**9)))", "    # Keep the complete Sahifa collection in its original source order.\\n    results.sort(key=lambda x: order.get(x[\"sourceUrl\"].replace(BASE, \"\"), 10**9))"); assert "\"/dua/mafatih/\"" not in s; p.write_text(s,encoding="utf-8")'
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("/tmp/fetch-zej-mafatih-sahifa.py")
+          source = p.read_text(encoding="utf-8")
+          lines = source.splitlines()
+          # Remove only the Mafatih index; retain the Sahifa source and parser.
+          kept = [line for line in lines if '("/dua/mafatih/",' not in line]
+          if len(kept) == len(lines):
+              raise SystemExit("Mafatih index line was not found; refusing an uncertain patch")
+          source = "\n".join(kept) + "\n"
+          old_check = '    if by_group.get("مفاتیح‌الجنان", 0) < 500 or by_group.get("صحیفه سجادیه", 0) != 54:'
+          new_check = '    if by_group.get("صحیفه سجادیه", 0) != 54:'
+          if source.count(old_check) != 1:
+              raise SystemExit("Expected exactly one original dua completeness check")
+          source = source.replace(old_check, new_check, 1)
+          start = "    # Group ordering: Mafatih first, followed by Sahifa, matching the requested two-tab library."
+          end = '                                order.get(x["sourceUrl"].replace(BASE, ""), 10**9)))'
+          if source.count(start) != 1 or source.count(end) != 1:
+              raise SystemExit("Expected original dua sort block was not found exactly once")
+          a = source.index(start)
+          b = source.index(end, a) + len(end)
+          source = source[:a] + '    # Preserve Sahifa source order; Mafatih is not included.\n    results.sort(key=lambda x: order.get(x["sourceUrl"].replace(BASE, ""), 10**9))' + source[b:]
+          if '("/dua/mafatih/",' in source or old_check in source:
+              raise SystemExit("Mafatih exclusion validation failed")
+          p.write_text(source, encoding="utf-8")
+          print("SAHIFA_ONLY_FETCHER_PATCH_VALIDATED")
+          PY
           python3 -m venv /tmp/zej-dua-venv
           /tmp/zej-dua-venv/bin/pip install --disable-pip-version-check beautifulsoup4
           /tmp/zej-dua-venv/bin/python /tmp/fetch-zej-mafatih-sahifa.py
