@@ -30,15 +30,18 @@ jobs:
           repository: ${{ github.repository }}
           path: baseline
 
-      - name: Install Android signing and alignment tools
+      - name: Locate preinstalled Android build tools
         run: |
-          set -eu
-          sudo apt-get update
-          sudo apt-get install -y unzip zip openjdk-17-jdk
-          SDK_ROOT="$ANDROID_HOME"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platform-tools"
-          echo "$SDK_ROOT/build-tools/35.0.0" >> "$GITHUB_PATH"
+          set -euo pipefail
+          for tool in aapt zipalign apksigner; do
+            path="$(find "$ANDROID_HOME/build-tools" -type f -name "$tool" | sort -V | tail -n1)"
+            test -x "$path"
+            echo "$(dirname "$path")" >> "$GITHUB_PATH"
+            echo "FOUND_ANDROID_TOOL $tool $path"
+          done
+          command -v keytool
+          command -v unzip
+          command -v zip
 
       - name: Extract and verify the exact 1.0.152 APK
         run: |
