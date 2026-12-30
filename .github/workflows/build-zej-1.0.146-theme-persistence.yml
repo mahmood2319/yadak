@@ -4431,11 +4431,12 @@ jobs:
           p = Path("/tmp/fetch-zej-mafatih-sahifa.py")
           source = p.read_text(encoding="utf-8")
           # parse_index stores URL paths; resolve them against the source host before fetching.
-          fetch_old = "def fetch(url: str) -> str:\\n    last = None"
-          fetch_new = "def fetch(url: str) -> str:\\n    url = urllib.parse.urljoin(BASE, url)\\n    last = None"
-          if source.count(fetch_old) != 1:
-              raise SystemExit("Expected fetch() implementation not found exactly once")
-          source = source.replace(fetch_old, fetch_new, 1)
+          signature = "def fetch(url: str) -> str:"
+          if source.count(signature) != 1:
+              raise SystemExit("Expected exactly one fetch() definition")
+          source = source.replace(signature + "\\n    last = None", signature + "\\n    url = urllib.parse.urljoin(BASE, url)\\n    last = None", 1)
+          if "urllib.parse.urljoin(BASE, url)" not in source:
+              raise SystemExit("Could not add absolute URL resolution to fetch()")
           lines = source.splitlines()
           # Remove only the Mafatih index; retain the Sahifa source and parser.
           kept = [line for line in lines if '("/dua/mafatih/",' not in line]
