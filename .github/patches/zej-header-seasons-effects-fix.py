@@ -129,9 +129,14 @@ JS = r"""
   if(!box){
    box=document.createElement("div");box.id="zejHeaderIndependentControls";box.className="field";
    box.style.cssText="margin-top:14px;padding:12px;border:1px solid var(--line,#d9dfe6);border-radius:14px;background:var(--surface,#fff)";
-   box.innerHTML='<label for="zejHeaderMode" style="display:block;margin-bottom:8px;font-weight:800">پس‌زمینهٔ سربرگ</label><select id="zejHeaderMode" style="width:100%;min-height:44px;border-radius:12px;padding:9px 12px;font:inherit"><option value="seasons">🌸 منظرهٔ چهار فصل</option><option value="photo">🖼 انتخاب تصویر از گوشی</option></select><label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input id="zejSeasonAuto" type="checkbox"> تغییر خودکار فصل‌ها</label><label style="display:flex;gap:9px;align-items:center;margin-top:12px"><input id="zejWeatherOn" type="checkbox"> فعال‌سازی افکت آب‌وهوا</label><label for="zejWeatherKind" style="display:block;margin:10px 0 6px;font-weight:700">انتخاب افکت دلخواه</label><select id="zejWeatherKind" style="width:100%;min-height:42px;border-radius:12px;padding:8px;font:inherit"><option value="rain">باران</option><option value="snow">برف</option><option value="wind">باد</option><option value="leaves">برگ‌ریزان</option><option value="cloud">ابر</option><option value="fog">مه</option><option value="sun">آفتاب</option><option value="night">شب و ستاره</option><option value="storm">طوفان</option></select>';
    const panel=root.querySelector(".panel")||root,heading=panel.querySelector("h3");
    if(heading)heading.insertAdjacentElement("afterend",box);else panel.prepend(box);
+  }
+  if(!box.querySelector("#zejHeaderMode")){
+   box.insertAdjacentHTML("afterbegin",'<label for="zejHeaderMode" style="display:block;margin-bottom:8px;font-weight:800">پس‌زمینهٔ سربرگ</label><select id="zejHeaderMode" style="width:100%;min-height:44px;border-radius:12px;padding:9px 12px;font:inherit"><option value="seasons">🌸 منظرهٔ چهار فصل</option><option value="photo">🖼 انتخاب تصویر از گوشی</option></select>');
+  }
+  if(!box.querySelector("#zejHeaderEffectsControls")){
+   box.insertAdjacentHTML("beforeend",'<div id="zejHeaderEffectsControls" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#d9dfe6)"><strong style="display:block;margin-bottom:8px">افکت‌های سربرگ</strong><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input id="zejSeasonAuto" type="checkbox"> تغییر خودکار فصل‌ها</label><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input id="zejWeatherOn" type="checkbox"> فعال‌سازی افکت آب‌وهوا</label><label for="zejWeatherKind" style="display:block;margin:10px 0 6px;font-weight:700">انتخاب افکت دلخواه</label><select id="zejWeatherKind" style="width:100%;min-height:42px;border-radius:12px;padding:8px;font:inherit"><option value="rain">باران</option><option value="snow">برف</option><option value="wind">باد</option><option value="leaves">برگ‌ریزان</option><option value="cloud">ابر</option><option value="fog">مه</option><option value="sun">آفتاب</option><option value="night">شب و ستاره</option><option value="storm">طوفان</option></select></div>');
   }
   const auto=box.querySelector("#zejSeasonAuto"),weatherOn=box.querySelector("#zejWeatherOn"),weatherKind=box.querySelector("#zejWeatherKind");
   if(auto){auto.checked=read(SEASON_AUTO,"0")==="1";if(!auto.__zejBoundV2){auto.__zejBoundV2=true;auto.addEventListener("change",()=>{write(SEASON_AUTO,auto.checked?"1":"0");applyMode()})}}
@@ -143,7 +148,7 @@ JS = r"""
     write(MODE,sel.value);applyMode();
     if(sel.value==="photo"&&!photo()?.src)document.getElementById("zejArtShade")?.classList.add("open");
    });
-  }
+  } else if(sel){write(MODE,sel.value);}
   const file=document.getElementById("zejArtFile");
   if(file&&!file.__zejBoundV2){file.__zejBoundV2=true;file.addEventListener("change",()=>setTimeout(applyMode,0))}
   const reset=document.getElementById("zejArtReset");
