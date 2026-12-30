@@ -4434,6 +4434,19 @@ jobs:
             git fetch --no-tags --depth=1 origin 2e8a19c571a38414c9af8b8ca85561002640791e
             git show FETCH_HEAD:.github/scripts/fetch-zej-mafatih-sahifa.py > /tmp/fetch-zej-mafatih-sahifa.py
             test -s /tmp/fetch-zej-mafatih-sahifa.py
+            python3 - <<'PY'
+            from pathlib import Path
+            p=Path('/tmp/fetch-zej-mafatih-sahifa.py')
+            s=p.read_text(encoding='utf-8')
+            s=s.replace('    ("/dua/mafatih/", "مفاتیح‌الجنان", "ترجمه استاد حسین انصاریان"),\n','')
+            s=s.replace('if by_group.get("مفاتیح‌الجنان", 0) < 500 or by_group.get("صحیفه سجادیه", 0) != 54:',
+                        'if by_group.get("صحیفه سجادیه", 0) != 54:')
+            s=s.replace('    # Group ordering: Mafatih first, followed by Sahifa, matching the requested two-tab library.\n    results.sort(key=lambda x: (0 if x["group"] == "مفاتیح‌الجنان" else 1,\n                                order.get(x["sourceUrl"].replace(BASE, ""), 10**9)))',
+                        '    # Keep the complete Sahifa collection in its original source order.\n    results.sort(key=lambda x: order.get(x["sourceUrl"].replace(BASE, ""), 10**9))')
+            if '"/dua/mafatih/"' in s or 'by_group.get("مفاتیح‌الجنان"' in s:
+                raise SystemExit("Mafatih fetcher exclusion patch did not apply cleanly")
+            p.write_text(s,encoding='utf-8')
+            PY
             python3 -m venv /tmp/zej-dua-venv
             /tmp/zej-dua-venv/bin/pip install --disable-pip-version-check beautifulsoup4
             /tmp/zej-dua-venv/bin/python /tmp/fetch-zej-mafatih-sahifa.py
@@ -4447,7 +4460,9 @@ jobs:
           m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*$',raw,re.S)
           if not m: raise SystemExit('Existing offline dua data is not a valid JSON array')
           rows=json.loads(m.group(1))
-          if len(rows)<53: raise SystemExit(f'Expected at least 53 sourced dua entries; found {len(rows)}')
+          # Remove only entries belonging to the Mafatih book; preserve Sahifa and all other dua entries.
+          rows=[x for x in rows if x.get('group') != 'مفاتیح‌الجنان' and 'مفاتیح‌الجنان' not in x.get('source','')]
+          if len(rows)<53: raise SystemExit(f'Expected at least 53 retained Sahifa/dua entries; found {len(rows)}')
           extra=[
            {"title":"دعای پذیرش عبادت","group":"قرآنی","searchAliases":["ربنا تقبل منا","قبولی عمل"],"pages":[{"ar":"رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ","meaning":"پروردگارا، این عمل را از ما بپذیر؛ همانا تو شنوا و دانایی."}],"source":"قرآن کریم، سوره بقره، آیه ۱۲۷"},
            {"title":"دعای صبر و پایداری","group":"قرآنی","searchAliases":["ربنا أفرغ علينا صبرا","ثبات قدم"],"pages":[{"ar":"رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ","meaning":"پروردگارا، بر ما شکیبایی فرو ریز، گام‌هایمان را استوار بدار و ما را بر گروه کافران پیروز فرما."}],"source":"قرآن کریم، سوره بقره، آیه ۲۵۰"},
@@ -4497,13 +4512,13 @@ jobs:
           s=Path('project/native-android/app/src/main/assets/dua-library.js').read_text(encoding='utf-8')
           m=re.search(r'window\.YADAK_DUA_LIBRARY\s*=\s*(\[.*\]);\s*$',s,re.S)
           rows=json.loads(m.group(1))
-          required=['دعای کمیل','دعای جوشن کبیر','دعای ابوحمزه ثمالی','دعای عرفه امام حسین (ع)','دعای ندبه','دعای توسل','زیارت عاشورا','مناجات شعبانیه','دعای پذیرش عبادت','دعای صبر و پایداری']
+          required=['دعای پذیرش عبادت','دعای صبر و پایداری','دعای آمرزش برای پدر و مادر و مؤمنان','دعای آرامش خانواده و فرزندان','دعای گذشت از فراموشی و خطا','دعای رحمت برای مؤمنان پیشگام']
           titles={x.get('title') for x in rows}
           missing=[x for x in required if x not in titles]
           if missing: raise SystemExit('Required dua entries missing: '+', '.join(missing))
           print('DUA_DATA_VALIDATED',len(rows),'entries')
           PY
-          echo "ZEJ_CURATED_DUA_LIBRARY_READY_WITH_ARABIC_PERSIAN_SEARCH"
+          echo "ZEJ_SAHIFA_AND_QURANIC_DUAS_READY_WITH_ARABIC_PERSIAN_SEARCH; MAFATIH_EXCLUDED"
 
       - name: Fix reminder date picker, show three calendar reminders, add lock-card toggle, and restore three-hour colors
         run: |
