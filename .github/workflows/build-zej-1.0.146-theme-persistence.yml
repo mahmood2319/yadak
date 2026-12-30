@@ -1,4 +1,4 @@
-name: Build Zej 1.0.152 with direct full-screen countdown (preserve existing features)
+name: Build Zej 1.0.153 header update from the 1.0.152 build baseline
 # Header gallery validation now matches the unified photo/glass selector.
 
 on:
@@ -5249,18 +5249,18 @@ jobs:
           for line in lines:
               stripped=line.strip()
               if stripped.startswith('versionCode '):
-                  line=line[:len(line)-len(line.lstrip())]+'versionCode 152'
+                  line=line[:len(line)-len(line.lstrip())]+'versionCode 153'
                   code_count+=1
               elif stripped.startswith('versionName '):
                   indent=line[:len(line)-len(line.lstrip())]
-                  line=indent+'versionName "1.0.152"'
+                  line=indent+'versionName "1.0.153"'
                   name_count+=1
               out.append(line)
           if code_count!=1 or name_count!=1:
               raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
           p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
-          assert 'versionCode 152' in check and 'versionName "1.0.152"' in check
+          assert 'versionCode 153' in check and 'versionName "1.0.153"' in check
           print('ZEJ_VERSION_1_0_150')
           PY
 
@@ -5272,13 +5272,13 @@ jobs:
           set -euo pipefail
           APK="project/native-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='152'.*versionName='1.0.152'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='ir.yadak.app.countdown.test'.*versionCode='153'.*versionName='1.0.153'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          echo "ZEJ_1_0_152_DIRECT_COUNTDOWN_APK_VERIFIED"
+          echo "ZEJ_1_0_153_HEADER_UPDATE_APK_VERIFIED"
       - name: Upload isolated countdown APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.152-direct-countdown-apk
+          name: Zej-1.0.153-header-update-apk
           path: project/native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
