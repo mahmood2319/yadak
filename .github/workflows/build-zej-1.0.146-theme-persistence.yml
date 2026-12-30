@@ -5264,8 +5264,8 @@ jobs:
               raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
           p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
-          assert 'versionCode 152' in check and 'versionName "1.0.152"' in check
-          print('ZEJ_VERSION_1_0_150')
+          assert 'versionCode 155' in check and 'versionName "1.0.155"' in check
+          print('ZEJ_VERSION_1_0_155')
           PY
 
       - name: Build isolated Zej 1.0.155 recovery APK
