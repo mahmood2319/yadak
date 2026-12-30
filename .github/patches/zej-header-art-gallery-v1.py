@@ -175,6 +175,7 @@ function findSettingsRoot(){
 }
 function mountSettings(){
  const root=findSettingsRoot();if(!root)return false;
+ const oldSkinSetting=root.querySelector("#zejHeaderSkinSetting");if(oldSkinSetting)oldSkinSetting.remove();
  let open=root.querySelector("#zejArtOpen");
  if(!open){
   open=document.createElement("button");open.id="zejArtOpen";open.type="button";open.textContent="🖼 انتخاب تصویر سربرگ";
@@ -210,7 +211,7 @@ function polishHeader(){
  const owl=[...h.querySelectorAll("img,svg")].find(el=>/owl|hoot|jugh|چغد|جغد/i.test((el.getAttribute("alt")||"")+" "+(el.getAttribute("title")||"")+" "+(el.getAttribute("src")||"")+" "+(el.getAttribute("class")||"")));
  const reminder=[...document.querySelectorAll("button,[role='button'],a")].find(el=>/یادآور\s*جدید/.test((el.innerText||el.textContent||"").trim()));
  if(owl&&reminder&&!reminder.querySelector(".zej-reminder-owl")){const icon=owl.cloneNode(true);icon.classList.add("zej-reminder-owl");icon.removeAttribute("id");reminder.prepend(icon);owl.style.setProperty("display","none","important");}
- const weather=[...document.querySelectorAll("h1,h2,h3,h4,button,div,section,article")].filter(el=>{const t=(el.innerText||"").trim();return t.length>0&&t.length<100&&t.includes("هواشناسی")&&t.includes("چهار فصل")}).sort((x,y)=>(x.innerText||"").length-(y.innerText||"").length)[0];
+ const weather=[...document.querySelectorAll("h1,h2,h3,h4,button,div,section,article")].filter(el=>{const t=(el.innerText||"").trim();return t.length>0&&t.length<100&&t.includes("هواشناسی")&&/چهار\\s*فصل/.test(t)}).sort((x,y)=>(x.innerText||"").length-(y.innerText||"").length)[0];
  if(weather){weather.textContent=(weather.textContent||"").replace(/\s*و?\s*چهار فصل\s*/," ").trim();weather.classList.add("zej-weather-compact");}
 }
 function init(){
