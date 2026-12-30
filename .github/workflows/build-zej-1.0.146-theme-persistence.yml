@@ -5303,7 +5303,7 @@ jobs:
               raise SystemExit(f'Expected one versionCode and versionName; found {code_count}, {name_count}')
           p.write_text('\n'.join(out)+'\n',encoding='utf-8')
           check=p.read_text(encoding='utf-8')
-          assert 'versionCode 153' in check and 'versionName "1.0.153"' in check
+          assert 'versionCode 154' in check and 'versionName "1.0.154"' in check
           print('ZEJ_VERSION_1_0_154')
           PY
 
