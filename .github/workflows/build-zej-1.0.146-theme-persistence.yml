@@ -5274,6 +5274,9 @@ jobs:
       - name: Move weather location controls into app settings and improve header effects
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin fix/zej-1.0.154-weather-settings-header-effects
+          git show FETCH_HEAD:.github/patches/zej-weather-settings-header-effects-v1.py > .github/patches/zej-weather-settings-header-effects-v1.py
+          test -s .github/patches/zej-weather-settings-header-effects-v1.py
           python3 .github/patches/zej-weather-settings-header-effects-v1.py
           python3 - <<'PY'
           from pathlib import Path
