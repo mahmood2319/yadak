@@ -6,7 +6,7 @@ targets=[Path("project/index.html"),base/"assets/index.html"]
 marker="ZEJ_HEADER_SEASONS_EFFECTS_FIX_V1"
 css=r"""
 /* ZEJ_HEADER_SEASONS_EFFECTS_FIX_V1: always paint the seasonal header and keep effects above either background. */
-.app>header[data-zej-header-mode="seasons"]{
+.app>header{position:relative!important;isolation:isolate!important;overflow:hidden!important;}\n.app>header[data-zej-header-mode="seasons"]{
  background-color:#dcefdc!important;
  background-image:linear-gradient(125deg,#dcefdc 0%,#d9eaf4 48%,#f8e6d1 100%)!important;
  background-repeat:no-repeat!important;background-size:cover!important;
