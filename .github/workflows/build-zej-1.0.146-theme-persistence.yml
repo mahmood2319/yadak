@@ -4422,13 +4422,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/zej-dua-source project/native-android/app/src/main/assets
-          curl -fL --retry 3 --retry-delay 2 \
+          if curl -fL --retry 2 --retry-delay 2 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17920388413/zip" \
-            -o /tmp/zej-dua-source/source.zip
-          unzip -tq /tmp/zej-dua-source/source.zip
-          unzip -p /tmp/zej-dua-source/source.zip native-android/app/src/main/assets/dua-library.js > project/native-android/app/src/main/assets/dua-library.js
+            -o /tmp/zej-dua-source/source.zip; then
+            unzip -tq /tmp/zej-dua-source/source.zip
+            unzip -p /tmp/zej-dua-source/source.zip native-android/app/src/main/assets/dua-library.js > project/native-android/app/src/main/assets/dua-library.js
+          else
+            echo "Archived dua artifact is unavailable; rebuilding the same offline library from its checked-in attributed source fetcher."
+            python3 -m venv /tmp/zej-dua-venv
+            /tmp/zej-dua-venv/bin/pip install --disable-pip-version-check beautifulsoup4
+            /tmp/zej-dua-venv/bin/python .github/scripts/fetch-zej-mafatih-sahifa.py
+          fi
           test -s project/native-android/app/src/main/assets/dua-library.js
           python3 - <<'PY'
           from pathlib import Path
