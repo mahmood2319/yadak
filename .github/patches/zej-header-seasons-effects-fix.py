@@ -189,3 +189,111 @@ for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, 
             raise SystemExit(f"Inline JavaScript syntax error in script {i}: {result.stderr}")
 TARGET.write_text(html, encoding="utf-8")
 print("ZEJ_HEADER_SEASONS_AND_LIVE_WEATHER_EFFECTS_V2_APPLIED", TARGET)
+
+
+# V3 interaction patch: consolidate header image selection and isolate adhan toggles.
+from pathlib import Path
+import re, subprocess, tempfile
+
+TARGET = Path("project/native-android/app/src/main/assets/index.html")
+MARKER = "ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3"
+
+JS = r"""
+/* ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3 */
+(function(){
+ "use strict";
+ if(window.__zejHeaderSettingsInteractionFixV3)return;
+ window.__zejHeaderSettingsInteractionFixV3=true;
+
+ function removeLockReminderSetting(){
+  const root=document.getElementById("settings");
+  if(!root)return;
+  const phrases=["نمایش یادآورهای روی قفل صفحه","نمایش یادآورها روی قفل صفحه","یادآورهای روی صفحه قفل"];
+  root.querySelectorAll("label,.field,.stat,div").forEach(node=>{
+   if(node.dataset.zejLockReminderRemoved==="1")return;
+   const text=(node.innerText||node.textContent||"").replace(/\s+/g," ").trim();
+   if(!text||text.length>150||!phrases.some(p=>text.includes(p)))return;
+   const check=node.matches("label")?node.querySelector('input[type="checkbox"]'):node.querySelector('input[type="checkbox"]');
+   if(!check)return;
+   const wrapper=node.closest(".field,.stat")||node;
+   if(wrapper.id==="adhanPanel"||wrapper.closest("#adhanPanel"))return;
+   wrapper.remove();
+  });
+ }
+
+ function relocateImagePicker(){
+  const prayer=document.getElementById("prayer");
+  if(prayer){
+   prayer.querySelectorAll("button,a,label,[role='button']").forEach(node=>{
+    const text=(node.innerText||node.textContent||"").replace(/\s+/g," ").trim();
+    if(/انتخاب\s*تصویر\s*(سربرگ)?/i.test(text)){
+     const wrapper=node.closest(".field,.stat")||node;
+     if(wrapper.querySelector?.("#zejArtFile"))return;
+     wrapper.remove();
+    }
+   });
+  }
+  const box=document.getElementById("zejHeaderIndependentControls");
+  const mode=box?.querySelector("#zejHeaderMode");
+  const picker=document.getElementById("zejArtOpen");
+  if(!box||!mode||!picker)return;
+  if(picker.parentElement!==box)mode.insertAdjacentElement("afterend",picker);
+  picker.type="button";
+  picker.textContent="🖼 انتخاب تصویر از گوشی";
+  picker.style.cssText="display:block;width:100%;min-height:44px;margin:8px 0 2px;padding:10px 14px;border:1px solid #9fb6c5;border-radius:12px;background:linear-gradient(120deg,#edf5f4,#e5edf8);color:#263c4a;font:700 14px inherit;cursor:pointer";
+  picker.onclick=()=>document.getElementById("zejArtShade")?.classList.add("open");
+ }
+
+ function keepAdhanTogglesOnPage(){
+  const panel=document.getElementById("adhanPanel");
+  if(!panel||panel.__zejNoNavigateV3)return;
+  panel.__zejNoNavigateV3=true;
+  const ids=new Set(["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"]);
+  panel.addEventListener("click",event=>{
+   const target=event.target;
+   let input=target?.matches?.('input[type="checkbox"]')?target:null;
+   if(!input&&target?.closest)input=target.closest("label")?.querySelector('input[type="checkbox"]')||null;
+   if(input&&ids.has(input.id))event.stopPropagation();
+  },true);
+  panel.addEventListener("change",event=>{
+   if(ids.has(event.target?.id))event.stopPropagation();
+  },true);
+ }
+
+ function mount(){
+  relocateImagePicker();
+  removeLockReminderSetting();
+  keepAdhanTogglesOnPage();
+ }
+ function start(){
+  mount();
+  const observer=new MutationObserver(mount);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+ else start();
+})();
+"""
+
+if not TARGET.exists():
+    raise SystemExit("APK-extracted Zej index.html was not found")
+html = TARGET.read_text(encoding="utf-8")
+if MARKER in html:
+    raise SystemExit("V3 patch already exists; refusing to duplicate it")
+if "</body>" not in html:
+    raise SystemExit("HTML document structure is incomplete")
+html = html.replace("</body>", "<script>" + JS + "</script></body>", 1)
+for token in [MARKER, "zejHeaderIndependentControls", "zejArtOpen", "adhanFajr", "stopPropagation", "نمایش یادآورهای روی قفل صفحه"]:
+    if token not in html:
+        raise SystemExit("Missing required feature marker: " + token)
+for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)):
+    if not src.strip():
+        continue
+    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
+        f.write(src)
+        f.flush()
+        result = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+        if result.returncode:
+            raise SystemExit(f"Inline JavaScript syntax error in script {i}: {result.stderr}")
+TARGET.write_text(html, encoding="utf-8")
+print("ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3_APPLIED", TARGET)
