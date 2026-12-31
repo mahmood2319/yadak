@@ -32,12 +32,12 @@ JS = r"""
  }
  function makeParticles(){
   particles=[];
-  const count=effect==="rain"?75:effect==="storm"?105:effect==="snow"?58:effect==="leaves"?20:effect==="wind"?22:0;
+  const count=effect==="rain"?75:effect==="storm"?105:effect==="snow"?58:effect==="leaves"?32:effect==="wind"?34:0;
   for(let i=0;i<count;i++){
    if(effect==="rain"||effect==="storm")particles.push({x:rand(-20,w+20),y:rand(-h,h),len:rand(10,25),speed:rand(390,690),drift:rand(65,145),alpha:rand(.22,.65),thick:rand(.65,1.35)});
    else if(effect==="snow")particles.push({x:rand(0,w),y:rand(0,h),r:rand(1,3.4),speed:rand(18,62),drift:rand(7,32),phase:rand(0,Math.PI*2),alpha:rand(.5,.95)});
-   else if(effect==="leaves")particles.push({x:rand(-20,w+20),y:rand(-h,h),size:rand(7,15),speed:rand(24,68),drift:rand(22,90),phase:rand(0,Math.PI*2),rot:rand(0,Math.PI*2),color:["#c66b32","#e4a33e","#a94e32","#d5bd55","#8c6336"][i%5]});
-   else particles.push({x:rand(-w,w),y:rand(0,h),len:rand(24,75),speed:rand(55,135),phase:rand(0,Math.PI*2),alpha:rand(.08,.25)});
+   else if(effect==="leaves")particles.push({x:rand(-20,w+20),y:rand(-h,h),size:rand(11,20),speed:rand(38,92),drift:rand(35,120),phase:rand(0,Math.PI*2),rot:rand(0,Math.PI*2),color:["#c66b32","#e4a33e","#a94e32","#d5bd55","#8c6336"][i%5]});
+   else particles.push({x:rand(-w,w),y:rand(0,h),len:rand(42,115),speed:rand(75,175),phase:rand(0,Math.PI*2),alpha:rand(.32,.62)});
   }
  }
  function bolt(){
@@ -55,8 +55,8 @@ JS = r"""
  }
  function drawLeaf(p){
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(p.size/12,p.size/12);
-  ctx.fillStyle=p.color;ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(0,-9);ctx.bezierCurveTo(10,-7,11,4,0,10);ctx.bezierCurveTo(-10,4,-10,-7,0,-9);ctx.fill();
-  ctx.strokeStyle="rgba(75,48,26,.55)";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,9);ctx.moveTo(0,-1);ctx.lineTo(5,-4);ctx.moveTo(0,3);ctx.lineTo(-5,0);ctx.stroke();ctx.restore();
+  ctx.fillStyle=p.color;ctx.globalAlpha=.98;ctx.shadowColor="rgba(40,30,20,.65)";ctx.shadowBlur=4;ctx.beginPath();ctx.moveTo(0,-9);ctx.bezierCurveTo(10,-7,11,4,0,10);ctx.bezierCurveTo(-10,4,-10,-7,0,-9);ctx.fill();
+  ctx.strokeStyle="rgba(65,42,24,.85)";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,9);ctx.moveTo(0,-1);ctx.lineTo(5,-4);ctx.moveTo(0,3);ctx.lineTo(-5,0);ctx.stroke();ctx.restore();
  }
  function tick(now){
   if(!ctx||!layer||!layer.isConnected||document.hidden||reduced()){frame=0;return;}
@@ -70,12 +70,12 @@ JS = r"""
     ctx.strokeStyle=g;ctx.lineWidth=p.thick;ctx.beginPath();ctx.moveTo(p.x,p.y-p.len);ctx.lineTo(p.x+p.drift*.035,p.y);ctx.stroke();
    });
    if(effect==="storm"){
-    if(now-lastFlash>rand(4200,8500))bolt();
+    if(now-lastFlash>rand(1800,3600))bolt();
     if(flash>0){ctx.fillStyle="rgba(226,240,255,"+(flash*.16)+")";ctx.fillRect(0,0,w,h);drawBolt();flash*=.82;if(flash<.04)flash=0;}
    }
   }else if(effect==="snow"){
    particles.forEach(p=>{p.phase+=dt*.9;p.x+=Math.sin(p.phase)*p.drift*dt;p.y+=p.speed*dt;if(p.y>h+6){p.y=-6;p.x=rand(0,w)}
-    ctx.beginPath();ctx.fillStyle="rgba(255,255,255,"+p.alpha+")";ctx.shadowColor="#fff";ctx.shadowBlur=p.r*2.5;ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.fillStyle="rgba(255,255,255,"+p.alpha+")";ctx.strokeStyle="rgba(80,115,145,.8)";ctx.lineWidth=.8;ctx.shadowColor="rgba(255,255,255,.95)";ctx.shadowBlur=p.r*2.8;ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
    });
   }else if(effect==="leaves"){
    particles.forEach(p=>{p.phase+=dt*1.4;p.y+=p.speed*dt;p.x+=(Math.sin(p.phase)*p.drift+gust*30)*dt;p.rot+=dt*rand(.8,1.8);if(p.y>h+24){p.y=-18;p.x=rand(0,w)}
@@ -83,7 +83,7 @@ JS = r"""
    });
   }else if(effect==="wind"){
    particles.forEach(p=>{p.x+=p.speed*dt;p.phase+=dt*1.8;if(p.x>w+100){p.x=-p.len-rand(0,100);p.y=rand(0,h)}
-    ctx.strokeStyle="rgba(242,250,255,"+p.alpha+")";ctx.lineWidth=rand(.7,1.4);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(p.x+p.len*.45,p.y+Math.sin(p.phase)*9,p.x+p.len,p.y+Math.sin(p.phase+1)*5);ctx.stroke();
+    ctx.strokeStyle="rgba(225,242,255,"+p.alpha+")";ctx.lineWidth=rand(1.3,2.5);ctx.shadowColor="rgba(210,235,255,.8)";ctx.shadowBlur=5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(p.x+p.len*.45,p.y+Math.sin(p.phase)*13,p.x+p.len,p.y+Math.sin(p.phase+1)*8);ctx.stroke();ctx.shadowBlur=0;
    });
   }
   frame=requestAnimationFrame(tick);
