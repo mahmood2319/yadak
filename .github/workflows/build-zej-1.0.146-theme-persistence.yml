@@ -5241,7 +5241,7 @@ jobs:
       - name: Apply isolated header seasons and home weather changes
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin fix/zej-1.0.153-header-seasons-home-weather
+          git fetch --no-tags --depth=1 origin fix/zej-1.0.153-home-weather-only
           mkdir -p .github/patches
           git show FETCH_HEAD:.github/patches/zej-header-seasons-home-weather-v1.py > .github/patches/zej-header-seasons-home-weather-v1.py
           python3 .github/patches/zej-header-seasons-home-weather-v1.py
