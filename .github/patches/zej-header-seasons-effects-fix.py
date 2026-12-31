@@ -138,20 +138,17 @@ html = html.replace('<option value="seasons">🌸 چهار فصل (پیش‌فر
 html = html.replace('هر زمان خواستی می‌توانی بین منظرهٔ چهار فصل و وضعیت واقعی هوای شهر انتخاب‌شده جابه‌جا شوی.',
                     'نمای سربرگ را بین چهار فصل و تصویر دلخواه عوض کن؛ هواشناسی همیشه جداگانه زیر سربرگ نمایش داده می‌شود.', 1)
 # Remove weather as a display-mode choice; weather remains visible independently.
-html = re.sub(r'function yadakHomeDisplayMode[(][)][{][^}]*[}]', 'function yadakHomeDisplayMode(){try{return localStorage.getItem(ZEJ_HOME_DISPLAY_KEY)==="photo"?"photo":"seasons"}catch(e){return "seasons"}}', html, count=1)
+html = re.sub(r'function yadakHomeDisplayMode[(][)][{][^}]*[}]',
               'function yadakHomeDisplayMode(){try{return localStorage.getItem(ZEJ_HOME_DISPLAY_KEY)==="photo"?"photo":"seasons"}catch(e){return "seasons"}}', html, count=1)
-html = re.sub(r'function yadakHomeDisplayApply[(][)][{][^}]*[}]', 'function yadakHomeDisplayApply(){const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),select=$("homeDisplayMode");if(slider){slider.style.display="";slider.classList.toggle("header-photo-mode",mode==="photo");}if(select&&select.value!==mode)select.value=mode;yadakSeasonApplyUserImage();yadakSeasonTimerSync();}', html, count=1)
-              'function yadakHomeDisplayApply(){const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),select=$("homeDisplayMode");if(slider){slider.style.display="";slider.classList.toggle("header-photo-mode",mode==="photo");}if(select&&select.value!==mode)select.value=mode;yadakSeasonApplyUserImage();yadakSeasonTimerSync();}', html, count=1)
-html = re.sub(r'function yadakHomeDisplaySet[(]mode[)][{][\\s\\S]*?(?=\\nfunction yadakHomeDisplayInit)', 'function yadakHomeDisplaySet(mode){const chosen=mode==="photo"?"photo":"seasons";try{localStorage.setItem(ZEJ_HOME_DISPLAY_KEY,chosen)}catch(e){}yadakHomeDisplayApply();if(chosen==="photo"&&!settings.seasonImage)toast("ابتدا تصویر دلخواه را از تنظیمات سربرگ انتخاب کن.");}\n', html, count=1)
-              'function yadakHomeDisplaySet(mode){const chosen=mode==="photo"?"photo":"seasons";try{localStorage.setItem(ZEJ_HOME_DISPLAY_KEY,chosen)}catch(e){}yadakHomeDisplayApply();if(chosen==="photo"&&!settings.seasonImage)toast("ابتدا تصویر دلخواه را از تنظیمات سربرگ انتخاب کن.");}', html, count=1)
-html = re.sub(r'function yadakHomeWeatherMessage\\(message\\)\\{',
-              'function yadakHomeWeatherMessage(message){', html, count=1)
-html = re.sub(r'function yadakSeasonApplyUserImage[(][)][{][^}]*[}]', 'function yadakSeasonApplyUserImage(){const slider=$("seasonSlider"),layer=$("seasonUserImage");if(!slider||!layer)return;const photoMode=yadakHomeDisplayMode()==="photo",src=photoMode?(settings.seasonImage||""):"";slider.classList.toggle("has-user-image",!!src);layer.style.backgroundImage=src?\'url("\'+src+\'")\':"none";slider.classList.toggle("header-photo-mode",photoMode);if($("seasonImageInfo"))$("seasonImageInfo").textContent=src?"تصویر دلخواه سربرگ فعال است؛ افکت‌ها روی آن اجرا می‌شوند.":"برای حالت تصویر، عکس دلخواه را انتخاب کن؛ افکت‌ها روی عکس هم اجرا می‌شوند.";}', html, count=1)
-              'function yadakSeasonApplyUserImage(){const slider=$("seasonSlider"),layer=$("seasonUserImage");if(!slider||!layer)return;const photoMode=yadakHomeDisplayMode()==="photo",src=photoMode?(settings.seasonImage||""):"";slider.classList.toggle("has-user-image",!!src);layer.style.backgroundImage=src?\'url("\'+src+\'")\':"none";slider.classList.toggle("header-photo-mode",photoMode);if($("seasonImageInfo"))$("seasonImageInfo").textContent=src?"تصویر دلخواه سربرگ فعال است؛ افکت‌ها روی آن اجرا می‌شوند.":"برای حالت تصویر، عکس دلخواه را انتخاب کن؛ افکت‌ها روی عکس هم اجرا می‌شوند.";}',
+html = re.sub(r'function yadakHomeDisplayApply[(][)][{][\\s\\S]*?(?=function yadakHomeDisplaySet)',
+              'function yadakHomeDisplayApply(){const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),select=$("homeDisplayMode");if(slider){slider.style.display="";slider.classList.toggle("header-photo-mode",mode==="photo");}if(select&&select.value!==mode)select.value=mode;yadakSeasonApplyUserImage();yadakSeasonTimerSync();}\\n',
               html, count=1)
-html = html.replace('if(slider)slider.style.display=mode==="seasons"?"":"none";\\n if(weather)weather.style.display=mode==="weather"?"":"none";', 'if(slider)slider.style.display="";\\n if(weather)weather.style.display="";', 1)
-                    'if(slider)slider.style.display="";\\n if(weather)weather.style.display="";', 1)
-
+html = re.sub(r'function yadakHomeDisplaySet[(]mode[)][{][\\s\\S]*?(?=function yadakHomeDisplayInit)',
+              'function yadakHomeDisplaySet(mode){const chosen=mode==="photo"?"photo":"seasons";try{localStorage.setItem(ZEJ_HOME_DISPLAY_KEY,chosen)}catch(e){}yadakHomeDisplayApply();if(chosen==="photo"&&!settings.seasonImage)toast("ابتدا تصویر دلخواه را از تنظیمات سربرگ انتخاب کن.");}\\n',
+              html, count=1)
+html = re.sub(r'function yadakSeasonApplyUserImage[(][)][{][^}]*[}]',
+              'function yadakSeasonApplyUserImage(){const slider=$("seasonSlider"),layer=$("seasonUserImage");if(!slider||!layer)return;const photoMode=yadakHomeDisplayMode()==="photo",src=photoMode?(settings.seasonImage||""):"";slider.classList.toggle("has-user-image",!!src);layer.style.backgroundImage=src?\'url(" + src + ")\':"none";slider.classList.toggle("header-photo-mode",photoMode);if($("seasonImageInfo"))$("seasonImageInfo").textContent=src?"تصویر دلخواه سربرگ فعال است؛ افکت‌ها روی آن اجرا می‌شوند.":"برای حالت تصویر، عکس دلخواه را انتخاب کن؛ افکت‌ها روی عکس هم اجرا می‌شوند.";}',
+              html, count=1)
 if MARKER in html:
     raise SystemExit("Realistic weather patch already exists; refusing to duplicate it")
 if 'id="seasonSlider"' not in html or 'id="seasonWeather"' not in html:
