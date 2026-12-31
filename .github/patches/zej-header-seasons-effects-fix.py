@@ -93,7 +93,7 @@ JS = r"""
   const slider=document.getElementById("seasonSlider");
   layer=document.getElementById("seasonWeather");
   if(!slider||!layer)return;
-  const chosen=(window.settings&&window.settings.seasonEffect)||"auto";
+  const chosen=(typeof settings!=="undefined"&&settings.seasonEffect)||"auto";
   effect=chosen==="auto"?(document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="winter"?"snow":document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="autumn"?"leaves":document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="spring"?"rain":"none"):chosen;
   layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");
   stop();
