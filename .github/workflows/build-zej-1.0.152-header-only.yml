@@ -1,5 +1,5 @@
 # Re-run after the observer-loop and seasonal-scene correction (2026-12-31)
-name: Patch Zej 1.0.152 header only (countdown test identity)
+name: Patch Zej 1.0.152 realistic four-season weather effects
 
 on:
   workflow_dispatch:
@@ -65,14 +65,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/patches/zej-header-seasons-effects-fix.py
-          grep -q 'ZEJ_HEADER_SEASONS_EFFECTS_FIX_V2' project/native-android/app/src/main/assets/index.html
-          grep -q 'yadakHomeWeatherRender' project/native-android/app/src/main/assets/index.html
-          grep -q 'data-zej-header-mode' project/native-android/app/src/main/assets/index.html
-          grep -q 'season-landscape spring' project/native-android/app/src/main/assets/index.html
-          grep -q 'انتخاب خودکار فصل بر اساس تاریخ شمسی' project/native-android/app/src/main/assets/index.html
-          grep -q 'zejWeatherEffectToggle' project/native-android/app/src/main/assets/index.html
-          ! grep -q 'ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3' project/native-android/app/src/main/assets/index.html
-          ! grep -q 'removeLockReminderSetting' project/native-android/app/src/main/assets/index.html
+          grep -q 'ZEJ_REALISTIC_SEASON_WEATHER_V1' project/native-android/app/src/main/assets/index.html
+          grep -q 'id="seasonSlider"' project/native-android/app/src/main/assets/index.html
+          grep -q 'id="seasonWeather"' project/native-android/app/src/main/assets/index.html
+          grep -q 'data-season-index="0"' project/native-android/app/src/main/assets/index.html
+          grep -q 'data-season-index="1"' project/native-android/app/src/main/assets/index.html
+          grep -q 'data-season-index="2"' project/native-android/app/src/main/assets/index.html
+          grep -q 'data-season-index="3"' project/native-android/app/src/main/assets/index.html
+          grep -q 'value="storm"' project/native-android/app/src/main/assets/index.html
+          grep -q 'value="wind"' project/native-android/app/src/main/assets/index.html
 
       - name: Replace only assets/index.html and verify the application payload
         run: |
