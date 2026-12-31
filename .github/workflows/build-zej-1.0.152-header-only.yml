@@ -200,10 +200,10 @@ jobs:
             apksigner sign --ks work/zej-release.keystore --ks-key-alias "$ZEJ_KEY_ALIAS" --ks-pass "pass:$ZEJ_KEYSTORE_PASSWORD" --key-pass "pass:$ZEJ_KEY_PASSWORD" --out work/zej-1.0.153-home-visual.apk work/zej-1.0.153-home-visual-aligned.apk
           else
             keytool -genkeypair -v -keystore work/zej-debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-            apksigner sign --ks work/zej-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out work/zej-1.0.152-header-fix.apk work/zej-1.0.152-header-aligned.apk
+            apksigner sign --ks work/zej-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out work/zej-1.0.153-home-visual.apk work/zej-1.0.153-home-visual-aligned.apk
           fi
-          apksigner verify --verbose --print-certs work/zej-1.0.152-header-fix.apk | tee work/final-signature.txt
-          aapt dump badging work/zej-1.0.152-header-fix.apk | tee work/final-badging.txt
+          apksigner verify --verbose --print-certs work/zej-1.0.153-home-visual.apk | tee work/final-signature.txt
+          aapt dump badging work/zej-1.0.153-home-visual.apk | tee work/final-badging.txt
           grep -q "package: name='ir.yadak.app.countdown.test'" work/final-badging.txt
           grep -q "versionCode='153'" work/final-badging.txt
           grep -q "versionName='1.0.153'" work/final-badging.txt
