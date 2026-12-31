@@ -53,8 +53,8 @@ jobs:
           test -n "$APK"
           aapt dump badging "$APK" | tee work/original-badging.txt
           grep -q "package: name='ir.yadak.app.countdown.test'" work/original-badging.txt
-          grep -q "versionCode='153'" work/original-badging.txt
-          grep -q "versionName='1.0.153'" work/original-badging.txt
+          grep -q "versionCode='152'" work/original-badging.txt
+          grep -q "versionName='1.0.152'" work/original-badging.txt
           apksigner verify --verbose --print-certs "$APK" | tee work/original-signature.txt
           unzip -p "$APK" assets/index.html > project/native-android/app/src/main/assets/index.html
           unzip -Z1 "$APK" | grep -q '^classes.dex$'
