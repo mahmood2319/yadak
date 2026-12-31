@@ -5274,6 +5274,10 @@ jobs:
       - name: Improve home weather visuals only — keep header untouched
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin fix/zej-1.0.153-home-weather-only
+          mkdir -p .github/patches
+          git show FETCH_HEAD:.github/patches/zej-home-weather-only-v1.py > .github/patches/zej-home-weather-only-v1.py
+          test -s .github/patches/zej-home-weather-only-v1.py
           python3 .github/patches/zej-home-weather-only-v1.py
           python3 - <<'PY'
           from pathlib import Path
