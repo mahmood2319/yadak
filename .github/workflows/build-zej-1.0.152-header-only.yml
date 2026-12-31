@@ -183,11 +183,11 @@ jobs:
               assert set(changed)=={'AndroidManifest.xml','assets/index.html'}, f'Unexpected changed payload entries: {changed}'
               print('ONLY_CHANGED_APPLICATION_PAYLOAD_ENTRIES',','.join(changed))
               manifest=b.read('AndroidManifest.xml')
-              assert '1.0.153'.encode('utf-16le') in manifest
+              assert '1.0.154'.encode('utf-16le') in manifest
           PY
           python3 - <<'PY'
           import zipfile
-          src='work/zej-1.0.153-home-visual-unsigned.apk'
+          src='work/zej-1.0.154-home-visual-unsigned.apk'
           dst='work/zej-1.0.154-home-visual-clean-unsigned.apk'
           with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst,'w') as zout:
               for info in zin.infolist():
@@ -196,7 +196,7 @@ jobs:
                   if n=='META-INF/MANIFEST.MF': continue
                   zout.writestr(info,zin.read(info.filename))
           PY
-          zipalign -f 4 work/zej-1.0.153-home-visual-clean-unsigned.apk work/zej-1.0.154-home-visual-aligned.apk
+          zipalign -f 4 work/zej-1.0.154-home-visual-clean-unsigned.apk work/zej-1.0.154-home-visual-aligned.apk
 
       - name: Sign and verify package metadata and signing compatibility
         env:
@@ -208,13 +208,13 @@ jobs:
           set -euo pipefail
           if [ -n "${ZEJ_KEYSTORE_BASE64:-}" ]; then
             echo "$ZEJ_KEYSTORE_BASE64" | base64 -d > work/zej-release.keystore
-            apksigner sign --ks work/zej-release.keystore --ks-key-alias "$ZEJ_KEY_ALIAS" --ks-pass "pass:$ZEJ_KEYSTORE_PASSWORD" --key-pass "pass:$ZEJ_KEY_PASSWORD" --out work/zej-1.0.154-home-visual.apk work/zej-1.0.153-home-visual-aligned.apk
+            apksigner sign --ks work/zej-release.keystore --ks-key-alias "$ZEJ_KEY_ALIAS" --ks-pass "pass:$ZEJ_KEYSTORE_PASSWORD" --key-pass "pass:$ZEJ_KEY_PASSWORD" --out work/zej-1.0.154-home-visual.apk work/zej-1.0.154-home-visual-aligned.apk
           else
             keytool -genkeypair -v -keystore work/zej-debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-            apksigner sign --ks work/zej-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out work/zej-1.0.153-home-visual.apk work/zej-1.0.153-home-visual-aligned.apk
+            apksigner sign --ks work/zej-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out work/zej-1.0.154-home-visual.apk work/zej-1.0.154-home-visual-aligned.apk
           fi
-          apksigner verify --verbose --print-certs work/zej-1.0.153-home-visual.apk | tee work/final-signature.txt
-          aapt dump badging work/zej-1.0.153-home-visual.apk | tee work/final-badging.txt
+          apksigner verify --verbose --print-certs work/zej-1.0.154-home-visual.apk | tee work/final-signature.txt
+          aapt dump badging work/zej-1.0.154-home-visual.apk | tee work/final-badging.txt
           grep -q "package: name='ir.yadak.app.countdown.test'" work/final-badging.txt
           grep -q "versionCode='154'" work/final-badging.txt
           grep -q "versionName='1.0.154'" work/final-badging.txt
@@ -234,6 +234,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Zej-1.0.154-weather-readable-test
-          path: work/zej-1.0.153-home-visual.apk
+          path: work/zej-1.0.154-home-visual.apk
           if-no-files-found: error
           retention-days: 14
