@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build-zej-1.0.146-theme-persistence.yml'
       - '.github/patches/zej-prayer-countdown-dedicated-screen.py'
   push:
-    branches: [main, design/zej-premium-aurora-redesign, fix/zej-1.0.153-header-seasons-home-weather]
+    branches: [main, design/zej-premium-aurora-redesign, fix/zej-1.0.153-header-seasons-home-weather, fix/zej-1.0.153-home-weather-only]
 
 permissions:
   contents: read
@@ -5269,6 +5269,24 @@ jobs:
               s=s[:m.start(1)]+m.group(1)+'.preview153'+s[m.end(1):]
           p.write_text(s,encoding='utf-8')
           print('PREVIEW_APP_ID_ISOLATED')
+          PY
+
+      - name: Improve home weather visuals only — keep header untouched
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-home-weather-only-v1.py
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path('project/native-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          marker='id="zej-home-weather-only"'
+          if marker not in h: raise SystemExit('Weather-only style marker missing')
+          start=h.index('<style id="zej-home-weather-only">')
+          end=h.index('</style>',start)+8
+          block=h[start:end]
+          if '#homeWeatherCard' not in block: raise SystemExit('Home weather selector missing')
+          if '.app>header' in block or 'season-' in block or 'zej-header' in block:
+              raise SystemExit('Weather patch unexpectedly references header selectors')
+          print('HOME_WEATHER_ONLY_SCOPE_VALIDATED')
           PY
 
       - name: Set Zej version to 1.0.153 with header seasons and home weather
