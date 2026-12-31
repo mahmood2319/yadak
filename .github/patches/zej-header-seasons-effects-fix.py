@@ -168,8 +168,15 @@ JS = r"""
   if(reset&&!reset.__zejBoundV2){reset.__zejBoundV2=true;reset.addEventListener("click",()=>setTimeout(applyMode,0))}
  }
  function start(){
-  mountControl();applyMode();applyWeather(read(WEATHER,"rain"));
-  /* No observers on live settings/weather subtrees: their own UI writes must not retrigger patch logic. */
+  const mountWhenReady=()=>{mountControl();applyMode();applyWeather(read(WEATHER,"rain"))};
+  if(document.getElementById("settings"))mountWhenReady();
+  else{
+   const observer=new MutationObserver(()=>{
+    if(document.getElementById("settings")){observer.disconnect();mountWhenReady()}
+   });
+   observer.observe(document.body,{childList:true,subtree:true});
+  }
+  /* No observers on live settings/weather subtrees: only a one-shot wait for the settings root is allowed. */
   window.addEventListener("storage",e=>{if(e.key===MODE||e.key===PHOTO)applyMode()});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
@@ -278,15 +285,12 @@ JS = r"""
   keepAdhanTogglesOnPage();
  }
  function start(){
-  const settings=document.getElementById("settings");
-  const prayer=document.getElementById("prayer");
-  if(settings||prayer){mount();return;}
-  /* If panels are created lazily, watch only until both panel roots exist, then disconnect before mutating them. */
+  const ready=()=>!!document.getElementById("settings")&&!!document.getElementById("prayer");
+  mount();
+  if(ready())return;
+  /* One temporary observer waits for any missing panel root; it disconnects as soon as both exist. */
   const observer=new MutationObserver(()=>{
-   if(document.getElementById("settings")&&document.getElementById("prayer")){
-    observer.disconnect();
-    mount();
-   }
+   if(ready()){observer.disconnect();mount()}
   });
   observer.observe(document.body,{childList:true,subtree:true});
  }
