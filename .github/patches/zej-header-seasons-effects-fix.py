@@ -2,7 +2,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 
 TARGET = Path("project/native-android/app/src/main/assets/index.html")
-MARKER = "ZEJ_HEADER_SEASONS_EFFECTS_FIX_V3"
+MARKER = "ZEJ_HEADER_SEASONS_EFFECTS_FIX_V2"
 
 CSS = r"""
 /* ZEJ_HEADER_SEASONS_EFFECTS_FIX_V2 */
@@ -209,7 +209,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 
 TARGET = Path("project/native-android/app/src/main/assets/index.html")
-MARKER = "ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V4"
+MARKER = "ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3"
 
 JS = r"""
 /* ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3 */
