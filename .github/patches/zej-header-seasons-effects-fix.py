@@ -110,7 +110,9 @@ JS = r"""
  window.yadakSeasonApplyEffect=render;
  window.setSeasonEffect=function(value){
   if(!["rain","snow","wind","leaves","storm","none"].includes(value))value="rain";
-  if(window.settings){window.settings.seasonEffect=value;if(typeof window.saveData==="function")window.saveData();}
+  // The app declares settings/saveData as top-level lexical bindings, not window properties.
+  // Write through the same bindings used by the original app so the chosen effect really changes and persists.
+  try{settings.seasonEffect=value;if(typeof saveData==="function")saveData();}catch(err){console.error("ZEJ effect setting could not be saved",err);}
   render();
  };
  // Re-apply immediately when the selected header photo or its layout changes.
