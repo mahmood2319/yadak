@@ -69,9 +69,10 @@ jobs:
           grep -q 'yadakHomeWeatherRender' project/native-android/app/src/main/assets/index.html
           grep -q 'data-zej-header-mode' project/native-android/app/src/main/assets/index.html
           grep -q 'season-landscape spring' project/native-android/app/src/main/assets/index.html
-          grep -q 'ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3' project/native-android/app/src/main/assets/index.html
-          grep -q 'stopPropagation' project/native-android/app/src/main/assets/index.html
-          grep -q 'zejHeaderIndependentControls' project/native-android/app/src/main/assets/index.html
+          grep -q 'انتخاب خودکار فصل بر اساس تاریخ شمسی' project/native-android/app/src/main/assets/index.html
+          grep -q 'zejWeatherEffectToggle' project/native-android/app/src/main/assets/index.html
+          ! grep -q 'ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3' project/native-android/app/src/main/assets/index.html
+          ! grep -q 'removeLockReminderSetting' project/native-android/app/src/main/assets/index.html
 
       - name: Replace only assets/index.html and verify the application payload
         run: |
