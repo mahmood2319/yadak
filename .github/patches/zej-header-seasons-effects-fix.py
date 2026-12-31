@@ -174,7 +174,7 @@ html = html.slice(0,a) + replacement + html.slice(b);
 
 # Place the existing seasonal scene in the main header behind the existing logo/date identity.
 const_PLACEHOLDER = '/* ZEJ_HEADER_SEASON_SCENE_MOUNT_V1 */';
-const JS_LAYOUT = r"""
+JS_LAYOUT = r"""
 (function(){
  "use strict";
  if(window.__zejHeaderSeasonSceneV1)return;
