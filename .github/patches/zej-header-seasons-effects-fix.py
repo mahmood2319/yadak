@@ -169,10 +169,7 @@ JS = r"""
  }
  function start(){
   mountControl();applyMode();applyWeather(read(WEATHER,"rain"));
-  const card=document.getElementById("homeWeatherCard");
-  if(card)new MutationObserver(()=>{bridgeWeather()}).observe(card,{childList:true,subtree:true,attributes:true,attributeFilter:["data-effect","data-night","data-windy"]});
-  const settings=document.getElementById("settings");
-  if(settings)new MutationObserver(()=>mountControl()).observe(settings,{childList:true,subtree:true});
+  /* No observers on live settings/weather subtrees: their own UI writes must not retrigger patch logic. */
   window.addEventListener("storage",e=>{if(e.key===MODE||e.key===PHOTO)applyMode()});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
@@ -281,13 +278,17 @@ JS = r"""
   keepAdhanTogglesOnPage();
  }
  function start(){
-  mount();
-  /* Observe only the relevant panels; avoid a document-wide mutation feedback loop. */
   const settings=document.getElementById("settings");
   const prayer=document.getElementById("prayer");
-  const observer=new MutationObserver(()=>mount());
-  if(settings)observer.observe(settings,{childList:true,subtree:true});
-  if(prayer)observer.observe(prayer,{childList:true,subtree:true});
+  if(settings||prayer){mount();return;}
+  /* If panels are created lazily, watch only until both panel roots exist, then disconnect before mutating them. */
+  const observer=new MutationObserver(()=>{
+   if(document.getElementById("settings")&&document.getElementById("prayer")){
+    observer.disconnect();
+    mount();
+   }
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
  else start();
