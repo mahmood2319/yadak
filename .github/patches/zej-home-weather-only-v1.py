@@ -111,7 +111,6 @@ css=r"""
 }
 """
 h=h.replace('</head>','<style id="zej-home-weather-only">'+css+'</style></head>',1)
-if '<style id="zej-home-weather-only">' in h: raise SystemExit('Weather-only style already exists')
 if 'id="homeWeatherCard"' not in h: raise SystemExit('Home weather card not found')
 scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',h,re.I)
 for i,src in enumerate(scripts):
