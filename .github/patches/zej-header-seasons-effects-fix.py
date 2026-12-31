@@ -57,9 +57,9 @@ JS = r"""
  "use strict";
  if(window.__zejHeaderSeasonsEffectsFixV2)return;
  window.__zejHeaderSeasonsEffectsFixV2=true;
- const MODE="zej_header_mode_v2",PHOTO="zej_header_art_gallery_v1",WEATHER="zej_header_weather_effect_v2",SEASON_AUTO="zej_header_season_auto_v1",WEATHER_ON="zej_header_weather_on_v1";
+ const MODE="zej_header_mode_v2",PHOTO="zej_header_art_gallery_v1",WEATHER="zej_header_weather_effect_v2",WEATHER_SET="zej_header_weather_effects_v3",SEASON_AUTO="zej_header_season_auto_v1",SEASON_MANUAL="zej_header_season_manual_v1";
  const seasons=[["spring","بهار"],["summer","تابستان"],["autumn","پاییز"],["winter","زمستان"]];
- let seasonIndex=0,seasonTimer=0;
+ let seasonIndex=0;
  const read=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
  const write=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const header=()=>document.querySelector(".app>header")||document.querySelector("header");
@@ -83,6 +83,12 @@ JS = r"""
  function showSeason(){
   const h=header();if(!h||mode()!=="seasons")return;
   [...ensureScenes(h).children].forEach((e,i)=>e.classList.toggle("active",i===seasonIndex));
+  const manual=document.getElementById("zejSeasonManual");if(manual&&manual.value!==String(seasonIndex))manual.value=String(seasonIndex);
+  if(manual)manual.disabled=read(SEASON_AUTO,"1")==="1";
+ }
+ function seasonForToday(){
+  try{const m=Number(new Intl.DateTimeFormat("en-u-ca-persian",{month:"numeric"}).format(new Date()));if(m>=1&&m<=12)return Math.floor((m-1)/3)}catch(e){}
+  return Math.floor(new Date().getMonth()/3);
  }
  function applyMode(){
   const h=header();if(!h)return;
@@ -98,11 +104,9 @@ JS = r"""
   }else{
    h.style.setProperty("background-color","#b9d9df","important");
    h.style.setProperty("background-image","none","important");
-   ensureScenes(h);showSeason();
+   ensureScenes(h);seasonIndex=read(SEASON_AUTO,"1")==="1"?seasonForToday():Math.max(0,Math.min(3,Number(read(SEASON_MANUAL,"0"))||0));showSeason();
   }
   const sel=document.getElementById("zejHeaderMode");if(sel&&sel.value!==m)sel.value=m;
-  if(seasonTimer)clearInterval(seasonTimer);
-  if(!usePhoto&&read(SEASON_AUTO,"0")==="1")seasonTimer=setInterval(()=>{seasonIndex=(seasonIndex+1)%4;showSeason()},9000);
  }
  function weatherFrom(cur){
   if(!cur)return null;
@@ -120,14 +124,18 @@ JS = r"""
   const el=document.querySelector("#homeWeatherCard .weather-current,.weather-current");
   return el?.getAttribute("data-effect")||read(WEATHER,"clear");
  }
- function applyWeather(effect){
+ function applyWeather(effects){
   const h=header();if(!h)return;
-  const allowed=["sun","clear","cloud","rain","snow","storm","wind","fog","night","leaves"];
-  const kind=allowed.includes(effect)?effect:"clear";write(WEATHER,kind);
-  let layer=h.querySelector(":scope > .zej-header-weather-effects");
-  if(read(WEATHER_ON,"0")!=="1"){if(layer)layer.remove();h.removeAttribute("data-zej-weather");return;}
-  if(!layer){layer=document.createElement("div");layer.className="zej-header-weather-effects";layer.setAttribute("aria-hidden","true");h.appendChild(layer)}
-  layer.className="zej-header-weather-effects "+kind;h.setAttribute("data-zej-weather",kind);
+  const allowed=["rain","snow","wind","leaves"];
+  let selected=Array.isArray(effects)?effects:(read("zej_header_weather_on_v1","0")==="1"&&allowed.includes(effects)?[effects]:[]);
+  selected=[...new Set(selected.filter(x=>allowed.includes(x)))];
+  write(WEATHER_SET,JSON.stringify(selected));
+  h.querySelectorAll(":scope > .zej-header-weather-effects").forEach(layer=>layer.remove());
+  selected.forEach(kind=>{
+   const layer=document.createElement("div");layer.className="zej-header-weather-effects "+kind;
+   layer.setAttribute("aria-hidden","true");h.appendChild(layer);
+  });
+  h.setAttribute("data-zej-weather",selected.join(" ")||"off");
  }
  function bridgeWeather(){
   const original=window.yadakHomeWeatherRender;
@@ -149,12 +157,13 @@ JS = r"""
    box.insertAdjacentHTML("afterbegin",'<label for="zejHeaderMode" style="display:block;margin-bottom:8px;font-weight:800">پس‌زمینهٔ سربرگ</label><select id="zejHeaderMode" style="width:100%;min-height:44px;border-radius:12px;padding:9px 12px;font:inherit"><option value="seasons">🌸 منظرهٔ چهار فصل</option><option value="photo">🖼 انتخاب تصویر از گوشی</option></select>');
   }
   if(!box.querySelector("#zejHeaderEffectsControls")){
-   box.insertAdjacentHTML("beforeend",'<div id="zejHeaderEffectsControls" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#d9dfe6)"><strong style="display:block;margin-bottom:8px">افکت‌های سربرگ</strong><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input id="zejSeasonAuto" type="checkbox"> تغییر خودکار فصل‌ها</label><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input id="zejWeatherOn" type="checkbox"> فعال‌سازی افکت آب‌وهوا</label><label for="zejWeatherKind" style="display:block;margin:10px 0 6px;font-weight:700">انتخاب افکت دلخواه</label><select id="zejWeatherKind" style="width:100%;min-height:42px;border-radius:12px;padding:8px;font:inherit"><option value="rain">باران</option><option value="snow">برف</option><option value="wind">باد</option><option value="leaves">برگ‌ریزان</option><option value="cloud">ابر</option><option value="fog">مه</option><option value="sun">آفتاب</option><option value="night">شب و ستاره</option><option value="storm">طوفان</option></select></div>');
+   box.insertAdjacentHTML("beforeend",'<div id="zejHeaderEffectsControls" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#d9dfe6)"><strong style="display:block;margin-bottom:8px">چهار فصل سربرگ</strong><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input id="zejSeasonAuto" type="checkbox"> انتخاب خودکار فصل بر اساس تاریخ شمسی</label><label for="zejSeasonManual" style="display:block;margin:10px 0 6px;font-weight:700">انتخاب دستی فصل</label><select id="zejSeasonManual" style="width:100%;min-height:42px;border-radius:12px;padding:8px;font:inherit"><option value="0">بهار</option><option value="1">تابستان</option><option value="2">پاییز</option><option value="3">زمستان</option></select><div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#d9dfe6)"><strong style="display:block;margin-bottom:8px">افکت‌های مستقل سربرگ</strong><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input class="zejWeatherEffectToggle" type="checkbox" value="rain"> باران</label><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input class="zejWeatherEffectToggle" type="checkbox" value="snow"> برف</label><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input class="zejWeatherEffectToggle" type="checkbox" value="wind"> باد</label><label style="display:flex;gap:9px;align-items:center;margin-top:8px"><input class="zejWeatherEffectToggle" type="checkbox" value="leaves"> برگ‌ریزان</label></div></div>');
   }
-  const auto=box.querySelector("#zejSeasonAuto"),weatherOn=box.querySelector("#zejWeatherOn"),weatherKind=box.querySelector("#zejWeatherKind");
-  if(auto){auto.checked=read(SEASON_AUTO,"0")==="1";if(!auto.__zejBoundV2){auto.__zejBoundV2=true;auto.addEventListener("change",()=>{write(SEASON_AUTO,auto.checked?"1":"0");applyMode()})}}
-  if(weatherOn){weatherOn.checked=read(WEATHER_ON,"0")==="1";if(!weatherOn.__zejBoundV2){weatherOn.__zejBoundV2=true;weatherOn.addEventListener("change",()=>{write(WEATHER_ON,weatherOn.checked?"1":"0");applyWeather(read(WEATHER,"clear"))})}}
-  if(weatherKind){weatherKind.value=read(WEATHER,"rain");if(!weatherKind.__zejBoundV2){weatherKind.__zejBoundV2=true;weatherKind.addEventListener("change",()=>applyWeather(weatherKind.value))}}
+  const auto=box.querySelector("#zejSeasonAuto"),manual=box.querySelector("#zejSeasonManual");
+  if(auto){auto.checked=read(SEASON_AUTO,"1")==="1";if(!auto.__zejBoundV2){auto.__zejBoundV2=true;auto.addEventListener("change",()=>{write(SEASON_AUTO,auto.checked?"1":"0");if(!auto.checked)write(SEASON_MANUAL,String(manual?.value||seasonIndex));applyMode()})}}
+  if(manual){manual.value=read(SEASON_MANUAL,"0");manual.disabled=read(SEASON_AUTO,"1")==="1";if(!manual.__zejBoundV2){manual.__zejBoundV2=true;manual.addEventListener("change",()=>{write(SEASON_MANUAL,manual.value);seasonIndex=Number(manual.value)||0;showSeason()})}}
+  let saved=[];try{saved=JSON.parse(read(WEATHER_SET,"[]"))}catch(e){saved=[]}
+  box.querySelectorAll(".zejWeatherEffectToggle").forEach(toggle=>{toggle.checked=saved.includes(toggle.value);if(!toggle.__zejBoundV3){toggle.__zejBoundV3=true;toggle.addEventListener("change",()=>{const selected=[...box.querySelectorAll(".zejWeatherEffectToggle:checked")].map(x=>x.value);applyWeather(selected)})}})
   const sel=box.querySelector("#zejHeaderMode");
   if(sel&&!sel.__zejBoundV2){
    sel.__zejBoundV2=true;sel.addEventListener("change",()=>{
@@ -168,7 +177,7 @@ JS = r"""
   if(reset&&!reset.__zejBoundV2){reset.__zejBoundV2=true;reset.addEventListener("click",()=>setTimeout(applyMode,0))}
  }
  function start(){
-  const mountWhenReady=()=>{mountControl();applyMode();applyWeather(read(WEATHER,"rain"))};
+  const mountWhenReady=()=>{mountControl();applyMode();applyWeather((()=>{try{return JSON.parse(read(WEATHER_SET,"[]"))}catch(e){return []}})())};
   if(document.getElementById("settings"))mountWhenReady();
   else{
    const observer=new MutationObserver(()=>{
@@ -192,7 +201,7 @@ if "</head>" not in html or "</body>" not in html:
     raise SystemExit("HTML document structure is incomplete")
 html = html.replace("</head>", '<style id="zej-header-seasons-effects-v2">' + CSS + "</style></head>", 1)
 html = html.replace("</body>", "<script>" + JS + "</script></body>", 1)
-for token in [MARKER, "zej-header-season-art", "data-zej-header-mode", "yadakHomeWeatherRender", "zej-header-weather-effects", "فعال‌سازی افکت آب‌وهوا", "تغییر خودکار فصل‌ها"]:
+for token in [MARKER, "zej-header-season-art", "data-zej-header-mode", "yadakHomeWeatherRender", "zej-header-weather-effects", "انتخاب خودکار فصل بر اساس تاریخ شمسی", "باران", "برگ‌ریزان"]:
     if token not in html:
         raise SystemExit("Missing required feature: " + token)
 for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)):
@@ -206,118 +215,3 @@ for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, 
             raise SystemExit(f"Inline JavaScript syntax error in script {i}: {result.stderr}")
 TARGET.write_text(html, encoding="utf-8")
 print("ZEJ_HEADER_SEASONS_AND_LIVE_WEATHER_EFFECTS_V2_APPLIED", TARGET)
-
-
-# V3 interaction patch: consolidate header image selection and isolate adhan toggles.
-from pathlib import Path
-import re, subprocess, tempfile
-
-TARGET = Path("project/native-android/app/src/main/assets/index.html")
-MARKER = "ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3"
-
-JS = r"""
-/* ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3 */
-(function(){
- "use strict";
- if(window.__zejHeaderSettingsInteractionFixV3)return;
- window.__zejHeaderSettingsInteractionFixV3=true;
-
- function removeLockReminderSetting(){
-  const root=document.getElementById("settings");
-  if(!root)return;
-  const phrases=["نمایش یادآورهای روی قفل صفحه","نمایش یادآورها روی قفل صفحه","یادآورهای روی صفحه قفل"];
-  root.querySelectorAll("label,.field,.stat,div").forEach(node=>{
-   if(node.dataset.zejLockReminderRemoved==="1")return;
-   const text=(node.innerText||node.textContent||"").replace(/\s+/g," ").trim();
-   if(!text||text.length>150||!phrases.some(p=>text.includes(p)))return;
-   const check=node.matches("label")?node.querySelector('input[type="checkbox"]'):node.querySelector('input[type="checkbox"]');
-   if(!check)return;
-   const wrapper=node.closest(".field,.stat")||node;
-   if(wrapper.id==="adhanPanel"||wrapper.closest("#adhanPanel"))return;
-   wrapper.remove();
-  });
- }
-
- function relocateImagePicker(){
-  const prayer=document.getElementById("prayer");
-  if(prayer){
-   prayer.querySelectorAll("button,a,label,[role='button']").forEach(node=>{
-    const text=(node.innerText||node.textContent||"").replace(/\s+/g," ").trim();
-    if(/انتخاب\s*تصویر\s*(سربرگ)?/i.test(text)){
-     const wrapper=node.closest(".field,.stat")||node;
-     if(wrapper.querySelector?.("#zejArtFile"))return;
-     wrapper.remove();
-    }
-   });
-  }
-  const box=document.getElementById("zejHeaderIndependentControls");
-  const mode=box?.querySelector("#zejHeaderMode");
-  const picker=document.getElementById("zejArtOpen");
-  if(!box||!mode||!picker)return;
-  if(picker.parentElement!==box)mode.insertAdjacentElement("afterend",picker);
-  picker.type="button";
-  if(picker.textContent!=="🖼 انتخاب تصویر از گوشی")picker.textContent="🖼 انتخاب تصویر از گوشی";
-  const pickerStyle="display:block;width:100%;min-height:44px;margin:8px 0 2px;padding:10px 14px;border:1px solid #9fb6c5;border-radius:12px;background:linear-gradient(120deg,#edf5f4,#e5edf8);color:#263c4a;font:700 14px inherit;cursor:pointer";
-  if(picker.style.cssText!==pickerStyle)picker.style.cssText=pickerStyle;
-  if(!picker.__zejPickerBoundV3){picker.__zejPickerBoundV3=true;picker.addEventListener("click",()=>document.getElementById("zejArtShade")?.classList.add("open"));}
-
- }
-
- function keepAdhanTogglesOnPage(){
-  const panel=document.getElementById("adhanPanel");
-  if(!panel||panel.__zejNoNavigateV3)return;
-  panel.__zejNoNavigateV3=true;
-  const ids=new Set(["adhanEnabled","adhanFajr","adhanDhuhr","adhanMaghrib"]);
-  panel.addEventListener("click",event=>{
-   const target=event.target;
-   let input=target?.matches?.('input[type="checkbox"]')?target:null;
-   if(!input&&target?.closest)input=target.closest("label")?.querySelector('input[type="checkbox"]')||null;
-   if(input&&ids.has(input.id))event.stopPropagation();
-  },true);
-  panel.addEventListener("change",event=>{
-   if(ids.has(event.target?.id))event.stopPropagation();
-  },true);
- }
-
- function mount(){
-  relocateImagePicker();
-  removeLockReminderSetting();
-  keepAdhanTogglesOnPage();
- }
- function start(){
-  const ready=()=>!!document.getElementById("settings")&&!!document.getElementById("prayer");
-  mount();
-  if(ready())return;
-  /* One temporary observer waits for any missing panel root; it disconnects as soon as both exist. */
-  const observer=new MutationObserver(()=>{
-   if(ready()){observer.disconnect();mount()}
-  });
-  observer.observe(document.body,{childList:true,subtree:true});
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
- else start();
-})();
-"""
-
-if not TARGET.exists():
-    raise SystemExit("APK-extracted Zej index.html was not found")
-html = TARGET.read_text(encoding="utf-8")
-if MARKER in html:
-    raise SystemExit("V3 patch already exists; refusing to duplicate it")
-if "</body>" not in html:
-    raise SystemExit("HTML document structure is incomplete")
-html = html.replace("</body>", "<script>" + JS + "</script></body>", 1)
-for token in [MARKER, "zejHeaderIndependentControls", "zejArtOpen", "adhanFajr", "stopPropagation", "نمایش یادآورهای روی قفل صفحه"]:
-    if token not in html:
-        raise SystemExit("Missing required feature marker: " + token)
-for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)):
-    if not src.strip():
-        continue
-    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
-        f.write(src)
-        f.flush()
-        result = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
-        if result.returncode:
-            raise SystemExit(f"Inline JavaScript syntax error in script {i}: {result.stderr}")
-TARGET.write_text(html, encoding="utf-8")
-print("ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3_APPLIED", TARGET)
