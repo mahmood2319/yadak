@@ -1,14 +1,15 @@
 # Isolated visual-only home refresh based on the verified 1.0.152 countdown-test APK (2026-12-31)
-name: Build Zej 1.0.153 home visual refresh (isolated test)
+name: Build Zej 1.0.154 readable home and visible weather (isolated test)
 
 on:
   workflow_dispatch:
   push:
-    branches: [experiment/zej-1.0.153-home-visual]
+    branches: [experiment/zej-1.0.154-weather-readable]
     paths:
       - '.github/workflows/build-zej-1.0.152-header-only.yml'
       - '.github/patches/zej-header-seasons-effects-fix.py'
       - '.github/patches/zej-home-visual-refresh-153.py'
+      - '.github/patches/zej-home-visual-refresh-154.py'
 
 permissions:
   contents: read
@@ -21,7 +22,7 @@ jobs:
       - name: Checkout only the patch script
         uses: actions/checkout@v4
         with:
-          ref: experiment/zej-1.0.153-home-visual
+          ref: experiment/zej-1.0.154-weather-readable
 
       - name: Download the exact 1.0.152 countdown-test APK
         uses: actions/download-artifact@v4
@@ -84,13 +85,23 @@ jobs:
           grep -q 'id="seasonSlider"' project/native-android/app/src/main/assets/index.html
           grep -q 'id="homeNotes"' project/native-android/app/src/main/assets/index.html
 
+      - name: Apply weather visibility, readable typography, and hide mini calendar only on home
+        run: |
+          set -euo pipefail
+          python3 .github/patches/zej-home-visual-refresh-154.py
+          grep -q 'ZEJ_HOME_VISUAL_REFRESH_154' project/native-android/app/src/main/assets/index.html
+          grep -q 'id="homeWeatherCard"' project/native-android/app/src/main/assets/index.html
+          grep -q 'id="miniCalendar"' project/native-android/app/src/main/assets/index.html
+          grep -q 'id="fullCalendar"' project/native-android/app/src/main/assets/index.html
+          grep -q 'id="calendar"' project/native-android/app/src/main/assets/index.html
+
       - name: Replace only home HTML and version metadata; verify all other APK payloads unchanged
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import zipfile,hashlib,struct
           src='work/zej-1.0.152-original.apk'
-          dst='work/zej-1.0.153-home-visual-unsigned.apk'
+          dst='work/zej-1.0.154-home-visual-unsigned.apk'
           replacement='project/native-android/app/src/main/assets/index.html'
 
           def strings_from_manifest(data):
@@ -123,7 +134,7 @@ jobs:
           def patch_manifest(raw):
               data=bytearray(raw)
               old='1.0.152'.encode('utf-16le')
-              new='1.0.153'.encode('utf-16le')
+              new='1.0.154'.encode('utf-16le')
               if data.count(old)!=1:
                   raise SystemExit('Expected exactly one 1.0.152 manifest string')
               data=data.replace(old,new,1)
@@ -144,12 +155,12 @@ jobs:
                               value_type=data[a+15]
                               if name=='versionCode':
                                   if value_type!=0x10: raise SystemExit('Unexpected versionCode type')
-                                  struct.pack_into('<I',data,a+16,153)
+                                  struct.pack_into('<I',data,a+16,154)
                                   found_code=True
                               elif name=='versionName':
                                   value_idx=struct.unpack_from('<I',data,a+16)[0]
-                                  if value_type!=0x03 or strings[value_idx]!='1.0.153':
-                                      raise SystemExit('versionName patch did not resolve to 1.0.153')
+                                  if value_type!=0x03 or strings[value_idx]!='1.0.154':
+                                      raise SystemExit('versionName patch did not resolve to 1.0.154')
                                   found_name=True
                   pos+=size
               if not(found_code and found_name):
@@ -177,7 +188,7 @@ jobs:
           python3 - <<'PY'
           import zipfile
           src='work/zej-1.0.153-home-visual-unsigned.apk'
-          dst='work/zej-1.0.153-home-visual-clean-unsigned.apk'
+          dst='work/zej-1.0.154-home-visual-clean-unsigned.apk'
           with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst,'w') as zout:
               for info in zin.infolist():
                   n=info.filename.upper()
@@ -185,7 +196,7 @@ jobs:
                   if n=='META-INF/MANIFEST.MF': continue
                   zout.writestr(info,zin.read(info.filename))
           PY
-          zipalign -f 4 work/zej-1.0.153-home-visual-clean-unsigned.apk work/zej-1.0.153-home-visual-aligned.apk
+          zipalign -f 4 work/zej-1.0.153-home-visual-clean-unsigned.apk work/zej-1.0.154-home-visual-aligned.apk
 
       - name: Sign and verify package metadata and signing compatibility
         env:
@@ -197,7 +208,7 @@ jobs:
           set -euo pipefail
           if [ -n "${ZEJ_KEYSTORE_BASE64:-}" ]; then
             echo "$ZEJ_KEYSTORE_BASE64" | base64 -d > work/zej-release.keystore
-            apksigner sign --ks work/zej-release.keystore --ks-key-alias "$ZEJ_KEY_ALIAS" --ks-pass "pass:$ZEJ_KEYSTORE_PASSWORD" --key-pass "pass:$ZEJ_KEY_PASSWORD" --out work/zej-1.0.153-home-visual.apk work/zej-1.0.153-home-visual-aligned.apk
+            apksigner sign --ks work/zej-release.keystore --ks-key-alias "$ZEJ_KEY_ALIAS" --ks-pass "pass:$ZEJ_KEYSTORE_PASSWORD" --key-pass "pass:$ZEJ_KEY_PASSWORD" --out work/zej-1.0.154-home-visual.apk work/zej-1.0.153-home-visual-aligned.apk
           else
             keytool -genkeypair -v -keystore work/zej-debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
             apksigner sign --ks work/zej-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out work/zej-1.0.153-home-visual.apk work/zej-1.0.153-home-visual-aligned.apk
@@ -205,8 +216,8 @@ jobs:
           apksigner verify --verbose --print-certs work/zej-1.0.153-home-visual.apk | tee work/final-signature.txt
           aapt dump badging work/zej-1.0.153-home-visual.apk | tee work/final-badging.txt
           grep -q "package: name='ir.yadak.app.countdown.test'" work/final-badging.txt
-          grep -q "versionCode='153'" work/final-badging.txt
-          grep -q "versionName='1.0.153'" work/final-badging.txt
+          grep -q "versionCode='154'" work/final-badging.txt
+          grep -q "versionName='1.0.154'" work/final-badging.txt
           ORIGINAL_CERT="$(grep -E 'Signer: certificate SHA-256 digest:' work/original-signature.txt | head -n1 | awk '{print $NF}')"
           FINAL_CERT="$(grep -E 'Signer: certificate SHA-256 digest:' work/final-signature.txt | head -n1 | awk '{print $NF}')"
           test -n "$ORIGINAL_CERT" && test -n "$FINAL_CERT"
@@ -222,7 +233,7 @@ jobs:
       - name: Upload isolated header-only countdown-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zej-1.0.153-home-visual-test
+          name: Zej-1.0.154-weather-readable-test
           path: work/zej-1.0.153-home-visual.apk
           if-no-files-found: error
           retention-days: 14
