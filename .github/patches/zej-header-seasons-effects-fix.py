@@ -139,6 +139,91 @@ if not match:
 replacement = 'function yadakSeasonApplyEffect(){/* renderer upgraded by ZEJ_REALISTIC_SEASON_WEATHER_V1 */}\nfunction setSeasonEffect(effect){if(!["auto","rain","snow","wind","leaves","storm","none"].includes(effect))effect="auto";settings.seasonEffect=effect;saveData();if(window.yadakSeasonApplyEffect)window.yadakSeasonApplyEffect();}'
 html = html[:match.start()] + replacement + html[match.end():]
 html = html.replace("</body>", "<script>" + JS + "</script></body>", 1)
+
+# Move the existing four-season scene into the actual main header (the logo card).
+# The lower home card is reserved for live weather only.
+HEADER_CSS = r"""
+.app>header{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+.app>header #seasonSlider.zej-header-season-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;border:0!important;border-radius:inherit!important;box-shadow:none!important;background:transparent!important;z-index:0!important;pointer-events:none!important}
+.app>header #seasonSlider.zej-header-season-scene:after{z-index:5!important}
+.app>header #seasonSlider.zej-header-season-scene .season-slide{pointer-events:none!important}
+.app>header #seasonSlider.zej-header-season-scene .season-weather{z-index:7!important}
+.app>header #seasonSlider.zej-header-season-scene .season-caption,
+.app>header #seasonSlider.zej-header-season-scene .season-dots{z-index:8!important}
+.app>header .header-identity,.app>header .header-actions{position:relative!important;z-index:12!important}
+.app>header[data-zej-photo="on"] #seasonSlider .season-slide,
+.app>header[data-zej-photo="on"] #seasonSlider #seasonUserImage,
+.app>header[data-zej-photo="on"] #seasonSlider .season-dots{display:none!important}
+.app>header[data-zej-photo="off"] #seasonSlider .season-slide{display:block!important}
+#homeWeatherCard{display:block!important}
+#homeWeatherCard .weather-current{width:100%;box-sizing:border-box}
+@media(max-width:600px){.app>header.zej-header-premium{min-height:252px!important}}
+"""
+html = html.replace("</head>", '<style id="zej-header-seasons-weather-layout-v1">' + HEADER_CSS + "</style></head>", 1)
+
+# Remove the obsolete home-page seasons/weather mode selector and duplicate personal-image picker.
+old_start = '<div class="field" style="margin-top:16px"><label for="homeDisplayMode">نمای دلخواه صفحهٔ اصلی</label>'
+a = html.find(old_start)
+if a < 0:
+    raise SystemExit("Old home display selector not found")
+b = html.find('<div class="switch-row"><span>🔔 اعلان‌ها</span>', a)
+if b < 0:
+    raise SystemExit("Settings boundary after home display controls not found")
+replacement = '<div class="field" style="margin-top:16px"><h3 style="font-size:15px;margin-bottom:8px">🌦 افکت‌های طبیعی سربرگ</h3><div class="season-custom-tools"><div class="field"><label for="seasonEffectSelect">افکت بارش و حرکت</label><select id="seasonEffectSelect" onchange="setSeasonEffect(this.value)"><option value="auto">هماهنگ با فصل</option><option value="rain">🌧 باران</option><option value="snow">❄ برف</option><option value="leaves">🍂 برگ‌های پاییزی</option><option value="wind">💨 باد</option><option value="storm">⛈ رعدوبرق و طوفان</option><option value="none">بدون افکت</option></select></div><p class="season-tool-note">این افکت‌ها روی هر دو حالت سربرگ چهار فصل و تصویر انتخابی اجرا می‌شوند. انتخاب حالت و عکس در تنظیمات سربرگ انجام می‌شود.</p></div></div>'
+html = html.slice(0,a) + replacement + html.slice(b);
+
+# Place the existing seasonal scene in the main header behind the existing logo/date identity.
+const_PLACEHOLDER = '/* ZEJ_HEADER_SEASON_SCENE_MOUNT_V1 */';
+const JS_LAYOUT = r"""
+(function(){
+ "use strict";
+ if(window.__zejHeaderSeasonSceneV1)return;
+ window.__zejHeaderSeasonSceneV1=true;
+ function mount(){
+  const header=document.querySelector(".app>header");
+  const scene=document.getElementById("seasonSlider");
+  if(!header||!scene)return false;
+  if(scene.parentElement!==header){
+   scene.classList.add("zej-header-season-scene");
+   header.insertBefore(scene,header.firstChild);
+  }
+  scene.style.display="";
+  const photoMode=(localStorage.getItem("zej_header_mode_v2")||"seasons")==="photo";
+  header.setAttribute("data-zej-photo",photoMode?"on":"off");
+  if(window.yadakSeasonApplyEffect)window.yadakSeasonApplyEffect();
+  return true;
+ }
+ window.zejMountHeaderSeasonScene=mount;
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+ const mo=new MutationObserver(()=>{if(!document.getElementById("seasonSlider")?.classList.contains("zej-header-season-scene"))mount()});
+ mo.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener("storage",e=>{if(e.key==="zej_header_mode_v2")mount()});
+})();
+"""
+html = html.replace("</body>", "<script>" + JS_LAYOUT + "</script></body>", 1)
+
+# Replace the old home display switch: the lower card is always weather; season mode belongs to the header.
+def replace_function(source, name, body):
+    pat = re.compile(r'function\s+' + re.escape(name) + r'\s*\([^)]*\)\s*\{')
+    m = pat.search(source)
+    if not m: raise SystemExit("Function not found: " + name)
+    depth=1; i=m.end()
+    while i<len(source) and depth:
+        if source[i]=="{": depth+=1
+        elif source[i]=="}": depth-=1
+        i+=1
+    if depth: raise SystemExit("Unbalanced function: "+name)
+    return source[:m.start()] + body + source[i:]
+html=replace_function(html,"yadakHomeDisplayMode",'function yadakHomeDisplayMode(){return "weather";}')
+html=replace_function(html,"yadakHomeDisplayApply",'function yadakHomeDisplayApply(){const slider=$("seasonSlider"),weather=$("homeWeatherCard");if(slider)slider.style.display="";if(weather)weather.style.display="";if(window.zejMountHeaderSeasonScene)window.zejMountHeaderSeasonScene();yadakSeasonTimerSync();}')
+html=replace_function(html,"yadakHomeDisplaySet",'function yadakHomeDisplaySet(){yadakHomeDisplayApply();if(typeof yadakWeatherReadLocation==="function"&&yadakWeatherReadLocation())yadakWeatherRefresh();}')
+html=replace_function(html,"yadakHomeDisplayInit",'function yadakHomeDisplayInit(){yadakHomeDisplayApply();if(typeof yadakWeatherReadLocation==="function"&&yadakWeatherReadLocation()&&!yadakWeatherHasData)yadakWeatherRefresh();}')
+html=replace_function(html,"yadakSeasonTimerSync",'function yadakSeasonTimerSync(){const photo=(localStorage.getItem("zej_header_mode_v2")||"seasons")==="photo";const shouldRun=$("home")?.classList.contains("active")&&!photo;if(!shouldRun){if(yadakSeasonTimer){clearInterval(yadakSeasonTimer);yadakSeasonTimer=null;}return;}if(!yadakSeasonTimer)yadakSeasonTimer=setInterval(()=>yadakSeasonShow(yadakSeasonIndex+1),8000);}')
+# Always populate the lower card with current weather when data is fetched.
+html=html.replace('if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherRender(loc,cur,desc,days);','yadakHomeWeatherRender(loc,cur,desc,days);')
+html=html.replace('if(yadakHomeDisplayMode()==="weather")yadakHomeWeatherMessage("دریافت اطلاعات این منطقه ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");','yadakHomeWeatherMessage("دریافت اطلاعات این منطقه ناموفق بود. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");')
+# Keep the weather card visible and mount scene after initialization.
+
 for token in [MARKER, 'data-season-index="0"', 'data-season-index="1"', 'data-season-index="2"', 'data-season-index="3"', 'value="storm"', 'value="wind"', 'function yadakSeasonApplyUserImage']:
     if token not in html:
         raise SystemExit("Missing required preserved/added feature: " + token)
