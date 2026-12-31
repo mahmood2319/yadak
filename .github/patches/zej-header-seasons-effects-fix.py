@@ -8,7 +8,7 @@ CSS = r"""
 /* ZEJ_REALISTIC_SEASON_WEATHER_V1: effects only; preserve original four-season art */
 #seasonSlider .season-weather{z-index:4!important;overflow:hidden!important;pointer-events:none!important}
 #seasonSlider .season-weather:before{display:none!important;content:none!important}
-#seasonSlider .season-weather canvas.zej-real-weather-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important}
+#seasonSlider canvas.zej-real-weather-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;z-index:5!important;pointer-events:none!important}
 #seasonSlider .season-caption,#seasonSlider .season-dots{z-index:6!important}
 @media(prefers-reduced-motion:reduce){#seasonSlider .season-weather canvas.zej-real-weather-canvas{display:none!important}}
 """
@@ -20,12 +20,12 @@ JS = r"""
  if(window.__zejRealisticSeasonWeatherV1)return;
  window.__zejRealisticSeasonWeatherV1=true;
  const originalApply=window.yadakSeasonApplyEffect;
- let frame=0,last=0,lastFlash=0,flash=0,flashPath=[],canvas=null,ctx=null,layer=null,effect="none",w=0,h=0,particles=[],gust=0;
+ let frame=0,last=0,lastFlash=0,flash=0,flashPath=[],canvas=null,ctx=null,layer=null,host=null,effect="none",w=0,h=0,particles=[],gust=0;
  const reduced=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const rand=(a,b)=>a+Math.random()*(b-a);
  function size(){
   if(!canvas||!layer)return;
-  const r=layer.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5);
+  const r=host.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5);
   w=Math.max(1,r.width);h=Math.max(1,r.height);
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
   ctx.setTransform(d,0,0,d,0,0);
@@ -91,14 +91,14 @@ JS = r"""
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
  function render(){
   const slider=document.getElementById("seasonSlider");
-  layer=document.getElementById("seasonWeather");
+  layer=document.getElementById("seasonWeather");host=slider;
   if(!slider||!layer)return;
   const chosen=(typeof settings!=="undefined"&&settings.seasonEffect)||"auto";
   effect=chosen==="auto"?(document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="winter"?"snow":document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="autumn"?"leaves":document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="spring"?"rain":"none"):chosen;
   layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");
   stop();
-  if(effect==="none"||reduced()){layer.replaceChildren();canvas=null;ctx=null;return;}
-  if(!canvas||!canvas.isConnected){layer.replaceChildren();canvas=document.createElement("canvas");canvas.className="zej-real-weather-canvas";canvas.setAttribute("aria-hidden","true");layer.appendChild(canvas);ctx=canvas.getContext("2d",{alpha:true});}
+  if(effect==="none"||reduced()){if(canvas?.isConnected)canvas.remove();canvas=null;ctx=null;return;}
+  if(!canvas||!canvas.isConnected){canvas=document.createElement("canvas");canvas.className="zej-real-weather-canvas";canvas.setAttribute("aria-hidden","true");slider.appendChild(canvas);ctx=canvas.getContext("2d",{alpha:true});}
   size();makeParticles();lastFlash=performance.now();frame=requestAnimationFrame(tick);
  }
  window.yadakSeasonApplyEffect=render;
