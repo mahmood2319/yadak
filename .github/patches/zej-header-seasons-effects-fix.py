@@ -143,8 +143,8 @@ html = re.sub(r'function yadakHomeDisplayMode[(][)][{][^}]*[}]',
 start = html.find('function yadakHomeDisplayApply(){')
 end = html.find('function yadakHomeDisplaySet', start)
 if start < 0 or end < 0: raise SystemExit('Home display apply function not found')
-html = html[:start] + 'function yadakHomeDisplayApply(){const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),select=$("homeDisplayMode");if(slider){slider.style.display="";slider.classList.toggle("header-photo-mode",mode==="photo");}if(select&&select.value!==mode)select.value=mode;yadakSeasonApplyUserImage();yadakSeasonTimerSync();}\\n' + html[end:]
+html = html[:start] + 'function yadakHomeDisplayApply(){const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),select=$("homeDisplayMode");if(slider){slider.style.display="";slider.classList.toggle("header-photo-mode",mode==="photo");}if(select&&select.value!==mode)select.value=mode;yadakSeasonApplyUserImage();yadakSeasonTimerSync();}\n' + html[end:]
 start = html.find('function yadakHomeDisplaySet(mode){')
 end = html.find('function yadakHomeDisplayInit', start)
 if start < 0 or end < 0: raise SystemExit('Home display set function not found')
-html = html[:start] + 'function yadakHomeDisplaySet(mode){const chosen=mode==="photo"?"photo":"seasons";try{localStorage.setItem(ZEJ_HOME_DISPLAY_KEY,chosen)}catch(e){}yadakHomeDisplayApply();if(chosen==="photo"&&!settings.seasonImage)toast("ابتدا تصویر دلخواه را از تنظیمات سربرگ انتخاب کن.");}\\n' + html[end:]
+html = html[:start] + 'function yadakHomeDisplaySet(mode){const chosen=mode==="photo"?"photo":"seasons";try{localStorage.setItem(ZEJ_HOME_DISPLAY_KEY,chosen)}catch(e){}yadakHomeDisplayApply();if(chosen==="photo"&&!settings.seasonImage)toast("ابتدا تصویر دلخواه را از تنظیمات سربرگ انتخاب کن.");}\n' + html[end:]
