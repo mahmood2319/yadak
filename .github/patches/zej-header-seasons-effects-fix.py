@@ -132,7 +132,7 @@ if needle not in html:
     raise SystemExit("Existing season-effect selector was not found")
 html = html.replace(needle, needle + '<option value="wind">💨 باد</option><option value="storm">⛈ رعدوبرق و طوفان</option>', 1)
 # Replace only the existing effect renderer and setter; retain all season selection/image code.
-pattern = r'function yadakSeasonApplyEffect\(\)\s*\{[\s\S]*?\n\}\nfunction setSeasonEffect\(effect\)\s*\{[\s\S]*?\n\}'
+pattern = r'function yadakSeasonApplyEffect\(\)\s*\{[\s\S]*?\n\}\s*function setSeasonEffect\(effect\)\s*\{[^}]*\}'
 match = re.search(pattern, html)
 if not match:
     raise SystemExit("Existing season effect renderer was not found")
