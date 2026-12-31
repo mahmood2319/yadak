@@ -2,7 +2,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 
 TARGET = Path("project/native-android/app/src/main/assets/index.html")
-MARKER = "ZEJ_HEADER_SEASONS_EFFECTS_FIX_V2"
+MARKER = "ZEJ_HEADER_SEASONS_EFFECTS_FIX_V3"
 
 CSS = r"""
 /* ZEJ_HEADER_SEASONS_EFFECTS_FIX_V2 */
@@ -11,6 +11,19 @@ CSS = r"""
 .app>header[data-zej-header-mode="photo"]{background-repeat:no-repeat!important;background-size:cover!important}
 .app>header[data-zej-header-mode="seasons"]:before,.app>header[data-zej-header-mode="seasons"]:after,
 .app>header[data-zej-header-mode="photo"]:before,.app>header[data-zej-header-mode="photo"]:after{display:none!important;content:none!important}
+/* Distinct illustrated seasonal landscapes; independent of the existing logo/content. */
+.app>header .season-landscape.spring{background:linear-gradient(180deg,#8bc9df 0%,#d8edda 58%,#78ad76 59%,#3f8157 100%)!important}
+.app>header .season-landscape.summer{background:linear-gradient(180deg,#4caddc 0%,#b9e5ef 55%,#a6ce6a 56%,#477f3e 100%)!important}
+.app>header .season-landscape.autumn{background:linear-gradient(180deg,#e9a36d 0%,#f4d3a0 55%,#bd7845 56%,#704638 100%)!important}
+.app>header .season-landscape.winter{background:linear-gradient(180deg,#718fae 0%,#d7e8ef 57%,#e8f2f4 58%,#a8c5d0 100%)!important}
+.app>header .season-landscape:before,.app>header .season-landscape:after{content:""!important;position:absolute!important;left:-8%!important;right:-8%!important;bottom:-8%!important;height:56%!important;border-radius:50% 50% 0 0!important;pointer-events:none!important}
+.app>header .season-landscape:before{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(22,75,58,.34))!important;transform:translateY(-17%) rotate(-5deg)!important}
+.app>header .season-landscape:after{background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(17,54,47,.42))!important;transform:translateY(8%) rotate(4deg)!important}
+.app>header .season-landscape.spring:before{background:linear-gradient(145deg,#b9df9d,#57996d)!important}
+.app>header .season-landscape.summer:before{background:linear-gradient(145deg,#b4d77d,#43864b)!important}
+.app>header .season-landscape.autumn:before{background:linear-gradient(145deg,#e9b46d,#a95c3f)!important}
+.app>header .season-landscape.winter:before{background:linear-gradient(145deg,#f5fbff,#a9c8d8)!important}
+.app>header .season-landscape .season-sun{position:absolute!important;display:block!important;top:15%!important;left:12%!important;border-radius:50%!important;background:radial-gradient(circle at 35% 35%,#fff8d7,#ffd36c 72%)!important;box-shadow:0 0 26px rgba(255,224,147,.55)!important;z-index:1!important}
 .app>header>.zej-header-season-art{position:absolute!important;inset:0!important;z-index:0!important;overflow:hidden!important;pointer-events:none!important;border-radius:inherit!important}
 .app>header>.zej-header-season-scene{position:absolute!important;inset:0!important;opacity:0!important;transition:opacity 1.35s ease!important;pointer-events:none!important}
 .app>header>.zej-header-season-scene.active{opacity:1!important}
@@ -196,7 +209,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 
 TARGET = Path("project/native-android/app/src/main/assets/index.html")
-MARKER = "ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3"
+MARKER = "ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V4"
 
 JS = r"""
 /* ZEJ_HEADER_SETTINGS_INTERACTION_FIX_V3 */
@@ -239,9 +252,11 @@ JS = r"""
   if(!box||!mode||!picker)return;
   if(picker.parentElement!==box)mode.insertAdjacentElement("afterend",picker);
   picker.type="button";
-  picker.textContent="🖼 انتخاب تصویر از گوشی";
-  picker.style.cssText="display:block;width:100%;min-height:44px;margin:8px 0 2px;padding:10px 14px;border:1px solid #9fb6c5;border-radius:12px;background:linear-gradient(120deg,#edf5f4,#e5edf8);color:#263c4a;font:700 14px inherit;cursor:pointer";
-  picker.onclick=()=>document.getElementById("zejArtShade")?.classList.add("open");
+  if(picker.textContent!=="🖼 انتخاب تصویر از گوشی")picker.textContent="🖼 انتخاب تصویر از گوشی";
+  const pickerStyle="display:block;width:100%;min-height:44px;margin:8px 0 2px;padding:10px 14px;border:1px solid #9fb6c5;border-radius:12px;background:linear-gradient(120deg,#edf5f4,#e5edf8);color:#263c4a;font:700 14px inherit;cursor:pointer";
+  if(picker.style.cssText!==pickerStyle)picker.style.cssText=pickerStyle;
+  if(!picker.__zejPickerBoundV3){picker.__zejPickerBoundV3=true;picker.addEventListener("click",()=>document.getElementById("zejArtShade")?.classList.add("open"));}
+
  }
 
  function keepAdhanTogglesOnPage(){
@@ -267,8 +282,12 @@ JS = r"""
  }
  function start(){
   mount();
-  const observer=new MutationObserver(mount);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
+  /* Observe only the relevant panels; avoid a document-wide mutation feedback loop. */
+  const settings=document.getElementById("settings");
+  const prayer=document.getElementById("prayer");
+  const observer=new MutationObserver(()=>mount());
+  if(settings)observer.observe(settings,{childList:true,subtree:true});
+  if(prayer)observer.observe(prayer,{childList:true,subtree:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
  else start();
