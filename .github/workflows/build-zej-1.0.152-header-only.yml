@@ -1,3 +1,4 @@
+# Re-run after the observer-loop and seasonal-scene correction (2026-12-31)
 name: Patch Zej 1.0.152 header only (countdown test identity)
 
 on:
