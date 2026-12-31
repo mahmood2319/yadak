@@ -10,12 +10,12 @@ for token in ['id="homeWeatherCard"', 'id="miniCalendar"', 'id="fullCalendar"', 
     if token not in html:
         raise SystemExit("Required anchor missing: " + token)
 
-header = re.search(r'<header\\b[\\s\\S]*?</header>', html, re.I)
+header = re.search(r'<header\b[\s\S]*?</header>', html, re.I)
 if not header:
     raise SystemExit("Header block missing")
 header_before = header.group(0)
 
-mini = re.compile(r'<div class="panel">\\s*<h3>🗓\\s*تقویم کوچک</h3>\\s*<div id="miniCalendar"></div>\\s*</div>', re.S)
+mini = re.compile(r'<div class="panel">\s*<h3>🗓\s*تقویم کوچک</h3>\s*<div id="miniCalendar"></div>\s*</div>', re.S)
 html, count = mini.subn('<div id="miniCalendar" hidden aria-hidden="true"></div>', html, count=1)
 if count != 1:
     raise SystemExit("Exact mini-calendar card not found")
@@ -117,9 +117,9 @@ assert html.count('id="homeWeatherCard"') == 1
 assert html.count('id="miniCalendar"') == 1
 assert html.count('id="fullCalendar"') == 1
 assert html.count('id="calendar"') == 1
-header_after = re.search(r'<header\\b[\\s\\S]*?</header>', html, re.I).group(0)
+header_after = re.search(r'<header\b[\s\S]*?</header>', html, re.I).group(0)
 assert header_before == header_after, "Header markup changed"
-for i, src in enumerate(re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)):
+for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)):
     if not src.strip():
         continue
     with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
