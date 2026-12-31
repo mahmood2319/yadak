@@ -10,7 +10,7 @@ CSS = r"""
 #seasonSlider .season-weather:before{display:none!important;content:none!important}
 #seasonSlider canvas.zej-real-weather-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;z-index:5!important;pointer-events:none!important}
 #seasonSlider .season-caption,#seasonSlider .season-dots{z-index:6!important}
-@media(prefers-reduced-motion:reduce){#seasonSlider .season-weather canvas.zej-real-weather-canvas{display:none!important}}
+
 """
 
 JS = r"""
@@ -21,7 +21,7 @@ JS = r"""
  window.__zejRealisticSeasonWeatherV1=true;
  const originalApply=window.yadakSeasonApplyEffect;
  let frame=0,last=0,lastFlash=0,flash=0,flashPath=[],canvas=null,ctx=null,layer=null,host=null,effect="none",w=0,h=0,particles=[],gust=0;
- const reduced=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ 
  const rand=(a,b)=>a+Math.random()*(b-a);
  function size(){
   if(!canvas||!layer)return;
@@ -59,7 +59,7 @@ JS = r"""
   ctx.strokeStyle="rgba(65,42,24,.85)";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,9);ctx.moveTo(0,-1);ctx.lineTo(5,-4);ctx.moveTo(0,3);ctx.lineTo(-5,0);ctx.stroke();ctx.restore();
  }
  function tick(now){
-  if(!ctx||!layer||!layer.isConnected||document.hidden||reduced()){frame=0;return;}
+  if(!ctx||!layer||!layer.isConnected||document.hidden){frame=0;return;}
   if(now-last<30){frame=requestAnimationFrame(tick);return;}
   const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   ctx.clearRect(0,0,w,h);
@@ -101,7 +101,7 @@ JS = r"""
   effect=chosen;
   layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");
   stop();
-  if(effect==="none"||reduced()){if(canvas?.isConnected)canvas.remove();canvas=null;ctx=null;return;}
+  if(effect==="none"){if(canvas?.isConnected)canvas.remove();canvas=null;ctx=null;return;}
   if(canvas&&canvas.parentElement!==slider){canvas.remove();canvas=null;ctx=null;}
   if(!canvas||!canvas.isConnected){canvas=document.createElement("canvas");canvas.className="zej-real-weather-canvas";canvas.setAttribute("aria-hidden","true");slider.appendChild(canvas);ctx=canvas.getContext("2d",{alpha:true});}
   canvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block;z-index:50;pointer-events:none;";
@@ -113,6 +113,7 @@ JS = r"""
   // The app declares settings/saveData as top-level lexical bindings, not window properties.
   // Write through the same bindings used by the original app so the chosen effect really changes and persists.
   try{settings.seasonEffect=value;if(typeof saveData==="function")saveData();}catch(err){console.error("ZEJ effect setting could not be saved",err);}
+  const selector=document.getElementById("seasonEffectSelect");if(selector)selector.value=value;
   render();
  };
  // Re-apply immediately when the selected header photo or its layout changes.
@@ -147,6 +148,10 @@ if 'id="seasonSlider"' not in html or 'id="seasonWeather"' not in html:
     raise SystemExit("Original four-season slider/weather layer not found; refusing to replace seasonal art")
 if 'data-season-index="3"' not in html:
     raise SystemExit("All four original season selectors are not present")
+# Normalize the legacy settings-page selector fallback so it cannot blank the new manual selector.
+html = html.replace('if($("seasonEffectSelect"))$("seasonEffectSelect").value=settings.seasonEffect||"auto";',
+                  'if($("seasonEffectSelect"))$("seasonEffectSelect").value=["rain","snow","wind","leaves","storm","none"].includes(settings.seasonEffect)?settings.seasonEffect:"rain";')
+
 # Add only a canvas presentation layer. Do not alter original season artwork, season order, or header layout.
 html = html.replace("</head>", '<style id="zej-realistic-season-weather-v1">' + CSS + "</style></head>", 1)
 # Extend the existing settings selector while preserving its original options.
