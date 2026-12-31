@@ -93,8 +93,12 @@ JS = r"""
   const slider=document.getElementById("seasonSlider");
   layer=document.getElementById("seasonWeather");host=slider;
   if(!slider||!layer)return;
-  const chosen=(typeof settings!=="undefined"&&settings.seasonEffect)||"auto";
-  effect=chosen==="auto"?(document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="winter"?"snow":document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="autumn"?"leaves":document.querySelector("#seasonSlider .season-slide.active")?.dataset.season==="spring"?"rain":"none"):chosen;
+  // A manually selected effect is persistent and never follows the season or the chosen photo.
+  // Keep legacy "auto" data compatible by resolving it once to a stable effect, then save it.
+  let chosen=(typeof settings!=="undefined"&&settings.seasonEffect)||"rain";
+  if(chosen==="auto"){chosen="rain";if(typeof settings!=="undefined"){settings.seasonEffect=chosen;if(typeof saveData==="function")saveData();}}
+  if(!["rain","snow","wind","leaves","storm","none"].includes(chosen))chosen="rain";
+  effect=chosen;
   layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");
   stop();
   if(effect==="none"||reduced()){if(canvas?.isConnected)canvas.remove();canvas=null;ctx=null;return;}
@@ -105,7 +109,7 @@ JS = r"""
  }
  window.yadakSeasonApplyEffect=render;
  window.setSeasonEffect=function(value){
-  if(!["auto","rain","snow","wind","leaves","storm","none"].includes(value))value="auto";
+  if(!["rain","snow","wind","leaves","storm","none"].includes(value))value="rain";
   if(window.settings){window.settings.seasonEffect=value;if(typeof window.saveData==="function")window.saveData();}
   render();
  };
@@ -188,7 +192,7 @@ if a < 0:
 b = html.find('<div class="switch-row"><span>🔔 اعلان‌ها</span>', a)
 if b < 0:
     raise SystemExit("Settings boundary after home display controls not found")
-replacement = '<div class="field" style="margin-top:16px"><h3 style="font-size:15px;margin-bottom:8px">🌦 افکت‌های طبیعی سربرگ</h3><div class="season-custom-tools"><div class="field"><label for="seasonEffectSelect">افکت بارش و حرکت</label><select id="seasonEffectSelect" onchange="setSeasonEffect(this.value)"><option value="auto">هماهنگ با فصل</option><option value="rain">🌧 باران</option><option value="snow">❄ برف</option><option value="leaves">🍂 برگ‌های پاییزی</option><option value="wind">💨 باد</option><option value="storm">⛈ رعدوبرق و طوفان</option><option value="none">بدون افکت</option></select></div><p class="season-tool-note">این افکت‌ها روی هر دو حالت سربرگ چهار فصل و تصویر انتخابی اجرا می‌شوند. انتخاب حالت و عکس در تنظیمات سربرگ انجام می‌شود.</p></div></div>'
+replacement = '<div class="field" style="margin-top:16px"><h3 style="font-size:15px;margin-bottom:8px">🌦 افکت‌های طبیعی سربرگ</h3><div class="season-custom-tools"><div class="field"><label for="seasonEffectSelect">افکت بارش و حرکت</label><select id="seasonEffectSelect" onchange="setSeasonEffect(this.value)"><option value="rain">🌧 باران</option><option value="snow">❄ برف</option><option value="leaves">🍂 برگ‌های پاییزی</option><option value="wind">💨 باد</option><option value="storm">⛈ رعدوبرق و طوفان</option><option value="none">بدون افکت</option></select></div><p class="season-tool-note">فقط همین افکت انتخاب‌شده روی تصویر شخصی و سربرگ چهار فصل اجرا می‌شود و با عوض شدن تصویر یا فصل، خودکار تغییر نمی‌کند.</p></div></div>'
 html = html[:a] + replacement + html[b:];
 
 # Place the existing seasonal scene in the main header behind the existing logo/date identity.
