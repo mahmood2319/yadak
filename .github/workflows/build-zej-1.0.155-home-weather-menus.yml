@@ -2,6 +2,11 @@ name: Build Zej 1.0.155 — home weather and menus only
 
 on:
   workflow_dispatch:
+  push:
+    branches: [experiment/zej-1.0.155-home-weather-menus]
+    paths:
+      - '.github/workflows/build-zej-1.0.155-home-weather-menus.yml'
+      - '.github/patches/zej-home-weather-menus-155.py'
 
 permissions:
   contents: read
