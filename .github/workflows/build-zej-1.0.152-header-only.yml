@@ -205,8 +205,8 @@ jobs:
           apksigner verify --verbose --print-certs work/zej-1.0.152-header-fix.apk | tee work/final-signature.txt
           aapt dump badging work/zej-1.0.152-header-fix.apk | tee work/final-badging.txt
           grep -q "package: name='ir.yadak.app.countdown.test'" work/final-badging.txt
-          grep -q "versionCode='152'" work/final-badging.txt
-          grep -q "versionName='1.0.152'" work/final-badging.txt
+          grep -q "versionCode='153'" work/final-badging.txt
+          grep -q "versionName='1.0.153'" work/final-badging.txt
           ORIGINAL_CERT="$(grep -E 'Signer: certificate SHA-256 digest:' work/original-signature.txt | head -n1 | awk '{print $NF}')"
           FINAL_CERT="$(grep -E 'Signer: certificate SHA-256 digest:' work/final-signature.txt | head -n1 | awk '{print $NF}')"
           test -n "$ORIGINAL_CERT" && test -n "$FINAL_CERT"
