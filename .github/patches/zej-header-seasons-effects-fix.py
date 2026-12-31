@@ -44,7 +44,7 @@ JS = r"""
   const x=rand(w*.18,w*.86),y=rand(0,h*.18),points=[[x,y]];
   let px=x,py=y;
   for(let i=0;i<rand(5,9);i++){px+=rand(-w*.055,w*.055);py+=h*rand(.075,.14);points.push([px,py]);}
-  flashPath=points;flash=rand(.45,.9);lastFlash=performance.now();
+  flashPath=points;flash=1;lastFlash=performance.now();
  }
  function drawBolt(){
   if(!flashPath.length||flash<=0)return;
@@ -70,8 +70,8 @@ JS = r"""
     ctx.strokeStyle=g;ctx.lineWidth=p.thick;ctx.beginPath();ctx.moveTo(p.x,p.y-p.len);ctx.lineTo(p.x+p.drift*.035,p.y);ctx.stroke();
    });
    if(effect==="storm"){
-    if(now-lastFlash>rand(1800,3600))bolt();
-    if(flash>0){ctx.fillStyle="rgba(226,240,255,"+(flash*.16)+")";ctx.fillRect(0,0,w,h);drawBolt();flash*=.82;if(flash<.04)flash=0;}
+    if(now-lastFlash>2600)bolt();
+    if(flash>0){ctx.fillStyle="rgba(226,240,255,"+(flash*.24)+")";ctx.fillRect(0,0,w,h);drawBolt();flash*=.93;if(flash<.035)flash=0;}
    }
   }else if(effect==="snow"){
    particles.forEach(p=>{p.phase+=dt*.9;p.x+=Math.sin(p.phase)*p.drift*dt;p.y+=p.speed*dt;if(p.y>h+6){p.y=-6;p.x=rand(0,w)}
@@ -98,8 +98,10 @@ JS = r"""
   layer.dataset.effect=effect;layer.classList.toggle("active",effect!=="none");
   stop();
   if(effect==="none"||reduced()){if(canvas?.isConnected)canvas.remove();canvas=null;ctx=null;return;}
+  if(canvas&&canvas.parentElement!==slider){canvas.remove();canvas=null;ctx=null;}
   if(!canvas||!canvas.isConnected){canvas=document.createElement("canvas");canvas.className="zej-real-weather-canvas";canvas.setAttribute("aria-hidden","true");slider.appendChild(canvas);ctx=canvas.getContext("2d",{alpha:true});}
-  size();makeParticles();lastFlash=performance.now();frame=requestAnimationFrame(tick);
+  canvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block;z-index:50;pointer-events:none;";
+  size();makeParticles();last=0;lastFlash=performance.now();flash=0;frame=requestAnimationFrame(tick);
  }
  window.yadakSeasonApplyEffect=render;
  window.setSeasonEffect=function(value){
@@ -107,6 +109,23 @@ JS = r"""
   if(window.settings){window.settings.seasonEffect=value;if(typeof window.saveData==="function")window.saveData();}
   render();
  };
+ // Re-apply immediately when the selected header photo or its layout changes.
+ let observedSlider=null,sliderObserver=null;
+ function watchHeader(){
+  const current=document.getElementById("seasonSlider");
+  if(!current)return;
+  if(current!==observedSlider){
+   if(sliderObserver)sliderObserver.disconnect();
+   observedSlider=current;
+   sliderObserver=new MutationObserver(()=>{if(effect!=="none")render();});
+   sliderObserver.observe(current,{attributes:true,attributeFilter:["style","class","data-season-index"]});
+  }
+  if(effect!=="none"&&(!canvas||!canvas.isConnected||canvas.parentElement!==current))render();
+ }
+ const headerWatch=new MutationObserver(watchHeader);
+ headerWatch.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener("storage",e=>{if(e.key==="zej_header_mode_v2"||e.key==="seasonImage")watchHeader();});
+ window.addEventListener("resize",()=>{if(effect!=="none")render();});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(effect!=="none")render()});
  window.addEventListener("resize",()=>{if(canvas&&canvas.isConnected){size();makeParticles()}});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(render,0),{once:true});else setTimeout(render,0);
