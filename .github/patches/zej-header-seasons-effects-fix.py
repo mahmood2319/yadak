@@ -116,35 +116,40 @@ JS = r"""
 if not TARGET.exists():
     raise SystemExit("APK-extracted Zej index.html was not found")
 html = TARGET.read_text(encoding="utf-8")
-
-# Move the existing four-season/photo hero into the main app header.
-# Keep the real weather card below the header as a separate, always-visible section.
-start = html.find('<section class="season-slider" id="seasonSlider"')
-if start < 0:
-    raise SystemExit("Main four-season hero not found")
-end = html.find('</section>', start)
-if end < 0:
-    raise SystemExit("Main four-season hero closing tag not found")
-hero = html[start:end + len('</section>')]
-html = html[:start] + html[end + len('</section>'):]
-header_end = html.find('</header>')
-if header_end < 0:
-    raise SystemExit("Main app header closing tag not found")
-html = html[:header_end] + '\n ' + hero + '\n' + html[header_end:]
-html = html.replace('id="homeWeatherCard" class="home-weather-card" style="display:none"', 'id="homeWeatherCard" class="home-weather-card" style="display:block"', 1)
-# Header mode is now strictly four-season artwork or the user's own photo.
-html = html.replace('<option value="seasons">🌸 چهار فصل (پیش‌فرض)</option><option value="weather">🌤 هواشناسی منطقهٔ من</option>',
-                    '<option value="seasons">🌸 چهار فصل</option><option value="photo">🖼 تصویر دلخواه</option>', 1)
-html = html.replace('هر زمان خواستی می‌توانی بین منظرهٔ چهار فصل و وضعیت واقعی هوای شهر انتخاب‌شده جابه‌جا شوی.',
-                    'نمای سربرگ را بین چهار فصل و تصویر دلخواه عوض کن؛ هواشناسی همیشه جداگانه زیر سربرگ نمایش داده می‌شود.', 1)
-# Remove weather as a display-mode choice; weather remains visible independently.
-html = re.sub(r'function yadakHomeDisplayMode[(][)][{][^}]*[}]',
-              'function yadakHomeDisplayMode(){try{return localStorage.getItem(ZEJ_HOME_DISPLAY_KEY)==="photo"?"photo":"seasons"}catch(e){return "seasons"}}', html, count=1)
-start = html.find('function yadakHomeDisplayApply(){')
-end = html.find('function yadakHomeDisplaySet', start)
-if start < 0 or end < 0: raise SystemExit('Home display apply function not found')
-html = html[:start] + 'function yadakHomeDisplayApply(){const mode=yadakHomeDisplayMode(),slider=$("seasonSlider"),select=$("homeDisplayMode");if(slider){slider.style.display="";slider.classList.toggle("header-photo-mode",mode==="photo");}if(select&&select.value!==mode)select.value=mode;yadakSeasonApplyUserImage();yadakSeasonTimerSync();}\n' + html[end:]
-start = html.find('function yadakHomeDisplaySet(mode){')
-end = html.find('function yadakHomeDisplayInit', start)
-if start < 0 or end < 0: raise SystemExit('Home display set function not found')
-html = html[:start] + 'function yadakHomeDisplaySet(mode){const chosen=mode==="photo"?"photo":"seasons";try{localStorage.setItem(ZEJ_HOME_DISPLAY_KEY,chosen)}catch(e){}yadakHomeDisplayApply();if(chosen==="photo"&&!settings.seasonImage)toast("ابتدا تصویر دلخواه را از تنظیمات سربرگ انتخاب کن.");}\n' + html[end:]
+if MARKER in html:
+    raise SystemExit("Realistic weather patch already exists; refusing to duplicate it")
+if 'id="seasonSlider"' not in html or 'id="seasonWeather"' not in html:
+    raise SystemExit("Original four-season slider/weather layer not found; refusing to replace seasonal art")
+if 'data-season-index="3"' not in html:
+    raise SystemExit("All four original season selectors are not present")
+# Add only a canvas presentation layer. Do not alter original season artwork, season order, or header layout.
+html = html.replace("</head>", '<style id="zej-realistic-season-weather-v1">' + CSS + "</style></head>", 1)
+# Extend the existing settings selector while preserving its original options.
+needle = '<option value="leaves">🍂 برگ‌های پاییزی</option>'
+if needle not in html:
+    needle = '<option value="leaves">برگ‌های پاییزی</option>'
+if needle not in html:
+    raise SystemExit("Existing season-effect selector was not found")
+html = html.replace(needle, needle + '<option value="wind">💨 باد</option><option value="storm">⛈ رعدوبرق و طوفان</option>', 1)
+# Replace only the existing effect renderer and setter; retain all season selection/image code.
+pattern = r'function yadakSeasonApplyEffect\(\)\s*\{[\s\S]*?\n\}\s*function setSeasonEffect\(effect\)\s*\{[^}]*\}'
+match = re.search(pattern, html)
+if not match:
+    raise SystemExit("Existing season effect renderer was not found")
+replacement = 'function yadakSeasonApplyEffect(){/* renderer upgraded by ZEJ_REALISTIC_SEASON_WEATHER_V1 */}\nfunction setSeasonEffect(effect){if(!["auto","rain","snow","wind","leaves","storm","none"].includes(effect))effect="auto";settings.seasonEffect=effect;saveData();if(window.yadakSeasonApplyEffect)window.yadakSeasonApplyEffect();}'
+html = html[:match.start()] + replacement + html[match.end():]
+html = html.replace("</body>", "<script>" + JS + "</script></body>", 1)
+for token in [MARKER, 'data-season-index="0"', 'data-season-index="1"', 'data-season-index="2"', 'data-season-index="3"', 'value="storm"', 'value="wind"', 'function yadakSeasonApplyUserImage']:
+    if token not in html:
+        raise SystemExit("Missing required preserved/added feature: " + token)
+for i, src in enumerate(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)):
+    if not src.strip():
+        continue
+    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
+        f.write(src)
+        f.flush()
+        result = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+        if result.returncode:
+            raise SystemExit(f"Inline JavaScript syntax error in script {i}: {result.stderr}")
+TARGET.write_text(html, encoding="utf-8")
+print("ZEJ_REALISTIC_SEASON_WEATHER_V1_APPLIED; ORIGINAL_FOUR_SEASONS_PRESERVED")
