@@ -170,7 +170,7 @@ b = html.find('<div class="switch-row"><span>🔔 اعلان‌ها</span>', a)
 if b < 0:
     raise SystemExit("Settings boundary after home display controls not found")
 replacement = '<div class="field" style="margin-top:16px"><h3 style="font-size:15px;margin-bottom:8px">🌦 افکت‌های طبیعی سربرگ</h3><div class="season-custom-tools"><div class="field"><label for="seasonEffectSelect">افکت بارش و حرکت</label><select id="seasonEffectSelect" onchange="setSeasonEffect(this.value)"><option value="auto">هماهنگ با فصل</option><option value="rain">🌧 باران</option><option value="snow">❄ برف</option><option value="leaves">🍂 برگ‌های پاییزی</option><option value="wind">💨 باد</option><option value="storm">⛈ رعدوبرق و طوفان</option><option value="none">بدون افکت</option></select></div><p class="season-tool-note">این افکت‌ها روی هر دو حالت سربرگ چهار فصل و تصویر انتخابی اجرا می‌شوند. انتخاب حالت و عکس در تنظیمات سربرگ انجام می‌شود.</p></div></div>'
-html = html.slice(0,a) + replacement + html.slice(b);
+html = html[:a] + replacement + html[b:];
 
 # Place the existing seasonal scene in the main header behind the existing logo/date identity.
 const_PLACEHOLDER = '/* ZEJ_HEADER_SEASON_SCENE_MOUNT_V1 */';
