@@ -1,0 +1,32 @@
+name: Inspect Zej 1.0.146 theme persistence and reminder settings
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/scripts/inspect-zej-theme-and-reminder.py'
+      - '.github/workflows/inspect-zej-1.0.146-theme-diagnostics.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Restore verified source archive
+        run: |
+          git fetch --no-tags --depth=1 origin c2b08bdc76fae159876c7f84a8377fcfd32844bc
+          git show FETCH_HEAD:Zej_1.0.40_Source.zip > Zej_1.0.40_Source.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('Zej_1.0.40_Source.zip') as z:
+              bad=z.testzip()
+              if bad: raise SystemExit(f'Corrupt archive member: {bad}')
+          PY
+          mkdir -p project
+          unzip -q Zej_1.0.40_Source.zip -d project
+      - name: Inspect theme persistence, header, weather and reminder settings
+        run: python3 .github/scripts/inspect-zej-theme-and-reminder.py
